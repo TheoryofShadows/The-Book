@@ -47,9 +47,57 @@
   var cache = {};
 
   function esc(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&", "<": "<", ">": ">", '"': """, "'": "&#39;" }[c];
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return {
+        "&": "\u0026amp;",
+        "<": "\u0026lt;",
+        ">": "\u0026gt;",
+        '"': "\u0026quot;",
+        "'": "\u0026#39;"
+      }[c];
     });
+  }
+
+  function linesOf(chapter, span) {
+    var verses = chapter.verses || [];
+    if (verses.length) {
+      return {
+        prose: false,
+        lines: verses.filter(function (v) {
+          if (span.v1 != null && v.v < span.v1) return false;
+          if (span.v2 != null && v.v > span.v2) return false;
+          return true;
+        }).map(function (v) { return { n: v.v, t: v.t || "" }; })
+      };
+    }
+    return {
+      prose: true,
+      lines: (chapter.paras || []).map(function (p) {
+        var t = typeof p === "string" ? p : (p && (p.t || p.text)) || "";
+        return { n: null, t: t };
+      }).filter(function (line) { return line.t; })
+    };
+  }
+
+  function spokenText(blocks) {
+    return blocks.map(function (b) {
+      return b.lines.map(function (line) { return line.t; }).join(b.prose ? "\n\n" : " ");
+    }).join("\n\n").replace(/\s+\n/g, "\n").trim();
+  }
+
+  function chunksOf(text) {
+    var max = 2800;
+    var chunks = [];
+    var rest = text;
+    while (rest.length > max) {
+      var cut = rest.lastIndexOf(". ", max);
+      if (cut < max * 0.4) cut = rest.lastIndexOf(" ", max);
+      if (cut < 1) cut = max;
+      chunks.push(rest.slice(0, cut + 1).trim());
+      rest = rest.slice(cut + 1).trim();
+    }
+    if (rest) chunks.push(rest);
+    return chunks;
   }
 
   function load() {
@@ -138,6 +186,8 @@
   }
 
   function show(id) {
+    var synth = window.speechSynthesis;
+    if (synth) synth.cancel();
     var found = storyById(id);
     if (!found) { app.innerHTML = "<p>No such story.</p><p><a class=\"back\" href=\"#/\">All stories</a></p>"; return; }
     var story = found.story;
@@ -154,33 +204,65 @@
         var slugs = index[span.work] || [];
         var idx = slugs.indexOf(String(span.ch));
         return workFile(span.work).then(function (work) {
-          var chapter = work.chapters[idx];
-          var verses = (chapter.verses || []).filter(function (v) {
-            if (span.v1 != null && v.v < span.v1) return false;
-            if (span.v2 != null && v.v > span.v2) return false;
-            return true;
-          });
-          return { label: chapter.label || ("Chapter " + span.ch), verses: verses, href: "/#/read/" + span.work + "/" + idx + (span.v1 ? "/v" + span.v1 : "") };
+          var chapter = idx >= 0 ? work.chapters[idx] : null;
+          var passage = chapter ? linesOf(chapter, span) : { prose: false, lines: [] };
+          var label = (chapter && chapter.label) || ("Chapter " + span.ch);
+          return {
+            label: label,
+            prose: passage.prose,
+            lines: passage.lines,
+            href: "/#/read/" + span.work + "/" + (idx >= 0 ? idx : 0) + (span.v1 ? "/v" + span.v1 : "")
+          };
         });
       }));
     }).then(function (blocks) {
       var book = document.getElementById("book");
       if (book && blocks[0]) book.href = blocks[0].href;
       var html = "";
+      var any = false;
       blocks.forEach(function (b) {
-        html += "<h2 class=\"era-name\"><a href=\"" + b.href + "\">" + esc(b.label) + "</a></h2><p class=\"passage\">";
-        b.verses.forEach(function (v) { html += "<sup>" + v.v + "</sup>" + esc(v.t) + " "; });
-        html += "</p>";
+        html += "<h2 class=\"era-name\"><a href=\"" + b.href + "\">" + esc(b.label) + "</a></h2>";
+        if (!b.lines.length) {
+          html += "<p class=\"muted\">No text for this chapter in the library.</p>";
+          return;
+        }
+        any = true;
+        if (b.prose) {
+          b.lines.forEach(function (line) {
+            html += "<p class=\"passage\">" + esc(line.t) + "</p>";
+          });
+        } else {
+          html += "<p class=\"passage\">";
+          b.lines.forEach(function (line) { html += "<sup>" + line.n + "</sup>" + esc(line.t) + " "; });
+          html += "</p>";
+        }
       });
       document.getElementById("text").innerHTML = html;
-      document.getElementById("listen").onclick = function () {
-        var synth = window.speechSynthesis;
-        if (!synth) return;
-        if (synth.speaking) { synth.cancel(); return; }
-        var text = blocks.map(function (b) { return b.verses.map(function (v) { return v.t; }).join(" "); }).join(" ");
-        var u = new SpeechSynthesisUtterance(text.slice(0, 4000));
-        u.rate = 0.92;
-        synth.speak(u);
+      var listen = document.getElementById("listen");
+      var text = spokenText(blocks);
+      if (!any || !text) {
+        listen.disabled = true;
+        listen.textContent = "Nothing to read";
+        return;
+      }
+      listen.onclick = function () {
+        var voice = window.speechSynthesis;
+        if (!voice) return;
+        if (voice.speaking || voice.pending) {
+          voice.cancel();
+          listen.textContent = "Listen";
+          return;
+        }
+        var parts = chunksOf(text);
+        listen.textContent = "Stop";
+        parts.forEach(function (part, i) {
+          var u = new SpeechSynthesisUtterance(part);
+          u.rate = 0.92;
+          if (i === parts.length - 1) {
+            u.onend = function () { if (listen) listen.textContent = "Listen"; };
+          }
+          voice.speak(u);
+        });
       };
     }).catch(function () {
       document.getElementById("text").innerHTML = "<p>The passage did not load. Open it in The Book instead.</p>";
