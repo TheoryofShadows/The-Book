@@ -45,6 +45,8 @@
   var app = document.getElementById("app");
   var catalog, index, shelf = "all", query = "";
   var cache = {};
+  var readToken = 0;
+  var keepAlive = null;
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -100,6 +102,48 @@
     return chunks;
   }
 
+  function haltVoice(listen) {
+    readToken += 1;
+    if (keepAlive) { clearInterval(keepAlive); keepAlive = null; }
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    if (listen) listen.textContent = "Listen";
+  }
+
+  function readAloud(text, listen) {
+    var voice = window.speechSynthesis;
+    if (!voice) return;
+    if (listen.textContent === "Stop") { haltVoice(listen); return; }
+    haltVoice(null);
+    var token = readToken;
+    var parts = chunksOf(text);
+    var pending = parts.length;
+    listen.textContent = "Stop";
+    function finished() {
+      if (token !== readToken) return;
+      pending -= 1;
+      if (pending > 0) return;
+      if (keepAlive) { clearInterval(keepAlive); keepAlive = null; }
+      listen.textContent = "Listen";
+    }
+    setTimeout(function () {
+      if (token !== readToken) return;
+      parts.forEach(function (part) {
+        var u = new SpeechSynthesisUtterance(part);
+        u.rate = 0.92;
+        u.onend = finished;
+        u.onerror = finished;
+        voice.speak(u);
+      });
+      keepAlive = setInterval(function () {
+        if (token !== readToken) return;
+        if (!(voice.speaking || voice.pending || voice.paused)) return;
+        try { voice.resume(); } catch (e) {}
+      }, 8000);
+    }, 60);
+  }
+
   function load() {
     return fetch("/data/stories.json").then(function (r) {
       if (!r.ok) throw new Error("stories");
@@ -142,21 +186,42 @@
 
   function route() {
     var hash = location.hash.replace(/^#\/?/, "");
-    if (hash.indexOf("s/") === 0) show(hash.slice(2));
+    if (hash.indexOf("s/") === 0) show(decodeURIComponent(hash.slice(2)));
     else list();
   }
 
   function list() {
     document.title = "Stories — The Book";
+    if (!document.getElementById("q")) {
+      var html = "<h1>" + catalog.stories.length + " stories. Pick any one.</h1>";
+      html += "<p>This is the order the events are told, not the order the books were written. The words are the same public-domain text as the rest of <a href=\"/\">The Book</a>. Pieces from outside the Hebrew Bible and the New Testament are marked Wider library.</p>";
+      html += "<input class=\"story-search\" id=\"q\" placeholder=\"Search a name, a book, a line\" value=\"" + esc(query) + "\" aria-label=\"Search stories\" autocomplete=\"off\" enterkeyhint=\"search\">";
+      html += "<div class=\"shelf-row\" id=\"shelves\">";
+      [["all", "All"], ["hb", "Hebrew Bible"], ["nt", "New Testament"], ["wider", "Wider library"]].forEach(function (pair) {
+        html += "<button type=\"button\" data-shelf=\"" + pair[0] + "\">" + pair[1] + "</button>";
+      });
+      html += "</div><div id=\"results\"></div>";
+      app.innerHTML = html;
+      document.getElementById("q").addEventListener("input", function (ev) {
+        query = ev.target.value;
+        paint();
+      });
+      document.getElementById("shelves").addEventListener("click", function (ev) {
+        var btn = ev.target.closest ? ev.target.closest("[data-shelf]") : null;
+        if (!btn) return;
+        shelf = btn.getAttribute("data-shelf");
+        paint();
+      });
+    }
+    paint();
+  }
+
+  function paint() {
     var needle = query.trim().toLowerCase();
-    var html = "<h1>" + catalog.stories.length + " stories. Pick any one.</h1>";
-    html += "<p>This is the order the events are told, not the order the books were written. The words are the same public-domain text as the rest of <a href=\"/\">The Book</a>. Pieces from outside the Hebrew Bible and the New Testament are marked Wider library.</p>";
-    html += "<input class=\"story-search\" id=\"q\" placeholder=\"Search a name, a book, a line\" value=\"" + esc(query) + "\" aria-label=\"Search stories\">";
-    html += "<div class=\"shelf-row\" role=\"tablist\">";
-    [["all", "All"], ["hb", "Hebrew Bible"], ["nt", "New Testament"], ["wider", "Wider library"]].forEach(function (pair) {
-      html += "<button type=\"button\" data-shelf=\"" + pair[0] + "\" aria-pressed=\"" + (shelf === pair[0]) + "\">" + pair[1] + "</button>";
+    document.querySelectorAll("[data-shelf]").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-shelf") === shelf));
     });
-    html += "</div>";
+    var html = "";
     var shown = 0;
     catalog.eras.forEach(function (era) {
       var items = catalog.stories.filter(function (s, i) {
@@ -170,24 +235,16 @@
       shown += items.length;
       html += "<h2 class=\"era-name\">" + esc(era.label) + "</h2><ol class=\"story-list\">";
       items.forEach(function (s) {
-        html += "<li><a href=\"#/s/" + s.id + "\"><span class=\"story-n\">" + s._n + "</span><span><strong>" + esc(s.title) + "</strong><div class=\"story-cite\">" + esc(s.cite) + "</div><p class=\"blurb\">" + esc(s.blurb) + "</p></span></a></li>";
+        html += "<li><a href=\"#/s/" + encodeURIComponent(s.id) + "\"><span class=\"story-n\">" + s._n + "</span><span><strong>" + esc(s.title) + "</strong><div class=\"story-cite\">" + esc(s.cite) + "</div><p class=\"blurb\">" + esc(s.blurb) + "</p></span></a></li>";
       });
       html += "</ol>";
     });
     if (!shown) html += "<p>Nothing under that name.</p>";
-    app.innerHTML = html;
-    var input = document.getElementById("q");
-    input.addEventListener("input", function () { query = input.value; list(); document.getElementById("q").focus(); });
-    app.querySelectorAll("[data-shelf]").forEach(function (btn) {
-      btn.addEventListener("click", function () { shelf = btn.getAttribute("data-shelf"); list(); });
-    });
-    var q = document.getElementById("q");
-    if (needle) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+    document.getElementById("results").innerHTML = html;
   }
 
   function show(id) {
-    var synth = window.speechSynthesis;
-    if (synth) synth.cancel();
+    haltVoice(null);
     var found = storyById(id);
     if (!found) { app.innerHTML = "<p>No such story.</p><p><a class=\"back\" href=\"#/\">All stories</a></p>"; return; }
     var story = found.story;
@@ -196,8 +253,8 @@
     var prev = catalog.stories[found.n - 1];
     var next = catalog.stories[found.n + 1];
     var nav = "";
-    if (prev) nav += "<a class=\"back\" href=\"#/s/" + prev.id + "\">← " + esc(prev.title) + "</a> ";
-    if (next) nav += "<a class=\"back\" href=\"#/s/" + next.id + "\">" + esc(next.title) + " →</a>";
+    if (prev) nav += "<a class=\"back\" href=\"#/s/" + encodeURIComponent(prev.id) + "\">← " + esc(prev.title) + "</a> ";
+    if (next) nav += "<a class=\"back\" href=\"#/s/" + encodeURIComponent(next.id) + "\">" + esc(next.title) + " →</a>";
     document.getElementById("nav").innerHTML = nav;
     works().then(function () {
       return Promise.all(story.spans.map(function (span) {
@@ -245,25 +302,7 @@
         listen.textContent = "Nothing to read";
         return;
       }
-      listen.onclick = function () {
-        var voice = window.speechSynthesis;
-        if (!voice) return;
-        if (voice.speaking || voice.pending) {
-          voice.cancel();
-          listen.textContent = "Listen";
-          return;
-        }
-        var parts = chunksOf(text);
-        listen.textContent = "Stop";
-        parts.forEach(function (part, i) {
-          var u = new SpeechSynthesisUtterance(part);
-          u.rate = 0.92;
-          if (i === parts.length - 1) {
-            u.onend = function () { if (listen) listen.textContent = "Listen"; };
-          }
-          voice.speak(u);
-        });
-      };
+      listen.onclick = function () { readAloud(text, listen); };
     }).catch(function () {
       document.getElementById("text").innerHTML = "<p>The passage did not load. Open it in The Book instead.</p>";
     });
