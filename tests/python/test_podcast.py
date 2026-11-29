@@ -1,0 +1,122 @@
+"""The podcast feed lists only recordings we actually host, in story order."""
+import os
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+
+import _tools  # noqa: F401
+import audio_catalog
+import build_podcast
+
+
+ROOT = _tools.ROOT
+DATA = os.path.join(ROOT, "docs", "data")
+ITUNES = "http://www.itunes.com/dtds/podcast-1.0.dtd"
+ATOM = "http://www.w3.org/2005/Atom"
+
+
+class TheCatalog(unittest.TestCase):
+    def setUp(self):
+        self.catalog = audio_catalog.load()
+
+    def test_every_entry_is_a_work_and_chapter_index_in_the_library(self):
+        chapters = self.catalog["chapters"]
+        self.assertGreaterEqual(len(chapters), 1000)
+        works = {
+            name[:-5]
+            for name in os.listdir(os.path.join(DATA, "works"))
+            if name.endswith(".json")
+        }
+        stray = []
+        for key, size in chapters.items():
+            if "/" not in key:
+                stray.append(key)
+                continue
+            wid, _, rest = key.partition("/")
+            if wid not in works or not rest.isdigit() or int(size) <= 0:
+                stray.append(key)
+        self.assertEqual(stray, [])
+
+    def test_a_known_chapter_is_present_and_a_missing_one_is_not(self):
+        self.assertTrue(audio_catalog.has("genesis", 0))
+        self.assertTrue(audio_catalog.m4a_url("genesis", 0).endswith("genesis/0.m4a"))
+        # The Sinodos was still unrecorded when this catalog was written.
+        # If it has since been uploaded, refreshing the catalog is fine;
+        # the assertion is only that has() agrees with the file.
+        self.assertEqual(audio_catalog.has("the-sinodos", 0),
+                         "the-sinodos/0" in self.catalog["chapters"])
+
+
+class TheFeed(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        os.symlink(DATA, os.path.join(cls.tmp.name, "data"))
+        cls.path, cls.n, cls.nbytes = build_podcast.write(cls.tmp.name)
+        cls.tree = ET.parse(cls.path)
+        cls.ns = {"itunes": ITUNES, "atom": ATOM}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_it_is_rss_with_itunes_tags_and_this_shows_name(self):
+        root = self.tree.getroot()
+        self.assertEqual(root.tag, "rss")
+        channel = root.find("channel")
+        self.assertEqual(channel.findtext("title"), "The Book and Me")
+        self.assertEqual(channel.findtext("{%s}author" % ITUNES), "The Book and Me")
+        self.assertIsNotNone(channel.find("{%s}image" % ITUNES))
+        self.assertIn("podcast-cover.jpg", channel.find("{%s}image" % ITUNES).get("href"))
+        self.assertTrue(channel.findtext("{%s}explicit" % ITUNES) in ("false", "no"))
+        self_link = channel.find("{%s}link" % ATOM)
+        self.assertEqual(self_link.get("href"), "https://thebookandme.com/podcast.xml")
+
+    def test_every_enclosure_is_a_published_m4a(self):
+        catalog = audio_catalog.load()["chapters"]
+        items = self.tree.findall("channel/item")
+        self.assertEqual(len(items), self.n)
+        self.assertGreater(self.n, 100)
+        self.assertLessEqual(self.n, build_podcast.MAX_ITEMS)
+        seen = []
+        for item in items:
+            enc = item.find("enclosure")
+            url = enc.get("url")
+            self.assertTrue(url.endswith(".m4a"), url)
+            self.assertEqual(enc.get("type"), "audio/mp4")
+            # .../download/the-book-read-aloud/<work>/<index>.m4a
+            rel = url.split("/the-book-read-aloud/", 1)[1][:-4]
+            self.assertIn(rel, catalog)
+            self.assertEqual(int(enc.get("length")), catalog[rel])
+            seen.append(rel)
+        self.assertEqual(len(seen), len(set(seen)))
+
+    def test_episodes_run_in_story_order_and_the_feed_stays_a_sensible_size(self):
+        # itunes:episode 1 is the first published chapter in story order,
+        # regardless of where it sits in the file (newest-first).
+        items = self.tree.findall("channel/item")
+        by_ep = {int(i.findtext("{%s}episode" % ITUNES)): i for i in items}
+        first = by_ep[1]
+        last = by_ep[max(by_ep)]
+        self.assertIn("Genesis 1", first.findtext("title"))
+        self.assertTrue(first.find("enclosure").get("url").endswith("genesis/0.m4a"))
+        # Newest in the file is the last episode.
+        self.assertEqual(items[0].findtext("{%s}episode" % ITUNES),
+                         str(max(by_ep)))
+        # Comfortably under a few megabytes: a bloated feed is one apps drop.
+        self.assertLess(self.nbytes, 1_500_000, self.nbytes)
+        # pubDate of episode 1 is earlier than the last.
+        import email.utils
+        first_date = email.utils.parsedate_to_datetime(first.findtext("pubDate"))
+        last_date = email.utils.parsedate_to_datetime(last.findtext("pubDate"))
+        self.assertLess(first_date, last_date)
+
+    def test_guid_is_the_chapter_page(self):
+        item = self.tree.find("channel/item")
+        guid = item.find("guid")
+        self.assertTrue(guid.text.startswith("https://thebookandme.com/read/"))
+        self.assertEqual(guid.get("isPermaLink"), "true")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -38,6 +38,7 @@ import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dates                                                # noqa: E402
+import audio_catalog                                        # noqa: E402
 
 BASE = "https://thebookandme.com"
 
@@ -650,6 +651,24 @@ def chapter_context(meta, section, i, slug, depth, more=False):
             '<h2>%s</h2>\n' % (label, label) + "\n".join(out) + "\n</section>")
 
 
+
+def chapter_audio_ld(meta, i, heading):
+    """An AudioObject for this chapter, or None if we do not host a recording."""
+    nbytes = audio_catalog.size(meta["id"], i)
+    if nbytes is None:
+        return None
+    obj = {
+        "@type": "AudioObject",
+        "name": "%s, read aloud" % heading,
+        "contentUrl": audio_catalog.m4a_url(meta["id"], i),
+        "encodingFormat": "audio/mp4",
+        "inLanguage": "en",
+    }
+    if nbytes:
+        obj["contentSize"] = str(nbytes)
+    return obj
+
+
 def chapter_page(manifest, section, meta, work, chapters, slugs, i, out_dir):
     c = chapters[i]
     slug = slugs[i]
@@ -767,6 +786,10 @@ def chapter_page(manifest, section, meta, work, chapters, slugs, i, out_dir):
     }
     if isinstance(c.get("n"), int) and c["n"] > 0:
         schema["position"] = c["n"]
+    audio = chapter_audio_ld(meta, i, heading)
+    if audio:
+        schema["associatedMedia"] = audio
+        schema["audio"] = audio
 
     page = "\n".join([
         head(title, description, url, 3, rel_links(prev, nxt) + "\n" + ld(schema) + "\n"
@@ -2133,6 +2156,12 @@ def build(out_dir):
         raise SystemExit("wrote %d work pages, the manifest counts %d works"
                          % (works, totals["works"]))
 
+    import build_podcast
+    import build_embed
+    podcast_path, podcast_n, podcast_bytes = build_podcast.write(out_dir)
+    urls.append(BASE + "/podcast.xml")
+    embed_dir, embed_n = build_embed.write(out_dir)
+
     sitemap(out_dir, urls)
     robots(out_dir)
     not_found_page(out_dir)
@@ -2145,6 +2174,8 @@ def build(out_dir):
         print("  the Stories page")
     print("  %d URLs in sitemap.xml, plus robots.txt and 404.html" % len(urls))
     print("  %d pages" % (works + chapters_written + len(threads) + 4 + len(INFO_PAGES)))
+    print("  podcast.xml, %d episodes, %d bytes" % (podcast_n, podcast_bytes))
+    print("  embed widget, %d daily readings" % embed_n)
 
 
 def main(argv):
