@@ -1,0 +1,2185 @@
+{
+ "note": "Every chapter in the library, once, in the order the events are told. The written order of the same library is a different list. A chapter with no story of its own is read with the chapter before it. A book the shelf never opens is placed at one moment, named in tools/build_story_order.py, and that placement is a reading order, not a finding about when the book was written. Works with no text are not in this list.",
+ "count": 2655,
+ "eras": [
+  {
+   "id": "beginnings",
+   "label": "Beginnings"
+  },
+  {
+   "id": "ancestors",
+   "label": "The ancestors"
+  },
+  {
+   "id": "egypt",
+   "label": "Egypt and the wilderness"
+  },
+  {
+   "id": "land",
+   "label": "The land"
+  },
+  {
+   "id": "judges",
+   "label": "Judges and Ruth"
+  },
+  {
+   "id": "kingdom",
+   "label": "Saul, David, and Solomon"
+  },
+  {
+   "id": "divided",
+   "label": "Kings and prophets"
+  },
+  {
+   "id": "exile",
+   "label": "Exile and return"
+  },
+  {
+   "id": "maccabees",
+   "label": "The Maccabees"
+  },
+  {
+   "id": "nativity",
+   "label": "The birth of Jesus"
+  },
+  {
+   "id": "ministry",
+   "label": "Jesus' ministry"
+  },
+  {
+   "id": "passion",
+   "label": "The passion and the resurrection"
+  },
+  {
+   "id": "church",
+   "label": "The church"
+  },
+  {
+   "id": "visions",
+   "label": "Visions of the end"
+  }
+ ],
+ "runs": [
+  {
+   "era": "beginnings",
+   "work": "genesis",
+   "from": 0,
+   "to": 3,
+   "n1": 1,
+   "n2": 4,
+   "at": 0
+  },
+  {
+   "era": "beginnings",
+   "work": "1-enoch-the-book-of-the-watchers-chapters-1-36",
+   "from": 0,
+   "to": 35,
+   "n1": 1,
+   "n2": 36,
+   "at": 4
+  },
+  {
+   "era": "beginnings",
+   "work": "genesis",
+   "from": 4,
+   "to": 4,
+   "n1": 5,
+   "n2": 5,
+   "at": 40
+  },
+  {
+   "era": "beginnings",
+   "work": "1-enoch-the-astronomical-book-chapters-72-82",
+   "from": 0,
+   "to": 10,
+   "n1": 72,
+   "n2": 82,
+   "note": "Read while Enoch is the one on the page. Not a claim about when the book was written.",
+   "at": 41
+  },
+  {
+   "era": "beginnings",
+   "work": "1-enoch-the-book-of-parables-chapters-37-71",
+   "from": 0,
+   "to": 34,
+   "n1": 37,
+   "n2": 71,
+   "at": 52
+  },
+  {
+   "era": "beginnings",
+   "work": "2-enoch-the-book-of-the-secrets-of-enoch",
+   "from": 0,
+   "to": 67,
+   "n1": 1,
+   "n2": 68,
+   "at": 87
+  },
+  {
+   "era": "beginnings",
+   "work": "3-enoch-the-hebrew-book-of-enoch",
+   "from": 0,
+   "to": 47,
+   "n1": 1,
+   "n2": 48,
+   "at": 155
+  },
+  {
+   "era": "beginnings",
+   "work": "1-enoch-dream-visions-and-the-epistle-of-enoch-chapters-83-108",
+   "from": 0,
+   "to": 25,
+   "n1": 83,
+   "n2": 108,
+   "at": 203
+  },
+  {
+   "era": "beginnings",
+   "work": "genesis",
+   "from": 5,
+   "to": 9,
+   "n1": 6,
+   "n2": 10,
+   "at": 229
+  },
+  {
+   "era": "beginnings",
+   "work": "jubilees",
+   "from": 0,
+   "to": 16,
+   "n1": null,
+   "n2": 16,
+   "at": 234
+  },
+  {
+   "era": "beginnings",
+   "work": "genesis",
+   "from": 10,
+   "to": 10,
+   "n1": 11,
+   "n2": 11,
+   "at": 251
+  },
+  {
+   "era": "ancestors",
+   "work": "genesis",
+   "from": 11,
+   "to": 21,
+   "n1": 12,
+   "n2": 22,
+   "at": 252
+  },
+  {
+   "era": "ancestors",
+   "work": "jubilees",
+   "from": 17,
+   "to": 47,
+   "n1": 17,
+   "n2": 47,
+   "at": 263
+  },
+  {
+   "era": "ancestors",
+   "work": "genesis",
+   "from": 22,
+   "to": 49,
+   "n1": 23,
+   "n2": 50,
+   "at": 294
+  },
+  {
+   "era": "ancestors",
+   "work": "the-testament-of-reuben",
+   "from": 0,
+   "to": 6,
+   "n1": 1,
+   "n2": 7,
+   "at": 322
+  },
+  {
+   "era": "ancestors",
+   "work": "the-testament-of-simeon",
+   "from": 0,
+   "to": 8,
+   "n1": 1,
+   "n2": 9,
+   "at": 329
+  },
+  {
+   "era": "ancestors",
+   "work": "the-testament-of-levi",
+   "from": 0,
+   "to": 18,
+   "n1": 1,
+   "n2": 19,
+   "at": 338
+  },
+  {
+   "era": "ancestors",
+   "work": "the-testament-of-judah",
+   "from": 0,
+   "to": 25,
+   "n1": 1,
+   "n2": 26,
+   "at": 357
+  },
+  {
+   "era": "ancestors",
+   "work": "the-testament-of-issachar",
+   "from": 0,
+   "to": 6,
+   "n1": 1,
+   "n2": 7,
+   "at": 383
+  },
+  {
+   "era": "ancestors",
+   "work": "the-testament-of-zebulun",
+   "from": 0,
+   "to": 9,
+   "n1": 1,
+   "n2": 10,
+   "at": 390
+  },
+  {
+   "era": "ancestors",
+   "work": "the-testament-of-dan",
+   "from": 0,
+   "to": 6,
+   "n1": 1,
+   "n2": 7,
+   "at": 400
+  },
+  {
+   "era": "ancestors",
+   "work": "the-testament-of-naphtali",
+   "from": 0,
+   "to": 8,
+   "n1": 1,
+   "n2": 9,
+   "at": 407
+  },
+  {
+   "era": "ancestors",
+   "work": "the-testament-of-gad",
+   "from": 0,
+   "to": 7,
+   "n1": 1,
+   "n2": 8,
+   "at": 416
+  },
+  {
+   "era": "ancestors",
+   "work": "the-testament-of-asher",
+   "from": 0,
+   "to": 7,
+   "n1": 1,
+   "n2": 8,
+   "at": 424
+  },
+  {
+   "era": "ancestors",
+   "work": "the-testament-of-joseph",
+   "from": 0,
+   "to": 19,
+   "n1": 1,
+   "n2": 20,
+   "at": 432
+  },
+  {
+   "era": "ancestors",
+   "work": "the-testament-of-benjamin",
+   "from": 0,
+   "to": 11,
+   "n1": 1,
+   "n2": 12,
+   "at": 452
+  },
+  {
+   "era": "ancestors",
+   "work": "job",
+   "from": 0,
+   "to": 41,
+   "n1": 1,
+   "n2": 42,
+   "at": 464
+  },
+  {
+   "era": "egypt",
+   "work": "exodus",
+   "from": 0,
+   "to": 10,
+   "n1": 1,
+   "n2": 11,
+   "at": 506
+  },
+  {
+   "era": "egypt",
+   "work": "jubilees",
+   "from": 48,
+   "to": 50,
+   "n1": 48,
+   "n2": 50,
+   "at": 517
+  },
+  {
+   "era": "egypt",
+   "work": "exodus",
+   "from": 11,
+   "to": 14,
+   "n1": 12,
+   "n2": 15,
+   "at": 520
+  },
+  {
+   "era": "egypt",
+   "work": "the-song-of-the-sea-exodus-15",
+   "from": 0,
+   "to": 0,
+   "n1": 15,
+   "n2": 15,
+   "at": 524
+  },
+  {
+   "era": "egypt",
+   "work": "exodus",
+   "from": 15,
+   "to": 39,
+   "n1": 16,
+   "n2": 40,
+   "at": 525
+  },
+  {
+   "era": "egypt",
+   "work": "leviticus",
+   "from": 0,
+   "to": 26,
+   "n1": 1,
+   "n2": 27,
+   "at": 550
+  },
+  {
+   "era": "egypt",
+   "work": "numbers",
+   "from": 0,
+   "to": 12,
+   "n1": 1,
+   "n2": 13,
+   "at": 577
+  },
+  {
+   "era": "egypt",
+   "work": "numbers-6-the-priestly-blessing-is-verses-24-26",
+   "from": 0,
+   "to": 0,
+   "n1": 6,
+   "n2": 6,
+   "at": 590
+  },
+  {
+   "era": "egypt",
+   "work": "numbers",
+   "from": 13,
+   "to": 35,
+   "n1": 14,
+   "n2": 36,
+   "at": 591
+  },
+  {
+   "era": "egypt",
+   "work": "deuteronomy",
+   "from": 0,
+   "to": 31,
+   "n1": 1,
+   "n2": 32,
+   "at": 614
+  },
+  {
+   "era": "egypt",
+   "work": "deuteronomy-5-the-decalogue",
+   "from": 0,
+   "to": 0,
+   "n1": 5,
+   "n2": 5,
+   "at": 646
+  },
+  {
+   "era": "egypt",
+   "work": "deuteronomy-6-the-shema-is-verses-4-9",
+   "from": 0,
+   "to": 0,
+   "n1": 6,
+   "n2": 6,
+   "at": 647
+  },
+  {
+   "era": "egypt",
+   "work": "deuteronomy",
+   "from": 32,
+   "to": 33,
+   "n1": 33,
+   "n2": 34,
+   "at": 648
+  },
+  {
+   "era": "land",
+   "work": "joshua",
+   "from": 0,
+   "to": 23,
+   "n1": 1,
+   "n2": 24,
+   "at": 650
+  },
+  {
+   "era": "judges",
+   "work": "judges",
+   "from": 0,
+   "to": 4,
+   "n1": 1,
+   "n2": 5,
+   "at": 674
+  },
+  {
+   "era": "judges",
+   "work": "the-song-of-deborah-judges-5",
+   "from": 0,
+   "to": 0,
+   "n1": 5,
+   "n2": 5,
+   "at": 679
+  },
+  {
+   "era": "judges",
+   "work": "judges",
+   "from": 5,
+   "to": 20,
+   "n1": 6,
+   "n2": 21,
+   "at": 680
+  },
+  {
+   "era": "judges",
+   "work": "ruth",
+   "from": 0,
+   "to": 3,
+   "n1": 1,
+   "n2": 4,
+   "at": 696
+  },
+  {
+   "era": "kingdom",
+   "work": "1-samuel",
+   "from": 0,
+   "to": 25,
+   "n1": 1,
+   "n2": 26,
+   "at": 700
+  },
+  {
+   "era": "kingdom",
+   "work": "1-samuel",
+   "from": 27,
+   "to": 27,
+   "n1": 28,
+   "n2": 28,
+   "at": 726
+  },
+  {
+   "era": "kingdom",
+   "work": "1-samuel",
+   "from": 26,
+   "to": 26,
+   "n1": 27,
+   "n2": 27,
+   "at": 727
+  },
+  {
+   "era": "kingdom",
+   "work": "1-samuel",
+   "from": 28,
+   "to": 30,
+   "n1": 29,
+   "n2": 31,
+   "at": 728
+  },
+  {
+   "era": "kingdom",
+   "work": "2-samuel",
+   "from": 0,
+   "to": 23,
+   "n1": 1,
+   "n2": 24,
+   "at": 731
+  },
+  {
+   "era": "kingdom",
+   "work": "psalms",
+   "from": 0,
+   "to": 149,
+   "n1": 1,
+   "n2": 150,
+   "note": "The psalter is one collection, read once David’s story has been told. Not a claim that every psalm was written then.",
+   "at": 755
+  },
+  {
+   "era": "kingdom",
+   "work": "psalm-151",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 905
+  },
+  {
+   "era": "kingdom",
+   "work": "1-kings",
+   "from": 0,
+   "to": 9,
+   "n1": 1,
+   "n2": 10,
+   "at": 906
+  },
+  {
+   "era": "kingdom",
+   "work": "proverbs",
+   "from": 0,
+   "to": 30,
+   "n1": 1,
+   "n2": 31,
+   "at": 916
+  },
+  {
+   "era": "kingdom",
+   "work": "ecclesiastes",
+   "from": 0,
+   "to": 11,
+   "n1": 1,
+   "n2": 12,
+   "at": 947
+  },
+  {
+   "era": "kingdom",
+   "work": "song-of-songs",
+   "from": 0,
+   "to": 7,
+   "n1": 1,
+   "n2": 8,
+   "at": 959
+  },
+  {
+   "era": "kingdom",
+   "work": "the-wisdom-of-solomon",
+   "from": 0,
+   "to": 18,
+   "n1": 1,
+   "n2": 19,
+   "at": 967
+  },
+  {
+   "era": "kingdom",
+   "work": "1-kings",
+   "from": 10,
+   "to": 11,
+   "n1": 11,
+   "n2": 12,
+   "at": 986
+  },
+  {
+   "era": "divided",
+   "work": "1-kings",
+   "from": 12,
+   "to": 21,
+   "n1": 13,
+   "n2": 22,
+   "at": 988
+  },
+  {
+   "era": "divided",
+   "work": "2-kings",
+   "from": 0,
+   "to": 15,
+   "n1": 1,
+   "n2": 16,
+   "at": 998
+  },
+  {
+   "era": "divided",
+   "work": "jonah",
+   "from": 0,
+   "to": 3,
+   "n1": 1,
+   "n2": 4,
+   "at": 1014
+  },
+  {
+   "era": "divided",
+   "work": "amos",
+   "from": 0,
+   "to": 8,
+   "n1": 1,
+   "n2": 9,
+   "at": 1018
+  },
+  {
+   "era": "divided",
+   "work": "hosea",
+   "from": 0,
+   "to": 13,
+   "n1": 1,
+   "n2": 14,
+   "at": 1027
+  },
+  {
+   "era": "divided",
+   "work": "2-kings",
+   "from": 16,
+   "to": 20,
+   "n1": 17,
+   "n2": 21,
+   "at": 1041
+  },
+  {
+   "era": "divided",
+   "work": "micah",
+   "from": 0,
+   "to": 6,
+   "n1": 1,
+   "n2": 7,
+   "at": 1046
+  },
+  {
+   "era": "divided",
+   "work": "isaiah-1-39-first-isaiah",
+   "from": 0,
+   "to": 38,
+   "n1": 1,
+   "n2": 39,
+   "at": 1053
+  },
+  {
+   "era": "divided",
+   "work": "the-prayer-of-manasseh",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 1092
+  },
+  {
+   "era": "divided",
+   "work": "2-kings",
+   "from": 21,
+   "to": 22,
+   "n1": 22,
+   "n2": 23,
+   "at": 1093
+  },
+  {
+   "era": "divided",
+   "work": "zephaniah",
+   "from": 0,
+   "to": 2,
+   "n1": 1,
+   "n2": 3,
+   "at": 1095
+  },
+  {
+   "era": "divided",
+   "work": "nahum",
+   "from": 0,
+   "to": 2,
+   "n1": 1,
+   "n2": 3,
+   "at": 1098
+  },
+  {
+   "era": "divided",
+   "work": "habakkuk",
+   "from": 0,
+   "to": 2,
+   "n1": 1,
+   "n2": 3,
+   "at": 1101
+  },
+  {
+   "era": "divided",
+   "work": "jeremiah",
+   "from": 0,
+   "to": 51,
+   "n1": 1,
+   "n2": 52,
+   "at": 1104
+  },
+  {
+   "era": "divided",
+   "work": "2-kings",
+   "from": 23,
+   "to": 24,
+   "n1": 24,
+   "n2": 25,
+   "at": 1156
+  },
+  {
+   "era": "divided",
+   "work": "lamentations",
+   "from": 0,
+   "to": 4,
+   "n1": 1,
+   "n2": 5,
+   "at": 1158
+  },
+  {
+   "era": "divided",
+   "work": "ezekiel",
+   "from": 0,
+   "to": 47,
+   "n1": 1,
+   "n2": 48,
+   "at": 1163
+  },
+  {
+   "era": "divided",
+   "work": "isaiah-40-55-second-isaiah",
+   "from": 0,
+   "to": 15,
+   "n1": 40,
+   "n2": 55,
+   "at": 1211
+  },
+  {
+   "era": "divided",
+   "work": "baruch",
+   "from": 0,
+   "to": 4,
+   "n1": 1,
+   "n2": 5,
+   "at": 1227
+  },
+  {
+   "era": "divided",
+   "work": "the-letter-of-jeremiah-baruch-6",
+   "from": 0,
+   "to": 0,
+   "n1": 6,
+   "n2": 6,
+   "at": 1232
+  },
+  {
+   "era": "divided",
+   "work": "obadiah",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 1233
+  },
+  {
+   "era": "divided",
+   "work": "the-rest-of-the-words-of-baruch",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 1234
+  },
+  {
+   "era": "divided",
+   "work": "1-chronicles",
+   "from": 0,
+   "to": 28,
+   "n1": 1,
+   "n2": 29,
+   "note": "Chronicles tells the same years again, from Adam to the fall.",
+   "at": 1235
+  },
+  {
+   "era": "divided",
+   "work": "2-chronicles",
+   "from": 0,
+   "to": 35,
+   "n1": 1,
+   "n2": 36,
+   "at": 1264
+  },
+  {
+   "era": "exile",
+   "work": "daniel",
+   "from": 0,
+   "to": 3,
+   "n1": 1,
+   "n2": 4,
+   "at": 1300
+  },
+  {
+   "era": "exile",
+   "work": "the-prayer-of-azariah-and-the-song-of-the-three-greek-daniel-3-24-90",
+   "from": 0,
+   "to": 0,
+   "n1": 3,
+   "n2": 3,
+   "at": 1304
+  },
+  {
+   "era": "exile",
+   "work": "daniel",
+   "from": 4,
+   "to": 11,
+   "n1": 5,
+   "n2": 12,
+   "at": 1305
+  },
+  {
+   "era": "exile",
+   "work": "susanna-greek-daniel-13",
+   "from": 0,
+   "to": 0,
+   "n1": 13,
+   "n2": 13,
+   "at": 1313
+  },
+  {
+   "era": "exile",
+   "work": "bel-and-the-dragon-greek-daniel-14",
+   "from": 0,
+   "to": 0,
+   "n1": 14,
+   "n2": 14,
+   "at": 1314
+  },
+  {
+   "era": "exile",
+   "work": "tobit",
+   "from": 0,
+   "to": 13,
+   "n1": 1,
+   "n2": 14,
+   "at": 1315
+  },
+  {
+   "era": "exile",
+   "work": "judith",
+   "from": 0,
+   "to": 15,
+   "n1": 1,
+   "n2": 16,
+   "at": 1329
+  },
+  {
+   "era": "exile",
+   "work": "esther-hebrew",
+   "from": 0,
+   "to": 9,
+   "n1": 1,
+   "n2": 10,
+   "at": 1345
+  },
+  {
+   "era": "exile",
+   "work": "esther-greek-version",
+   "from": 0,
+   "to": 9,
+   "n1": 1,
+   "n2": 10,
+   "at": 1355
+  },
+  {
+   "era": "exile",
+   "work": "ezra",
+   "from": 0,
+   "to": 5,
+   "n1": 1,
+   "n2": 6,
+   "at": 1365
+  },
+  {
+   "era": "exile",
+   "work": "haggai",
+   "from": 0,
+   "to": 1,
+   "n1": 1,
+   "n2": 2,
+   "at": 1371
+  },
+  {
+   "era": "exile",
+   "work": "zechariah-1-8",
+   "from": 0,
+   "to": 7,
+   "n1": 1,
+   "n2": 8,
+   "at": 1373
+  },
+  {
+   "era": "exile",
+   "work": "ezra",
+   "from": 6,
+   "to": 9,
+   "n1": 7,
+   "n2": 10,
+   "at": 1381
+  },
+  {
+   "era": "exile",
+   "work": "1-esdras",
+   "from": 0,
+   "to": 8,
+   "n1": 1,
+   "n2": 9,
+   "at": 1385
+  },
+  {
+   "era": "exile",
+   "work": "nehemiah",
+   "from": 0,
+   "to": 12,
+   "n1": 1,
+   "n2": 13,
+   "at": 1394
+  },
+  {
+   "era": "exile",
+   "work": "isaiah-56-66-third-isaiah",
+   "from": 0,
+   "to": 10,
+   "n1": 56,
+   "n2": 66,
+   "at": 1407
+  },
+  {
+   "era": "exile",
+   "work": "joel",
+   "from": 0,
+   "to": 2,
+   "n1": 1,
+   "n2": 3,
+   "at": 1418
+  },
+  {
+   "era": "exile",
+   "work": "zechariah-9-14",
+   "from": 0,
+   "to": 5,
+   "n1": 9,
+   "n2": 14,
+   "at": 1421
+  },
+  {
+   "era": "exile",
+   "work": "malachi",
+   "from": 0,
+   "to": 3,
+   "n1": 1,
+   "n2": 4,
+   "at": 1427
+  },
+  {
+   "era": "exile",
+   "work": "sirach-ecclesiasticus",
+   "from": 0,
+   "to": 50,
+   "n1": 1,
+   "n2": 51,
+   "at": 1431
+  },
+  {
+   "era": "maccabees",
+   "work": "1-maccabees",
+   "from": 0,
+   "to": 7,
+   "n1": 1,
+   "n2": 8,
+   "at": 1482
+  },
+  {
+   "era": "maccabees",
+   "work": "2-maccabees",
+   "from": 0,
+   "to": 14,
+   "n1": 1,
+   "n2": 15,
+   "at": 1490
+  },
+  {
+   "era": "maccabees",
+   "work": "1-maccabees",
+   "from": 8,
+   "to": 15,
+   "n1": 9,
+   "n2": 16,
+   "at": 1505
+  },
+  {
+   "era": "maccabees",
+   "work": "3-maccabees",
+   "from": 0,
+   "to": 6,
+   "n1": 1,
+   "n2": 7,
+   "at": 1513
+  },
+  {
+   "era": "maccabees",
+   "work": "4-maccabees",
+   "from": 0,
+   "to": 17,
+   "n1": 1,
+   "n2": 18,
+   "at": 1520
+  },
+  {
+   "era": "nativity",
+   "work": "the-protevangelium-of-james",
+   "from": 0,
+   "to": 15,
+   "n1": 1,
+   "n2": 16,
+   "at": 1538
+  },
+  {
+   "era": "nativity",
+   "work": "luke",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 1554
+  },
+  {
+   "era": "nativity",
+   "work": "matthew",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 1555
+  },
+  {
+   "era": "nativity",
+   "work": "luke",
+   "from": 1,
+   "to": 1,
+   "n1": 2,
+   "n2": 2,
+   "at": 1556
+  },
+  {
+   "era": "nativity",
+   "work": "the-protevangelium-of-james",
+   "from": 16,
+   "to": 23,
+   "n1": 17,
+   "n2": 24,
+   "at": 1557
+  },
+  {
+   "era": "nativity",
+   "work": "matthew",
+   "from": 1,
+   "to": 1,
+   "n1": 2,
+   "n2": 2,
+   "at": 1565
+  },
+  {
+   "era": "nativity",
+   "work": "the-gospel-of-thomas-infancy-first-greek-form",
+   "from": 0,
+   "to": 18,
+   "n1": 1,
+   "n2": 19,
+   "at": 1566
+  },
+  {
+   "era": "nativity",
+   "work": "the-gospel-of-pseudo-matthew",
+   "from": 0,
+   "to": 31,
+   "n1": 1,
+   "n2": 32,
+   "at": 1585
+  },
+  {
+   "era": "ministry",
+   "work": "mark",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 1617
+  },
+  {
+   "era": "ministry",
+   "work": "john",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 1618
+  },
+  {
+   "era": "ministry",
+   "work": "luke",
+   "from": 2,
+   "to": 2,
+   "n1": 3,
+   "n2": 3,
+   "at": 1619
+  },
+  {
+   "era": "ministry",
+   "work": "matthew",
+   "from": 2,
+   "to": 6,
+   "n1": 3,
+   "n2": 7,
+   "at": 1620
+  },
+  {
+   "era": "ministry",
+   "work": "luke",
+   "from": 4,
+   "to": 5,
+   "n1": 5,
+   "n2": 6,
+   "at": 1625
+  },
+  {
+   "era": "ministry",
+   "work": "matthew",
+   "from": 7,
+   "to": 7,
+   "n1": 8,
+   "n2": 8,
+   "at": 1627
+  },
+  {
+   "era": "ministry",
+   "work": "mark",
+   "from": 1,
+   "to": 1,
+   "n1": 2,
+   "n2": 2,
+   "at": 1628
+  },
+  {
+   "era": "ministry",
+   "work": "matthew",
+   "from": 8,
+   "to": 8,
+   "n1": 9,
+   "n2": 9,
+   "at": 1629
+  },
+  {
+   "era": "ministry",
+   "work": "john",
+   "from": 1,
+   "to": 5,
+   "n1": 2,
+   "n2": 6,
+   "at": 1630
+  },
+  {
+   "era": "ministry",
+   "work": "luke",
+   "from": 3,
+   "to": 3,
+   "n1": 4,
+   "n2": 4,
+   "at": 1635
+  },
+  {
+   "era": "ministry",
+   "work": "mark",
+   "from": 2,
+   "to": 2,
+   "n1": 3,
+   "n2": 3,
+   "at": 1636
+  },
+  {
+   "era": "ministry",
+   "work": "matthew",
+   "from": 11,
+   "to": 11,
+   "n1": 12,
+   "n2": 12,
+   "at": 1637
+  },
+  {
+   "era": "ministry",
+   "work": "matthew",
+   "from": 9,
+   "to": 10,
+   "n1": 10,
+   "n2": 11,
+   "at": 1638
+  },
+  {
+   "era": "ministry",
+   "work": "mark",
+   "from": 3,
+   "to": 3,
+   "n1": 4,
+   "n2": 4,
+   "at": 1640
+  },
+  {
+   "era": "ministry",
+   "work": "matthew",
+   "from": 12,
+   "to": 12,
+   "n1": 13,
+   "n2": 13,
+   "at": 1641
+  },
+  {
+   "era": "ministry",
+   "work": "mark",
+   "from": 4,
+   "to": 4,
+   "n1": 5,
+   "n2": 5,
+   "at": 1642
+  },
+  {
+   "era": "ministry",
+   "work": "luke",
+   "from": 6,
+   "to": 8,
+   "n1": 7,
+   "n2": 9,
+   "at": 1643
+  },
+  {
+   "era": "ministry",
+   "work": "john",
+   "from": 6,
+   "to": 7,
+   "n1": 7,
+   "n2": 8,
+   "at": 1646
+  },
+  {
+   "era": "ministry",
+   "work": "mark",
+   "from": 5,
+   "to": 5,
+   "n1": 6,
+   "n2": 6,
+   "at": 1648
+  },
+  {
+   "era": "ministry",
+   "work": "matthew",
+   "from": 13,
+   "to": 13,
+   "n1": 14,
+   "n2": 14,
+   "at": 1649
+  },
+  {
+   "era": "ministry",
+   "work": "mark",
+   "from": 6,
+   "to": 6,
+   "n1": 7,
+   "n2": 7,
+   "at": 1650
+  },
+  {
+   "era": "ministry",
+   "work": "matthew",
+   "from": 14,
+   "to": 14,
+   "n1": 15,
+   "n2": 15,
+   "at": 1651
+  },
+  {
+   "era": "ministry",
+   "work": "mark",
+   "from": 7,
+   "to": 7,
+   "n1": 8,
+   "n2": 8,
+   "at": 1652
+  },
+  {
+   "era": "ministry",
+   "work": "matthew",
+   "from": 15,
+   "to": 15,
+   "n1": 16,
+   "n2": 16,
+   "at": 1653
+  },
+  {
+   "era": "ministry",
+   "work": "mark",
+   "from": 8,
+   "to": 8,
+   "n1": 9,
+   "n2": 9,
+   "at": 1654
+  },
+  {
+   "era": "ministry",
+   "work": "matthew",
+   "from": 16,
+   "to": 16,
+   "n1": 17,
+   "n2": 17,
+   "at": 1655
+  },
+  {
+   "era": "ministry",
+   "work": "john",
+   "from": 8,
+   "to": 9,
+   "n1": 9,
+   "n2": 10,
+   "at": 1656
+  },
+  {
+   "era": "ministry",
+   "work": "luke",
+   "from": 9,
+   "to": 17,
+   "n1": 10,
+   "n2": 18,
+   "at": 1658
+  },
+  {
+   "era": "ministry",
+   "work": "matthew",
+   "from": 17,
+   "to": 19,
+   "n1": 18,
+   "n2": 20,
+   "at": 1667
+  },
+  {
+   "era": "ministry",
+   "work": "luke",
+   "from": 18,
+   "to": 18,
+   "n1": 19,
+   "n2": 19,
+   "at": 1670
+  },
+  {
+   "era": "ministry",
+   "work": "mark",
+   "from": 9,
+   "to": 9,
+   "n1": 10,
+   "n2": 10,
+   "at": 1671
+  },
+  {
+   "era": "ministry",
+   "work": "john",
+   "from": 10,
+   "to": 11,
+   "n1": 11,
+   "n2": 12,
+   "at": 1672
+  },
+  {
+   "era": "passion",
+   "work": "mark",
+   "from": 10,
+   "to": 10,
+   "n1": 11,
+   "n2": 11,
+   "at": 1674
+  },
+  {
+   "era": "passion",
+   "work": "luke",
+   "from": 19,
+   "to": 20,
+   "n1": 20,
+   "n2": 21,
+   "at": 1675
+  },
+  {
+   "era": "passion",
+   "work": "matthew",
+   "from": 20,
+   "to": 24,
+   "n1": 21,
+   "n2": 25,
+   "at": 1677
+  },
+  {
+   "era": "passion",
+   "work": "mark",
+   "from": 11,
+   "to": 13,
+   "n1": 12,
+   "n2": 14,
+   "at": 1682
+  },
+  {
+   "era": "passion",
+   "work": "luke",
+   "from": 21,
+   "to": 22,
+   "n1": 22,
+   "n2": 23,
+   "at": 1685
+  },
+  {
+   "era": "passion",
+   "work": "john",
+   "from": 12,
+   "to": 18,
+   "n1": 13,
+   "n2": 19,
+   "at": 1687
+  },
+  {
+   "era": "passion",
+   "work": "mark",
+   "from": 14,
+   "to": 14,
+   "n1": 15,
+   "n2": 15,
+   "at": 1694
+  },
+  {
+   "era": "passion",
+   "work": "matthew",
+   "from": 25,
+   "to": 27,
+   "n1": 26,
+   "n2": 28,
+   "at": 1695
+  },
+  {
+   "era": "passion",
+   "work": "the-gospel-of-nicodemus-part-i-the-acts-of-pilate",
+   "from": 0,
+   "to": 111,
+   "n1": 1,
+   "n2": 112,
+   "at": 1698
+  },
+  {
+   "era": "passion",
+   "work": "mark",
+   "from": 15,
+   "to": 15,
+   "n1": 16,
+   "n2": 16,
+   "at": 1810
+  },
+  {
+   "era": "passion",
+   "work": "john",
+   "from": 19,
+   "to": 19,
+   "n1": 20,
+   "n2": 20,
+   "at": 1811
+  },
+  {
+   "era": "passion",
+   "work": "luke",
+   "from": 23,
+   "to": 23,
+   "n1": 24,
+   "n2": 24,
+   "at": 1812
+  },
+  {
+   "era": "passion",
+   "work": "john",
+   "from": 20,
+   "to": 20,
+   "n1": 21,
+   "n2": 21,
+   "at": 1813
+  },
+  {
+   "era": "passion",
+   "work": "acts",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 1814
+  },
+  {
+   "era": "church",
+   "work": "acts",
+   "from": 1,
+   "to": 14,
+   "n1": 2,
+   "n2": 15,
+   "at": 1815
+  },
+  {
+   "era": "church",
+   "work": "the-acts-of-paul-and-thecla",
+   "from": 0,
+   "to": 5,
+   "n1": 1,
+   "n2": 6,
+   "at": 1829
+  },
+  {
+   "era": "church",
+   "work": "acts",
+   "from": 15,
+   "to": 27,
+   "n1": 16,
+   "n2": 28,
+   "at": 1835
+  },
+  {
+   "era": "church",
+   "work": "1-thessalonians",
+   "from": 0,
+   "to": 4,
+   "n1": 1,
+   "n2": 5,
+   "note": "The letters, after Acts, in a usual narrative sequence. A reading order, not a date for each letter.",
+   "at": 1848
+  },
+  {
+   "era": "church",
+   "work": "2-thessalonians",
+   "from": 0,
+   "to": 2,
+   "n1": 1,
+   "n2": 3,
+   "at": 1853
+  },
+  {
+   "era": "church",
+   "work": "galatians",
+   "from": 0,
+   "to": 5,
+   "n1": 1,
+   "n2": 6,
+   "at": 1856
+  },
+  {
+   "era": "church",
+   "work": "1-corinthians",
+   "from": 0,
+   "to": 15,
+   "n1": 1,
+   "n2": 16,
+   "at": 1862
+  },
+  {
+   "era": "church",
+   "work": "2-corinthians",
+   "from": 0,
+   "to": 12,
+   "n1": 1,
+   "n2": 13,
+   "at": 1878
+  },
+  {
+   "era": "church",
+   "work": "romans",
+   "from": 0,
+   "to": 15,
+   "n1": 1,
+   "n2": 16,
+   "at": 1891
+  },
+  {
+   "era": "church",
+   "work": "philippians",
+   "from": 0,
+   "to": 3,
+   "n1": 1,
+   "n2": 4,
+   "at": 1907
+  },
+  {
+   "era": "church",
+   "work": "philemon",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 1911
+  },
+  {
+   "era": "church",
+   "work": "colossians",
+   "from": 0,
+   "to": 3,
+   "n1": 1,
+   "n2": 4,
+   "at": 1912
+  },
+  {
+   "era": "church",
+   "work": "ephesians",
+   "from": 0,
+   "to": 5,
+   "n1": 1,
+   "n2": 6,
+   "at": 1916
+  },
+  {
+   "era": "church",
+   "work": "1-timothy",
+   "from": 0,
+   "to": 5,
+   "n1": 1,
+   "n2": 6,
+   "at": 1922
+  },
+  {
+   "era": "church",
+   "work": "titus",
+   "from": 0,
+   "to": 2,
+   "n1": 1,
+   "n2": 3,
+   "at": 1928
+  },
+  {
+   "era": "church",
+   "work": "2-timothy",
+   "from": 0,
+   "to": 3,
+   "n1": 1,
+   "n2": 4,
+   "at": 1931
+  },
+  {
+   "era": "church",
+   "work": "hebrews",
+   "from": 0,
+   "to": 12,
+   "n1": 1,
+   "n2": 13,
+   "at": 1935
+  },
+  {
+   "era": "church",
+   "work": "james",
+   "from": 0,
+   "to": 4,
+   "n1": 1,
+   "n2": 5,
+   "at": 1948
+  },
+  {
+   "era": "church",
+   "work": "1-peter",
+   "from": 0,
+   "to": 4,
+   "n1": 1,
+   "n2": 5,
+   "at": 1953
+  },
+  {
+   "era": "church",
+   "work": "jude",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 1958
+  },
+  {
+   "era": "church",
+   "work": "1-john",
+   "from": 0,
+   "to": 4,
+   "n1": 1,
+   "n2": 5,
+   "at": 1959
+  },
+  {
+   "era": "church",
+   "work": "2-john",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 1964
+  },
+  {
+   "era": "church",
+   "work": "3-john",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 1965
+  },
+  {
+   "era": "church",
+   "work": "2-peter",
+   "from": 0,
+   "to": 2,
+   "n1": 1,
+   "n2": 3,
+   "at": 1966
+  },
+  {
+   "era": "church",
+   "work": "the-martyrdom-of-polycarp",
+   "from": 0,
+   "to": 21,
+   "n1": 1,
+   "n2": 22,
+   "at": 1969
+  },
+  {
+   "era": "church",
+   "work": "the-teaching-of-the-twelve-apostles-didache",
+   "from": 0,
+   "to": 15,
+   "n1": 1,
+   "n2": 16,
+   "note": "The church’s next books, after the apostles’ story and before the visions.",
+   "at": 1991
+  },
+  {
+   "era": "church",
+   "work": "the-first-epistle-of-clement-to-the-corinthians",
+   "from": 0,
+   "to": 64,
+   "n1": 1,
+   "n2": 65,
+   "at": 2007
+  },
+  {
+   "era": "church",
+   "work": "the-epistle-of-ignatius-to-the-ephesians",
+   "from": 0,
+   "to": 20,
+   "n1": 1,
+   "n2": 21,
+   "at": 2072
+  },
+  {
+   "era": "church",
+   "work": "the-epistle-of-ignatius-to-the-magnesians",
+   "from": 0,
+   "to": 14,
+   "n1": 1,
+   "n2": 15,
+   "at": 2093
+  },
+  {
+   "era": "church",
+   "work": "the-epistle-of-ignatius-to-the-trallians",
+   "from": 0,
+   "to": 12,
+   "n1": 1,
+   "n2": 13,
+   "at": 2108
+  },
+  {
+   "era": "church",
+   "work": "the-epistle-of-ignatius-to-the-romans",
+   "from": 0,
+   "to": 9,
+   "n1": 1,
+   "n2": 10,
+   "at": 2121
+  },
+  {
+   "era": "church",
+   "work": "the-epistle-of-ignatius-to-the-philadelphians",
+   "from": 0,
+   "to": 10,
+   "n1": 1,
+   "n2": 11,
+   "at": 2131
+  },
+  {
+   "era": "church",
+   "work": "the-epistle-of-ignatius-to-the-smyrnaeans",
+   "from": 0,
+   "to": 12,
+   "n1": 1,
+   "n2": 13,
+   "at": 2142
+  },
+  {
+   "era": "church",
+   "work": "the-epistle-of-ignatius-to-polycarp",
+   "from": 0,
+   "to": 7,
+   "n1": 1,
+   "n2": 8,
+   "at": 2155
+  },
+  {
+   "era": "church",
+   "work": "the-epistle-of-polycarp-to-the-philippians",
+   "from": 0,
+   "to": 13,
+   "n1": 1,
+   "n2": 14,
+   "at": 2163
+  },
+  {
+   "era": "church",
+   "work": "fragments-of-papias",
+   "from": 0,
+   "to": 9,
+   "n1": 1,
+   "n2": 10,
+   "at": 2177
+  },
+  {
+   "era": "church",
+   "work": "the-epistle-of-barnabas",
+   "from": 0,
+   "to": 20,
+   "n1": 1,
+   "n2": 21,
+   "at": 2187
+  },
+  {
+   "era": "church",
+   "work": "the-second-epistle-of-clement",
+   "from": 0,
+   "to": 19,
+   "n1": 1,
+   "n2": 20,
+   "at": 2208
+  },
+  {
+   "era": "church",
+   "work": "the-epistle-of-mathetes-to-diognetus",
+   "from": 0,
+   "to": 11,
+   "n1": 1,
+   "n2": 12,
+   "at": 2228
+  },
+  {
+   "era": "church",
+   "work": "vision-1",
+   "from": 0,
+   "to": 3,
+   "n1": 1,
+   "n2": 4,
+   "at": 2240
+  },
+  {
+   "era": "church",
+   "work": "vision-2",
+   "from": 0,
+   "to": 3,
+   "n1": 1,
+   "n2": 4,
+   "at": 2244
+  },
+  {
+   "era": "church",
+   "work": "vision-3",
+   "from": 0,
+   "to": 12,
+   "n1": 1,
+   "n2": 9,
+   "at": 2248
+  },
+  {
+   "era": "church",
+   "work": "vision-4",
+   "from": 0,
+   "to": 2,
+   "n1": 1,
+   "n2": 3,
+   "at": 2261
+  },
+  {
+   "era": "church",
+   "work": "vision-5",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 2264
+  },
+  {
+   "era": "church",
+   "work": "commandment-1",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 2265
+  },
+  {
+   "era": "church",
+   "work": "commandment-2",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 2266
+  },
+  {
+   "era": "church",
+   "work": "commandment-3",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 2267
+  },
+  {
+   "era": "church",
+   "work": "commandment-4",
+   "from": 0,
+   "to": 3,
+   "n1": 1,
+   "n2": 4,
+   "at": 2268
+  },
+  {
+   "era": "church",
+   "work": "commandment-5",
+   "from": 0,
+   "to": 1,
+   "n1": 1,
+   "n2": 2,
+   "at": 2272
+  },
+  {
+   "era": "church",
+   "work": "commandment-6",
+   "from": 0,
+   "to": 1,
+   "n1": 1,
+   "n2": 2,
+   "at": 2274
+  },
+  {
+   "era": "church",
+   "work": "commandment-7",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 2276
+  },
+  {
+   "era": "church",
+   "work": "commandment-8",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 2277
+  },
+  {
+   "era": "church",
+   "work": "commandment-9",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 2278
+  },
+  {
+   "era": "church",
+   "work": "commandment-10",
+   "from": 0,
+   "to": 1,
+   "n1": 1,
+   "n2": 2,
+   "at": 2279
+  },
+  {
+   "era": "church",
+   "work": "commandment-11",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 2281
+  },
+  {
+   "era": "church",
+   "work": "commandment-12",
+   "from": 0,
+   "to": 5,
+   "n1": 1,
+   "n2": 6,
+   "at": 2282
+  },
+  {
+   "era": "church",
+   "work": "similitude-1",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 2288
+  },
+  {
+   "era": "church",
+   "work": "similitude-2",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 2289
+  },
+  {
+   "era": "church",
+   "work": "similitude-3",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 2290
+  },
+  {
+   "era": "church",
+   "work": "similitude-4",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 2291
+  },
+  {
+   "era": "church",
+   "work": "similitude-5",
+   "from": 0,
+   "to": 6,
+   "n1": 1,
+   "n2": 7,
+   "at": 2292
+  },
+  {
+   "era": "church",
+   "work": "similitude-6",
+   "from": 0,
+   "to": 4,
+   "n1": 1,
+   "n2": 5,
+   "at": 2299
+  },
+  {
+   "era": "church",
+   "work": "similitude-7",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 2304
+  },
+  {
+   "era": "church",
+   "work": "similitude-8",
+   "from": 0,
+   "to": 10,
+   "n1": 1,
+   "n2": 9,
+   "at": 2305
+  },
+  {
+   "era": "church",
+   "work": "similitude-9",
+   "from": 0,
+   "to": 16,
+   "n1": 1,
+   "n2": 9,
+   "at": 2316
+  },
+  {
+   "era": "church",
+   "work": "similitude-10",
+   "from": 0,
+   "to": 3,
+   "n1": 1,
+   "n2": 4,
+   "at": 2333
+  },
+  {
+   "era": "visions",
+   "work": "revelation",
+   "from": 0,
+   "to": 21,
+   "n1": 1,
+   "n2": 22,
+   "at": 2337
+  },
+  {
+   "era": "visions",
+   "work": "2-esdras-4-ezra",
+   "from": 0,
+   "to": 15,
+   "n1": 1,
+   "n2": 16,
+   "at": 2359
+  },
+  {
+   "era": "visions",
+   "work": "the-apocalypse-of-peter",
+   "from": 0,
+   "to": 0,
+   "n1": 1,
+   "n2": 1,
+   "at": 2375
+  },
+  {
+   "era": "visions",
+   "work": "the-ethiopic-didascalia",
+   "from": 0,
+   "to": 19,
+   "n1": 1,
+   "n2": 20,
+   "note": "The church’s rulebooks, after the story has ended. Not the next event.",
+   "at": 2376
+  },
+  {
+   "era": "visions",
+   "work": "the-sinodos",
+   "from": 0,
+   "to": 86,
+   "n1": 1,
+   "n2": 87,
+   "at": 2396
+  },
+  {
+   "era": "visions",
+   "work": "the-apostolic-canons",
+   "from": 0,
+   "to": 55,
+   "n1": 1,
+   "n2": 56,
+   "at": 2483
+  },
+  {
+   "era": "visions",
+   "work": "the-testament-of-our-lord",
+   "from": 0,
+   "to": 64,
+   "n1": 1,
+   "n2": 65,
+   "at": 2539
+  },
+  {
+   "era": "visions",
+   "work": "the-book-of-the-covenant",
+   "from": 0,
+   "to": 50,
+   "n1": 1,
+   "n2": 51,
+   "at": 2604
+  }
+ ]
+}

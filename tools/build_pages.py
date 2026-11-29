@@ -344,7 +344,7 @@ def topbar(depth):
   <a class="brand" href="{up}" aria-label="The Book, home">
     <span class="brand-text">
       <span class="brand-name">The Book</span>
-      <span class="brand-sub">in the order it was written</span>
+      <span class="brand-sub">written order, or as a story</span>
     </span>
   </a>
   <nav class="nav" aria-label="Main">
