@@ -104,8 +104,10 @@ class TheDate(unittest.TestCase):
         # the site's own writing may carry the later one.
         later = [loc for loc in re.findall(
             r"<loc>([^<]+)</loc><lastmod>%s</lastmod>" % own, self.xml) if loc not in noted]
+        own_urls = {"https://thebookandme.com/", "https://thebookandme.com/stories/"} | {
+            "https://thebookandme.com/%s/" % p for p in build_pages.INFO_PAGES}
         if own != text:
-            self.assertEqual(len(later), 5, later)
+            self.assertEqual(set(later), own_urls, later)
 
     def test_the_date_comes_from_the_text_not_the_clock(self):
         """source_date() answers with the last commit that touched the text.
@@ -115,8 +117,7 @@ class TheDate(unittest.TestCase):
         """
         got = subprocess.run(
             ["git", "-C", ROOT, "log", "-1", "--format=%cs",
-             "--", "source", "docs/data",
-             ":(exclude)docs/data/" + build_pages.NOTES_FILE],
+             "--"] + build_pages.source_date_pathspec(),
             capture_output=True, text=True, encoding="utf-8", timeout=20)
         stamp = (got.stdout or "").strip()
         if not stamp:
@@ -152,6 +153,74 @@ class TheFile(unittest.TestCase):
         self.assertIsNone(re.search(
             r"<loc>https://thebookandme.com/the-book(?:\.html)?/?</loc>",
             self.xml))
+
+
+
+    def test_the_stories_page_is_in_it(self):
+        """The Stories page is a real address, linked from home, and must be
+        in the list a crawler is told to read. Leaving it out after adding
+        the page is how 267 story links go undiscovered."""
+        self.assertIn(
+            "<loc>https://thebookandme.com/stories/</loc>", self.xml)
+
+
+
+class ASitemapBuiltOnItsOwn(unittest.TestCase):
+    """The file in docs/ is gitignored, so the tests above skip on a fresh
+    checkout. These build a sitemap in a temporary folder and check the
+    dates and the Stories URL there, which is what the deploy actually
+    ships."""
+
+    def test_overlay_files_do_not_move_the_text_date(self):
+        """stories.json and the English word list changed today; the library
+        text did not. source_date() must not follow them."""
+        self.assertNotEqual(build_pages.source_date(),
+                            datetime.date.today().isoformat())
+        spec = build_pages.source_date_pathspec()
+        for name in build_pages.SOURCE_DATE_EXCLUDES:
+            self.assertIn(":(exclude)docs/data/" + name, spec)
+
+    def test_stories_is_in_a_freshly_built_sitemap_with_honest_dates(self):
+        import os
+        import tempfile
+        text = max(build_pages.source_date(), build_pages.PAGES_DATE)
+        own = max(text, build_pages.site_date())
+        data = os.path.join(ROOT, "docs", "data")
+        urls = [
+            "https://thebookandme.com/",
+            "https://thebookandme.com/stories/",
+            "https://thebookandme.com/about/",
+            "https://thebookandme.com/read/genesis/1/",
+            "https://thebookandme.com/read/amos/8/",
+        ]
+        # Include one noted chapter if the notes file has any.
+        notes = build_pages.load_notes(data)
+        noted_url = None
+        for key, note in notes.items():
+            if "/" in key and note.get("updated"):
+                work, slug = key.split("/", 1)
+                noted_url = "https://thebookandme.com/read/%s/%s/" % (work, slug)
+                urls.append(noted_url)
+                break
+        with tempfile.TemporaryDirectory() as tmp:
+            os.symlink(data, os.path.join(tmp, "data"))
+            build_pages.NOTE_DATES.clear()
+            build_pages.sitemap(tmp, urls)
+            with open(os.path.join(tmp, "sitemap.xml"), encoding="utf-8") as fh:
+                xml = fh.read()
+        self.assertIn("<loc>https://thebookandme.com/stories/</loc>", xml)
+        pairs = dict(re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", xml))
+        self.assertEqual(pairs["https://thebookandme.com/"], own)
+        self.assertEqual(pairs["https://thebookandme.com/stories/"], own)
+        self.assertEqual(pairs["https://thebookandme.com/read/genesis/1/"], text)
+        if noted_url:
+            self.assertEqual(pairs[noted_url], max(text, notes[key]["updated"]))
+        # The lie this is here to prevent: every URL stamped with today.
+        today = datetime.date.today().isoformat()
+        if text != today and own != today:
+            self.assertNotIn(today, set(pairs.values()))
+
+
 
 
 if __name__ == "__main__":
