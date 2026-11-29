@@ -56,11 +56,15 @@ class StoryOrderTest(unittest.TestCase):
         self.assertEqual(len(got), self.built["count"])
         self.assertEqual(self.built["count"], 2655)
 
-    def test_it_opens_on_creation_and_closes_on_the_last_vision(self):
+    def test_it_opens_on_creation_and_the_visions_come_before_the_rulebooks(self):
         rows = flat(self.built)
         self.assertEqual(rows[0][0], "genesis")
         self.assertEqual(rows[0][1], 0)
-        self.assertEqual(rows[-1][0], "the-apocalypse-of-peter")
+        self.assertEqual(rows[-1][0], "the-book-of-the-covenant")
+        def at(work):
+            return next(n for n, row in enumerate(rows) if row[0] == work)
+        self.assertLess(at("revelation"), at("the-apocalypse-of-peter"))
+        self.assertLess(at("the-apocalypse-of-peter"), at("the-ethiopic-didascalia"))
         self.assertEqual(rows[-1][2], "visions")
 
     def test_the_song_of_the_sea_follows_exodus_15(self):
@@ -80,6 +84,12 @@ class StoryOrderTest(unittest.TestCase):
         self.assertLess(at("matthew", "28"), at("mark", "16"))
         self.assertEqual(rows[at("matthew", "26")][2], "passion")
         self.assertEqual(rows[at("luke", "22")][2], "passion")
+        # The sermon stays early. The feeding is read with Mark's feeding,
+        # not glued to the temptation.
+        self.assertLess(at("matthew", "5"), at("matthew", "8"))
+        self.assertLess(at("matthew", "7"), at("mark", "2"))
+        self.assertLess(at("mark", "6"), at("matthew", "14"))
+        self.assertLess(at("matthew", "17"), at("matthew", "21"))
 
     def test_the_letters_come_after_acts_and_before_the_visions(self):
         rows = flat(self.built)
@@ -88,6 +98,22 @@ class StoryOrderTest(unittest.TestCase):
         self.assertLess(first("acts"), first("1-thessalonians"))
         self.assertLess(first("1-thessalonians"), first("revelation"))
         self.assertLess(first("the-teaching-of-the-twelve-apostles-didache"), first("revelation"))
+        self.assertLess(first("revelation"), first("the-apocalypse-of-peter"))
+        self.assertLess(first("the-apocalypse-of-peter"), first("the-ethiopic-didascalia"))
+
+    def test_matthew_is_not_one_block_before_the_ministry(self):
+        rows = flat(self.built)
+
+        def at(work, slug):
+            idx = next(i for w, i, s in manifest_chapters() if w == work and s == slug)
+            return next(n for n, row in enumerate(rows) if row[0] == work and row[1] == idx)
+
+        # The sermon stays with the temptation. The days Mark tells come after.
+        self.assertLess(at("matthew", "5"), at("matthew", "8"))
+        self.assertLess(at("matthew", "7"), at("mark", "2"))
+        self.assertLess(at("mark", "1"), at("matthew", "8"))
+        self.assertLess(at("mark", "6"), at("matthew", "14"))
+        self.assertLess(at("matthew", "17"), at("matthew", "21"))
 
     def test_a_run_does_not_skip_or_repeat(self):
         for run in self.built["runs"]:

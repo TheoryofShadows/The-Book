@@ -715,16 +715,24 @@
        Ingest the three Meqabyan and Josippon and this test fails until the
        sentence is updated, which is the direction the failure should point.
        --8<-- */
+    var asStory = readingOrder() === "story";
     wrap.appendChild(el("section", { class: "hero" }, [
-      el("h1", { text: "Every text, in the order it was written." }),
+      el("h1", { text: asStory
+        ? "Every text, in the order the story tells it."
+        : "Every text, in the order it was written." }),
       el("p", {
         class: "lede",
-        text: "The Jewish, Protestant, Catholic and Eastern Orthodox canons " +
-              "complete, and the Ethiopian all but four books that survive in " +
-              "no public-domain English — together with the pseudepigrapha, " +
-              "the New Testament apocrypha and the Apostolic Fathers, arranged " +
-              "not by where tradition filed them, but by when scholars believe " +
-              "they were composed. It opens with a war poem, not with Genesis."
+        text: asStory
+          ? "The same library, read as one story. Every chapter is here once, " +
+            "set down when the shelf’s stories reach it. A chapter those stories " +
+            "never cite is read beside the chapter it follows. This is a reading " +
+            "order, not a date, and not the order the books were written."
+          : "The Jewish, Protestant, Catholic and Eastern Orthodox canons " +
+            "complete, and the Ethiopian all but four books that survive in " +
+            "no public-domain English — together with the pseudepigrapha, " +
+            "the New Testament apocrypha and the Apostolic Fathers, arranged " +
+            "not by where tradition filed them, but by when scholars believe " +
+            "they were composed. It opens with a war poem, not with Genesis."
       }),
       /* Who it is for, and what it does that another edition does not.
          The paragraph above is the argument; this is the apparatus, which
@@ -734,11 +742,17 @@
          printed. */
       el("p", {
         class: "hero-for",
-        text: "Second Isaiah sits in the exile and Third after it, the " +
-              "Enochic booklets are dated separately, and every placement is " +
-              "a range you can see and argue with. The dating is sourced, " +
-              "the coverage gaps are named with their reasons, and every " +
-              "chapter has a recorded reading. Free, no account needed."
+        text: asStory
+          ? "Switch to Written order and the same chapters are dated instead: " +
+            "Second Isaiah in the exile, the Enochic booklets separately, every " +
+            "placement a range you can argue with. The holes are still named. " +
+            "Free, no account needed."
+          : "Second Isaiah sits in the exile and Third after it, the " +
+            "Enochic booklets are dated separately, and every placement is " +
+            "a range you can see and argue with. The dating is sourced, " +
+            "the coverage gaps are named with their reasons, and every " +
+            "chapter has a recorded reading. Free, no account needed. " +
+            "Or read the same library as a story."
       }),
       /* Shown only on a phone, where the paragraph above is clamped to three
          lines so the first screen can carry something to do as well as
@@ -778,7 +792,19 @@
         return false;
       });
     });
-    if (opening) {
+    if (asStory) {
+      var genesis = workById(manifest, "genesis");
+      wrap.appendChild(el("p", { class: "start-here" }, [
+        el("span", { class: "start-here-kicker", text: "Begin here" }),
+        el("a", {
+          class: "start-here-title",
+          href: "#/read/genesis/0",
+          text: genesis ? titleCase(genesis.title).replace(/\s*\([^)]*\)\s*$/, "") : "Genesis"
+        }),
+        el("span", { class: "start-here-why",
+          text: "The story opens on creation." })
+      ]));
+    } else if (opening) {
       wrap.appendChild(el("p", { class: "start-here" }, [
         el("span", { class: "start-here-kicker", text: "Begin here" }),
         el("a", {
@@ -2650,9 +2676,62 @@
           if (!hit) hit = table[target + "s"];
           var place = places[target] ||
                       (/s$/.test(target) ? places[target.replace(/s$/, "")] : null);
-          if (!hit && !place) return null;
+          if (!hit && !place) return englishLookup(target);
           return { key: target, entry: hit, place: place };
         });
+      });
+  }
+
+  /* Grammar is not a word somebody is asking about. The same list the
+     English dictionary was built with, so a click on "the" stays a miss
+     rather than a definition of the definite article. */
+  var ENGLISH_STOP = {
+    a: 1, an: 1, and: 1, are: 1, as: 1, at: 1, be: 1, but: 1, by: 1, for: 1,
+    from: 1, had: 1, has: 1, have: 1, he: 1, her: 1, him: 1, his: 1, i: 1,
+    in: 1, is: 1, it: 1, me: 1, my: 1, no: 1, not: 1, of: 1, on: 1, or: 1,
+    our: 1, out: 1, shall: 1, she: 1, so: 1, that: 1, the: 1, their: 1,
+    them: 1, then: 1, there: 1, they: 1, this: 1, to: 1, unto: 1, up: 1,
+    was: 1, we: 1, were: 1, which: 1, who: 1, will: 1, with: 1, you: 1,
+    your: 1, all: 1, when: 1, if: 1, into: 1, upon: 1, one: 1, also: 1, now: 1
+  };
+
+  function englishKeys(key) {
+    var out = [];
+    function add(s) {
+      if (s && s.length > 2 && !ENGLISH_STOP[s] && out.indexOf(s) < 0) out.push(s);
+    }
+    add(key);
+    if (/ies$/.test(key)) add(key.replace(/ies$/, "y"));
+    if (/es$/.test(key)) add(key.replace(/es$/, ""));
+    if (/s$/.test(key) && !/ss$/.test(key)) add(key.replace(/s$/, ""));
+    if (/ied$/.test(key)) add(key.replace(/ied$/, "y"));
+    if (/ed$/.test(key)) {
+      add(key.replace(/ed$/, "e"));
+      add(key.replace(/ed$/, ""));
+      if (/(.)\1ed$/.test(key)) add(key.replace(/(.)\1ed$/, "$1"));
+    }
+    if (/ing$/.test(key)) {
+      add(key.replace(/ing$/, "e"));
+      add(key.replace(/ing$/, ""));
+      if (/(.)\1ing$/.test(key)) add(key.replace(/(.)\1ing$/, "$1"));
+    }
+    if (/ly$/.test(key)) add(key.replace(/ly$/, ""));
+    return out;
+  }
+
+  function englishLookup(key) {
+    var keys = englishKeys(key);
+    if (!keys.length) return Promise.resolve(null);
+    var shard = /^[a-z]/.test(keys[0]) ? keys[0][0] : "0";
+    return getJSON("english/" + shard + ".json").catch(function () { return {}; })
+      .then(function (table) {
+        for (var i = 0; i < keys.length; i++) {
+          var hit = table[keys[i]];
+          if (hit && hit.text) {
+            return { key: keys[i], entry: hit, place: null, dict: "english" };
+          }
+        }
+        return null;
       });
   }
 
@@ -3757,21 +3836,30 @@
     var body = el("div", { class: "lex-body" });
     if (!found) {
       body.appendChild(el("p", { class: "lex-none", text:
-        "No entry for “" + term + "” in Easton's Bible Dictionary. " +
-        "It covers the Protestant canon closely and the deuterocanon, Enoch, " +
-        "Jubilees and the Apostolic Fathers barely at all." }));
+        "No entry for “" + term + "” in Easton's Bible Dictionary or in " +
+        "the English dictionary. Names from outside the Protestant canon " +
+        "are the usual miss." }));
     } else {
       if (found.place) body.appendChild(placeBlock(found.place));
 
       if (found.entry) {
         body.appendChild(el("p", { class: "lex-text", text: found.entry.text }));
-        (found.entry.flags || []).forEach(function (f) {
-          body.appendChild(el("p", { class: "lex-flag " + f.kind, text: f.note }));
-        });
-        body.appendChild(el("p", { class: "lex-cite", text:
-          "Easton's Bible Dictionary, 1897. Public domain by age, and written "
-          + "before modern archaeology; read it as a Victorian reference, not "
-          + "as current scholarship." }));
+        if (found.dict === "english") {
+          body.appendChild(el("p", { class: "lex-cite", text:
+            "Webster’s Revised Unabridged Dictionary, 1913. Public domain. "
+            + "Shown because Easton’s Bible Dictionary has no entry for this "
+            + "word. It says what the word means in English, not what the "
+            + "passage means. The text comes by way of Project Gutenberg and "
+            + "OPTED." }));
+        } else {
+          (found.entry.flags || []).forEach(function (f) {
+            body.appendChild(el("p", { class: "lex-flag " + f.kind, text: f.note }));
+          });
+          body.appendChild(el("p", { class: "lex-cite", text:
+            "Easton's Bible Dictionary, 1897. Public domain by age, and written "
+            + "before modern archaeology; read it as a Victorian reference, not "
+            + "as current scholarship." }));
+        }
       }
 
       body.appendChild(el("a", {
@@ -3784,7 +3872,9 @@
     document.body.appendChild(sheet);
     sheet.focus();
     announce(found
-      ? found.entry.name + ". " + found.entry.text.slice(0, 160)
+      ? (found.entry
+          ? found.entry.name + ". " + found.entry.text.slice(0, 160)
+          : found.place.name)
       : "No dictionary entry for " + term);
   }
 
@@ -4096,9 +4186,9 @@
     steps.push({
       title: place ? "Tap any word" : "Tap any word to define it",
       text: (place
-        ? "Names and many ordinary words have a definition, from Easton’s Bible Dictionary (1897). " +
+        ? "Names come from Easton’s Bible Dictionary (1897). An ordinary word it does not have is answered from Webster’s dictionary of 1913. " +
           "Try it on “" + placeName + "”, the place picked out below. "
-        : "Names and many ordinary words have a definition, from Easton’s Bible Dictionary (1897). ") +
+        : "Names come from Easton’s Bible Dictionary (1897). An ordinary word it does not have is answered from Webster’s dictionary of 1913. ") +
         "Press Next and the panel opens by itself.",
       target: function () { return place || document.querySelector(".reader .v"); },
       before: function () { return Promise.resolve(); },

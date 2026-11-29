@@ -1129,9 +1129,9 @@
    "era": "ministry",
    "work": "matthew",
    "from": 2,
-   "to": 16,
+   "to": 6,
    "n1": 3,
-   "n2": 17,
+   "n2": 7,
    "at": 1620
   },
   {
@@ -1141,7 +1141,16 @@
    "to": 5,
    "n1": 5,
    "n2": 6,
-   "at": 1635
+   "at": 1625
+  },
+  {
+   "era": "ministry",
+   "work": "matthew",
+   "from": 7,
+   "to": 7,
+   "n1": 8,
+   "n2": 8,
+   "at": 1627
   },
   {
    "era": "ministry",
@@ -1150,7 +1159,16 @@
    "to": 1,
    "n1": 2,
    "n2": 2,
-   "at": 1637
+   "at": 1628
+  },
+  {
+   "era": "ministry",
+   "work": "matthew",
+   "from": 8,
+   "to": 8,
+   "n1": 9,
+   "n2": 9,
+   "at": 1629
   },
   {
    "era": "ministry",
@@ -1159,7 +1177,7 @@
    "to": 5,
    "n1": 2,
    "n2": 6,
-   "at": 1638
+   "at": 1630
   },
   {
    "era": "ministry",
@@ -1168,16 +1186,61 @@
    "to": 3,
    "n1": 4,
    "n2": 4,
-   "at": 1643
+   "at": 1635
   },
   {
    "era": "ministry",
    "work": "mark",
    "from": 2,
-   "to": 4,
+   "to": 2,
    "n1": 3,
+   "n2": 3,
+   "at": 1636
+  },
+  {
+   "era": "ministry",
+   "work": "matthew",
+   "from": 11,
+   "to": 11,
+   "n1": 12,
+   "n2": 12,
+   "at": 1637
+  },
+  {
+   "era": "ministry",
+   "work": "matthew",
+   "from": 9,
+   "to": 10,
+   "n1": 10,
+   "n2": 11,
+   "at": 1638
+  },
+  {
+   "era": "ministry",
+   "work": "mark",
+   "from": 3,
+   "to": 3,
+   "n1": 4,
+   "n2": 4,
+   "at": 1640
+  },
+  {
+   "era": "ministry",
+   "work": "matthew",
+   "from": 12,
+   "to": 12,
+   "n1": 13,
+   "n2": 13,
+   "at": 1641
+  },
+  {
+   "era": "ministry",
+   "work": "mark",
+   "from": 4,
+   "to": 4,
+   "n1": 5,
    "n2": 5,
-   "at": 1644
+   "at": 1642
   },
   {
    "era": "ministry",
@@ -1186,7 +1249,7 @@
    "to": 8,
    "n1": 7,
    "n2": 9,
-   "at": 1647
+   "at": 1643
   },
   {
    "era": "ministry",
@@ -1195,16 +1258,79 @@
    "to": 7,
    "n1": 7,
    "n2": 8,
-   "at": 1650
+   "at": 1646
   },
   {
    "era": "ministry",
    "work": "mark",
    "from": 5,
-   "to": 8,
+   "to": 5,
    "n1": 6,
-   "n2": 9,
+   "n2": 6,
+   "at": 1648
+  },
+  {
+   "era": "ministry",
+   "work": "matthew",
+   "from": 13,
+   "to": 13,
+   "n1": 14,
+   "n2": 14,
+   "at": 1649
+  },
+  {
+   "era": "ministry",
+   "work": "mark",
+   "from": 6,
+   "to": 6,
+   "n1": 7,
+   "n2": 7,
+   "at": 1650
+  },
+  {
+   "era": "ministry",
+   "work": "matthew",
+   "from": 14,
+   "to": 14,
+   "n1": 15,
+   "n2": 15,
+   "at": 1651
+  },
+  {
+   "era": "ministry",
+   "work": "mark",
+   "from": 7,
+   "to": 7,
+   "n1": 8,
+   "n2": 8,
    "at": 1652
+  },
+  {
+   "era": "ministry",
+   "work": "matthew",
+   "from": 15,
+   "to": 15,
+   "n1": 16,
+   "n2": 16,
+   "at": 1653
+  },
+  {
+   "era": "ministry",
+   "work": "mark",
+   "from": 8,
+   "to": 8,
+   "n1": 9,
+   "n2": 9,
+   "at": 1654
+  },
+  {
+   "era": "ministry",
+   "work": "matthew",
+   "from": 16,
+   "to": 16,
+   "n1": 17,
+   "n2": 17,
+   "at": 1655
   },
   {
    "era": "ministry",
@@ -1983,58 +2109,13 @@
    "at": 2333
   },
   {
-   "era": "church",
-   "work": "the-ethiopic-didascalia",
-   "from": 0,
-   "to": 19,
-   "n1": 1,
-   "n2": 20,
-   "at": 2337
-  },
-  {
-   "era": "church",
-   "work": "the-sinodos",
-   "from": 0,
-   "to": 86,
-   "n1": 1,
-   "n2": 87,
-   "at": 2357
-  },
-  {
-   "era": "church",
-   "work": "the-apostolic-canons",
-   "from": 0,
-   "to": 55,
-   "n1": 1,
-   "n2": 56,
-   "at": 2444
-  },
-  {
-   "era": "church",
-   "work": "the-testament-of-our-lord",
-   "from": 0,
-   "to": 64,
-   "n1": 1,
-   "n2": 65,
-   "at": 2500
-  },
-  {
-   "era": "church",
-   "work": "the-book-of-the-covenant",
-   "from": 0,
-   "to": 50,
-   "n1": 1,
-   "n2": 51,
-   "at": 2565
-  },
-  {
    "era": "visions",
    "work": "revelation",
    "from": 0,
    "to": 21,
    "n1": 1,
    "n2": 22,
-   "at": 2616
+   "at": 2337
   },
   {
    "era": "visions",
@@ -2043,7 +2124,7 @@
    "to": 15,
    "n1": 1,
    "n2": 16,
-   "at": 2638
+   "at": 2359
   },
   {
    "era": "visions",
@@ -2052,7 +2133,53 @@
    "to": 0,
    "n1": 1,
    "n2": 1,
-   "at": 2654
+   "at": 2375
+  },
+  {
+   "era": "visions",
+   "work": "the-ethiopic-didascalia",
+   "from": 0,
+   "to": 19,
+   "n1": 1,
+   "n2": 20,
+   "note": "The church’s rulebooks, after the story has ended. Not the next event.",
+   "at": 2376
+  },
+  {
+   "era": "visions",
+   "work": "the-sinodos",
+   "from": 0,
+   "to": 86,
+   "n1": 1,
+   "n2": 87,
+   "at": 2396
+  },
+  {
+   "era": "visions",
+   "work": "the-apostolic-canons",
+   "from": 0,
+   "to": 55,
+   "n1": 1,
+   "n2": 56,
+   "at": 2483
+  },
+  {
+   "era": "visions",
+   "work": "the-testament-of-our-lord",
+   "from": 0,
+   "to": 64,
+   "n1": 1,
+   "n2": 65,
+   "at": 2539
+  },
+  {
+   "era": "visions",
+   "work": "the-book-of-the-covenant",
+   "from": 0,
+   "to": 50,
+   "n1": 1,
+   "n2": 51,
+   "at": 2604
   }
  ]
 }

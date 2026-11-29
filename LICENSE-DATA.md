@@ -46,6 +46,15 @@ Bible Dictionary, 1897 — public domain by age — in a machine-readable parse 
 **CC BY 4.0**. The dictionary text is free; the parse is not, and requires
 attribution.
 
+**Ordinary English** (`docs/data/english/`) is Webster's Revised Unabridged
+Dictionary, 1913, public domain, used only for a word Easton does not have.
+The rows are the 1913 dictionary as compiled by
+[OPTED](https://www.mso.anu.edu.au/~ralph/OPTED/) and distributed by Project
+Gutenberg, taken from the `webster1913` rows of the
+[CloudBytes English Dictionary](https://github.com/CloudBytes-Academy/English-Dictionary-Open-Source).
+The Open English WordNet rows in that file are not included. A short
+definition is kept, not the whole entry.
+
 **Place coordinates** (`source/places/`, `docs/data/places/`) are
 [OpenBible.info's Bible Geocoding](https://www.openbible.info/geo/) data,
 released under **CC BY 4.0**: "you can use them for any purpose you want as
@@ -56,7 +65,7 @@ credited for those, and a substantially derived *database* may carry the
 ODbL's share-alike obligation. Rendered maps and other "Produced Works" need
 only the attribution notice.
 
-Because of these two, **the reference data cannot be released as public domain
+Because of the Easton parse and the coordinates, **the reference data cannot be released as public domain
 or CC0.** The obligations were inherited and cannot be dropped by relicensing
 downstream.
 

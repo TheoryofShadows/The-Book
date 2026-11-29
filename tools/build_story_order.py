@@ -125,6 +125,9 @@ AFTER: list[tuple[int, str | None, list[str]]] = [
         "2-peter",
     ]),
     # The church's next books, after the martyrdom and before the visions.
+    # The long rulebooks are not in this list. They are not the next event,
+    # and reading them here would put several hundred chapters in front of
+    # the visions.
     (261, None, [
         "the-teaching-of-the-twelve-apostles-didache",
         "the-first-epistle-of-clement-to-the-corinthians",
@@ -167,13 +170,17 @@ AFTER: list[tuple[int, str | None, list[str]]] = [
         "similitude-8",
         "similitude-9",
         "similitude-10",
+    ]),
+    # After the last vision. These are the church's rulebooks, not the next
+    # event, and they used to stand between the letters and the visions.
+    (266, None, [
+        "the-apocalypse-of-peter",
         "the-ethiopic-didascalia",
         "the-sinodos",
         "the-apostolic-canons",
         "the-testament-of-our-lord",
         "the-book-of-the-covenant",
     ]),
-    (266, None, ["the-apocalypse-of-peter"]),
 ]
 
 # A short work that is the same words as a chapter already in the story.
@@ -191,6 +198,18 @@ BESIDE: list[tuple[str, str, str]] = [
 # are the chapter slugs.
 PARK = [
     ("matthew", 3, 3, 181),
+    # The sermon (5-7) stays with the temptation. The chapters after it
+    # retell episodes Mark has already told, so they are read there
+    # rather than as one block before the ministry gets going.
+    ("matthew", 8, 8, 187),
+    ("matthew", 9, 9, 188),
+    ("matthew", 12, 12, 195),
+    ("matthew", 10, 11, 196),
+    ("matthew", 13, 13, 197),
+    ("matthew", 14, 14, 205),
+    ("matthew", 15, 15, 207),
+    ("matthew", 16, 16, 209),
+    ("matthew", 17, 17, 210),
     ("matthew", 21, 25, 227),
     ("matthew", 26, 28, 236),
     ("luke", 3, 3, 181),
@@ -205,6 +224,7 @@ NOTES = {
     "1-thessalonians": "The letters, after Acts, in a usual narrative sequence. A reading order, not a date for each letter.",
     "1-enoch-the-astronomical-book-chapters-72-82": "Read while Enoch is the one on the page. Not a claim about when the book was written.",
     "the-teaching-of-the-twelve-apostles-didache": "The church’s next books, after the apostles’ story and before the visions.",
+    "the-ethiopic-didascalia": "The church’s rulebooks, after the story has ended. Not the next event.",
 }
 
 
