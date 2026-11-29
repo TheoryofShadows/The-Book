@@ -194,7 +194,7 @@
     document.title = "Stories — The Book";
     if (!document.getElementById("q")) {
       var html = "<h1>" + catalog.stories.length + " stories. Pick any one.</h1>";
-      html += "<p>This is the order the events are told, not the order the books were written. The words are the same public-domain text as the rest of <a href=\"/\">The Book</a>. Pieces from outside the Hebrew Bible and the New Testament are marked Wider library.</p>";
+      html += "<p>This is the order the events are told, not the order the books were written. The words are the same public-domain text as the rest of <a href=\"/\">The Book</a>. Pieces from outside the Hebrew Bible and the New Testament are marked Wider library. These are the named episodes. <a href=\"/?order=story#/\">Read every chapter in this order</a>, including the ones that are not a story of their own.</p>";
       html += "<input class=\"story-search\" id=\"q\" placeholder=\"Search a name, a book, a line\" value=\"" + esc(query) + "\" aria-label=\"Search stories\" autocomplete=\"off\" enterkeyhint=\"search\">";
       html += "<div class=\"shelf-row\" id=\"shelves\">";
       [["all", "All"], ["hb", "Hebrew Bible"], ["nt", "New Testament"], ["wider", "Wider library"]].forEach(function (pair) {

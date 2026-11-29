@@ -560,6 +560,139 @@
     return box;
   }
 
+  function readingOrder() {
+    return store.get("reading-order", "written") === "story" ? "story" : "written";
+  }
+
+  /* The story order is every chapter once. getJSON caches the file; the
+     index is built once on that same object. */
+  function loadStoryOrder() {
+    return getJSON("story-order.json").then(function (order) {
+      if (order.byWork) return order;
+      var byWork = {};
+      order.runs.forEach(function (run, n) {
+        run._n = n;
+        if (!byWork[run.work]) byWork[run.work] = [];
+        byWork[run.work].push(run);
+      });
+      order.byWork = byWork;
+      return order;
+    });
+  }
+
+  function storyPlace(order, workId, idx) {
+    var runs = order.byWork[workId] || [];
+    for (var i = 0; i < runs.length; i++) {
+      var run = runs[i];
+      if (idx < run.from || idx > run.to) continue;
+      var prev = idx > run.from
+        ? { work: workId, idx: idx - 1 }
+        : (run._n > 0
+            ? { work: order.runs[run._n - 1].work, idx: order.runs[run._n - 1].to }
+            : null);
+      var next = idx < run.to
+        ? { work: workId, idx: idx + 1 }
+        : (run._n + 1 < order.runs.length
+            ? { work: order.runs[run._n + 1].work, idx: order.runs[run._n + 1].from }
+            : null);
+      return {
+        at: run.at + (idx - run.from),
+        count: order.count,
+        prev: prev,
+        next: next,
+        era: run.era
+      };
+    }
+    return null;
+  }
+
+  function workById(manifest, workId) {
+    var found = null;
+    manifest.sections.forEach(function (s) {
+      s.works.forEach(function (w) { if (w.id === workId) found = w; });
+    });
+    return found;
+  }
+
+  function orderToggle() {
+    var seg = el("div", { class: "seg", role: "group", "aria-label": "Reading order" });
+    [["written", "Written order"], ["story", "As a story"]].forEach(function (p) {
+      seg.appendChild(el("button", {
+        type: "button",
+        "aria-pressed": readingOrder() === p[0] ? "true" : "false",
+        text: p[1],
+        onclick: function () {
+          if (readingOrder() === p[0]) return;
+          store.set("reading-order", p[0]);
+          route();
+        }
+      }));
+    });
+    return seg;
+  }
+
+  function runLabel(run) {
+    var n = run.to - run.from + 1;
+    if (n === 1) return run.n1 != null ? "Chapter " + run.n1 : "1 chapter";
+    if (run.n1 != null && run.n2 != null) return "Chapters " + run.n1 + "\u2013" + run.n2;
+    return n + " chapters";
+  }
+
+  function paintStoryLine(line, manifest, order) {
+    line.innerHTML = "";
+    var runsByEra = {};
+    order.runs.forEach(function (run) {
+      if (!runsByEra[run.era]) runsByEra[run.era] = [];
+      runsByEra[run.era].push(run);
+    });
+    order.eras.forEach(function (era, eraIndex) {
+      var runs = runsByEra[era.id];
+      if (!runs || !runs.length) return;
+      var chapters = 0;
+      runs.forEach(function (run) { chapters += run.to - run.from + 1; });
+      var defaultOpen = eraIndex === 0;
+      var openState = store.get("story-era:" + era.id, defaultOpen);
+      var grid = el("div", { class: "works" });
+      runs.forEach(function (run) {
+        var meta = workById(manifest, run.work);
+        var bits = [runLabel(run)];
+        if (run.note) bits.push(run.note);
+        grid.appendChild(el("a", {
+          class: "work",
+          href: "#/read/" + run.work + "/" + run.from,
+          "data-work": run.work
+        }, [
+          el("span", { class: "work-title", text: titleCase(meta ? meta.title : run.work) }),
+          el("span", { class: "work-meta", text: bits.join(" ") })
+        ]));
+      });
+      var body = el("div", { class: "era-body" }, [grid]);
+      var box = el("div", {
+        class: "era" + (openState ? " open" : ""),
+        "data-era": "story:" + era.id,
+        "data-era-key": "story-era:" + era.id,
+        "data-open-default": defaultOpen ? "1" : "0"
+      });
+      var head = el("button", {
+        class: "era-head",
+        "aria-expanded": openState ? "true" : "false",
+        onclick: function () {
+          var now = !box.classList.contains("open");
+          box.classList.toggle("open", now);
+          head.setAttribute("aria-expanded", now ? "true" : "false");
+          store.set("story-era:" + era.id, now);
+        }
+      }, [
+        el("span", { class: "era-num", text: String(eraIndex + 1) }),
+        el("span", { class: "era-name", text: era.label }),
+        el("span", { class: "era-count", text: chapters + (chapters === 1 ? " chapter" : " chapters") })
+      ]);
+      box.appendChild(head);
+      box.appendChild(body);
+      line.appendChild(box);
+    });
+  }
+
   function viewHome(manifest) {
     var t = manifest.totals;
     var wrap = el("div", { class: "wrap" });
@@ -773,7 +906,20 @@
       if (anchor) wrap.insertBefore(box, anchor);
     }).catch(function () {});
 
-    wrap.appendChild(el("details", { class: "callout about-order" }, [
+    wrap.appendChild(el("details", { class: "callout about-order" }, readingOrder() === "story" ? [
+      el("summary", { text: "About this order" }),
+      el("p", { html:
+        "<strong>Read this first.</strong> This is the same library in the order " +
+        "the events are told, not the order the books were written. Every chapter " +
+        "is here once. A chapter with no story of its own is read with the chapter " +
+        "before it. A book the shelf never opens is set down at one moment, and " +
+        "that moment is a reading order, not a date." }),
+      el("p", { html:
+        'The other way through these chapters dates the books. ' +
+        '<a href="#/method">How the dating was decided</a> states those decisions, ' +
+        'and <a href="#/timeline">the library on one axis</a> draws them. ' +
+        'Switch to Written order and the list below is that one.' })
+    ] : [
       el("summary", { text: "About the order" }),
       el("p", { html:
         "<strong>Read this first.</strong> The order below is a reconstruction, " +
@@ -882,6 +1028,10 @@
       jumpForm, jumpSays, filterSlot, signupForm
     ]));
 
+    timelineSlot.appendChild(el("div", { class: "toolbar" }, [orderToggle()]));
+    timelineSlot.appendChild(el("p", { class: "muted", text: readingOrder() === "story"
+      ? "Every chapter, once, in the order the story reaches it. A book the shelf never opens is set down at one moment of that story. A reading order, not a date."
+      : "The same chapters can be read as one story. Nothing in the text changes." }));
     var line = el("div", { class: "timeline" });
 
     var filterSays = el("p", { class: "home-filter-says", role: "status" });
@@ -914,7 +1064,8 @@
         });
         era.hidden = !any;
         setOpen(era, ids ? !!any
-                         : store.get("era:" + era.getAttribute("data-era"),
+                         : store.get(era.getAttribute("data-era-key") ||
+                                     ("era:" + era.getAttribute("data-era")),
                                      era.getAttribute("data-open-default") === "1"));
         kept += any;
       });
@@ -924,9 +1075,22 @@
         return;
       }
       filterSays.textContent = kept + (kept === 1 ? " work" : " works") +
-        " in " + label + ", in the order they were written.";
+        " in " + label + (readingOrder() === "story"
+          ? ", in the order the story reaches them."
+          : ", in the order they were written.");
     }
 
+    if (readingOrder() === "story") {
+      line.appendChild(el("p", { class: "loading", text: "Loading the story\u2026" }));
+      getJSON("story-order.json").then(function (order) {
+        if (!line.isConnected) return;
+        paintStoryLine(line, manifest, order);
+      }).catch(function () {
+        if (!line.isConnected) return;
+        line.innerHTML = "";
+        line.appendChild(el("p", { class: "empty", text: "The story order could not be loaded." }));
+      });
+    } else {
     manifest.sections.forEach(function (s) {
       if (!s.works.length) return;
       var isCollection = !s.roman;
@@ -991,6 +1155,7 @@
       era.appendChild(body);
       line.appendChild(era);
     });
+    }
 
     timelineSlot.appendChild(line);
 
@@ -1087,16 +1252,16 @@
     wrap.appendChild(el("h1", { text: "Contents" }));
     wrap.appendChild(el("p", {
       class: "lede",
-      text: "The same library, sorted two ways. Chronological is the order of " +
-            "this edition. Canonical is the order a printed Bible would use, " +
-            "which lets you see how far a book travels between the two."
+      text: "The same library, sorted three ways. Chronological is the order " +
+            "the books were written. As a story is every chapter in the order " +
+            "the events are told. Canonical is the order a printed Bible would use."
     }));
 
     var mode = store.get("contents-mode", "chrono");
     var body = el("div");
 
     var seg = el("div", { class: "seg" });
-    [["chrono", "Chronological"], ["canon", "Canonical"]].forEach(function (p) {
+    [["chrono", "Chronological"], ["story", "As a story"], ["canon", "Canonical"]].forEach(function (p) {
       seg.appendChild(el("button", {
         "aria-pressed": mode === p[0] ? "true" : "false",
         text: p[1],
@@ -1140,6 +1305,39 @@
           });
         });
         table.appendChild(tb);
+      } else if (mode === "story") {
+        body.appendChild(el("p", { class: "loading", text: "Loading the story\u2026" }));
+        loadStoryOrder().then(function (order) {
+          if (!body.isConnected) return;
+          body.innerHTML = "";
+          var storyTable = el("table", { class: "grid" });
+          storyTable.appendChild(el("thead", {}, [el("tr", {}, [
+            el("th", { text: "When it happens" }),
+            el("th", { text: "Work" }),
+            el("th", { text: "Chapters" })
+          ])]));
+          var labels = {};
+          order.eras.forEach(function (era) { labels[era.id] = era.label; });
+          var tbStory = el("tbody");
+          order.runs.forEach(function (run) {
+            var meta = byId[run.work];
+            tbStory.appendChild(el("tr", {}, [
+              el("td", { class: "muted", text: labels[run.era] || run.era }),
+              el("td", {}, [el("a", {
+                href: "#/read/" + run.work + "/" + run.from,
+                text: meta ? titleCase(meta.w.title) : run.work
+              })]),
+              el("td", { text: runLabel(run) })
+            ]));
+          });
+          storyTable.appendChild(tbStory);
+          body.appendChild(scroller(storyTable, "The story, scrollable sideways"));
+        }).catch(function () {
+          if (!body.isConnected) return;
+          body.innerHTML = "";
+          body.appendChild(el("p", { class: "empty", text: "The story order could not be loaded." }));
+        });
+        return;
       } else {
         table.appendChild(el("thead", {}, [el("tr", {}, [
           el("th", { text: "Book" }), el("th", { text: "Division" }),
@@ -1212,6 +1410,21 @@
     var wrap = el("div", { class: "wrap" });
     var head = el("div", { class: "reader-head" });
 
+    if (readingOrder() === "story") {
+      head.appendChild(el("div", { class: "crumbs" }, [
+        el("a", { href: "#/", text: "As a story" }),
+        document.createTextNode(" \u2192 "),
+        el("a", {
+          href: "#/read/" + workId + "/" + (chapterIdx | 0),
+          text: "Written order",
+          onclick: function (e) {
+            e.preventDefault();
+            store.set("reading-order", "written");
+            route();
+          }
+        })
+      ]));
+    } else {
     var crumbEra = (section.roman ? "Section " + section.roman + ". " : "") +
                    titleCase(section.name || section.title) +
                    (section.dates ? " \u00b7 " + section.dates : "");
@@ -1220,12 +1433,13 @@
       document.createTextNode(" \u2192 "),
       el("span", { class: "crumb-era", title: crumbEra, text: crumbEra })
     ]));
+    }
     head.appendChild(el("h1", { text: titleCase(meta.title) }));
     /* Where this work falls in the order the volume exists to show. Only the
        dated eras are in that order -- the collections after them are grouped
        by author or book -- so a work in one of those gets no meter rather
        than a number that means something else. */
-    if (section.roman) {
+    if (readingOrder() !== "story" && section.roman) {
       var seen = 0, ofN = 0;
       manifest.sections.forEach(function (sec) {
         if (!sec.roman) return;
@@ -1257,7 +1471,10 @@
     wrap.appendChild(body);
     body.appendChild(el("p", { class: "loading", text: "Loading…" }));
 
-    getJSON("works/" + workId + ".json").then(function (work) {
+    var storyPromise = readingOrder() === "story" ? loadStoryOrder() : Promise.resolve(null);
+    Promise.all([getJSON("works/" + workId + ".json"), storyPromise]).then(function (loaded) {
+      var work = loaded[0];
+      var storyOrder = loaded[1];
       body.innerHTML = "";
 
       var workNotes = el("div", { class: "work-notes" });
@@ -1290,6 +1507,7 @@
 
       var asked = chapterIdx | 0;
       var idx = Math.max(0, Math.min(asked, work.chapters.length - 1));
+      var place = storyOrder ? storyPlace(storyOrder, workId, idx) : null;
       var chapter = work.chapters[idx];
 
       /* Clamping is right -- #/read/amos/9999 should show Amos 9 rather than
@@ -1556,10 +1774,37 @@
       if (phone()) reader.insertBefore(legend, reader.firstChild);
       else controls.parentNode.insertBefore(legend, controls.nextSibling);
 
+      var listenNext = idx < work.chapters.length - 1 ? idx + 1 : null;
+      var listenWork = nextWorkAfter(manifest, workId);
+      if (place) {
+        if (place.next && place.next.work === workId) {
+          listenNext = place.next.idx;
+          listenWork = null;
+        } else if (place.next) {
+          listenNext = null;
+          var follow = workById(manifest, place.next.work);
+          listenWork = {
+            id: place.next.work,
+            title: follow ? follow.title : place.next.work,
+            chapter: place.next.idx
+          };
+        } else {
+          listenNext = null;
+          listenWork = null;
+        }
+        var storyLabel = "Chapter " + fmt(place.at + 1) + " of " + fmt(place.count) + " in the story";
+        var storyFill = el("span", { class: "order-meter-fill" });
+        storyFill.style.width = Math.max(2, Math.round((place.at + 1) / place.count * 100)) + "%";
+        var storyMeter = el("div", { class: "order-meter" }, [
+          el("span", { class: "order-meter-bar", role: "img", "aria-label": storyLabel }, [storyFill]),
+          el("span", { class: "order-meter-text", text: storyLabel })
+        ]);
+        head.insertBefore(storyMeter, chapterNav);
+      }
       attachListening({
         work: workId, workTitle: meta.title, chapter: idx, label: chapter.label,
-        next: idx < work.chapters.length - 1 ? idx + 1 : null,
-        nextWork: nextWorkAfter(manifest, workId)
+        next: listenNext,
+        nextWork: listenWork
       }, passages, controls);
 
       // What actually survives, and where you can look at it. Nothing is
@@ -1604,17 +1849,42 @@
       }
 
       var pager = el("div", { class: "pager" });
+      function pagerLink(dest, dir) {
+        if (!dest) {
+          pager.appendChild(el("span", { class: "spacer" }));
+          return;
+        }
+        var same = dest.work === workId;
+        var title = same
+          ? work.chapters[dest.idx].label
+          : titleCase((workById(manifest, dest.work) || { title: dest.work }).title);
+        pager.appendChild(el("a", {
+          href: "#/read/" + dest.work + "/" + dest.idx,
+          text: dir === "prev" ? "\u2190 " + title : title + " \u2192"
+        }));
+      }
+      if (place) {
+        var leaves = (place.next && (place.next.work !== workId || place.next.idx !== idx + 1)) ||
+                     (place.prev && (place.prev.work !== workId || place.prev.idx !== idx - 1));
+        if (leaves) {
+          body.appendChild(el("p", { class: "muted", text:
+            "Next and previous follow the story. The chapter numbers above stay inside this book." }));
+        }
+        pagerLink(place.prev, "prev");
+        pagerLink(place.next, "next");
+      } else {
       if (idx > 0) {
         pager.appendChild(el("a", {
           href: "#/read/" + workId + "/" + (idx - 1),
-          text: "← " + work.chapters[idx - 1].label
+          text: "\u2190 " + work.chapters[idx - 1].label
         }));
       } else pager.appendChild(el("span", { class: "spacer" }));
       if (idx < work.chapters.length - 1) {
         pager.appendChild(el("a", {
           href: "#/read/" + workId + "/" + (idx + 1),
-          text: work.chapters[idx + 1].label + " →"
+          text: work.chapters[idx + 1].label + " \u2192"
         }));
+      }
       }
       body.appendChild(pager);
 
@@ -9185,17 +9455,19 @@
       return;
     }
     if (store.get("listen-continue", true) && ctx) {
-      var intoWork = ctx.next === null;
-      var target = intoWork
-        ? (ctx.nextWork ? ctx.nextWork.id + "/0" : null)
-        : ctx.work + "/" + ctx.next;
+      var sameBook = ctx.next != null;
+      var target = sameBook
+        ? ctx.work + "/" + ctx.next
+        : (ctx.nextWork
+            ? ctx.nextWork.id + "/" + (ctx.nextWork.chapter || 0)
+            : null);
       if (target) {
         // Carry the intent across the route change; viewRead picks it up once
         // the next chapter has rendered and starts it from the top.
         nar.resumeChapter = target;
         nar.playing = false;
         updatePlayer();
-        if (intoWork) announce("Continuing into " + titleCase(ctx.nextWork.title));
+        if (!sameBook) announce("Continuing into " + titleCase(ctx.nextWork.title));
         location.hash = "#/read/" + target;
         return;
       }
@@ -10081,6 +10353,10 @@
   topbar.addEventListener("focusin", function () { tuck(false); });
 
   function route() {
+    try {
+      var wanted = new URLSearchParams(location.search).get("order");
+      if (wanted === "story" || wanted === "written") store.set("reading-order", wanted);
+    } catch (err) { /* an old browser with no URLSearchParams keeps the stored order */ }
     flushAll();
     var hash = location.hash.replace(/^#\/?/, "");
     var parts = hash.split("/").filter(function (p) { return p !== ""; });
