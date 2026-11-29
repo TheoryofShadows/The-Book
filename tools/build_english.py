@@ -90,50 +90,44 @@ def label_for(pos: str | None, text: str) -> str | None:
 
 
 def choose(senses: list[tuple[str | None, str]]) -> str | None:
-    """Up to two ordinary senses, in the dictionary's own order.
+    """One ordinary sense.
 
-    A verb that the file lists after a rare noun is kept, so "say" is not
-    only "a kind of silk". Cross-references and senses marked obsolete are
-    not shown.
+    Two senses put the offline copy over the 15 MB ceiling. The sense kept
+    is the one a chapter is using: the noun or adjective when Webster leads
+    with it ("void", "water"), and the verb when the thing filed first is a
+    short rare noun ("say" as an assay, "hover" as a shelter).
     """
     good = []
     for pos, text in senses:
         if not useful(text):
             continue
         low = text.lower()
-        # Webster marks a minor sense this way, and a legal "said" is not
-        # the word a chapter uses.
         if "in this sense" in low or "legal style" in low:
             continue
         good.append((pos, text))
     if not good:
         return None
-    # Dictionary order, with one correction. Webster files a short rare noun
-    # ahead of the verb a chapter actually uses: "say" is an assay before it
-    # is "to utter", and "hover" is a shelter before it is "to flutter".
-    # A short noun does not get to lead when a real verb is in the entry.
-    # "Void" and "water" are not that case. Their first senses are the ones
-    # the text means, and the verb stays second.
     verb = next((item for item in good
                  if item[1].startswith("To ") and len(item[1]) >= 40), None)
-    head = good[0][1]
-    if verb and len(head) < 55 and not head.startswith("To "):
-        rest = [item for item in good
-                if item is not verb and (item[1].startswith("To ") or len(item[1]) >= 55)]
-        chosen = [verb] + rest[:1]
-    else:
-        chosen = good[:2]
-        if verb and not any(text.startswith("To ") for _pos, text in chosen):
-            if len(chosen) == 1:
-                chosen.append(verb)
-            else:
-                chosen[1] = verb
-    parts = []
-    for pos, text in chosen:
-        shown = clip(text)
-        label = label_for(pos, text)
-        parts.append(f"{label}. {shown}" if label else shown)
-    return " ".join(parts)
+    nominals = [item for item in good if not item[1].startswith("To ") and len(item[1]) >= 40]
+    opposed = next((item for item in nominals if item[1].startswith("In opposition")), None)
+    pick = good[0]
+    if opposed:
+        pick = opposed
+    elif verb and nominals:
+        nom = nominals[0][1]
+        if nom.startswith(("A ", "An ", "The ", "Containing", "In ", "From ")):
+            pick = nominals[0]
+        else:
+            pick = verb
+    elif verb:
+        pick = verb
+    elif nominals:
+        pick = nominals[0]
+    pos, text = pick
+    shown = clip(text)
+    label = label_for(pos, text)
+    return f"{label}. {shown}" if label else shown
 
 
 def load_webster(path: str) -> dict[str, list[tuple[str | None, str]]]:
