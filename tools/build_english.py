@@ -108,14 +108,22 @@ def choose(senses: list[tuple[str | None, str]]) -> str | None:
         good.append((pos, text))
     if not good:
         return None
-    # Dictionary order. A verb filed after a rare noun is kept as the second
-    # sense, so "say" is not only "a kind of silk", but it does not jump
-    # ahead of the sense the chapter is using. "Void" is empty; it is not,
-    # first, the act of emptying a table.
-    chosen = good[:2]
-    if not any(text.startswith("To ") for _pos, text in chosen):
-        verb = next((item for item in good if item[1].startswith("To ")), None)
-        if verb and verb not in chosen:
+    # Dictionary order, with one correction. Webster files a short rare noun
+    # ahead of the verb a chapter actually uses: "say" is an assay before it
+    # is "to utter", and "hover" is a shelter before it is "to flutter".
+    # A short noun does not get to lead when a real verb is in the entry.
+    # "Void" and "water" are not that case. Their first senses are the ones
+    # the text means, and the verb stays second.
+    verb = next((item for item in good
+                 if item[1].startswith("To ") and len(item[1]) >= 40), None)
+    head = good[0][1]
+    if verb and len(head) < 55 and not head.startswith("To "):
+        rest = [item for item in good
+                if item is not verb and (item[1].startswith("To ") or len(item[1]) >= 55)]
+        chosen = [verb] + rest[:1]
+    else:
+        chosen = good[:2]
+        if verb and not any(text.startswith("To ") for _pos, text in chosen):
             if len(chosen) == 1:
                 chosen.append(verb)
             else:
