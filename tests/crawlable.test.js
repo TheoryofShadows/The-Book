@@ -218,12 +218,14 @@ module.exports = async function crawlable(t, ctx) {
   const threads = JSON.parse(
     fs.readFileSync(path.join(docs, 'data', 'threads.json'), 'utf8'));
   // root + contents + timeline + threads hub, then the four information pages
-  // (about, contact, privacy, press), then one page per thread.
-  // And the Enoch reading plan.
-  const extras = 2 + 2 + 4 + 1 + threads.length;
+  // (about, contact, privacy, press), then the Stories page, then one page
+  // per thread. And the Enoch reading plan.
+  const extras = 2 + 2 + 4 + 1 + 1 + threads.length;
   t.check('the sitemap lists the root, the hubs, the threads and every page',
           locs.length === expected + extras,
           locs.length + ' of ' + (expected + extras));
+  t.check('the Stories page is listed',
+          locs.indexOf(BASE_URL + '/stories/') !== -1);
   t.check('the timeline and every thread are among them',
           locs.indexOf(BASE_URL + '/timeline/') !== -1 &&
           locs.indexOf(BASE_URL + '/threads/') !== -1 &&

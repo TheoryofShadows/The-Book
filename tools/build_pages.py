@@ -488,6 +488,18 @@ CONTEXT = {"mentions": {}, "places": {}, "threads": {}, "notes": {}}
 # file, and they are keyed by the address a reader sees -- <work>/<slug> --
 # so that whoever extends them can read the key off the URL.
 NOTES_FILE = "chapter_notes.json"
+# Overlay files in docs/data that do not change the chapter text a crawler
+# reads. source_date() used to watch the whole directory, so adding the
+# stories catalogue, the story-order file, the English word list, or the
+# weekly-email list re-stamped all 2,849 sitemap URLs as "changed today".
+# Google discounts a sitemap once the dates stop being verifiable.
+SOURCE_DATE_EXCLUDES = (
+    NOTES_FILE,
+    "stories.json",
+    "story-order.json",
+    "weekly.json",
+    "english",
+)
 
 # The page URL -> the note's own "updated" date, filled in as chapter pages
 # are written, so the sitemap can date exactly the pages a note changed.
@@ -502,6 +514,18 @@ def load_notes(data):
         return {}
     notes = got.get("notes") if isinstance(got, dict) else None
     return notes if isinstance(notes, dict) else {}
+
+
+
+def load_note_dates(data):
+    """Fill NOTE_DATES from the notes file, keyed by the public chapter URL."""
+    NOTE_DATES.clear()
+    for key, note in load_notes(data).items():
+        if "/" not in key or not isinstance(note, dict) or not note.get("updated"):
+            continue
+        work, slug = key.split("/", 1)
+        NOTE_DATES["%s/read/%s/%s/" % (BASE, work, slug)] = note["updated"]
+    return NOTE_DATES
 
 
 def load_context(data):
@@ -1792,6 +1816,11 @@ def sitemap(out_dir, urls, changed=None):
     if len(set(urls)) != len(urls):
         raise SystemExit("sitemap: %d URLs, %d of them distinct"
                          % (len(urls), len(set(urls))))
+    if not NOTE_DATES:
+        # Notes are normally recorded as chapter pages are written. A sitemap
+        # built on its own (or a test) still has to date those pages from the
+        # notes file, or every one of them falls back to the text date.
+        load_note_dates(os.path.join(out_dir, "data"))
     if changed is None:
         # The chapter and work pages changed on their own on PAGES_DATE, when
         # each gained the "About this chapter" block: a real change to what a
@@ -1805,7 +1834,7 @@ def sitemap(out_dir, urls, changed=None):
     # earlier than the text date: a page cannot be older than the library it
     # describes.
     own = max(changed, site_date())
-    own_urls = {BASE + "/"} | {"%s/%s/" % (BASE, p) for p in INFO_PAGES}
+    own_urls = {BASE + "/", BASE + "/stories/"} | {"%s/%s/" % (BASE, p) for p in INFO_PAGES}
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:
@@ -1818,6 +1847,114 @@ def sitemap(out_dir, urls, changed=None):
                    % (e(u), stamp))
     out.append("</urlset>")
     write(os.path.join(out_dir, "sitemap.xml"), NL.join(out) + NL)
+
+
+
+def source_date_pathspec():
+    """The git paths that count as the library text moving.
+
+    Kept in one place so the sitemap tests cannot drift from the function.
+    """
+    paths = ["source", "docs/data"]
+    for name in SOURCE_DATE_EXCLUDES:
+        paths.append(":(exclude)docs/data/" + name)
+    return paths
+
+
+def _slugs_by_work(data_dir):
+    with open(os.path.join(data_dir, "manifest.json"), encoding="utf-8") as fh:
+        manifest = json.load(fh)
+    return {w["id"]: (w.get("slugs") or [])
+            for s in manifest["sections"] for w in s["works"]}
+
+
+def story_chapter_href(span, slugs_by_work):
+    """The public chapter address for one story span, not the reader's hash route."""
+    work = span.get("work") or ""
+    ch = str(span.get("ch") or "")
+    slugs = slugs_by_work.get(work) or []
+    slug = ch if ch in slugs else (slugs[0] if slugs else ch)
+    if not work or not slug:
+        return None
+    return "%s/read/%s/%s/" % (BASE, work, slug)
+
+
+def stories_fallback_html(data_dir):
+    """A crawlable list of every story, for the no-JavaScript body of /stories/.
+
+    The live page is a script that starts with "Loading the stories…" and
+    never writes a real <a href> to a chapter page (its own links are
+    hash routes). A crawler that does not run the script, or that takes
+    the first HTML, would otherwise see an empty shelf and no path into
+    the chapters.
+    """
+    path = os.path.join(data_dir, "stories.json")
+    with open(path, encoding="utf-8") as fh:
+        catalog = json.load(fh)
+    slugs_by_work = _slugs_by_work(data_dir)
+    stories = catalog.get("stories") or []
+    eras = catalog.get("eras") or []
+    out = [
+        "<!-- stories-static -->",
+        "<h1>%d stories. Pick any one.</h1>" % len(stories),
+        "<p>This is the order the events are told, not the order the books were "
+        "written. The words are the same public-domain text as the rest of "
+        "<a href=\"/\">The Book</a>. Pieces from outside the Hebrew Bible and the "
+        "New Testament are marked Wider library. These are the named episodes. "
+        "<a href=\"/?order=story#/\">Read every chapter in this order</a>, including "
+        "the ones that are not a story of their own.</p>",
+    ]
+    by_era = {era["id"]: [] for era in eras}
+    for i, story in enumerate(stories, 1):
+        by_era.setdefault(story.get("era"), []).append((i, story))
+    for era in eras:
+        items = by_era.get(era["id"]) or []
+        if not items:
+            continue
+        out.append('<h2 class="era-name">%s</h2>' % e(era["label"]))
+        out.append('<ol class="story-list">')
+        for n, story in items:
+            spans = story.get("spans") or []
+            href = story_chapter_href(spans[0], slugs_by_work) if spans else None
+            if not href:
+                continue
+            wider = " · Wider library" if story.get("shelf") == "wider" else ""
+            out.append(
+                '<li><a href="%s"><span class="story-n">%d</span><span>'
+                '<strong>%s</strong><div class="story-cite">%s%s</div>'
+                '<p class="blurb">%s</p></span></a></li>'
+                % (e(href), n, e(story.get("title") or ""),
+                   e(story.get("cite") or ""), e(wider),
+                   e(story.get("blurb") or ""))
+            )
+        out.append("</ol>")
+    out.append("<!-- /stories-static -->")
+    return "\n  ".join(out)
+
+
+def fill_stories_page(out_dir):
+    """Write the crawlable story list into docs/stories/index.html, if it exists.
+
+    The interactive script is left in place and replaces #app once it runs.
+    """
+    page = os.path.join(out_dir, "stories", "index.html")
+    if not os.path.isfile(page):
+        return None
+    with open(page, encoding="utf-8") as fh:
+        html = fh.read()
+    fallback = stories_fallback_html(os.path.join(out_dir, "data"))
+    if "<!-- stories-static -->" in html and "<!-- /stories-static -->" in html:
+        html = re.sub(
+            r"<!-- stories-static -->.*?<!-- /stories-static -->",
+            fallback, html, count=1, flags=re.S)
+    elif re.search(r'<div id="app">.*?</div>', html, re.S):
+        html = re.sub(
+            r'<div id="app">.*?</div>',
+            '<div id="app">\n  %s\n</div>' % fallback, html, count=1, flags=re.S)
+    else:
+        raise SystemExit("stories page has no #app to fill")
+    write(page, html)
+    return BASE + "/stories/"
 
 
 def _env_date(name):
@@ -1844,7 +1981,8 @@ def site_date():
     if got:
         return got
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
-    paths = ["tools/build_pages.py", "docs/index.html"]
+    paths = ["tools/build_pages.py", "docs/index.html",
+             "docs/stories/index.html", "docs/data/stories.json"]
     try:
         run = subprocess.run(
             ["git", "-C", root, "log", "-1", "--format=%cs", "--"] + paths,
@@ -1881,7 +2019,7 @@ def source_date():
     try:
         got = subprocess.run(
             ["git", "-C", root, "log", "-1", "--format=%cs",
-             "--", "source", "docs/data", ":(exclude)docs/data/" + NOTES_FILE],
+             "--"] + source_date_pathspec(),
             capture_output=True, text=True, encoding="utf-8", timeout=20)
         stamp = (got.stdout or "").strip()
         if len(stamp) == 10 and stamp[4] == "-":
@@ -1938,6 +2076,9 @@ def build(out_dir):
     urls.extend(info_pages(manifest, out_dir))
     plan_url, plan_total = enoch_plan_page(manifest, out_dir)
     urls.append(plan_url)
+    stories_url = fill_stories_page(out_dir)
+    if stories_url:
+        urls.append(stories_url)
     for t in threads:
         urls.append(thread_page(manifest, slugs_by_work, t, out_dir))
     works = 0
@@ -2000,6 +2141,8 @@ def build(out_dir):
     print("  %d chapter pages" % chapters_written)
     print("  the timeline, %d thread pages under a hub, and the about, contact, privacy and press pages" % len(threads))
     print("  the Enoch reading plan, %d chapters" % plan_total)
+    if stories_url:
+        print("  the Stories page")
     print("  %d URLs in sitemap.xml, plus robots.txt and 404.html" % len(urls))
     print("  %d pages" % (works + chapters_written + len(threads) + 4 + len(INFO_PAGES)))
 
