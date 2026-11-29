@@ -172,13 +172,30 @@ class ASitemapBuiltOnItsOwn(unittest.TestCase):
     ships."""
 
     def test_overlay_files_do_not_move_the_text_date(self):
-        """stories.json and the English word list changed today; the library
-        text did not. source_date() must not follow them."""
-        self.assertNotEqual(build_pages.source_date(),
-                            datetime.date.today().isoformat())
+        """stories.json and the English word list are not part of the text
+        date. On a shallow checkout git only has this commit, and reports
+        every file as added today, so the date itself is not checked unless
+        the history is deep enough to see an older text commit."""
         spec = build_pages.source_date_pathspec()
         for name in build_pages.SOURCE_DATE_EXCLUDES:
             self.assertIn(":(exclude)docs/data/" + name, spec)
+        got = subprocess.run(
+            ["git", "-C", ROOT, "log", "-1", "--format=%H", "--"] + spec,
+            capture_output=True, text=True, encoding="utf-8", timeout=20)
+        stamp = (got.stdout or "").strip()
+        if not stamp:
+            self.skipTest("no git history here to check against")
+        parent = subprocess.run(
+            ["git", "-C", ROOT, "rev-parse", "--verify", stamp + "^"],
+            capture_output=True, text=True, encoding="utf-8", timeout=20)
+        if parent.returncode != 0:
+            self.skipTest("git history is too shallow to date the text")
+        self.assertEqual(build_pages.source_date(),
+                         subprocess.run(
+                             ["git", "-C", ROOT, "log", "-1", "--format=%cs",
+                              stamp],
+                             capture_output=True, text=True, encoding="utf-8",
+                             timeout=20).stdout.strip())
 
     def test_stories_is_in_a_freshly_built_sitemap_with_honest_dates(self):
         import os

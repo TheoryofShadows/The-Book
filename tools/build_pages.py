@@ -2076,6 +2076,9 @@ def build(out_dir):
     urls.extend(info_pages(manifest, out_dir))
     plan_url, plan_total = enoch_plan_page(manifest, out_dir)
     urls.append(plan_url)
+    stories_url = fill_stories_page(out_dir)
+    if stories_url:
+        urls.append(stories_url)
     for t in threads:
         urls.append(thread_page(manifest, slugs_by_work, t, out_dir))
     works = 0
