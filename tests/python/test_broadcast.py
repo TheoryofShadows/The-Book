@@ -68,6 +68,15 @@ class BroadcastCardTest(unittest.TestCase):
         first_sentence = quoted.split(". ", 1)[0]
         self.assertIn(first_sentence, json.dumps(work))
 
+    def test_a_later_verse_range_does_not_open_at_verse_one(self):
+        # Noah's vineyard is Genesis 9:18-29. The chapter begins at the
+        # blessing. Quoting verse 1 would be a different story.
+        card = run("--date", "2026-09-08", "--hour", "12")
+        self.assertEqual(card["story_id"], "noah-s-vineyard")
+        quoted = card["description"].split("“", 1)[1]
+        self.assertTrue(quoted.startswith("The sons of Noah who went out from the ship"))
+        self.assertNotIn("God blessed Noah", quoted)
+
     def test_adjacent_days_are_not_the_same_story_unless_the_shelf_is_one(self):
         first = run("--date", "2026-11-28", "--hour", "12")
         second = run("--date", "2026-11-29", "--hour", "12")

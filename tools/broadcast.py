@@ -23,13 +23,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 STORIES = ROOT / "docs" / "data" / "stories.json"
-MANIFEST = ROOT / "docs" / "data" / "manifest.json"
 WORKS = ROOT / "docs" / "data" / "works"
 ZONE = ZoneInfo("America/New_York")
 DAY_START = time(7, 0)
 NIGHT_START = time(21, 0)
 TITLE_LIMIT = 100
 SITE = "https://thebookandme.com"
+_DECODER = json.JSONDecoder()
+_SPACE = re.compile(r"\s+")
 
 
 def load_catalog() -> dict:
@@ -51,58 +52,79 @@ def mode_for(when: datetime) -> str:
 
 
 def clip(text: str, limit: int) -> str:
-    text = re.sub(r"\s+", " ", text).strip()
+    text = _SPACE.sub(" ", text).strip()
     if len(text) <= limit:
         return text
     cut = text[: limit - 1].rsplit(" ", 1)[0]
     return cut.rstrip(".,;:—–-") + "…"
 
 
-def work_slugs() -> dict:
-    with MANIFEST.open(encoding="utf-8") as handle:
-        manifest = json.load(handle)
-    index = {}
-    for section in manifest.get("sections") or []:
-        for work in section.get("works") or []:
-            if work.get("id") and work.get("slugs"):
-                index[work["id"]] = work["slugs"]
-    return index
+def load_chapter(work_id: str, number: str) -> dict | None:
+    """The one chapter, decoded from its opening brace. Not the whole book.
+
+    Every chapter in this library is stored as {"label","n","raw",...} with
+    no space after the colon, so the key is a unique place to start. The
+    story's chapter number is that n; the manifest's slug list is the same
+    number and is not read.
+    """
+    path = WORKS / f"{work_id}.json"
+    if not path.is_file():
+        return None
+    data = path.read_text(encoding="utf-8")
+    token = f',"n":{number},"raw":'
+    start = 0
+    while True:
+        found = data.find(token, start)
+        if found < 0:
+            return None
+        brace = data.rfind('{"label":', 0, found)
+        if brace < 0:
+            start = found + len(token)
+            continue
+        try:
+            chapter, _ = _DECODER.raw_decode(data, brace)
+        except json.JSONDecodeError:
+            start = found + len(token)
+            continue
+        if str(chapter.get("n")) == number:
+            return chapter
+        start = found + len(token)
+
+
+def opening_lines(chapter: dict, span: dict) -> str:
+    verses = chapter.get("verses") or []
+    if verses:
+        chosen = []
+        start = span.get("v1")
+        end = span.get("v2")
+        for verse in verses:
+            number = verse.get("v")
+            if start is not None and number < start:
+                continue
+            if end is not None and number > end:
+                break
+            chosen.append(verse.get("t") or "")
+            if len(chosen) == 2:
+                break
+        return " ".join(chosen)
+    paras = chapter.get("paras") or []
+    if not paras:
+        return ""
+    first = paras[0]
+    return first if isinstance(first, str) else ""
 
 
 def first_passage(story: dict, limit: int = 420) -> str:
     """The opening lines already in the library. Never a paraphrase."""
-    slugs = work_slugs()
     text = ""
     for span in story.get("spans") or []:
-        path = WORKS / f"{span['work']}.json"
-        positions = slugs.get(span["work"]) or []
-        chapter_key = str(span["ch"])
-        if not path.exists() or chapter_key not in positions:
+        chapter = load_chapter(span["work"], str(span["ch"]))
+        if chapter is None:
             continue
-        with path.open(encoding="utf-8") as handle:
-            work = json.load(handle)
-        chapter = work["chapters"][positions.index(chapter_key)]
-        verses = chapter.get("verses") or []
-        if verses:
-            chosen = []
-            for verse in verses:
-                number = verse.get("v")
-                if span.get("v1") is not None and number < span["v1"]:
-                    continue
-                if span.get("v2") is not None and number > span["v2"]:
-                    continue
-                chosen.append(verse.get("t") or "")
-                if len(chosen) == 2:
-                    break
-            text = " ".join(chosen)
-        else:
-            paras = chapter.get("paras") or []
-            if paras:
-                first = paras[0]
-                text = first if isinstance(first, str) else ""
+        text = opening_lines(chapter, span)
         if text.strip():
             break
-    text = re.sub(r"\s+", " ", text).strip()
+    text = _SPACE.sub(" ", text).strip()
     if not text:
         return story.get("blurb") or ""
     return clip(text, limit)
