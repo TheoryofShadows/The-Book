@@ -106,3 +106,116 @@ def speakable(text: str, editorial: re.Pattern | None = None) -> str:
         return said + PAD[:len(whole) - len(said)]
 
     return ROMAN.sub(say, text)
+
+
+# Verse and footnote markers handed to the pre-rendered voice. On-screen text
+# is unchanged: this runs only after speakable(), and only in render_audio.py.
+# Charles's Jubilees/Enoch and similar printings leave footnote marks and verse
+# numbers as arabic digits in the running text, and a speech engine reads them
+# out as "six", "twenty-five". Only numbers in a marker's position are dropped:
+#   - at the very start of a unit, before a capitalised word ("8 And then");
+#   - between a sentence end and a capitalised word ("earth. 8 And then",
+#     "Isaac. 3. And he rose");
+#   - alone at the end of a unit after a sentence end ('them." 6', "Amen. 25");
+#   - inside a sentence, only when two or more of them count up in order
+#     within the unit ("the angels 2 of the presence ... 3 and the angels"),
+#     which is how a printing numbers its notes and not how a text counts.
+# Everything else is kept: a lone number inside a clause ("200 in all"),
+# dates (2450 A.M.), comma-grouped numbers, ranges (1-9) and a number before
+# a plural noun ("in 5 years 6 days"), even when it happens to count up.
+_PROTECT = re.compile(
+    r"""
+    \d{1,3}(?:,\d{3})+
+    |\d{1,3}(?:,[oO]{3})+
+    |\b\d{1,4}\s*[-–]\s*\d{1,4}\s*A\s*\.?\s*M\.
+    |\b\d{1,4}\s*\(\?\d{1,4}\)\s*A\s*\.?\s*M\.
+    |\b\d{1,4}\s*A\s*\.?\s*M\.
+    |\b\d{1,4}\s*B\s*\.?\s*C\.
+    |\b\d{1,4}\s*A\s*\.?\s*D\.
+    |\b\d{1,4}\s*[-–]\s*\d{1,4}\b
+    """,
+    re.IGNORECASE | re.VERBOSE,
+)
+_CAP = "(?=[\\[\"“‘'(]*[A-Z])"
+_LEADING = re.compile(r"^\s*\d{1,3}\s*\.?\s+" + _CAP)
+_AFTER_SENTENCE = re.compile(
+    r"(?<=[.!?;:\"”’'\])])\s+\d{1,3}\s*\.?(?:\s+\d{1,3}\s*\.?)?\s+" + _CAP)
+# OCR of the vocative "O" as a zero: "0 Lord" is spoken "O Lord".
+_ZERO_FOR_O = re.compile(r"(?<![\w.,])0(?=\s+[A-Z])")
+# "enemies, 16. And in thy seed": a verse number with its full stop after a comma.
+_VERSE_AFTER_COMMA = re.compile(r"(?<=,)\s+\d{1,3}\.\s+" + _CAP)
+_TRAILING = re.compile(r"(?<=[.!?\"”’'\])])\s+\d{1,3}\s*$")
+_INLINE = re.compile(r"(?<![\w.,(\uE000-\uF8FF])(\d{1,3})(?![\w,)\uE000-\uF8FF])(\s+([A-Za-z]+))?")
+_NOT_PLURAL = {"is", "was", "his", "this", "thus", "as", "has", "us", "yes",
+               "does", "goes", "its", "hers", "ours", "yours", "theirs",
+               "less", "unless", "whereas", "across"}
+
+
+def _counts_something(word):
+    w = (word or "").lower()
+    return len(w) > 2 and w.endswith("s") and w not in _NOT_PLURAL
+
+
+def _drop_note_runs(texts):
+    """Remove inline numbers that count up 1, 2, 3... across a chapter's units.
+
+    A printing numbers its notes through the chapter, one or two to a verse,
+    so the run is looked for across all the units together, in order.
+    """
+    found = [(k, m) for k, t in enumerate(texts) for m in _INLINE.finditer(t)
+             if not _counts_something(m.group(3))]
+    drop, run = [], []
+    for k, m in found:
+        n = int(m.group(1))
+        if run and n == int(run[-1][1].group(1)) + 1:
+            run.append((k, m))
+        else:
+            if len(run) >= 2:
+                drop.extend(run)
+            run = [(k, m)]
+    if len(run) >= 2:
+        drop.extend(run)
+    out = list(texts)
+    for k, m in sorted(drop, key=lambda km: (km[0], km[1].start(1)), reverse=True):
+        out[k] = out[k][:m.start(1)] + out[k][m.end(1):]
+    return out
+
+
+def for_voice_units(texts):
+    """for_voice() over a whole chapter's units, so a run of note marks that
+    spans several verses is recognised as one."""
+    holders = []
+
+    def hold(match: re.Match) -> str:
+        holders.append(match.group(0))
+        return chr(0xE000 + len(holders) - 1)
+
+    work = []
+    for text in texts:
+        text = _PROTECT.sub(hold, text)
+        text = _LEADING.sub("", text)
+        text = _AFTER_SENTENCE.sub(" ", text)
+        text = _VERSE_AFTER_COMMA.sub(" ", text)
+        text = _TRAILING.sub("", text)
+        text = _ZERO_FOR_O.sub("O", text)
+        work.append(text)
+    out = []
+    for text in _drop_note_runs(work):
+        text = "".join(
+            holders[ord(ch) - 0xE000] if 0xE000 <= ord(ch) < 0xE000 + len(holders) else ch
+            for ch in text
+        )
+        text = re.sub(r"[ \t]{2,}", " ", text)
+        text = re.sub(r" +([,.;:])", r"\1", text)
+        out.append(text.strip())
+    return out
+
+
+def for_voice(text: str) -> str:
+    """Speakable text with verse/footnote markers removed; real numbers kept.
+
+    Character length is not preserved. Do not use this for on-page highlight
+    offsets; speakable() remains the agreement with app.js. For a whole
+    chapter use for_voice_units(), which also sees note runs across verses.
+    """
+    return for_voice_units([text])[0]

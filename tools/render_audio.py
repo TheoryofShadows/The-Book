@@ -129,6 +129,28 @@ def chapter_paths(folder, idx):
     return base + ".opus", base + ".json"
 
 
+
+def units_of(chapter):
+    """The pieces this renderer will time, in the order they are spoken.
+
+    Verse chapters keep their printed numbers. Prose chapters have no verses
+    key, only paras (plain strings); those are numbered 1..N, which is also
+    how oracle/work/lib.py verses_of() numbers a prose page.
+    """
+    verses = chapter.get("verses") or []
+    if verses:
+        # A verse without a printed number (or a test fixture without one)
+        # takes its position, the same 1..N a prose page gets.
+        return [(v.get("v", i) if isinstance(v, dict) else i,
+                 (v.get("t") or v.get("text") or "") if isinstance(v, dict) else str(v))
+                for i, v in enumerate(verses, 1)]
+    out = []
+    for i, para in enumerate(chapter.get("paras") or [], 1):
+        text = para if isinstance(para, str) else (para.get("t") or para.get("text") or "")
+        out.append((i, text))
+    return out
+
+
 def _holds(meta_path, chapter):
     """Does the index at this address describe this chapter?
 
@@ -149,7 +171,7 @@ def _holds(meta_path, chapter):
     # be defending against.
     if not isinstance(verses, list):
         return False
-    return len(verses) == len(chapter.get("verses", []))
+    return len(verses) == len(units_of(chapter))
 
 
 def split_long(text: str) -> list[str]:
@@ -179,8 +201,10 @@ def render_chapter(engine, chapter, editorial, np):
     at = 0.0
     chars = 0
 
-    for verse in chapter.get("verses", []):
-        said = speakable_rule.speakable(verse["t"], editorial)
+    units = units_of(chapter)
+    voiced = speakable_rule.for_voice_units(
+        [speakable_rule.speakable(text, editorial) for _, text in units])
+    for (num, text), said in zip(units, voiced):
         if not said.strip():
             # A verse that is nothing but apparatus has nothing to say, and an
             # empty utterance makes several engines report a failure.
@@ -194,7 +218,7 @@ def render_chapter(engine, chapter, editorial, np):
             audio = np.asarray(samples, dtype=np.float32)
             pieces.append(audio)
             at += len(audio) / rate
-        index.append([verse["v"], round(start, 3), round(at, 3)])
+        index.append([num, round(start, 3), round(at, 3)])
 
         pieces.append(gap)
         at += GAP
