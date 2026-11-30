@@ -1691,6 +1691,10 @@ SUPPORT_CHOICES = [
     ("once-10", "One-time $10", 10, "once"),
     ("once-25", "One-time $25", 25, "once"),
 ]
+# Stripe's hosted customer portal (its own configuration, not the account
+# default): the payer signs in with the email they used and can cancel,
+# change the card, or download receipts.
+SUPPORT_MANAGE_URL = "https://billing.stripe.com/p/login/aFa5kCgXX9igaCudtr5c400"
 _STRIPE_LINK = re.compile(r"^https://buy\.stripe\.com/[A-Za-z0-9_]+$")
 
 
@@ -1792,6 +1796,7 @@ contribution. Nothing is locked behind it.</p>
 <ul class="tiers">
 {monthly}
 </ul>
+<p class="secure"><a href="{manage}" rel="noopener">Manage or cancel your monthly support</a></p>
 <h2>One-time contribution</h2>
 <p>Pick a suggested amount. You can change it to any amount you like on the
 next screen.</p>
@@ -1813,8 +1818,9 @@ adding new works to the library.</p>
 <dd>Yes. Payment happens on Stripe’s checkout page. Your card details go to
 Stripe, not to this site, and Stripe emails you a receipt.</dd>
 <dt>Can I cancel a monthly contribution?</dt>
-<dd>Yes, at any time. Use the link in your Stripe receipt email if it offers
-one{mail}, and it will be cancelled before the next payment.</dd>
+<dd>Yes, at any time. <a href="{manage}" rel="noopener">Manage or cancel your
+monthly support</a> by signing in with the email you paid with{mail}. A
+cancelled contribution stops before the next payment.</dd>
 <dt>Where does the money go?</dt>
 <dd>Into running and growing this site and its recordings, as described
 above. The project is run by {publisher}.</dd>
@@ -1829,6 +1835,7 @@ keep it going.</dd>
 <a href="../privacy/#support">Privacy</a>.</dd>
 </dl>
 """.format(status=status, monthly=monthly, once=once, mail=mail,
+           manage=e(SUPPORT_MANAGE_URL),
            publisher=e(PUBLISHER))
     url = _simple_page(
         "support", "Support — " + ORG,
@@ -1842,9 +1849,10 @@ keep it going.</dd>
 <p class="lede">Your contribution helps keep The Book and Me free for every
 reader.</p>
 <p>Stripe will email your receipt. If you set up a monthly contribution, you
-can cancel it at any time{mail}.</p>
+can <a href="{manage}" rel="noopener">manage or cancel it</a> at any
+time{mail}.</p>
 <p><a class="give" href="../../">Back to The Book</a></p>
-""".format(mail=mail)
+""".format(mail=mail, manage=e(SUPPORT_MANAGE_URL))
     _simple_page("support/thanks", "Thank you — " + ORG,
                  "Thank you for supporting The Book and Me.", thanks, 2,
                  noindex=True, extra=SUPPORT_STYLE)
