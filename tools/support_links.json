@@ -1,0 +1,12 @@
+{
+  "_comment": "Stripe Payment Link URLs for /support/. Public checkout addresses only, never keys. Filled by tools/stripe_support_setup.py. A null link shows as 'Not open yet' on the page. Test links (buy.stripe.com/test_...) must be swapped for live ones before the page is linked publicly.",
+  "mode": "pending",
+  "links": {
+    "friend": null,
+    "supporter": null,
+    "founding": null,
+    "once-5": null,
+    "once-10": null,
+    "once-25": null
+  }
+}

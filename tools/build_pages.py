@@ -369,6 +369,7 @@ def footer(depth, what="a plain page of one chapter"):
   <p class="muted foot-links">
     <a href="{up}about/">About</a> · <a href="{up}contact/">Contact</a> ·
     <a href="{up}privacy/">Privacy</a> · <a href="{up}press/">Press and credits</a> ·
+    <a href="{up}support/">Support the project</a> ·
     <a href="{up}#/account">Account (optional)</a>
     — read aloud by an AI voice.
   </p>
@@ -1272,7 +1273,7 @@ CHANNELS = [
 YOUTUBE = CHANNELS[0][1]
 REPO = "https://github.com/TheoryofShadows/The-Book"
 AUDIO_ITEM = "https://archive.org/details/the-book-read-aloud"
-POLICY_DATE = "21 November 2026"
+POLICY_DATE = "29 November 2026"
 
 # Who sends the sign-in email. The privacy page names it, so it must be the
 # service the deployed worker actually uses (see ACCOUNTS.md).
@@ -1544,6 +1545,19 @@ Nothing else is asked for and no cookie is set. Every email has a one-click
 unsubscribe link; using it deletes your address and your place in the plan
 straight away. You can also write to us and we will remove it by hand.</p>
 
+<h2 id="support">Support payments</h2>
+<p>If you choose to contribute on the <a href="../support/">Support</a> page,
+the payment is taken by <strong>Stripe</strong> on its own checkout page. Your
+card details go to Stripe and never reach this site. Stripe shares with us what
+it needs to record the payment: your name, email address, billing country, the
+amount and, for monthly support, the subscription. We use that only to keep
+the accounts, answer you and cancel or refund on request. It is not shared or
+sold. Stripe handles the payment under its
+<a href="https://stripe.com/privacy" rel="noopener noreferrer">own privacy
+policy</a>. Choosing an option passes through a short page on this site so the
+cookie-less visit counter can count how often each option is picked; it sets
+nothing on your device.</p>
+
 <h2>Other services your browser contacts</h2>
 <ul>
 <li><strong>Internet Archive</strong> (archive.org) — when you play the recorded
@@ -1553,7 +1567,7 @@ rel="noopener noreferrer">its terms</a>.</li>
 <li><strong>Kick</strong> — the front page checks whether our Kick stream is
 live by asking kick.com. That request carries no cookies from us, but Kick sees
 your IP address.</li>
-<li><strong>Links out</strong> — YouTube, Kick and GitHub. Once you follow a
+<li><strong>Links out</strong> — YouTube, Kick, GitHub and Stripe. Once you follow a
 link, that site’s policy applies.</li>
 </ul>
 
@@ -1658,6 +1672,199 @@ def info_pages(manifest, out_dir):
     _OUT[0] = out_dir
     return [about_page(manifest), contact_page(manifest),
             privacy_page(manifest), press_page(manifest)]
+
+
+# ---------------------------------------------------------------- Support
+
+# Reader support through Stripe Payment Links. The page holds no keys and
+# takes no card details: every button leads to a checkout hosted by Stripe.
+# The link addresses live in tools/support_links.json (public URLs only), so
+# switching from test links to live ones is a data change, not a code change.
+SUPPORT_LINKS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                  "support_links.json")
+# (key, label, amount in dollars, kind). Monthly tiers first, then one-time.
+SUPPORT_CHOICES = [
+    ("friend", "Friend of The Book and Me", 3, "monthly"),
+    ("supporter", "Supporter", 5, "monthly"),
+    ("founding", "Founding Supporter", 10, "monthly"),
+    ("once-5", "One-time $5", 5, "once"),
+    ("once-10", "One-time $10", 10, "once"),
+    ("once-25", "One-time $25", 25, "once"),
+]
+_STRIPE_LINK = re.compile(r"^https://buy\.stripe\.com/[A-Za-z0-9_]+$")
+
+
+def support_links(path=None):
+    """{key: url or None}. Anything that is not a buy.stripe.com link is
+    refused outright rather than published."""
+    try:
+        with open(path or SUPPORT_LINKS_FILE, encoding="utf-8") as fh:
+            raw = json.load(fh).get("links") or {}
+    except FileNotFoundError:
+        raw = {}
+    out = {}
+    for key, _, _, _ in SUPPORT_CHOICES:
+        url = raw.get(key)
+        if url is not None and not _STRIPE_LINK.match(url):
+            raise SystemExit("support_links.json: %s is not a Stripe Payment Link" % key)
+        out[key] = url
+    return out
+
+
+def _simple_page(rel, title, description, body, depth, noindex=False, extra=""):
+    """Write <out>/<rel>/index.html with the site's own header and footer."""
+    url = "%s/%s/" % (BASE, rel)
+    head_extra = extra
+    if noindex:
+        head_extra = '<meta name="robots" content="noindex">\n' + extra
+    page = "\n".join([
+        head(title, description, url, depth, head_extra, og_type="website"),
+        "<body>",
+        topbar(depth),
+        '<main id="main">',
+        '<div class="wrap support-page">',
+        body,
+        "</div>",
+        "</main>",
+        footer(depth, "an information page about the project"),
+    ])
+    write(os.path.join(_OUT[0], rel, "index.html"), page)
+    return url
+
+
+SUPPORT_STYLE = """<style>
+  .support-page { max-width: 40rem; }
+  .support-page h1 { font-family: var(--serif); letter-spacing: .04em; font-size: 1.7rem; line-height: 1.2; margin: .6rem 0 .5rem; }
+  .support-page h2 { font-family: var(--serif); color: var(--rubric); font-size: 1.2rem; margin: 1.8rem 0 .5rem; }
+  .tiers { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+  .tiers li { border: 1px solid var(--rule); border-radius: 1rem; background: var(--raised); padding: .85rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
+  .tiers strong { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; }
+  .tier-price { color: var(--ink-soft); }
+  .give { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; min-width: 7.5rem; padding: .45rem 1.1rem; border-radius: 999px; background: var(--accent); border: 1px solid var(--accent); color: var(--paper); font: inherit; font-weight: 600; text-decoration: none; }
+  .give:hover, .give:focus-visible { filter: brightness(1.1); }
+  .give.closed { background: var(--raised); color: var(--ink-faint); border-color: var(--rule); font-weight: 400; }
+  .once { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .once .give { min-width: 5.5rem; }
+  .support-page dt { font-weight: 600; margin-top: 1rem; }
+  .support-page dd { margin: .25rem 0 0; color: var(--ink-soft); }
+  .secure { color: var(--ink-faint); font-size: .9rem; }
+</style>"""
+
+
+def _give_link(key, links, label, text):
+    if links.get(key):
+        return '<a class="give" href="go/%s/" aria-label="%s">%s</a>' % (
+            e(key), e(label), e(text))
+    return '<span class="give closed" aria-label="%s: not open yet">Not open yet</span>' % e(label)
+
+
+def support_pages(out_dir, links=None):
+    """/support/, /support/thanks/ and one /support/go/<choice>/ hop per
+    configured link. Returns the support page's URL. None of them is put in
+    the sitemap: they are about the project, not part of the library."""
+    _OUT[0] = out_dir
+    links = support_links() if links is None else links
+    is_open = any(links.values())
+    monthly = "\n".join(
+        '<li><span><strong>{name}</strong><br><span class="tier-price">${amt} a month</span></span>{btn}</li>'
+        .format(name=e(label), amt=amt,
+                btn=_give_link(key, links, "%s, $%d a month" % (label, amt), "Choose"))
+        for key, label, amt, kind in SUPPORT_CHOICES if kind == "monthly")
+    once = "\n".join(
+        _give_link(key, links, "One-time contribution, $%d" % amt, "$%d" % amt)
+        for key, label, amt, kind in SUPPORT_CHOICES if kind == "once")
+    status = "" if is_open else (
+        '<p class="note"><strong>Not open yet.</strong> Contributions will open '
+        'here soon. Nothing on this page can take a payment until then.</p>')
+    mail = (', or write to <!--email_off--><a href="mailto:{m}">{m}</a><!--/email_off-->'
+            .format(m=e(CONTACT_EMAIL)) if CONTACT_EMAIL else "")
+    body = """
+<div class="crumbs"><a href="../">The Book</a> → <span>Support</span></div>
+<h1>SUPPORT THE BOOK AND ME</h1>
+<p class="lede">The Book and Me exists to make biblical and historical
+writings accessible to everyone. Your support helps maintain the website,
+preserve its growing library, and make these texts available to future
+readers.</p>
+<p>Everything here stays free to read and to listen to, with or without a
+contribution. Nothing is locked behind it.</p>
+{status}
+<h2>Monthly support</h2>
+<ul class="tiers">
+{monthly}
+</ul>
+<h2>One-time contribution</h2>
+<p>Pick a suggested amount. You can change it to any amount you like on the
+next screen.</p>
+<div class="once">
+{once}
+</div>
+<p class="secure">Checkout is handled by Stripe on its own secure page. This
+site never sees or stores your card details.</p>
+
+<h2>How contributions help</h2>
+<p>Contributions support the ongoing operation and development of The Book and
+Me: the web hosting and the domain, the storage and delivery of the recorded
+readings, the 24-hour read-aloud stream, and the time spent checking texts and
+adding new works to the library.</p>
+
+<h2>Questions</h2>
+<dl>
+<dt>Is it secure?</dt>
+<dd>Yes. Payment happens on Stripe’s checkout page. Your card details go to
+Stripe, not to this site, and Stripe emails you a receipt.</dd>
+<dt>Can I cancel a monthly contribution?</dt>
+<dd>Yes, at any time. Use the link in your Stripe receipt email if it offers
+one{mail}, and it will be cancelled before the next payment.</dd>
+<dt>Where does the money go?</dt>
+<dd>Into running and growing this site and its recordings, as described
+above. The project is run by {publisher}.</dd>
+<dt>Is it tax-deductible?</dt>
+<dd>No. The Book and Me is not a registered charity, so contributions are not
+tax-deductible.</dd>
+<dt>Do I get anything extra?</dt>
+<dd>No. The library is the same for everyone. A contribution simply helps
+keep it going.</dd>
+<dt>What do you keep about me?</dt>
+<dd>Only what Stripe passes on to process the payment. See
+<a href="../privacy/#support">Privacy</a>.</dd>
+</dl>
+""".format(status=status, monthly=monthly, once=once, mail=mail,
+           publisher=e(PUBLISHER))
+    url = _simple_page(
+        "support", "Support — " + ORG,
+        "Help keep The Book and Me free: monthly support or a one-time "
+        "contribution through Stripe's secure checkout.",
+        body, 1, noindex=not is_open, extra=SUPPORT_STYLE)
+
+    thanks = """
+<div class="crumbs"><a href="../../">The Book</a> → <a href="../">Support</a> → <span>Thank you</span></div>
+<h1>Thank you</h1>
+<p class="lede">Your contribution helps keep The Book and Me free for every
+reader.</p>
+<p>Stripe will email your receipt. If you set up a monthly contribution, you
+can cancel it at any time{mail}.</p>
+<p><a class="give" href="../../">Back to The Book</a></p>
+""".format(mail=mail)
+    _simple_page("support/thanks", "Thank you — " + ORG,
+                 "Thank you for supporting The Book and Me.", thanks, 2,
+                 noindex=True, extra=SUPPORT_STYLE)
+
+    for key, label, amt, kind in SUPPORT_CHOICES:
+        if not links.get(key):
+            continue
+        what = ("%s, $%d a month" % (label, amt) if kind == "monthly"
+                else "a one-time contribution (suggested $%d)" % amt)
+        hop = """
+<h1>Opening secure checkout…</h1>
+<p>Taking you to Stripe for {what}.</p>
+<p><a class="give" id="go" href="{url}" rel="noopener">Continue to Stripe</a></p>
+<p class="secure"><a href="../../">Back to the support page</a></p>
+<script src="../../../assets/support-go.js" defer></script>
+""".format(what=e(what), url=e(links[key]))
+        _simple_page("support/go/" + key, "Checkout — " + ORG,
+                     "Opening Stripe checkout.", hop, 3, noindex=True,
+                     extra=SUPPORT_STYLE)
+    return url
 
 
 # ---------------------------------------------------------------- Enoch plan
@@ -2099,6 +2306,7 @@ def build(out_dir):
     urls.extend(info_pages(manifest, out_dir))
     plan_url, plan_total = enoch_plan_page(manifest, out_dir)
     urls.append(plan_url)
+    support_pages(out_dir)
     stories_url = fill_stories_page(out_dir)
     if stories_url:
         urls.append(stories_url)

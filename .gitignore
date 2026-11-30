@@ -46,3 +46,5 @@ source/voice/
 .env.*
 !.env.example
 docs/enoch-reading-plan/
+# The support page and its checkout hops: written by tools/build_pages.py
+docs/support/
