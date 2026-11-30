@@ -95,16 +95,18 @@ def main(argv):
         raise SystemExit("--live given but the key is a test key.")
 
     links = {}
+    made = {}  # the three one-time prices share one product
     for slug, name, cents, recurring in PLAN:
         lookup = "tbm_support_%s" % slug.replace("-", "_")
         found = call(key, "GET", "prices", {"lookup_keys": [lookup], "limit": 1})["data"]
         if found:
             price = found[0]
         else:
-            product = call(key, "POST", "products", {
-                "name": name, "description": DESCRIPTION,
-                "metadata": {"project": TAG}})
-            p = {"product": product["id"], "currency": "usd",
+            if name not in made:
+                made[name] = call(key, "POST", "products", {
+                    "name": name, "description": DESCRIPTION,
+                    "metadata": {"project": TAG}})["id"]
+            p = {"product": made[name], "currency": "usd",
                  "lookup_key": lookup, "metadata": {"project": TAG}}
             if recurring:
                 p["unit_amount"] = cents

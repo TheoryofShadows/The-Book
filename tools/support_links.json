@@ -1,12 +1,12 @@
 {
-  "_comment": "Stripe Payment Link URLs for /support/. Public checkout addresses only, never keys. Filled by tools/stripe_support_setup.py. A null link shows as 'Not open yet' on the page. Test links (buy.stripe.com/test_...) must be swapped for live ones before the page is linked publicly.",
-  "mode": "pending",
+  "_comment": "Stripe Payment Link URLs for /support/. Public checkout addresses only, never keys. Filled by tools/stripe_support_setup.py. A null link shows as 'Not open yet' on the page. These are LIVE links (created 2026-11-29 on the OpenPrints Stripe account, metadata project=thebookandme-support).",
+  "mode": "live",
   "links": {
-    "friend": null,
-    "supporter": null,
-    "founding": null,
-    "once-5": null,
-    "once-10": null,
-    "once-25": null
+    "friend": "https://buy.stripe.com/9B64gy5ff9ig7qigFD5c40u",
+    "supporter": "https://buy.stripe.com/6oUfZg4bbbqoeSKdtr5c40v",
+    "founding": "https://buy.stripe.com/fZuaEW0YZdywh0Sexv5c40w",
+    "once-5": "https://buy.stripe.com/6oUeVcgXXbqo4e6gFD5c40x",
+    "once-10": "https://buy.stripe.com/fZu4gy8rrdywh0S1KJ5c40y",
+    "once-25": "https://buy.stripe.com/bJe6oG7nnbqoaCu0GF5c40z"
   }
 }
