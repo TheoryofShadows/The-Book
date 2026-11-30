@@ -77,6 +77,13 @@ class Open(unittest.TestCase):
                      "stripe", "never sees or stores your card"):
             self.assertIn(must, text)
 
+    def test_manage_link_points_at_the_stripe_portal(self):
+        self.assertTrue(build_pages.SUPPORT_MANAGE_URL.startswith("https://billing.stripe.com/p/login/"))
+        self.assertGreaterEqual(self.page.count(build_pages.SUPPORT_MANAGE_URL), 2)
+        self.assertIn("Manage or cancel your monthly support", flat(self.page))
+        self.assertIn(build_pages.SUPPORT_MANAGE_URL,
+                      read(self.out, "support", "thanks", "index.html"))
+
     def test_tiers_and_amounts(self):
         text = flat(self.page)
         for name, amt in (("Friend of The Book and Me", 3), ("Supporter", 5),
