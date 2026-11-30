@@ -54,6 +54,37 @@ class DropsMarkers(unittest.TestCase):
         self.assertEqual(fv('that thou mayst teach them." 6'), 'that thou mayst teach them."')
         self.assertEqual(fv("Amen. 25"), "Amen.")
 
+    def test_note_marks_that_count_up_inside_a_sentence(self):
+        got = fv("the angels 2 of the presence, and the angels of sanctification, "
+                 "3 and the angels of the spirit of fire, 4 and the angels")
+        self.assertNotRegex(got, r"\d")
+        self.assertIn("the angels of the presence", got)
+
+    def test_numbered_verses_with_a_full_stop(self):
+        self.assertEqual(fv('"Behold, (here) am I." 2 . And He said. 3. And he rose'),
+                         '"Behold, (here) am I." And He said. And he rose')
+
+    def test_a_count_before_a_plural_is_not_a_run(self):
+        self.assertEqual(fv("in 5 years 6 days"), "in 5 years 6 days")
+
+    def test_enumerations_in_brackets_are_kept(self):
+        got = fv("The first (1) spirit is of life. The second (2) spirit is of sight")
+        self.assertIn("(1)", got)
+        self.assertIn("(2)", got)
+
+    def test_verse_number_then_note_mark(self):
+        self.assertEqual(fv("for all eternity. 28. 8 And the Lord will appear"),
+                         "for all eternity. And the Lord will appear")
+
+    def test_a_zero_read_for_the_vocative_o(self):
+        self.assertEqual(fv("I entreat Thee, 0 Lord, permit"), "I entreat Thee, O Lord, permit")
+
+    def test_runs_are_found_across_a_chapter(self):
+        got = speakable.for_voice_units(["And on the second day 1 He created",
+                                         "And on the third day 2 He commanded"])
+        self.assertEqual(got, ["And on the second day He created",
+                               "And on the third day He commanded"])
+
     def test_plain_text_unchanged(self):
         s = "In the beginning, God created the heavens and the earth."
         self.assertEqual(fv(s), s)

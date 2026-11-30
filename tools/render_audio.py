@@ -201,8 +201,10 @@ def render_chapter(engine, chapter, editorial, np):
     at = 0.0
     chars = 0
 
-    for num, text in units_of(chapter):
-        said = speakable_rule.for_voice(speakable_rule.speakable(text, editorial))
+    units = units_of(chapter)
+    voiced = speakable_rule.for_voice_units(
+        [speakable_rule.speakable(text, editorial) for _, text in units])
+    for (num, text), said in zip(units, voiced):
         if not said.strip():
             # A verse that is nothing but apparatus has nothing to say, and an
             # empty utterance makes several engines report a failure.
