@@ -122,7 +122,7 @@ def pairs(audio_dir, only=None):
     return out, half
 
 
-def main():
+def build_parser():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--item", default=ITEM)
     ap.add_argument("--audio", default=os.path.join(ROOT, "dist", "audio"))
@@ -130,7 +130,13 @@ def main():
                     help="comma-separated work/chapter, for a partial upload")
     ap.add_argument("--dry-run", action="store_true",
                     help="say what would be sent and stop")
-    args = ap.parse_args()
+    ap.add_argument("--overwrite", action="store_true",
+                    help="also re-send files already on the item (corrected audio)")
+    return ap
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
 
     try:
         from internetarchive import get_item, upload
@@ -163,8 +169,14 @@ def main():
         have = {f.name for f in get_item(args.item).get_files()}
     except Exception:
         have = set()
-    todo = {k: v for k, v in files.items() if k not in have}
-    print("%d already there, %d to send" % (len(files) - len(todo), len(todo)))
+    if args.overwrite:
+        todo = dict(files)
+        print("overwrite on: %d already there, sending all %d local files"
+              % (len(files) - len({k: v for k, v in files.items() if k not in have}),
+                 len(todo)))
+    else:
+        todo = {k: v for k, v in files.items() if k not in have}
+        print("%d already there, %d to send" % (len(files) - len(todo), len(todo)))
 
     if args.dry_run:
         for k in sorted(todo)[:6]:

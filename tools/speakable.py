@@ -106,3 +106,58 @@ def speakable(text: str, editorial: re.Pattern | None = None) -> str:
         return said + PAD[:len(whole) - len(said)]
 
     return ROMAN.sub(say, text)
+
+
+# Verse and footnote markers handed to the pre-rendered voice. On-screen text
+# is unchanged: this runs only after speakable(), and only in render_audio.py.
+# Charles's Jubilees/Enoch and similar printings leave footnote marks and verse
+# numbers as arabic digits in the running text, and a speech engine reads them
+# out as "six", "twenty-five". Only numbers in a marker's position are dropped:
+#   - at the very start of a unit, before a capitalised word ("8 And then");
+#   - between a sentence end and a capitalised word ("earth. 8 And then");
+#   - alone at the end of a unit after a sentence end ('them." 6', "Amen. 25").
+# Every other number stays: counts ("200 in all"), dates (2450 A.M.),
+# measures (300 cubits), ranges, and numbers inside a sentence. A footnote
+# mark in the middle of a clause ("the Church 9 may be") is spoken rather
+# than risk dropping a real count.
+_PROTECT = re.compile(
+    r"""
+    \d{1,3}(?:,\d{3})+
+    |\d{1,3}(?:,[oO]{3})+
+    |\b\d{1,4}\s*[-–]\s*\d{1,4}\s*A\s*\.?\s*M\.
+    |\b\d{1,4}\s*\(\?\d{1,4}\)\s*A\s*\.?\s*M\.
+    |\b\d{1,4}\s*A\s*\.?\s*M\.
+    |\b\d{1,4}\s*B\s*\.?\s*C\.
+    |\b\d{1,4}\s*A\s*\.?\s*D\.
+    |\b\d{1,4}\s*[-–]\s*\d{1,4}\b
+    """,
+    re.IGNORECASE | re.VERBOSE,
+)
+_CAP = "(?=[\\[\"“‘'(]*[A-Z])"
+_LEADING = re.compile(r"^\s*\d{1,3}\.?\s+" + _CAP)
+_AFTER_SENTENCE = re.compile(r"(?<=[.!?;:\"”’'\])])\s+\d{1,3}\s+" + _CAP)
+_TRAILING = re.compile(r"(?<=[.!?\"”’'\])])\s+\d{1,3}\s*$")
+
+
+def for_voice(text: str) -> str:
+    """Speakable text with verse/footnote markers removed; every other number kept.
+
+    Character length is not preserved. Do not use this for on-page highlight
+    offsets; speakable() remains the agreement with app.js.
+    """
+    holders = []
+
+    def hold(match: re.Match) -> str:
+        holders.append(match.group(0))
+        return chr(0xE000 + len(holders) - 1)
+
+    text = _PROTECT.sub(hold, text)
+    text = _LEADING.sub("", text)
+    text = _AFTER_SENTENCE.sub(" ", text)
+    text = _TRAILING.sub("", text)
+    text = "".join(
+        holders[ord(ch) - 0xE000] if 0xE000 <= ord(ch) < 0xE000 + len(holders) else ch
+        for ch in text
+    )
+    text = re.sub(r"[ \t]{2,}", " ", text)
+    return text.strip()
