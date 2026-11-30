@@ -370,6 +370,7 @@ def footer(depth, what="a plain page of one chapter"):
     <a href="{up}about/">About</a> · <a href="{up}contact/">Contact</a> ·
     <a href="{up}privacy/">Privacy</a> · <a href="{up}press/">Press and credits</a> ·
     <a href="{up}support/">Support the project</a> ·
+    <a href="{up}enoch-reading-plan/">Enoch reading plan</a> ·
     <a href="{up}#/account">Account (optional)</a>
     — read aloud by an AI voice.
   </p>
@@ -918,7 +919,9 @@ def contents_page(manifest, out_dir):
 
     body = ['<div class="wrap">',
             "<h1>Contents</h1>",
-            '<p class="lede">%s</p>' % e(description)]
+            '<p class="lede">%s</p>' % e(description),
+            '<p>New to the Enoch books? The <a href="../%s/">Enoch reading plan</a> '
+            'takes 1, 2 and 3 Enoch chapter by chapter.</p>' % ENOCH_PLAN]
 
     for s in manifest["sections"]:
         if not s["works"]:
