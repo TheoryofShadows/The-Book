@@ -12,6 +12,8 @@
  *   - export of everything held, and deletion of all of it
  *   - the "a new chapter every week" email list: POST /api/subscribe and
  *     /api/unsubscribe, stored in the subscribers table (0002_subscribers.sql)
+ *   - Stripe reader-support webhooks: POST /api/stripe/webhook, stored in
+ *     support_payments after the signature is checked (0004_support_payments.sql)
  *
  * Bindings it reads (all optional except DB when it is used for real):
  *   DB              a D1 database (see migrations/0001_accounts.sql)
@@ -23,6 +25,7 @@
  *                   (default 80; never above Resend's free 100 a day)
  *   WEEKLY_SECRET   secret; signs the unsubscribe links and is the password the
  *                   scheduler (.github/workflows/weekly-email.yml) sends to /api/weekly/run
+ *   STRIPE_WEBHOOK_SECRET  secret; verifies Stripe signatures on /api/stripe/webhook
  *   AUTH_DEV_MODE   "1" returns the link in the response -- honoured ONLY on localhost
  */
 
@@ -64,6 +67,99 @@ export async function sha256(text) {
   const d = await crypto.subtle.digest("SHA-256", enc.encode(text));
   return b64url(new Uint8Array(d));
 }
+
+function hexOf(buf) {
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function timingSafeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+
+/* Stripe-Signature: t=<unix>,v1=<hex hmac sha256 of t + '.' + raw body>.
+   Rejects a stamp more than 5 minutes off, and any header that does not
+   carry a matching v1. */
+export async function verifyStripeSignature(raw, header, secret, nowMs) {
+  if (!raw || !header || !secret) return false;
+  let ts = "", v1s = [];
+  for (const part of String(header).split(",")) {
+    const i = part.indexOf("=");
+    if (i < 0) continue;
+    const k = part.slice(0, i).trim(), v = part.slice(i + 1).trim();
+    if (k === "t") ts = v;
+    else if (k === "v1") v1s.push(v);
+  }
+  if (!/^[0-9]+$/.test(ts) || !v1s.length) return false;
+  const t = Number(ts);
+  const now = Math.floor((nowMs || Date.now()) / 1000);
+  if (Math.abs(now - t) > 300) return false;
+  const key = await crypto.subtle.importKey(
+    "raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = hexOf(await crypto.subtle.sign("HMAC", key, enc.encode(ts + "." + raw)));
+  return v1s.some(v => timingSafeEqual(v, sig));
+}
+
+const SUPPORT_CHOICES = new Set(["friend", "supporter", "founding", "once-5", "once-10", "once-25"]);
+
+export function isBookSupportEvent(obj) {
+  if (!obj || typeof obj !== "object") return false;
+  const meta = obj.metadata || {};
+  if (meta.project === "thebookandme-support") return true;
+  if (SUPPORT_CHOICES.has(String(meta.choice || ""))) return true;
+  return false;
+}
+
+export function paymentFromStripeEvent(event, nowMs) {
+  const obj = (event && event.data && event.data.object) || {};
+  const type = event && event.type;
+  const meta = obj.metadata || {};
+  let sessionId = "", invoiceId = "", amount = null, currency = "", mode = "", choice = meta.choice || "";
+  if (type === "checkout.session.completed") {
+    sessionId = obj.id || "";
+    amount = typeof obj.amount_total === "number" ? obj.amount_total : null;
+    currency = obj.currency || "";
+    mode = obj.mode || "";
+  } else if (type === "invoice.paid") {
+    invoiceId = obj.id || "";
+    sessionId = (obj.parent && obj.parent.subscription_details &&
+      obj.parent.subscription_details.metadata &&
+      obj.parent.subscription_details.metadata.session_id) || obj.subscription || "";
+    // Checkout session id, if Stripe included it on the invoice.
+    if (typeof obj.subscription === "string" && obj.subscription.indexOf("cs_") === 0) {
+      sessionId = obj.subscription;
+    }
+    const details = obj.subscription_details && obj.subscription_details.metadata;
+    if (!choice && details && details.choice) choice = details.choice;
+    amount = typeof obj.amount_paid === "number" ? obj.amount_paid : null;
+    currency = obj.currency || "";
+    mode = "subscription";
+  } else {
+    return null;
+  }
+  return {
+    event_id: event.id,
+    created_at: nowMs,
+    type,
+    session_id: typeof sessionId === "string" && sessionId.indexOf("cs_") === 0 ? sessionId : (type === "checkout.session.completed" ? sessionId : ""),
+    invoice_id: invoiceId || "",
+    amount_cents: amount,
+    currency: currency ? String(currency).toLowerCase() : "",
+    livemode: event.livemode ? 1 : 0,
+    choice: SUPPORT_CHOICES.has(String(choice)) ? String(choice) : "",
+    mode
+  };
+}
+
+const PAYMENTS_TABLES = [
+  "CREATE TABLE IF NOT EXISTS support_payments (" +
+    "event_id TEXT PRIMARY KEY, created_at INTEGER NOT NULL, type TEXT NOT NULL, " +
+    "session_id TEXT, invoice_id TEXT, amount_cents INTEGER, currency TEXT, " +
+    "livemode INTEGER NOT NULL, choice TEXT, mode TEXT)",
+  "CREATE INDEX IF NOT EXISTS support_payments_session ON support_payments(session_id)"
+];
 
 /* ----------------------------------------------------------------- stores */
 
@@ -218,13 +314,30 @@ export class D1Store {
       this.db.prepare("DELETE FROM users WHERE id = ?1").bind(userId)
     ]);
   }
+  async recordSupportPayment(row) {
+    await this.db.batch(PAYMENTS_TABLES.map(s => this.db.prepare(s)));
+    const r = await this.db.prepare(
+      "INSERT INTO support_payments(event_id,created_at,type,session_id,invoice_id," +
+      "amount_cents,currency,livemode,choice,mode) " +
+      "VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10) ON CONFLICT(event_id) DO NOTHING"
+    ).bind(row.event_id, row.created_at, row.type, row.session_id || null,
+           row.invoice_id || null, row.amount_cents, row.currency || null,
+           row.livemode ? 1 : 0, row.choice || null, row.mode || null).run();
+    return true;
+  }
+  async getSupportPaymentBySession(sessionId) {
+    await this.db.batch(PAYMENTS_TABLES.map(s => this.db.prepare(s)));
+    return await this.db.prepare(
+      "SELECT event_id, session_id, type, amount_cents, currency, choice, mode " +
+      "FROM support_payments WHERE session_id = ?1 LIMIT 1").bind(sessionId).first();
+  }
 }
 
 export class MemoryStore {
   constructor() {
     this.users = new Map(); this.tokens = new Map(); this.sessions = new Map();
     this.items = new Map(); this.rate = new Map(); this.subscribers = new Map();
-    this.progress = new Map(); this.months = new Map();
+    this.progress = new Map(); this.months = new Map(); this.payments = new Map();
   }
   async subscribe(email, now, source) {
     if (!this.subscribers.has(email)) this.subscribers.set(email, { created_at: now, source });
@@ -298,6 +411,17 @@ export class MemoryStore {
     for (const [h, s] of this.sessions) if (s.user_id === userId) this.sessions.delete(h);
     for (const [h, t] of this.tokens) if (t.email === email) this.tokens.delete(h);
     this.users.delete(userId);
+  }
+  async recordSupportPayment(row) {
+    if (this.payments.has(row.event_id)) return true;
+    this.payments.set(row.event_id, row);
+    return true;
+  }
+  async getSupportPaymentBySession(sessionId) {
+    for (const row of this.payments.values()) {
+      if (row.session_id === sessionId) return row;
+    }
+    return null;
   }
 }
 
@@ -513,6 +637,39 @@ export function createHandler(deps) {
     return { user, hash };
   }
 
+  async function stripeWebhook(request, env, store) {
+    const secret = env && env.STRIPE_WEBHOOK_SECRET;
+    if (!secret) return json(503, { error: "stripe_not_configured" });
+    const raw = await request.text();
+    if (!raw || raw.length > 200000) return json(400, { error: "bad_payload" });
+    const ok = await verifyStripeSignature(
+      raw, request.headers.get("stripe-signature") || "", secret, now());
+    if (!ok) return json(400, { error: "bad_signature" });
+    let event;
+    try { event = JSON.parse(raw); } catch (e) { return json(400, { error: "bad_payload" }); }
+    const type = event && event.type;
+    if (type !== "checkout.session.completed" && type !== "invoice.paid") {
+      return json(200, { ok: true, ignored: true });
+    }
+    const obj = event.data && event.data.object;
+    if (!isBookSupportEvent(obj) &&
+        !(obj && obj.subscription_details && isBookSupportEvent({ metadata: obj.subscription_details.metadata }))) {
+      return json(200, { ok: true, ignored: true });
+    }
+    if (!store || !store.recordSupportPayment) return json(503, { error: "accounts_not_configured" });
+    const row = paymentFromStripeEvent(event, now());
+    if (row && row.event_id) await store.recordSupportPayment(row);
+    return json(200, { ok: true });
+  }
+
+  async function stripeThanks(url, store) {
+    const id = (url.searchParams.get("session_id") || "").trim();
+    if (!/^cs_[A-Za-z0-9_]+$/.test(id)) return json(200, { verified: false });
+    if (!store || !store.getSupportPaymentBySession) return json(200, { verified: false });
+    const row = await store.getSupportPaymentBySession(id);
+    return json(200, { verified: !!(row && row.event_id) });
+  }
+
   async function handle(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "");
@@ -521,7 +678,14 @@ export function createHandler(deps) {
 
     if (path === "/api/health" && method === "GET") {
       const m = chooseMailer(env, { local: isLocal(url) });
-      return json(200, { ok: true, accounts: !!store, mail: m ? m.name : null });
+      return json(200, { ok: true, accounts: !!store, mail: m ? m.name : null,
+                         stripe: !!env.STRIPE_WEBHOOK_SECRET });
+    }
+    if (path === "/api/stripe/webhook" && method === "POST") {
+      return stripeWebhook(request, env, store);
+    }
+    if (path === "/api/stripe/thanks" && method === "GET") {
+      return stripeThanks(url, store);
     }
     if (!store) return json(503, { error: "accounts_not_configured" });
 

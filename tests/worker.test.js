@@ -330,6 +330,72 @@ async function suite(label, W, makeStore) {
     global.fetch = realFetch;
   }
 
+  // ---- Stripe reader-support webhook (signature required; no Origin)
+  {
+    const crypto = require('crypto');
+    const secret = 'whsec_test_not_real';
+    const stamp = Math.floor(clock / 1000);
+    const sign = (body, t) => {
+      const v1 = crypto.createHmac('sha256', secret).update(t + '.' + body).digest('hex');
+      return 't=' + t + ',v1=' + v1;
+    };
+    const ev = (id, type, obj, livemode) => JSON.stringify({
+      id, type, livemode: !!livemode,
+      data: { object: obj }
+    });
+    const post = async (body, header, e) => {
+      const headers = { 'content-type': 'application/json' };
+      if (header) headers['stripe-signature'] = header;
+      const res = await handler(new Request(ORIGIN + '/api/stripe/webhook', {
+        method: 'POST', headers, body
+      }), e);
+      let j = null;
+      const text = await res.text();
+      try { j = JSON.parse(text); } catch (err) { /* ignore */ }
+      return { status: res.status, json: j, text };
+    };
+    const senv = { ...env, STRIPE_WEBHOOK_SECRET: secret };
+
+    const friend = ev('evt_1', 'checkout.session.completed', {
+      id: 'cs_test_abc', amount_total: 300, currency: 'usd', mode: 'subscription',
+      metadata: { project: 'thebookandme-support', choice: 'friend' }
+    });
+    let r = await post(friend, sign(friend, stamp), senv);
+    check('a signed support checkout is stored', r.status === 200 && r.json && r.json.ok === true && !r.json.ignored);
+    r = await call('GET', '/api/stripe/thanks?session_id=cs_test_abc');
+    check('thanks confirms a verified session', r.status === 200 && r.json.verified === true);
+    r = await post(friend, sign(friend, stamp), senv);
+    check('a duplicate event is still 200 (idempotent)', r.status === 200);
+
+    const other = ev('evt_2', 'checkout.session.completed', {
+      id: 'cs_test_other', amount_total: 900, currency: 'usd', mode: 'subscription',
+      metadata: { app: 'mcpx' }
+    });
+    r = await post(other, sign(other, stamp), senv);
+    check('a signed event for another product is ignored', r.status === 200 && r.json && r.json.ignored === true);
+    r = await call('GET', '/api/stripe/thanks?session_id=cs_test_other');
+    check('thanks does not confirm an ignored session', r.json.verified === false);
+
+    r = await post(friend, 't=' + stamp + ',v1=' + 'ab'.repeat(32), senv);
+    check('a bad signature is refused', r.status === 400 && r.json.error === 'bad_signature');
+    r = await post(friend, sign(friend, stamp), env);
+    check('webhook without the secret says so', r.status === 503 && r.json.error === 'stripe_not_configured');
+    r = await post(friend, sign(friend, stamp - 400), senv);
+    check('a stale timestamp is refused', r.status === 400 && r.json.error === 'bad_signature');
+    r = await call('GET', '/api/stripe/thanks?session_id=not-a-session');
+    check('thanks rejects a malformed session id', r.json.verified === false);
+    const inv = ev('evt_3', 'invoice.paid', {
+      id: 'in_test_1', amount_paid: 300, currency: 'usd',
+      metadata: { project: 'thebookandme-support', choice: 'friend' }
+    });
+    r = await post(inv, sign(inv, stamp), senv);
+    check('a signed support invoice.paid is accepted', r.status === 200 && r.json && r.json.ok === true);
+    const h = await call('GET', '/api/health', { e: senv });
+    check('health reports stripe when the secret is set', h.json.stripe === true);
+    const h2 = await call('GET', '/api/health');
+    check('health reports stripe off without the secret', h2.json.stripe === false);
+  }
+
   // ---- the deployed entry point hands everything else to the static site
   {
     const env2 = { ASSETS: { fetch: async () => new Response('static') } };
