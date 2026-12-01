@@ -156,3 +156,13 @@ button). Each subscriber has their own place (`subscriber_progress`,
   `gh workflow disable weekly-email.yml`. Nothing is sent while it is disabled.
 - **Try it**: Actions -> "Weekly chapter email" -> Run workflow with mode `dry`
   or `test`.
+
+## Reader-support payments
+
+`POST /api/stripe/webhook` records a row in `support_payments` only after the
+Stripe signature is checked, and only for objects tagged
+`project=thebookandme-support`. Set the Pages secret `STRIPE_WEBHOOK_SECRET` to
+the signing secret of that endpoint (never commit it). `GET /api/stripe/thanks?session_id=`
+returns `{verified: true}` only for a session that webhook has stored.
+`GET /api/health` includes `stripe: true` when the secret is present.
+

@@ -1851,10 +1851,11 @@ keep it going.</dd>
 <h1>Thank you</h1>
 <p class="lede">Your contribution helps keep The Book and Me free for every
 reader.</p>
-<p>Stripe will email your receipt. If you set up a monthly contribution, you
+<p id="payment-status">Stripe will email your receipt. If you set up a monthly contribution, you
 can <a href="{manage}" rel="noopener">manage or cancel it</a> at any
 time{mail}.</p>
 <p><a class="give" href="../../">Back to The Book</a></p>
+<script src="../../assets/support-thanks.js" defer></script>
 """.format(mail=mail, manage=e(SUPPORT_MANAGE_URL))
     _simple_page("support/thanks", "Thank you — " + ORG,
                  "Thank you for supporting The Book and Me.", thanks, 2,

@@ -50,7 +50,10 @@ class Closed(unittest.TestCase):
         self.assertNotIn("buy.stripe.com", self.page)
 
     def test_thanks_page_is_never_indexed(self):
-        self.assertIn('content="noindex"', read(self.out, "support", "thanks", "index.html"))
+        thanks = read(self.out, "support", "thanks", "index.html")
+        self.assertIn('content="noindex"', thanks)
+        self.assertIn("assets/support-thanks.js", thanks)
+        self.assertIn('id="payment-status"', thanks)
 
 
 class Open(unittest.TestCase):

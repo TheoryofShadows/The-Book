@@ -20,7 +20,7 @@ What it makes (amounts in USD):
   monthly  $10 Founding Supporter
   one-time, customer chooses the amount, suggested $5 / $10 / $25
            (three links, each opening with its suggestion filled in)
-Each link sends the payer to https://thebookandme.com/support/thanks/ when
+Each link sends the payer to /support/thanks/?session_id={CHECKOUT_SESSION_ID} when
 the checkout completes. Standard library only.
 """
 
@@ -33,7 +33,7 @@ import urllib.request
 
 API = "https://api.stripe.com/v1/"
 TAG = "thebookandme-support"
-THANKS = "https://thebookandme.com/support/thanks/"
+THANKS = "https://thebookandme.com/support/thanks/?session_id={CHECKOUT_SESSION_ID}"
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "support_links.json")
 
