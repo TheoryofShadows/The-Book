@@ -12,6 +12,12 @@
   "excerpt": "[p. 34]"
  },
  {
+  "where": "1 ENOCH: THE BOOK OF THE WATCHERS (chapters 1-36) / 1 ENOCH 5",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 198,
+  "excerpt": "VI-XI. The Fall of the Angels: the Demoralisation of Mankind: the Intercession of the Angels on behalf of Mankind. The Dooms pronounced by God on the Angels: the Messianic Kingdom "
+ },
+ {
   "where": "1 ENOCH: THE BOOK OF THE WATCHERS (chapters 1-36) / 1 ENOCH 8",
   "reason": "transcriber's paragraph-break note",
   "chars": 22,
@@ -24,16 +30,136 @@
   "excerpt": "[paragraph continues]"
  },
  {
+  "where": "1 ENOCH: THE BOOK OF THE WATCHERS (chapters 1-36) / 1 ENOCH 11",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 142,
+  "excerpt": "XII-XVI. Dream Vision of Enoch: his intercession for Azazel and the fallen Angels: and his announcement to them of their first and final doom."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF THE WATCHERS (chapters 1-36) / 1 ENOCH 16",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 89,
+  "excerpt": "XVII-XXXVII. Enoch's Journeys through the Earth and Sheol. | XVII-XIX. The First Journey."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF THE WATCHERS (chapters 1-36) / 1 ENOCH 19",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 47,
+  "excerpt": "XX. Name and Functions of the Seven Archangels."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF THE WATCHERS (chapters 1-36) / 1 ENOCH 20",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 76,
+  "excerpt": "XXI. Preliminary and final place of punishment of the fallen angels (stars)."
+ },
+ {
   "where": "1 ENOCH: THE BOOK OF THE WATCHERS (chapters 1-36) / 1 ENOCH 21",
   "reason": "transcriber's paragraph-break note",
   "chars": 22,
   "excerpt": "[paragraph continues]"
  },
  {
+  "where": "1 ENOCH: THE BOOK OF THE WATCHERS (chapters 1-36) / 1 ENOCH 21",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 31,
+  "excerpt": "XXII. Sheol, or the Underworld."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF THE WATCHERS (chapters 1-36) / 1 ENOCH 22",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 57,
+  "excerpt": "XXIII. The Fire that deals with the Luminaries of Heaven."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF THE WATCHERS (chapters 1-36) / 1 ENOCH 23",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 70,
+  "excerpt": "XXIV. XXV. The Seven Mountains in the North-West and the Tree of Life."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF THE WATCHERS (chapters 1-36) / 1 ENOCH 26",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 42,
+  "excerpt": "XXVII. The Purpose of the Accursed Valley."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF THE WATCHERS (chapters 1-36) / 1 ENOCH 27",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 43,
+  "excerpt": "XXVIII-XXXIII. Further Journey to the East."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF THE WATCHERS (chapters 1-36) / 1 ENOCH 33",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 42,
+  "excerpt": "XXXIV. XXXV. Enoch's Journey to the North."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF THE WATCHERS (chapters 1-36) / 1 ENOCH 35",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 32,
+  "excerpt": "XXXVI. The Journey to the South."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF THE WATCHERS (chapters 1-36) / 1 ENOCH 36",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 11,
+  "excerpt": "XXXVII-LXXI"
+ },
+ {
+  "where": "1 ENOCH: THE ASTRONOMICAL BOOK (chapters 72-82) / 1 ENOCH 75",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 44,
+  "excerpt": "LXXVI. The Twelve Windows and their Portals."
+ },
+ {
+  "where": "1 ENOCH: THE ASTRONOMICAL BOOK (chapters 72-82) / 1 ENOCH 76",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 82,
+  "excerpt": "LXXVII. The Four Quarters of the World: the Seven Mountains, the Seven Rivers, &c."
+ },
+ {
+  "where": "1 ENOCH: THE ASTRONOMICAL BOOK (chapters 72-82) / 1 ENOCH 77",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 61,
+  "excerpt": "LXXVIII. The Sun and Moon: the Waxing and Waning of the Moon."
+ },
+ {
+  "where": "1 ENOCH: THE ASTRONOMICAL BOOK (chapters 72-82) / 1 ENOCH 78",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 53,
+  "excerpt": "LXXIX-LXXX. 1. Recapitulation of several of the Laws."
+ },
+ {
   "where": "1 ENOCH: THE ASTRONOMICAL BOOK (chapters 72-82) / 1 ENOCH 80",
   "reason": "printed page number from the transcription",
   "chars": 10,
   "excerpt": "[p. 107]"
+ },
+ {
+  "where": "1 ENOCH: THE ASTRONOMICAL BOOK (chapters 72-82) / 1 ENOCH 80",
+  "reason": "Charles's heading for the verses that follow, left joined to the verse before it by the transcription",
+  "chars": 81,
+  "excerpt": "LXXX. 2-8. Perversion of Nature and the heavenly Bodies owning to the Sin of Men."
+ },
+ {
+  "where": "1 ENOCH: THE ASTRONOMICAL BOOK (chapters 72-82) / 1 ENOCH 80",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 53,
+  "excerpt": "LXXXI. The Heavenly Tablets and the Mission of Enoch."
+ },
+ {
+  "where": "1 ENOCH: THE ASTRONOMICAL BOOK (chapters 72-82) / 1 ENOCH 81",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 106,
+  "excerpt": "LXXXII. Charge given to Enoch: the four Intercalary Days: the Stars which lead the Seasons and the Months."
+ },
+ {
+  "where": "1 ENOCH: THE ASTRONOMICAL BOOK (chapters 72-82) / 1 ENOCH 82",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 86,
+  "excerpt": "THE DREAM-VISIONS | (LXXXIII-XC.) | LXXXIII. LXXXIV. First Dream-Vision on the Deluge."
  },
  {
   "where": "JUBILEES / JUBILEES 3",
@@ -174,10 +300,58 @@
   "excerpt": "[paragraph continues]"
  },
  {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 84",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 110,
+  "excerpt": "LXXXV-XC. The Second Dream-Vision of Enoch: the History of the World to the Founding of the Messianic Kingdom."
+ },
+ {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 85",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 65,
+  "excerpt": "LXXXVI. The Fall of the Angels and the Demoralization of Mankind."
+ },
+ {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 86",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 44,
+  "excerpt": "LXXXVII. The Advent of the Seven Archangels."
+ },
+ {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 87",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 64,
+  "excerpt": "LXXXVIII. The Punishment of the Fallen Angels by the Archangels."
+ },
+ {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 88",
+  "reason": "Charles's heading for the verses that follow, left joined to the verse before it by the transcription",
+  "chars": 52,
+  "excerpt": "LXXXIX. 1-9. The Deluge and the Deliverance of Noah."
+ },
+ {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 89",
+  "reason": "Charles's heading for the verses that follow, left joined to the verse before it by the transcription",
+  "chars": 600,
+  "excerpt": "LXXXIX. 10-27. From the Death of Noah to the Exodus. | LXXXIX. 28-40. Israel in the Desert, the Giving of the Law, the Entrance into Palestine. | LXXXIX. 41-50. From the Time of th"
+ },
+ {
   "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 90",
   "reason": "transcriber's paragraph-break note",
   "chars": 22,
   "excerpt": "[paragraph continues]"
+ },
+ {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 90",
+  "reason": "Charles's heading for the verses that follow, left joined to the verse before it by the transcription",
+  "chars": 385,
+  "excerpt": "XC. 6-12. Fourth Period--from the Graeco-Syrian Domination to the Maccabaean Revolt. | XC. 13-19. The Last Assault of the Gentiles on the Jews (where vv. 13-15 and 16-18 are double"
+ },
+ {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 90",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 118,
+  "excerpt": "THE CONCLUDING SECTION OF THE BOOK. | (XCII-CV.) | XCII. XCI. 1-10. 18-19 Enoch's Book of Admonition for his Children."
  },
  {
   "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 91",
@@ -186,10 +360,28 @@
   "excerpt": "[p. 134]"
  },
  {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 91",
+  "reason": "Charles's heading for the verses that follow, left joined to the verse before it by the transcription",
+  "chars": 40,
+  "excerpt": "XCIV. 1-5. Admonitions to the Righteous."
+ },
+ {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 92",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 53,
+  "excerpt": "XCI. 1-11. 18-19. Enoch's Admonition to his Children."
+ },
+ {
   "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 93",
   "reason": "printed page number from the transcription",
   "chars": 9,
   "excerpt": "[p. 133]"
+ },
+ {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 93",
+  "reason": "Charles's heading for the verses that follow, left joined to the verse before it by the transcription",
+  "chars": 34,
+  "excerpt": "XCI. 12.-17. The Last Three Weeks."
  },
  {
   "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 94",
@@ -204,16 +396,46 @@
   "excerpt": "[p. 136]"
  },
  {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 94",
+  "reason": "Charles's heading for the verses that follow, left joined to the verse before it by the transcription",
+  "chars": 33,
+  "excerpt": "XCIV. 6-11. Woes for the Sinners."
+ },
+ {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 94",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 51,
+  "excerpt": "XCV. Enoch's Grief: fresh Woes against the Sinners."
+ },
+ {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 95",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 68,
+  "excerpt": "XCVI. Grounds of Hopefulness for the Righteous: Woes for the Wicked."
+ },
+ {
   "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 96",
   "reason": "printed page number from the transcription",
   "chars": 10,
   "excerpt": "[p. 138]"
  },
  {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 96",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 79,
+  "excerpt": "XCVII. The Evils in Store for Sinners and the Possessors of unrighteous Wealth."
+ },
+ {
   "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 97",
   "reason": "printed page number from the transcription",
   "chars": 8,
   "excerpt": "[p. 139]"
+ },
+ {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 97",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 108,
+  "excerpt": "XCVIII. Self-indulgence of Sinners: Sin originated by Man: all Sin recorded in Heaven: Woes for the Sinners."
  },
  {
   "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 98",
@@ -228,10 +450,22 @@
   "excerpt": "[paragraph continues]"
  },
  {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 98",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 109,
+  "excerpt": "XCIX. Woes pronounced on the Godless, the Lawbreakers: evil Plight of Sinners in the last Days: further Woes."
+ },
+ {
   "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 99",
   "reason": "printed page number from the transcription",
   "chars": 10,
   "excerpt": "[p. 143]"
+ },
+ {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 99",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 125,
+  "excerpt": "C. The Sinners destroy each other: Judgement of the fallen Angels: the Safety of the Righteous: further Woes for the Sinners."
  },
  {
   "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 100",
@@ -240,10 +474,28 @@
   "excerpt": "[p. 144]"
  },
  {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 100",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 78,
+  "excerpt": "CI. Exhortation to the Fear of God: all Nature fears Him, but not the Sinners."
+ },
+ {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 101",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 89,
+  "excerpt": "CII. Terrors of the Day of Judgement: the adverse Fortunes of the Righteous on the Earth."
+ },
+ {
   "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 102",
   "reason": "printed page number from the transcription",
   "chars": 9,
   "excerpt": "[p. 146]"
+ },
+ {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 102",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 92,
+  "excerpt": "CIII. Different Destinies of the Righteous and the Sinners: fresh Objections of the Sinners."
  },
  {
   "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 103",
@@ -258,10 +510,40 @@
   "excerpt": "[p. 149]"
  },
  {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 103",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 110,
+  "excerpt": "CIV. Assurances given to the Righteous: Admonitions to Sinners and the Falsifiers of the Words of Uprightness."
+ },
+ {
   "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 104",
   "reason": "transcriber's paragraph-break note",
   "chars": 22,
   "excerpt": "[paragraph continues]"
+ },
+ {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 104",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 42,
+  "excerpt": "CV. God and the Messiah to dwell with Man."
+ },
+ {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 105",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 42,
+  "excerpt": "FRAGMENT OF THE BOOK OF NOAH | (CVI-CVII.)"
+ },
+ {
+  "where": "1 ENOCH: DREAM VISIONS AND THE EPISTLE OF ENOCH (chapters 83-108) / 1 ENOCH 107",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 40,
+  "excerpt": "CVIII. AN APPENDIX TO THE BOOK OF ENOCH."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 37",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 78,
+  "excerpt": "XXXVII-XLIV. The First Parable. | XXXVIII. The Coming Judgement of the Wicked."
  },
  {
   "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 38",
@@ -270,10 +552,22 @@
   "excerpt": "[p. 57]"
  },
  {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 38",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 83,
+  "excerpt": "XXXIX. The Abode of the Righteous and of the Elect One: the Praises of the Blessed."
+ },
+ {
   "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 39",
   "reason": "printed page number from the transcription",
   "chars": 8,
   "excerpt": "[p. 58]"
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 39",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 32,
+  "excerpt": "XL. XLI. 2. The Four Archangels."
  },
  {
   "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 41",
@@ -282,10 +576,34 @@
   "excerpt": "[paragraph continues]"
  },
  {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 41",
+  "reason": "Charles's heading for the verses that follow, left joined to the verse before it by the transcription",
+  "chars": 31,
+  "excerpt": "XLI. 3-9. Astronomical Secrets."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 41",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 59,
+  "excerpt": "XLII. The Dwelling-places of Wisdom and of Unrighteousness."
+ },
+ {
   "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 42",
   "reason": "printed page number from the transcription",
   "chars": 8,
   "excerpt": "[p. 62]"
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 42",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 34,
+  "excerpt": "XLIII. XLIV. Astronomical Secrets."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 44",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 91,
+  "excerpt": "XLV-LVII. The Second Parable. | The Lot of the Apostates: the New Heaven and the New Earth."
  },
  {
   "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 45",
@@ -294,10 +612,28 @@
   "excerpt": "[p. 63]"
  },
  {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 45",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 42,
+  "excerpt": "XLVI. The Head of Days and the Son of Man."
+ },
+ {
   "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 46",
   "reason": "printed page number from the transcription",
   "chars": 9,
   "excerpt": "[p. 65]"
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 46",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 77,
+  "excerpt": "XLVII. The Prayer of the Righteous for Vengeance and their Joy at its coming."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 47",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 117,
+  "excerpt": "XLVIII. The Fount of Righteousness; the Son of Man--the Stay of the Righteous: Judgement of the Kings and the Mighty."
  },
  {
   "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 48",
@@ -306,10 +642,40 @@
   "excerpt": "[p. 67]"
  },
  {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 48",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 44,
+  "excerpt": "XLIX. The Power and Wisdom of the Elect One."
+ },
+ {
   "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 49",
   "reason": "printed page number from the transcription",
   "chars": 8,
   "excerpt": "[p. 68]"
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 49",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 82,
+  "excerpt": "L. The Glorification and Victory of the Righteous: the Repentance of the Gentiles."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 50",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 98,
+  "excerpt": "LI. The Resurrection of the Dead, and the Separation by the Judge of the Righteous and the Wicked."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 51",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 55,
+  "excerpt": "LII. The Seven  [*1] Metal Mountains and the Elect One."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 52",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 98,
+  "excerpt": "LIII. LVI. 6. The Valley of Judgement: the Angels of Punishment: the Communities of the Elect One."
  },
  {
   "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 54",
@@ -318,16 +684,58 @@
   "excerpt": "[paragraph continues]"
  },
  {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 55",
+  "reason": "Charles's heading for the verses that follow, left joined to the verse before it by the transcription",
+  "chars": 73,
+  "excerpt": "LV. 3-LVI. 4. Final Judgement of Azazel, the Watchers and their children."
+ },
+ {
   "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 56",
   "reason": "printed page number from the transcription",
   "chars": 9,
   "excerpt": "[p. 74]"
  },
  {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 56",
+  "reason": "Charles's heading for the verses that follow, left joined to the verse before it by the transcription",
+  "chars": 57,
+  "excerpt": "LVI. 5-8. Last struggle of heathen Powers against Israel."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 56",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 37,
+  "excerpt": "LVII. The Return from the Dispersion."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 57",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 70,
+  "excerpt": "LVIII-LXXI. The Third Parable. | LVIII. The Blessedness of the Saints."
+ },
+ {
   "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 58",
   "reason": "printed page number from the transcription",
   "chars": 8,
   "excerpt": "[p. 75]"
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 58",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 32,
+  "excerpt": "LIX. The Lights and the Thunder."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 59",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 88,
+  "excerpt": "LX. Book of Noah--a Fragment. | Quaking of Heaven: Behemoth and Leviathan: the Elements."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 60",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 128,
+  "excerpt": "LXI. Angels go off to measure Paradise: the Judgement of the Righteous by the Elect One: the Praise of the Elect One and of God."
  },
  {
   "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 61",
@@ -342,10 +750,22 @@
   "excerpt": "[p. 81]"
  },
  {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 61",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 74,
+  "excerpt": "LXII. Judgement of the Kings and the Mighty: Blessedness of the Righteous."
+ },
+ {
   "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 62",
   "reason": "printed page number from the transcription",
   "chars": 8,
   "excerpt": "[p. 83]"
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 62",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 61,
+  "excerpt": "LXIII. The unavailing Repentance of the Kings and the Mighty."
  },
  {
   "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 63",
@@ -354,10 +774,58 @@
   "excerpt": "[p. 84]"
  },
  {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 63",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 61,
+  "excerpt": "LXIV. Vision of the fallen Angels in the Place of Punishment."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 64",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 65,
+  "excerpt": "LXV. Enoch foretells to Noah the Deluge and his own Preservation."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 65",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 60,
+  "excerpt": "LXVI. The Angels of the Waters bidden to hold them in Check."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 66",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 82,
+  "excerpt": "LXVII. God's Promise to Noah: Places of Punishment of the Angels and of the Kings."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 67",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 62,
+  "excerpt": "LXVIII. Michael and Raphael  at the Severity of the Judgement."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 68",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 81,
+  "excerpt": "LXIX. The Names and Functions of the (fallen Angels and) Satans: the secret Oath."
+ },
+ {
   "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 69",
   "reason": "printed page number from the transcription",
   "chars": 9,
   "excerpt": "[p. 91]"
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 69",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 36,
+  "excerpt": "LXX. The Final Translation of Enoch."
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 70",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 35,
+  "excerpt": "LXXI. Two earlier visions of Enoch."
  },
  {
   "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 71",
@@ -370,6 +838,12 @@
   "reason": "printed page number from the transcription",
   "chars": 8,
   "excerpt": "[p. 95]"
+ },
+ {
+  "where": "1 ENOCH: THE BOOK OF PARABLES (chapters 37-71) / 1 ENOCH 71",
+  "reason": "Charles's heading for the next section, left at the end of this chapter by the transcription",
+  "chars": 86,
+  "excerpt": "THE BOOK OF THE COURSES OF THE HEAVENLY LUMINARIES | (LXXII-LXXXII.) | LXXII. The Sun."
  },
  {
   "where": "THE FIRST EPISTLE OF CLEMENT TO THE CORINTHIANS / Chapter 59",

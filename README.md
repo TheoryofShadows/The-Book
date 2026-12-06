@@ -48,7 +48,7 @@ failure should point.
 
 It opens with the Song of the Sea, not with Genesis.
 
-**174 works · 2,655 chapters · 40,760 numbered verses · 1.25 million words**
+**174 works · 2,655 chapters · 40,863 numbered verses · 1.25 million words**
 
 Of the 174 entries, **165 carry text**. The other nine are apparatus rather
 than works: the Dead Sea Scrolls summaries, the Psalms of Solomon and Philo
@@ -709,7 +709,7 @@ say so, and the build will stop. Findings are stated so they can be falsified.
 `tools/verify.py` is the same idea one level in. The audit asks whether the
 *shape* of the library matches the reference figures — does Genesis have fifty
 chapters, does Psalms have 2,461 verses. It cannot see what is inside them. So
-this reads all 40,760 verses and every paragraph and asks whether the text is
+this reads all 40,863 verses and every paragraph and asks whether the text is
 the text and nothing else, and whether every one of the 3,851 definitions, 114
 aliases, 1,232 places, 4,684 pins and every internal link points at something
 that exists.
