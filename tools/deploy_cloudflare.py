@@ -179,6 +179,8 @@ if __name__ == "__main__":
                     help="'main' is PRODUCTION. Any other branch name makes a preview deployment "
                          "at <branch>.<project>.pages.dev that does not touch production.")
     ap.add_argument("--scratch", default="/tmp/thebook-site-build")
+    ap.add_argument("--no-indexnow", action="store_true",
+                    help="skip telling IndexNow (Bing, Yandex, Seznam, Naver) about changed pages")
     a = ap.parse_args()
     repo = Path(__file__).resolve().parent.parent
     site = Path(a.dir) if a.dir else stage(repo, Path(a.scratch))
@@ -187,3 +189,13 @@ if __name__ == "__main__":
     token, account = os.environ["CLOUDFLARE_API_TOKEN"], os.environ["CLOUDFLARE_ACCOUNT_ID"]
     up, total, url, env = deploy(site, a.project, token, account, a.branch)
     print(f"uploaded {up} new of {total} unique files -> {url} ({env or 'unknown'} environment, branch {a.branch})")
+    # Production only, and never fatal: the deploy has already succeeded. Pages whose sitemap
+    # lastmod is within the last two days, so a normal deploy sends a handful of URLs, not 2,850.
+    if a.branch == "main" and not a.no_indexnow:
+        import datetime
+        since = (datetime.date.today() - datetime.timedelta(days=2)).isoformat()
+        r = subprocess.run([sys.executable, str(repo / "tools" / "indexnow_ping.py"),
+                            "--sitemap", str(site / "sitemap.xml"), "--docs", str(site),
+                            "--since", since], capture_output=True, text=True)
+        print("indexnow:", (r.stdout.strip().splitlines() or ["no output"])[-1],
+              "" if r.returncode == 0 else "(failed, deploy unaffected)")

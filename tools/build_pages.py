@@ -2105,6 +2105,19 @@ SHORT_SOURCES = {
 }
 
 
+def published_shorts():
+    """The Shorts already on the channel, newest data last edited by hand in
+    tools/published_shorts.json: [{"id": <11-char YouTube id>, "title": ...}]."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "published_shorts.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            items = json.load(fh).get("shorts", [])
+    except (OSError, ValueError):
+        return []
+    return [s for s in items
+            if re.fullmatch(r"[A-Za-z0-9_-]{11}", s.get("id", "")) and s.get("title")]
+
+
 def write_shorts(out_dir, briefs):
     """/shorts/ and /shorts.json: a brief a model can turn into a YouTube Short
     without inventing the text.
@@ -2150,6 +2163,19 @@ def write_shorts(out_dir, briefs):
     ]))
     shown = briefs[0]
     rules = "\n".join("<li>%s</li>" % e(r) for r in SHORT_RULES)
+    published = published_shorts()
+    shelf = ""
+    if published:
+        shelf = "\n".join([
+            '<h2 id="on-the-channel">On the channel</h2>',
+            '<p class="muted">Every Short published so far on '
+            '<a href="https://www.youtube.com/@thebookandme">@thebookandme</a>. '
+            "Each is a reading from this library.</p>",
+            "<ul>",
+            "\n".join('<li><a href="https://www.youtube.com/shorts/%s">%s</a></li>'
+                     % (e(s["id"]), e(s["title"])) for s in published),
+            "</ul>",
+        ])
     body = "\n".join([
         "<h1>Shorts briefs</h1>",
         '<p class="lede">A YouTube Short made from this library has to use the '
@@ -2173,6 +2199,7 @@ def write_shorts(out_dir, briefs):
         '<p class="muted">In the reader, open any verse number and choose '
         "“Copy a short brief”. That brief is the chapter you are standing in, "
         "under the same rules.</p>",
+        shelf,
         '<script src="../assets/shorts.js" defer></script>',
     ])
     url = BASE + "/shorts/"
@@ -2181,6 +2208,14 @@ def write_shorts(out_dir, briefs):
     schema = {"@context": "https://schema.org", "@type": "WebPage",
               "name": "Shorts briefs", "url": url, "description": description,
               "isPartOf": {"@id": BASE + "/#website"}}
+    if published:
+        schema["mainEntity"] = {
+            "@type": "ItemList", "name": "Shorts on The Book and Me channel",
+            "numberOfItems": len(published),
+            "itemListElement": [
+                {"@type": "ListItem", "position": i,
+                 "url": "https://www.youtube.com/shorts/" + s["id"], "name": s["title"]}
+                for i, s in enumerate(published, 1)]}
     page = "\n".join([
         head("Shorts briefs — " + BRAND, description, url, 1, ld(schema), og_type="website"),
         "<body>",
