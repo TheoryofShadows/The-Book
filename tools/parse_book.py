@@ -351,6 +351,81 @@ def decontaminate(text: str, where: str) -> str:
 
 
 # --------------------------------------------------------------------------
+# Charles's section headings, left at the end of the chapter before.
+#
+# Charles prints a heading above the chapter it introduces -- "XII-XVI. Dream
+# Vision of Enoch: his intercession for Azazel ..." -- and the transcription
+# put each one after the text it follows, so it landed at the foot of the
+# PREVIOUS chapter, was shown as the last words of that chapter and was read
+# aloud with them. About seventy chapters of 1 Enoch carried the heading of
+# the next one. They are not scripture and not this chapter's, so they are
+# taken off and logged. "This is the Third Parable of Enoch." stays: it is
+# Charles's closing line, and it comes before the heading that follows it.
+HEADING_START = re.compile(
+    r"^(?:"
+    r"[IVXLC]+(?:[-\u2013.,]*\s*[IVXLC]+)*\.\s+\S"   # XII-XVI. Title / XXIV. XXV. Title
+    r"|[A-Z][A-Z ,.'\u2019:;()-]{8,}$"                   # THE PARABLES (XXXVII-LXXI).
+    r"|\([IVXLC]+[-\u2013.IVXLC ]*\)\.?$"                  # (LXXII-LXXXII.)
+    r")")
+
+
+# Charles also prints a heading in the middle of a chapter, above the verses
+# it introduces: "XC. 13-19. The last Assault of the Gentiles on the Jews".
+# The transcription set each one as a paragraph of its own, so it was joined
+# to the verse before it and read as the last words of that verse.
+MID_HEADING = re.compile(
+    r"^[IVXLC]+\.\s+\d+\.?\s*(?:[-\u2013]\s*(?:[IVXLC]+\.\s*)?\d+\.?\s+)?[A-Z]")
+
+
+def strip_mid_headings(body: list[str], where: str) -> list[str]:
+    """Drop Charles's headings that stand between the paragraphs of a chapter."""
+    kept, gone = [], []
+    for para in body:
+        if len(para) < 320 and MID_HEADING.match(para.strip()):
+            gone.append(para.strip())
+        else:
+            kept.append(para)
+    if gone:
+        removed = " | ".join(gone)
+        REMOVALS.append({
+            "where": where,
+            "reason": "Charles's heading for the verses that follow, left "
+                      "joined to the verse before it by the transcription",
+            "chars": len(removed),
+            "excerpt": removed[:180],
+        })
+    return kept
+
+
+def strip_trailing_headings(body: list[str], where: str) -> list[str]:
+    """Drop the heading paragraphs a chapter ends with, and log them."""
+    cut = None
+    for idx in range(len(body) - 1, -1, -1):
+        para = body[idx].strip()
+        # A verse (it opens on its number) or a long paragraph is text, and
+        # nothing before it can be this chapter's trailing heading: Charles
+        # also prints headings in the middle of a chapter, above the verses
+        # they introduce (1 Enoch 80, 94), and those stay.
+        if len(para) > 400 or re.match(r"^\d", para):
+            break
+        if HEADING_START.match(para):
+            cut = idx
+        elif len(para) > 200:
+            break
+    if cut is None or cut == 0:
+        return body
+    removed = " | ".join(p.strip() for p in body[cut:])
+    REMOVALS.append({
+        "where": where,
+        "reason": "Charles's heading for the next section, left at the end "
+                  "of this chapter by the transcription",
+        "chars": len(removed),
+        "excerpt": removed[:180],
+    })
+    return body[:cut]
+
+
+# --------------------------------------------------------------------------
 # Chapter headings spliced into the running text.
 #
 # The Apostolic Fathers source was prepared by turning the Ante-Nicene Fathers
@@ -416,24 +491,30 @@ WEB_VERSE = re.compile(r"(?:(?<=\s)|^)(\d{1,3})\s\s+")
 # every other chapter opens "1." -- and without it that chapter's first verse
 # is not recognised as a marker at all. "V?" cannot swallow a Roman numeral:
 # a digit has to follow immediately, so "VII." is still prose.
-CHARLES_VERSE = re.compile(r"(?:(?<=\s)|^)V?(\d{1,3})\.\s+")
+# Charles brackets whole verses he judges later additions ("[10. As for the
+# spirits of heaven ...]", "[[22. And in like manner ...") and the opening
+# bracket stands in front of the number. It belongs to the verse, so it is
+# captured here and handed back to the verse text.
+CHARLES_VERSE = re.compile(r"(?:(?<=\s)|^)([\[(]*)V?(\d{1,3})\.\s+")
 
 
 def split_verses(paras: list[str], allow_single: bool = False) -> tuple[list[dict], str]:
     """Split paragraph text into verses. Returns (verses, style)."""
     body = "\n\n".join(paras)
     for style, pattern in (("web", WEB_VERSE), ("charles", CHARLES_VERSE)):
-        hits = [(m.start(), m.end(), int(m.group(1))) for m in pattern.finditer(body)]
+        hits = [(m.start(), m.end(), int(m.group(m.re.groups)),
+                 m.group(1) if m.re.groups > 1 else "")
+                for m in pattern.finditer(body)]
         # Keep only markers that continue the running sequence.
         kept, expect = [], None
-        for start, end, num in hits:
+        for start, end, num, prefix in hits:
             if expect is None:
                 if num <= 2:  # a chapter must open at verse 1 (or 2 after a gap)
-                    kept.append((start, end, num))
+                    kept.append((start, end, num, prefix))
                     expect = num + 1
                 continue
             if num == expect or (expect < num <= expect + 3):
-                kept.append((start, end, num))
+                kept.append((start, end, num, prefix))
                 expect = num + 1
         # A chapter of a single verse is still a chapter of verses when the
         # text opens on its own "1." -- 2 and 3 Enoch have several. Without
@@ -457,9 +538,9 @@ def split_verses(paras: list[str], allow_single: bool = False) -> tuple[list[dic
         if head and kept[0][2] > 1:
             verses.append({"v": kept[0][2] - 1, "t": head})
 
-        for idx, (start, end, num) in enumerate(kept):
+        for idx, (start, end, num, prefix) in enumerate(kept):
             stop = kept[idx + 1][0] if idx + 1 < len(kept) else len(body)
-            text = re.sub(r"\s+", " ", body[end:stop]).strip()
+            text = re.sub(r"\s+", " ", prefix + body[end:stop]).strip()
             if text:
                 verses.append({"v": num, "t": text})
         if verses:
@@ -495,7 +576,11 @@ def parse(path: str) -> dict:
                 i += 3
                 continue
         m = CH_MARK.match(line)
-        if m:
+        # A line that merely starts and ends with brackets is not a chapter
+        # marker unless it names a chapter. Charles's double brackets can
+        # open and close a whole line of running text -- 1 Enoch 24:4-5 --
+        # and treating that line as a marker dropped it from the chapter.
+        if m and chapter_label(m.group(1)) is not None:
             marks.append((i + 1, "chapter", m.group(1)))
         i += 1
 
@@ -587,6 +672,9 @@ def parse(path: str) -> dict:
             body = [decontaminate(p, where) for p in body]
             body = [unfurnish(p, where) for p in body]
             body = [p for p in body if p.strip()]
+            if re.match(r"^1 ENOCH ", payload):
+                body = strip_mid_headings(body, where)
+                body = strip_trailing_headings(body, where)
             verses, style = split_verses(
                 body, allow_single=re.match(r"^[23] ENOCH ", payload) is not None)
             chapter = {"label": label, "n": num, "raw": payload}

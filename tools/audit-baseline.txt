@@ -70,26 +70,7 @@ V-GAP | sirach-ecclesiasticus | Chapter 3 | missing [19]
 # class, not one by one; any of them that turns out to be a parse fault is
 # a defect and should be fixed rather than left here.
 
-V-GAP | 1-enoch-dream-visions-and-the-epistle-of-enoch-chapters-83-108 | 1 ENOCH 100 | missing [2, 4, 10]
-V-GAP | 1-enoch-dream-visions-and-the-epistle-of-enoch-chapters-83-108 | 1 ENOCH 106 | missing [15, 16]
-V-GAP | 1-enoch-dream-visions-and-the-epistle-of-enoch-chapters-83-108 | 1 ENOCH 90 | missing [14, 15, 17, 18]
-V-GAP | 1-enoch-dream-visions-and-the-epistle-of-enoch-chapters-83-108 | 1 ENOCH 93 | missing [2, 11]
-V-GAP | 1-enoch-dream-visions-and-the-epistle-of-enoch-chapters-83-108 | 1 ENOCH 96 | missing [2]
-V-GAP | 1-enoch-the-astronomical-book-chapters-72-82 | 1 ENOCH 76 | missing [13]
-V-GAP | 1-enoch-the-astronomical-book-chapters-72-82 | 1 ENOCH 81 | missing [2]
-V-GAP | 1-enoch-the-astronomical-book-chapters-72-82 | 1 ENOCH 82 | missing [14]
 V-GAP | 1-enoch-the-book-of-parables-chapters-37-71 | 1 ENOCH 39 | missing [6, 7]
-V-GAP | 1-enoch-the-book-of-parables-chapters-37-71 | 1 ENOCH 46 | missing [3, 4]
-V-GAP | 1-enoch-the-book-of-parables-chapters-37-71 | 1 ENOCH 55 | missing [3]
-V-GAP | 1-enoch-the-book-of-parables-chapters-37-71 | 1 ENOCH 60 | missing [4, 5, 16]
-V-GAP | 1-enoch-the-book-of-the-watchers-chapters-1-36 | 1 ENOCH 10 | missing [7, 14, 16, 17, 18]
-V-GAP | 1-enoch-the-book-of-the-watchers-chapters-1-36 | 1 ENOCH 14 | missing [10]
-V-GAP | 1-enoch-the-book-of-the-watchers-chapters-1-36 | 1 ENOCH 15 | missing [10]
-V-GAP | 1-enoch-the-book-of-the-watchers-chapters-1-36 | 1 ENOCH 16 | missing [3]
-V-GAP | 1-enoch-the-book-of-the-watchers-chapters-1-36 | 1 ENOCH 18 | missing [6]
-V-GAP | 1-enoch-the-book-of-the-watchers-chapters-1-36 | 1 ENOCH 22 | missing [4]
-V-GAP | 1-enoch-the-book-of-the-watchers-chapters-1-36 | 1 ENOCH 25 | missing [2, 3]
-V-GAP | 1-enoch-the-book-of-the-watchers-chapters-1-36 | 1 ENOCH 9 | missing [3]
 V-GAP | jubilees | JUBILEES 13 | missing [3, 13, 25]
 V-GAP | jubilees | JUBILEES 17 | missing [3]
 V-GAP | jubilees | JUBILEES 2 | missing [20]
@@ -98,7 +79,6 @@ V-GAP | jubilees | JUBILEES 25 | missing [10]
 V-GAP | jubilees | JUBILEES 3 | missing [23]
 V-GAP | jubilees | JUBILEES 4 | missing [6]
 V-GAP | jubilees | JUBILEES 42 | missing [3]
-V-GAP | jubilees | JUBILEES 5 | missing [17]
 V-GAP | jubilees | JUBILEES 6 | missing [15]
 V-GAP | jubilees | JUBILEES 9 | missing [9]
 
@@ -253,3 +233,7 @@ NO-POSITION | vision-5 | placed by its section's era | no dated position record
 # books of Enoch read together, not for its date.
 NO-POSITION | 2-enoch-the-book-of-the-secrets-of-enoch | placed by its section's era | no dated position record
 NO-POSITION | 3-enoch-the-hebrew-book-of-enoch | placed by its section's era | no dated position record
+
+# 1 Enoch 91:14 is printed by Charles as 14d and then 14a-c, with no plain
+# "14." marker, so the verse list jumps from 13 to 15. The text is complete.
+V-GAP | 1-enoch-dream-visions-and-the-epistle-of-enoch-chapters-83-108 | 1 ENOCH 91 | missing [14]

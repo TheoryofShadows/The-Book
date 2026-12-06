@@ -24,14 +24,17 @@ const EXPECT = {
      verse that changed it before touching the number. */
   caesar: 60,
   mastema: 11,
-  /* 2 until 3 Enoch was added: its 48 D names both, beside Horeb. */
-  behemothLeviathan: 3,
+  /* 2 until 3 Enoch was added: its 48 D names both, beside Horeb. Then 3, one
+     being the Charles heading "LX. ... Behemoth and Leviathan" stranded at the
+     end of 1 Enoch 59; the heading is not scripture and was removed, so 2. */
+  behemothLeviathan: 2,
   /* "shepherd" across everything, and across the books the Tanakh receives.
      Thirty of the ninety-nine verses between those two figures are in works
      no canon holds at all, twenty-five of them in the Shepherd of Hermas --
      which is the reason a canon is worth being able to search on its own. */
-  /* 176 and 31 since 3 Enoch 45:2, which has a shepherd in it. */
-  shepherd: 176,
+  /* 176 and 31 since 3 Enoch 45:2, which has a shepherd in it. 177 once 1 Enoch
+     90:13-19 were put into their own verses (13 now stands alone). */
+  shepherd: 177,
   shepherdJewish: 76,
   /* And in the works no canon holds at all, which is the same question asked
      from the other side. */
@@ -40,7 +43,7 @@ const EXPECT = {
      five: 175 less the 99 the Protestant canon holds. Sirach, Judith,
      Jubilees and Enoch are in it and not in the thirty above, which is the
      difference the setting exists to make. */
-  shepherdOutsideProtestant: 77,
+  shepherdOutsideProtestant: 78,
   /* Horeb is named in Deuteronomy 5, which this volume prints twice: once in
      Deuteronomy and once on its own beside the Nash Papyrus. The second
      printing belongs to no canon's book list, and must still never be
