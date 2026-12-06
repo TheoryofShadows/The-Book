@@ -11,7 +11,7 @@ OUT=${2:-docs/data}
 # Microsoft Store stub that opens the Store rather than running anything -- so
 # the name is asked for its version and only believed if it answers with one.
 PY=""
-for c in "$PY" python py; do
+for c in python3 python py; do
   if command -v "$c" >/dev/null 2>&1 && "$c" --version 2>&1 | grep -q "^Python 3\."; then
     PY="$c"; break
   fi
