@@ -675,7 +675,71 @@ def chapter_audio_ld(meta, i, heading):
     return obj
 
 
-def chapter_page(manifest, section, meta, work, chapters, slugs, i, out_dir):
+def ordinal(n):
+    n = int(n)
+    if 10 <= (n % 100) <= 20:
+        suf = "th"
+    else:
+        suf = {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return "%d%s" % (n, suf)
+
+
+def library_frame_text(meta, section, i, chapters, shelf, src):
+    """Where this chapter sits in this library.
+
+    Facts from the manifest only. Nothing about what the chapter means, and
+    nothing that rewrites the text: the words underneath stay the published
+    source. The work's place in the order and the chapter's place in the
+    work change from page to page, so two chapters do not carry the same
+    paragraph.
+    """
+    name = title_case(meta["title"])
+    total = len(chapters)
+    label = (chapters[i].get("label") or "").strip() or ("Chapter %d" % (i + 1))
+    if shelf:
+        place = "the %s of %d works in this library" % (
+            ordinal(shelf["at"] + 1), shelf["count"])
+    else:
+        place = "a work in this library"
+    where = ""
+    if section:
+        sec = title_case(section.get("name") or section.get("title") or "")
+        roman = section.get("roman")
+        where = (("Section " + roman + ", ") if roman else "") + sec
+        dates = (section.get("dates") or "").strip()
+        if dates:
+            where += ", " + dates
+    lead = "%s, %s, is %s" % (name, label, place)
+    if where.strip(" ,"):
+        lead += ", filed in %s" % where
+    lead += "."
+    bits = [lead + " The date is when the writing is placed here, not when the story is set."]
+    bits.append("This page is %d of %d in the work." % (i + 1, total))
+    if src and src.get("label"):
+        bits.append("The words of the chapter are %s, printed as published "
+                    "and not rewritten." % src["label"])
+    if i > 0:
+        prev = (chapters[i - 1].get("label") or "").strip() or ("chapter %d" % i)
+        bits.append("Before it in this work is %s." % prev)
+    elif shelf and shelf.get("prev"):
+        bits.append("The work before it in this order is %s."
+                    % title_case(shelf["prev"]["title"]))
+    if i + 1 < total:
+        nxt = (chapters[i + 1].get("label") or "").strip() or ("chapter %d" % (i + 2))
+        bits.append("After it in this work is %s." % nxt)
+    elif shelf and shelf.get("next"):
+        bits.append("The work after it in this order is %s."
+                    % title_case(shelf["next"]["title"]))
+    return " ".join(bits)
+
+
+def library_frame(text):
+    return ('<section class="note-block library-frame" aria-label="Where this sits">'
+            "<h2>Where this sits</h2><p>%s</p></section>" % e(text))
+
+
+def chapter_page(manifest, section, meta, work, chapters, slugs, i, out_dir,
+                 shelf=None):
     c = chapters[i]
     slug = slugs[i]
     work_url = "%s/read/%s/" % (BASE, meta["id"])
@@ -711,6 +775,17 @@ def chapter_page(manifest, section, meta, work, chapters, slugs, i, out_dir):
             if len(lead) >= 50:
                 description = lead
 
+    frame_text = library_frame_text(meta, section, i, chapters, shelf, src)
+    # A chapter with no note of its own was described by its first verse,
+    # which is the sentence every other copy of that verse already uses.
+    # The snippet is this library's placement instead.
+    if not note:
+        lead = whole_sentences(frame_text, 160)
+        if len(lead) < 50:
+            lead = describe(frame_text, 160)
+        if len(lead) >= 50:
+            description = lead
+
     def near(k):
         return chapter_heading(meta["title"], chapters[k].get("label") or "")
     book = enoch_book(meta["id"])
@@ -739,6 +814,7 @@ def chapter_page(manifest, section, meta, work, chapters, slugs, i, out_dir):
     ]
     if note:
         body.append(chapter_intro(note))
+    body.append(library_frame(frame_text))
     body += [
         '<div class="reader">',
         '<h2 class="chapter-title">%s</h2>' % e(c.get("label") or heading),
@@ -2696,16 +2772,17 @@ def build(out_dir):
                              % (meta["id"], len(headings) - len(set(headings)),
                                 dupes[0]))
 
+        prev_work = ordered[i - 1][1] if i > 0 else None
+        next_work = ordered[i + 1][1] if i < len(ordered) - 1 else None
+        shelf = {"at": i, "count": len(ordered), "prev": prev_work, "next": next_work}
         urls.append(work_page(
             manifest, section, meta, chapters, slugs,
-            ordered[i - 1][1] if i > 0 else None,
-            ordered[i + 1][1] if i < len(ordered) - 1 else None,
-            out_dir))
+            prev_work, next_work, out_dir))
         works += 1
 
         for j in range(len(chapters)):
             urls.append(chapter_page(manifest, section, meta, work,
-                                     chapters, slugs, j, out_dir))
+                                     chapters, slugs, j, out_dir, shelf))
             chapters_written += 1
 
     # The count is the check. A slug rule that collides writes one file where

@@ -1248,7 +1248,10 @@ table.grid tbody tr:last-child td { border-bottom: 0; }
 /* The note written for a chapter page, above the text: an intro, then a line
    on each place the chapter names. Plain static text, so nothing moves when
    it arrives. */
-.chapter-intro h2 { font-size: 1rem; margin: 0 0 .3rem; }
+.library-frame h2 {
+  font-family: var(--sans); font-size: .72rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--rubric); margin: 0 0 .35rem;
+}
 .chapter-intro h3 { font-size: .9rem; margin: .7rem 0 .2rem; }
 .place-notes { margin: 0; padding-left: 1.1rem; }
 .place-notes li { margin: .15rem 0; }
