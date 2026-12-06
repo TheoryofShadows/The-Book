@@ -511,6 +511,13 @@ h3 { font-size: 1.12rem; margin: var(--gap-wide) 0 var(--gap-hair); }
   font-size: .88rem; color: var(--ink-faint); font-style: italic;
 }
 
+.start-here-enoch {
+  /* Second door on the front page. Same shape as Begin here, slightly
+     tighter so two doors still leave the jump box on a phone's first screen. */
+  margin-top: .45rem;
+  padding-top: .5rem;
+}
+
 @media (max-width: 620px) {
   /* The why is already the last line of the lede. Repeating it here on a
      320px screen wrapped the door onto three lines and pushed the jump
@@ -519,6 +526,7 @@ h3 { font-size: 1.12rem; margin: var(--gap-wide) 0 var(--gap-hair); }
   .start-here { margin-top: .45rem; padding-top: .4rem; gap: .15rem .45rem; }
   .start-here-why { display: none; }
   .start-here-title { font-size: 1.02rem; }
+  .start-here-enoch { margin-top: .2rem; padding-top: .25rem; }
 }
 
 /* On a phone the hero is the whole first screen, and it was all prose: a

@@ -826,6 +826,21 @@
       ]));
     }
 
+    /* A second door, under Begin here, to the Enoch reading plan already
+       on this site. Compact like start-here so it does not push the jump
+       box off a phone; the why-line hides at the same width. A real page,
+       not a hash route, so a crawler can follow it. */
+    wrap.appendChild(el("p", { class: "start-here start-here-enoch" }, [
+      el("span", { class: "start-here-kicker", text: "Reading Enoch?" }),
+      el("a", {
+        class: "start-here-title",
+        href: "/enoch-reading-plan/",
+        text: "Enoch reading plan"
+      }),
+      el("span", { class: "start-here-why",
+        text: "Every chapter of 1, 2 and 3 Enoch, in order." })
+    ]));
+
     /* Two things the reader does that nothing on the page used to say. One
        quiet line and a button, under the door rather than above it: the
        first job of this page is to hand someone a text. */
