@@ -151,6 +151,25 @@ _NOT_PLURAL = {"is", "was", "his", "this", "thus", "as", "has", "us", "yes",
                "less", "unless", "whereas", "across"}
 
 
+# Charles letters the lines inside a verse: "6a.", "b.", "7c.", "14d." and so
+# on, because he moved some lines out of their printed place. The page keeps
+# them, they are his; a voice must not read "six a" or "b", so they go from
+# the spoken text. Bare letters go only in a unit that is plainly lettered
+# (it opens on "a." or carries a digit-and-letter label), so nothing else that
+# happens to end a clause with one letter is touched.
+_SUB_DIGIT = re.compile(r"(?<![\w.])\d{1,3}[a-e]\.\s+")
+_SUB_BARE = re.compile(r"(?<![\w.])[a-j]\.\s+(?=[\[\"“‘'(\u231c]*[A-Z.])")
+_SUB_OPENS = re.compile(r"^\s*a\.\s+")
+
+
+def _drop_subverse_labels(text):
+    lettered = bool(_SUB_DIGIT.search(text) or _SUB_OPENS.match(text))
+    if not lettered:
+        return text
+    text = _SUB_DIGIT.sub("", text)
+    return _SUB_BARE.sub("", text)
+
+
 def _counts_something(word):
     w = (word or "").lower()
     return len(w) > 2 and w.endswith("s") and w not in _NOT_PLURAL
@@ -198,6 +217,7 @@ def for_voice_units(texts):
         text = _VERSE_AFTER_COMMA.sub(" ", text)
         text = _TRAILING.sub("", text)
         text = _ZERO_FOR_O.sub("O", text)
+        text = _drop_subverse_labels(text)
         work.append(text)
     out = []
     for text in _drop_note_runs(work):
