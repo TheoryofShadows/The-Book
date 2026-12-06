@@ -5,32 +5,21 @@ name: Checks
 # and adds the browser checks, which the deploy workflow does not run.
 on:
   pull_request:
-  # A branch pushed before its pull request exists was tested by nothing:
-  # checks.yml ran on pull_request only and pages.yml covers main. So the
-  # push is a trigger too, and the double run it would cause is settled by
-  # the concurrency group below rather than by a condition here -- there is
-  # no expression available to a workflow that can ask whether a pull
-  # request is already open for the head being pushed. main is excluded
-  # because pages.yml runs everything here on it already.
-  push:
-    branches-ignore:
-      - main
+  # Not on push. A push and the pull request it opens are the same commit
+  # under two refs, and the concurrency group below can only keep one of
+  # them. The one it cancels still reports these four job names, and those
+  # names are what the ruleset on main requires. A cancelled required check
+  # counts as a failed one, so the pull request stays blocked after the
+  # surviving run is green. A branch is tested when its pull request opens.
+  # pages.yml covers main.
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Keyed on the branch rather than on the ref, which is what stops the same
-# commit being checked twice now that a push triggers this as well as a pull
-# request. A push is refs/heads/x and a pull request is refs/pull/N/merge --
-# different refs, the same branch, the same commit -- so keying on the ref
-# deduplicated nothing and keying on the branch deduplicates both.
-#
-# The deduplication is a cancellation, so opening a pull request on a branch
-# whose push is still running leaves that push run in the history marked
-# cancelled. That is this working, not a failure: the run that survives
-# checks the same commit. Read the newest run for the commit, not the count
-# of red marks against it.
+# A newer commit on the same pull request starts another run. Cancel the one
+# still going. The ruleset looks at the latest commit only, so a cancelled
+# run on an older commit is not one of its required checks.
 concurrency:
   group: checks-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true

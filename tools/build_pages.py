@@ -300,7 +300,10 @@ def head(title, description, canonical, depth, extra_head="", og_type="article")
         # application/octet-stream.
         '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; base-uri \'self\'; form-action \'self\'; object-src \'none\'; img-src \'self\' data:; style-src \'self\' \'unsafe-inline\'; script-src \'self\' https://static.cloudflareinsights.com; worker-src \'self\'; manifest-src \'self\'; connect-src \'self\' https://cloudflareinsights.com https://archive.org https://*.archive.org; media-src \'self\' blob: https://archive.org https://*.archive.org">',
         # Cloudflare Web Analytics, cookieless; allowed by the policy above.
-        '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "8f4f21d9a22040fbb72ceb3302ecb4ea"}\'></script>',
+        '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "8f4f21d9a22040fbb72ceb3302ecb4ea", "spa": true}\'></script>',
+        # Lets Google use a large image and a real snippet. Without it,
+        # Discover and the search result are free to show almost nothing.
+        '<meta name="robots" content="max-image-preview:large, max-snippet:-1, max-video-preview:-1">',
         '<meta property="og:type" content="%s">' % e(og_type),
         '<meta property="og:site_name" content="%s">' % e(SITE),
         '<meta property="og:title" content="%s">' % e(title),
@@ -371,6 +374,7 @@ def footer(depth, what="a plain page of one chapter"):
     <a href="{up}privacy/">Privacy</a> · <a href="{up}press/">Press and credits</a> ·
     <a href="{up}support/">Support the project</a> ·
     <a href="{up}enoch-reading-plan/">Enoch reading plan</a> ·
+    <a href="{up}shorts/">Shorts briefs</a> ·
     <a href="{up}#/account">Account (optional)</a>
     — read aloud by an AI voice.
   </p>
@@ -1388,11 +1392,11 @@ not a human one.</p>
 <h2>The voice is AI-generated</h2>
 <p>Every recorded reading on this site, and on our 24/7 streams, is produced by
 a text-to-speech model (<strong>Kokoro</strong>, voice “bm_lewis”). There is no
-human narrator. The audio files are published at the
-{ia} as one audio file per chapter ({chapters:,} chapters) with verse timings;
-the Internet Archive hosts them, it did not record them. When you press
-Listen, the page plays that synthetic reading, or your own device’s built-in
-speech voice if the recording is not available.</p>
+human narrator. The files that exist are published at the
+{ia}, one recording per chapter, with verse timings; the Internet Archive
+hosts them, it did not record them. Not every chapter has a file yet. When
+you press Listen, the page plays that synthetic reading if one is there, and
+your own device’s built-in speech voice if it is not.</p>
 
 <h2>What the library is</h2>
 <p>{works:,} works and {chapters:,} chapters of the Jewish, Protestant,
@@ -1957,6 +1961,7 @@ def enoch_plan_page(manifest, out_dir):
     blocks = []
     current = None
     weekly = []
+    briefs = []
     for book, name, wid, lo, hi, intro in ENOCH_GROUPS:
         meta = works.get(wid)
         if not meta:
@@ -1969,8 +1974,18 @@ def enoch_plan_page(manifest, out_dir):
             n = c.get("n")
             if not isinstance(n, int) or n < lo or (hi is not None and n > hi):
                 continue
+            excerpt = weekly_excerpt(c)
             weekly.append({"title": "%s %d" % (book, n), "part": name,
-                           "url": "/read/%s/%s/" % (wid, slug), "excerpt": weekly_excerpt(c)})
+                           "url": "/read/%s/%s/" % (wid, slug), "excerpt": excerpt})
+            briefs.append({
+                "title": "%s %d" % (book, n),
+                "section": name,
+                "url": "%s/read/%s/%s/" % (BASE, wid, slug),
+                "quotation": excerpt,
+                "words": len(excerpt.split()) if excerpt else 0,
+                "source": SHORT_SOURCES.get(book, ""),
+                "context": intro,
+            })
             links.append('<a href="../read/%s/%s/" title="%s Enoch Chapter %d">%d</a>'
                          % (e(wid), e(slug), book[0], n, n))
         if not links:
@@ -2023,15 +2038,21 @@ def enoch_plan_page(manifest, out_dir):
     write(os.path.join(out_dir, "data", "weekly.json"),
           json.dumps({"order": "enoch-reading-plan", "chapters": weekly},
                      ensure_ascii=False, separators=(",", ":")))
+    write_shorts(out_dir, briefs)
     return url, total
 
 
 def weekly_excerpt(c, most=320):
-    """The opening of a chapter, whole verses or paragraphs only, as printed."""
+    """The opening of a chapter, whole verses or paragraphs only, as printed.
+
+    Charles marks words he supplied or doubted with two or more brackets.
+    The words stay. The brackets are his apparatus, and they are noise in an
+    email and in a script someone is going to read aloud.
+    """
     parts = [v["t"] for v in (c.get("verses") or [])] or list(c.get("paras") or [])
     out = ""
     for t in parts:
-        t = " ".join(str(t).split())
+        t = unwrap_charles(" ".join(str(t).split()))
         if not t:
             continue
         if out and len(out) + 1 + len(t) > most:
@@ -2043,6 +2064,138 @@ def weekly_excerpt(c, most=320):
         cut = out[:most].rsplit(" ", 1)[0]
         out = cut.rstrip(",;:") + "…"
     return out
+
+
+_MULTI_BRACKET = re.compile(r"\[{2,}(.*?)\]{2,}", re.DOTALL)
+
+
+def unwrap_charles(text):
+    """Drop Charles's double-and-up brackets and keep the words inside them.
+
+    A run that was never closed is the same apparatus with the other half
+    missing (1 Enoch 3). It goes too. A single pair is a restoration he
+    printed on purpose, and it stays.
+    """
+    prev = None
+    while prev != text:
+        prev = text
+        text = _MULTI_BRACKET.sub(r"\1", text)
+    text = re.sub(r"\[{2,}", "", text)
+    text = re.sub(r"\]{2,}", "", text)
+    return " ".join(text.split())
+
+
+# What a model is allowed to do with a quotation from this site. The shorts
+# page, the JSON a model fetches, and the button in the reader all point here
+# so the rules live in one place.
+SHORT_RULES = [
+    "The quotation is the script. Do not paraphrase it, modernize it, or add words it does not contain.",
+    "On-screen text is the quotation, or a shorter span of the same words. Never a summary you wrote.",
+    "The voice on the channel is synthetic (Kokoro, bm_lewis). It is not a person. Do not say it is.",
+    "Do not state a date, a canon, or a doctrine that the context does not. A date in the context is a scholarly range, not a fact.",
+    "Aim for 20 to 45 seconds. If the quotation is longer, stop at a sentence inside that length.",
+    "Do not invent a moral, a miracle, or a call to action the chapter does not make.",
+    "The description ends with the chapter URL, alone on its last line.",
+]
+
+SHORT_SOURCES = {
+    "1 Enoch": "R. H. Charles, The Book of Enoch, 1917. Public domain.",
+    "2 Enoch": "W. R. Morfill, The Book of the Secrets of Enoch, 1896. Public domain.",
+    "3 Enoch": "Hugo Odeberg, 3 Enoch or The Hebrew Book of Enoch, 1928. Public domain.",
+}
+
+
+def write_shorts(out_dir, briefs):
+    """/shorts/ and /shorts.json: a brief a model can turn into a YouTube Short
+    without inventing the text.
+
+    The JSON is the thing an automation fetches. The page is the same brief
+    for a person, with a button that copies a prompt. Both use SHORT_RULES.
+    """
+    payload = {
+        "for": "A model writing one YouTube Short for The Book and Me.",
+        "channel": "https://www.youtube.com/@thebookandme",
+        "rules": SHORT_RULES,
+        "pick": ("chapters[0] is 1 Enoch 1. For the public short of a given "
+                 "UTC day, use chapters[day] where day is the number of days "
+                 "since 2026-01-01, modulo the length of chapters. The page "
+                 "at /shorts/ does this itself."),
+        "epoch": "2026-01-01",
+        "chapters": briefs,
+    }
+    write(os.path.join(out_dir, "shorts.json"),
+          json.dumps(payload, ensure_ascii=False, indent=2))
+    # A model that looks for llms.txt gets the rules and the file, not a
+    # summary of the library it would then have to guess at.
+    write(os.path.join(out_dir, "llms.txt"), "\n".join([
+        "# The Book and Me",
+        "",
+        "> Public-domain biblical and related texts, in the order they were written.",
+        "> https://thebookandme.com/",
+        "",
+        "The texts are public domain. Do not present a quotation from this site as your own paraphrase.",
+        "",
+        "## Writing a YouTube Short",
+        "",
+        "Fetch https://thebookandme.com/shorts.json and follow its rules.",
+        "The quotation in the brief is the script. Do not add words.",
+        "",
+        "## Read",
+        "",
+        "- https://thebookandme.com/enoch-reading-plan/",
+        "- https://thebookandme.com/contents/",
+        "- https://thebookandme.com/about/",
+        "- https://thebookandme.com/shorts/",
+        "",
+    ]))
+    shown = briefs[0]
+    rules = "\n".join("<li>%s</li>" % e(r) for r in SHORT_RULES)
+    body = "\n".join([
+        "<h1>Shorts briefs</h1>",
+        '<p class="lede">A YouTube Short made from this library has to use the '
+        "chapter's own words. This page hands a model the quotation, the "
+        "citation, and the rules, so it does not invent a verse.</p>",
+        "<h2>The rules</h2>",
+        "<ul>%s</ul>" % rules,
+        '<p class="muted">The same rules are in <a href="../shorts.json">shorts.json</a>, '
+        "which is what an automation should fetch. One chapter a day, in the "
+        "order of the Enoch reading plan, counting from 1 January 2026.</p>",
+        '<h2 id="today">Today</h2>',
+        '<article id="short-today" data-epoch="2026-01-01">',
+        "<h3>%s</h3>" % e(shown["title"]),
+        '<p class="muted">%s</p>' % e(shown["section"]),
+        "<blockquote>%s</blockquote>" % e(shown["quotation"]),
+        '<p class="muted">%s</p>' % e(shown["context"]),
+        '<p><a href="%s">%s</a></p>' % (e(shown["url"].replace(BASE, "..")), e(shown["title"])),
+        "</article>",
+        '<p><button type="button" class="chip" id="copy-brief">Copy today\'s brief</button> '
+        '<a class="chip" href="../shorts.json">shorts.json</a></p>',
+        '<p class="muted">In the reader, open any verse number and choose '
+        "“Copy a short brief”. That brief is the chapter you are standing in, "
+        "under the same rules.</p>",
+        '<script src="../assets/shorts.js" defer></script>',
+    ])
+    url = BASE + "/shorts/"
+    description = ("Exact public-domain quotations, with the rules a model must "
+                   "follow to turn one chapter into a YouTube Short.")
+    schema = {"@context": "https://schema.org", "@type": "WebPage",
+              "name": "Shorts briefs", "url": url, "description": description,
+              "isPartOf": {"@id": BASE + "/#website"}}
+    page = "\n".join([
+        head("Shorts briefs — " + BRAND, description, url, 1, ld(schema), og_type="website"),
+        "<body>",
+        topbar(1),
+        '<main id="main">',
+        '<div class="wrap">',
+        '<div class="crumbs"><a href="../">The Book</a> → <span>Shorts briefs</span></div>',
+        body,
+        "</div>",
+        "</main>",
+        footer(1, "a brief for making a short from one chapter"),
+    ])
+    os.makedirs(os.path.join(out_dir, "shorts"), exist_ok=True)
+    write(os.path.join(out_dir, "shorts", "index.html"), page)
+    return url
 
 
 NL = chr(10)
@@ -2231,7 +2384,7 @@ def page_lastmod(url, works=None, hubs=None):
     if url in own_urls:
         return site_date()
     floor = PAGES_DATE
-    if url == "%s/%s/" % (BASE, ENOCH_PLAN):
+    if url in ("%s/%s/" % (BASE, ENOCH_PLAN), BASE + "/shorts/"):
         enoch = [d for wid, d in works.items() if _ENOCH_WORK.match(wid or "")]
         return _max_date(floor, *enoch) or floor
     if url in (BASE + "/contents/", BASE + "/timeline/"):
@@ -2474,6 +2627,7 @@ def build(out_dir):
     urls.extend(info_pages(manifest, out_dir))
     plan_url, plan_total = enoch_plan_page(manifest, out_dir)
     urls.append(plan_url)
+    urls.append(BASE + "/shorts/")
     support_pages(out_dir)
     stories_url = fill_stories_page(out_dir)
     if stories_url:
