@@ -758,9 +758,11 @@
             "Free, no account needed."
           : "Second Isaiah sits in the exile and Third after it, the " +
             "Enochic booklets are dated separately, and every placement is " +
-            "a range you can see and argue with. The dating is sourced, " +
-            "the coverage gaps are named with their reasons, and every " +
-            "chapter has a recorded reading. Free, no account needed. " +
+            "a range you can see and argue with. A work with its own date " +
+            "carries the citation; one that only inherits its era is a looser " +
+            "claim. The coverage gaps are named with their reasons. The " +
+            "recorded reading covers the chapters that have one, and the " +
+            "rest are read by the device. Free, no account needed. " +
             "Or read the same library as a story."
       }),
       /* Shown only on a phone, where the paragraph above is clamped to three
@@ -6671,9 +6673,11 @@
     wrap.appendChild(el("p", { html:
       "The parser, the audit and the index builder are in <code>tools/</code> " +
       "in the repository, and the original text is in <code>source/</code>. " +
-      "Running <code>python3 tools/audit.py</code> reproduces every count on " +
-      "this page. Findings are stated so they can be falsified: if a count here " +
-      "is wrong, the script will say so." }));
+      "Running <code>python3 tools/audit.py</code> checks the chapter and " +
+      "verse counts and fails if a finding is not already written down. It " +
+      "does not generate this page. The numbers in the sentences above are " +
+      "held to the library by <code>tests/python/test_findings.py</code>, " +
+      "which fails when a count here drifts from the data." }));
 
     return wrap;
   }
@@ -8813,10 +8817,9 @@
 
   /* The offsets for a chapter, or null if there is no reading of it.
 
-     Not every chapter has one: render_audio.py works from the verse
-     structure, so the paragraph works — Hermas, the Didascalia — have no
-     index and fall back to the device engine. A miss is remembered so that
-     paging through a work does not ask for the same missing file twice. */
+     Not every chapter has one. A chapter with no file on the archive falls
+     back to the device engine. A miss is remembered so that paging through
+     a work does not ask for the same missing file twice. */
   function loadAudioIndex(ctx, done) {
     var key = chapterKey(ctx);
     if (!key) { done(null); return; }

@@ -1,6 +1,6 @@
 {
-  "generated": "2026-08-16",
-  "summary": "Every book of the Protestant, Catholic and Orthodox canons is present with the correct number of chapters, and every one of the 66 Protestant books matches the World English Bible verse for verse. The gaps that remain are all inherited from the public-domain source editions, and each one is listed below.",
+  "generated": "2026-12-06",
+  "summary": "Every book of the Protestant and Catholic canons is present with the correct number of chapters, and every one of the 66 Protestant books matches the World English Bible verse for verse. The Eastern Orthodox books this volume marks as canon are present too; that communion has no single official count. The Ethiopian canon is still short four books, named below. What remains missing is either a hole in the public-domain edition or a book with no public-domain English at all. Several gaps this page used to report have been closed, and those are listed as closed.",
   "groups": [
     {
       "id": "verified",
@@ -29,13 +29,13 @@
           "status": "pass"
         },
         {
-          "claim": "Eastern Orthodox additions complete",
-          "detail": "1 Esdras, 2 Esdras, 3 Maccabees, 4 Maccabees, the Prayer of Manasseh and Psalm 151 are all present in full.",
+          "claim": "Eastern Orthodox books this table calls canon are present",
+          "detail": "There is no single fixed Orthodox count. The books this volume marks as canon — the Catholic list plus 1 Esdras, 3 Maccabees, the Prayer of Manasseh and Psalm 151 — are present. 2 Esdras is received unevenly and is printed. 4 Maccabees is an appendix and is printed.",
           "status": "pass"
         },
         {
           "claim": "Structural integrity",
-          "detail": "No duplicated chapter numbers, no empty chapters, and no verse numbering that starts anywhere but verse 1, across all 2,231 chapters.",
+          "detail": "No duplicated chapter numbers, no empty chapters, and no verse numbering that starts anywhere but verse 1, across all 2,655 chapters. A hole inside a chapter's numbering is a different thing, and those are listed below.",
           "status": "pass"
         }
       ]
@@ -70,6 +70,26 @@
           "claim": "Verse boundaries lost at line wraps",
           "detail": "Where a verse number fell at the end of a wrapped line, the boundary marker was ambiguous. Roughly 1,900 verses across the volume were affected. Verse numbers are now accepted only when they continue the running sequence, which also stops the footnote digits in the Charles translations from being read as verse numbers.",
           "status": "fixed"
+        },
+        {
+          "claim": "1 Clement's intercessory prayer is restored",
+          "detail": "The letter now runs to chapter 65, not 59. The 1885 Ante-Nicene Fathers printing depends on Codex Alexandrinus, which lacks roughly 57:7 to 63:4, and the great prayer sits inside that lacuna. Lightfoot's English of 1891, from the Jerusalem manuscript Bryennios found in 1873, supplies the six chapters. Chapter 59 begins 'And we will ask, with instancy of prayer and supplication'.",
+          "status": "fixed"
+        },
+        {
+          "claim": "Ignatius to the Smyrnaeans has chapter 13",
+          "detail": "The closing salutation was in the volume the whole time, printed as the second half of chapter 12 behind the heading CONCLUSION. It is its own chapter now, and it begins 'I salute the families of my brethren'.",
+          "status": "fixed"
+        },
+        {
+          "claim": "1 Enoch 78 and 1 Enoch 102 are their own chapters",
+          "detail": "Both headings were absent from the digitised Charles text, so 78 ran on under 77 and 102 under 101. They are split. Chapter 77 has 8 verses and 78 has 17; chapter 101 has 9 and 102 has 11.",
+          "status": "fixed"
+        },
+        {
+          "claim": "Ignatius to the Magnesians 4 and 8, and to the Trallians 9, are their own chapters",
+          "detail": "The headings had been dropped in the scrape and the text left under the chapter before. Magnesians 4 begins 'It is fitting, then, not only to be called Christians, but to be so in reality'. Magnesians 8 begins 'Be not deceived with strange doctrines'. Trallians 9 begins 'Stop your ears, therefore, when any one speaks to you at variance with Jesus Christ'.",
+          "status": "fixed"
         }
       ]
     },
@@ -81,7 +101,7 @@
       "items": [
         {
           "claim": "\"Every book in every one of these canons is printed in full in this volume\"",
-          "detail": "This is not accurate for the Ethiopian Orthodox Tewahedo canon, the widest of the five. 1 Enoch and Jubilees are indeed here, but 4 Baruch, Ethiopic Clement, the Ethiopic Didascalia, the Sinodos and the Book of the Covenant are not. The statement holds for the Jewish, Protestant, Catholic and Eastern Orthodox canons.",
+          "detail": "It still is not, for the Ethiopian Orthodox Tewahedo canon. 1 Enoch, Jubilees, the Ethiopic Didascalia, the Sinodos and the Book of the Covenant are printed. 4 Baruch is printed from Issaverdens's English of the Armenian, not from the Ge'ez. Ethiopic Clement is one piece of one of its seven books: the Apocalypse of Peter, as far as M. R. James translated it in 1924 and no further. Still absent, because no public-domain English exists: 1 Meqabyan, 2 Meqabyan, 3 Meqabyan, and Josippon (Zena Ayhud). The Jewish, Protestant and Catholic canons are complete in this volume. Eastern Orthodoxy has no single list; the books marked canon on the canons page are present.",
           "status": "corrected"
         },
         {
@@ -95,16 +115,11 @@
       "id": "gaps",
       "title": "Gaps inherited from the source editions",
       "tone": "warn",
-      "blurb": "Real absences of text. None can be repaired without a copyrighted modern translation, so none have been invented.",
+      "blurb": "Real absences of text. None of them has been filled by writing what the edition does not contain.",
       "items": [
         {
-          "claim": "1 Clement is missing its great intercessory prayer",
-          "detail": "The chapters run 1 to 59 rather than 1 to 65. The 1885 Ante-Nicene Fathers printing was made from Codex Alexandrinus, which has a lacuna covering roughly 57:7 to 63:4. The long prayer beginning 'Grant unto us, Lord, that we may hope on Thy name' and the prayer for civil rulers are therefore absent. The Jerusalem manuscript found in 1873 supplies them, but not in this edition. Chapter 57 ends with the ellipsis the editors used to mark the break.",
-          "status": "gap"
-        },
-        {
-          "claim": "Ignatius to the Smyrnaeans lacks chapter 13",
-          "detail": "The closing salutation is absent from both editions consulted. Lightfoot's edition of 1890-91 would be the place to look next.",
+          "claim": "Four Ethiopian books have no public-domain English",
+          "detail": "1 Meqabyan, 2 Meqabyan, 3 Meqabyan, and Josippon (Zena Ayhud). The first English of them is twenty-first century, and what exists is under copyright or a share-alike licence. Nothing has been written here to fill the hole.",
           "status": "gap"
         },
         {
@@ -126,13 +141,13 @@
       "blurb": "Chapter headings that were lost in transmission. The words survive; they simply run on under the previous heading.",
       "items": [
         {
-          "claim": "1 Enoch 78 and 1 Enoch 102",
-          "detail": "Both headings are absent from the Charles edition as digitised. Their text runs on under chapters 77 and 101, which is why 1 Enoch 77 shows 17 verses instead of 4 and 1 Enoch 101 shows 11 instead of 9. Nothing is lost.",
+          "claim": "Sirach keeps the verse numbers of the longer Greek text",
+          "detail": "The World English Bible prints the short Greek recension and leaves the numbers of the lines it does not carry. The holes run through chapter 25, beginning with 1:5, 1:7 and 1:21. Nothing was dropped in the parse.",
           "status": "note"
         },
         {
-          "claim": "Ignatius to the Magnesians 4 and 8, and to the Trallians 9",
-          "detail": "The headings were dropped during the scrape but the text is present and has been verified word by word. Magnesians 4 begins 'not only to be called Christians, but to be so in reality'; Trallians 9 begins 'Stop your ears, therefore, when any one speaks to you at variance'.",
+          "claim": "Charles's Jubilees and 1 Enoch do not number continuously",
+          "detail": "The printings transpose verses on manuscript grounds — the Apocalypse of Weeks in 1 Enoch 91 and 93 is the known case — and set poetry in strophes whose numbers sit inside the block. 1 Enoch 39 has no verses 6 and 7, and 1 Enoch 91 has no verse 14. Jubilees has the same kind of hole in chapters 2, 3, 4, 6, 9, 13, 17, 22, 25 and 42. These were checked as a class. One that turns out to be a parse fault should be fixed, not left here.",
           "status": "note"
         },
         {
@@ -155,7 +170,7 @@
       "items": [
         {
           "claim": "The texts are reproduced. The framing is written.",
-          "detail": "1,128,001 words are public-domain text, reproduced verbatim and checked against independent reference counts. Roughly 12,000 words are editorial: the section introductions, the notes on each work, the claims on this page, and the traditional-versus-critical panels. Those were written for this volume. They are not quotations from anyone.",
+          "detail": "1,254,080 words are public-domain text, reproduced and checked against independent reference counts. The framing is separate and was written for this volume: the section introductions, the notes on each work, the claims on this page, and the traditional-versus-critical panels. Those are not quotations.",
           "status": "note"
         },
         {
@@ -165,12 +180,12 @@
         },
         {
           "claim": "Every position now carries a citation, or it was deleted",
-          "detail": "Each of the 52 surviving comparisons names where its claim is actually attested: Bava Batra 14b-15a for the Talmudic attributions of authorship, Papias by way of Eusebius for who wrote Mark and Matthew, Irenaeus for Revelation under Domitian, Porphyry by way of Jerome for the Maccabean reading of Daniel, the Great Isaiah Scroll for Isaiah as a single book. Where a position could only be supported by a vague appeal to consensus, the record was removed instead. Obadiah was cut on those grounds.",
+          "detail": "Each of the 79 comparisons names where its claim is actually attested: Bava Batra 14b-15a for the Talmudic attributions of authorship, Papias by way of Eusebius for who wrote Mark and Matthew, Irenaeus for Revelation under Domitian, Porphyry by way of Jerome for the Maccabean reading of Daniel, the Great Isaiah Scroll for Isaiah as a single book. Where a position could only be supported by a vague appeal to consensus, the record was removed. Obadiah was one of those, and is back because the date now cites the book itself: the heading, and verses 11-14. A work with text and no record of its own is not given a date here. It inherits the span of the section it is filed under, and the timeline draws that bar fainter.",
           "status": "fixed"
         },
         {
           "claim": "Place coordinates say how firm they are",
-          "detail": "1,232 places can be opened on a map or in Google Earth, and the identification is graded rather than pinned: 735 are identified locations, 328 are approximate, 105 are regions rather than points, and 64 are spots inside a larger city. Assyria opens on Nineveh and says outright that it is a territory, not a dot. Dropping a confident pin on a site scholars still argue about would be exactly the false precision this report exists to prevent.",
+          "detail": "1,232 places can be opened on a map or in Google Earth, and the identification is graded rather than pinned: 728 are identified locations, 335 are approximate, 105 are regions rather than points, and 64 are spots inside a larger city. Assyria opens on Nineveh and says outright that it is a territory, not a dot. Dropping a confident pin on a site scholars still argue about would be exactly the false precision this report exists to prevent.",
           "status": "note"
         },
         {
