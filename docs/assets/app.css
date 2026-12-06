@@ -526,7 +526,10 @@ h3 { font-size: 1.12rem; margin: var(--gap-wide) 0 var(--gap-hair); }
   .start-here { margin-top: .45rem; padding-top: .4rem; gap: .15rem .45rem; }
   .start-here-why { display: none; }
   .start-here-title { font-size: 1.02rem; }
-  .start-here-enoch { margin-top: .2rem; padding-top: .25rem; }
+  /* The second door is a second line of the first, not a second block:
+     its own rule and padding put the jump box at 568px of 568 on an
+     iPhone SE. Tight to the door above, no extra rule. */
+  .start-here-enoch { margin-top: 0; padding-top: 0; border-top: none; }
 }
 
 /* On a phone the hero is the whole first screen, and it was all prose: a
