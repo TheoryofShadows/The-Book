@@ -140,6 +140,24 @@ class OnThePage(unittest.TestCase):
         self.assertNotIn("chapter-intro", html)
         self.assertNotIn("More about this chapter", html)
 
+    def test_every_chapter_says_where_it_sits_without_rewriting_the_text(self):
+        _, one = self.page("genesis", 0)
+        _, two = self.page("genesis", 1)
+        frame = re.search(r'class="note-block library-frame".*?</section>',
+                          one, re.S)
+        other = re.search(r'class="note-block library-frame".*?</section>',
+                          two, re.S)
+        self.assertIsNotNone(frame)
+        self.assertIsNotNone(other)
+        self.assertNotEqual(frame.group(0), other.group(0))
+        self.assertIn("Where this sits", one)
+        self.assertIn("not rewritten", one)
+        self.assertIn("In the beginning", one)
+        self.assertLess(one.index("library-frame"), one.index('<div class="reader">'))
+        desc = re.search(r'<meta name="description" content="([^"]*)"', one).group(1)
+        self.assertNotIn("In the beginning", desc)
+        self.assertIn("Genesis", desc)
+
 
 if __name__ == "__main__":
     unittest.main()
