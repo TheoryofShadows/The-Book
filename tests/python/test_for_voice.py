@@ -115,5 +115,25 @@ class UploadOverwrite(unittest.TestCase):
         self.assertEqual(args.only, "jubilees/1")
 
 
+class DropsSubVerseLetters(unittest.TestCase):
+    """Charles letters the lines of a verse ("6a.", "b.", "7c."). The page
+    keeps them; the voice must not say "six a"."""
+
+    def test_digit_and_letter_labels(self):
+        self.assertEqual(fv("6a. In those days ye shall make b. And by you shall 7c. And for you"),
+                         "In those days ye shall make And by you shall And for you")
+
+    def test_a_unit_that_opens_on_a(self):
+        self.assertEqual(fv("a. But for the elect there shall be light, b. And they shall inherit"),
+                         "But for the elect there shall be light, And they shall inherit")
+
+    def test_a_statute_number_is_not_a_label(self):
+        self.assertEqual(fv("Statute 6i. Concerning that which is left"),
+                         "Statute 6i. Concerning that which is left")
+
+    def test_a_lone_letter_in_unlettered_text_is_kept(self):
+        self.assertEqual(fv("Take the letter b. And then go."), "Take the letter b. And then go.")
+
+
 if __name__ == "__main__":
     unittest.main()
