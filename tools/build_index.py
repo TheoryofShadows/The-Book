@@ -22,6 +22,7 @@ from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import textnorm  # noqa: E402
+import enoch_charles_headings  # noqa: E402
 
 DATA = sys.argv[1] if len(sys.argv) > 1 else "docs/data"
 COMMON_RATIO = 0.35
@@ -49,10 +50,7 @@ def main() -> int:
             for idx, chapter in enumerate(work["chapters"]):
                 cid = len(chapters)
                 chapters.append([meta["id"], idx, chapter["label"], meta["title"]])
-                blob = " ".join(
-                    [v["t"] for v in chapter.get("verses", [])] +
-                    chapter.get("paras", [])
-                )
+                blob = enoch_charles_headings.searchable_text(chapter)
                 for token in set(normalise(blob)):
                     postings[token].add(cid)
 

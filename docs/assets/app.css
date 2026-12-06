@@ -1195,6 +1195,31 @@ table.grid tbody tr:last-child td { border-bottom: 0; }
   font-family: var(--sans); font-weight: 700;
   padding-bottom: .5rem; border-bottom: 1px solid var(--rule-soft);
 }
+/* Charles's section heading for this chapter, restored from the 1917
+   printing. A small heading, not a verse: it is not searched, not saved,
+   and not handed to the voice. */
+.chapter-subtitle {
+  margin: -0.65rem 0 1.1rem;
+  color: var(--ink-faint);
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.4;
+}
+.chapter-subtitle + .chapter-subtitle { margin-top: -0.75rem; }
+/* Charles's G^g siglum, marking a Gizeh Greek parallel. Not spoken. */
+.siglum {
+  font-family: var(--sans);
+  font-style: normal;
+  font-size: 0.78em;
+  font-weight: 700;
+  color: var(--ink-faint);
+  margin: 0 .4em 0 .1em;
+  letter-spacing: 0;
+}
 /* A note that is a correction rather than a remark. One work here is printed
    under a title that names a different and far more famous text, and the
    paragraph saying so has to read as a warning rather than as more

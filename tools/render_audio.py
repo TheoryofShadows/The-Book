@@ -141,9 +141,16 @@ def units_of(chapter):
     if verses:
         # A verse without a printed number (or a test fixture without one)
         # takes its position, the same 1..N a prose page gets.
-        return [(v.get("v", i) if isinstance(v, dict) else i,
-                 (v.get("t") or v.get("text") or "") if isinstance(v, dict) else str(v))
-                for i, v in enumerate(verses, 1)]
+        out = []
+        for i, v in enumerate(verses, 1):
+            if not isinstance(v, dict):
+                out.append((i, str(v)))
+                continue
+            text = v.get("t") or v.get("text") or ""
+            for alt in v.get("alts") or []:
+                text = (text + " " + (alt.get("t") or "")).strip()
+            out.append((v.get("v", i), text))
+        return out
     out = []
     for i, para in enumerate(chapter.get("paras") or [], 1):
         text = para if isinstance(para, str) else (para.get("t") or para.get("text") or "")

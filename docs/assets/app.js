@@ -28,6 +28,15 @@
     return n;
   }
 
+
+  /* Scripture words of a verse, including a Charles Greek parallel but not
+     the G^g siglum or any chapter subtitle. Search and citations use this. */
+  function versePlain(v) {
+    var t = v.t || "";
+    (v.alts || []).forEach(function (a) { t += " " + (a.t || ""); });
+    return t;
+  }
+
   /* A table too wide for the screen is put in a box that scrolls sideways.
      A box that scrolls and cannot be focused is a box a keyboard cannot
      scroll -- axe calls it scrollable-region-focusable and it is right: on
@@ -518,13 +527,13 @@
           var chapter = work.chapters[row[1]];
           if (!chapter) { done(null); return; }
           var units = (chapter.verses || []).filter(function (v) {
-            return new RegExp("\\b" + word, "i").test(fold(v.t));
+            return new RegExp("\\b" + word, "i").test(fold(versePlain(v)));
           });
           if (!units.length) { done(null); return; }
           var verse = units[daySeed(term + cid) % units.length];
           done({
             work: row[0], workTitle: row[3], chapterIdx: row[1],
-            label: row[2], verse: verse.v, text: verse.t, term: term
+            label: row[2], verse: verse.v, text: versePlain(verse), term: term
           });
         });
       }).catch(function () { done(null); });
@@ -1715,6 +1724,9 @@
       // volume draws the line between the text and the apparatus round it.
       var chapterTitle = el("h2", { class: "chapter-title", text: chapter.label });
       reader.appendChild(chapterTitle);
+      (chapter.subtitles || []).forEach(function (sub) {
+        reader.appendChild(el("h3", { class: "chapter-subtitle", text: sub }));
+      });
 
       // What the narrator will read, in the order it appears, pointing at the
       // very nodes just rendered so the highlight lands on the visible text.
@@ -1763,7 +1775,7 @@
               }
               verseMenu(e.currentTarget, {
                 work: workId, workTitle: meta.title, chapter: idx,
-                label: chapter.label, v: v.v, t: v.t
+                label: chapter.label, v: v.v, t: versePlain(v)
               });
             }
           });
@@ -1776,6 +1788,16 @@
           var textNode = document.createTextNode(v.t + " ");
           span.appendChild(textNode);
           passages.push({ el: span, node: textNode, text: v.t, verse: v.v });
+          (v.alts || []).forEach(function (alt) {
+            span.appendChild(el("span", { class: "siglum", "aria-hidden": "true" }, [
+              document.createTextNode("G"),
+              el("sup", { text: "g" })
+            ]));
+            span.appendChild(document.createTextNode(" "));
+            var altNode = document.createTextNode(alt.t + " ");
+            span.appendChild(altNode);
+            passages.push({ el: span, node: altNode, text: alt.t, verse: v.v });
+          });
           p.appendChild(span);
         });
         reader.appendChild(p);
@@ -6105,7 +6127,7 @@
               var chapter = work.chapters[pair[1]];
               if (!chapter) return;
               var units = chapter.verses
-                ? chapter.verses.map(function (v) { return { ref: v.v, t: v.t }; })
+                ? chapter.verses.map(function (v) { return { ref: v.v, t: versePlain(v) }; })
                 : (chapter.paras || []).map(function (t, k) { return { ref: null, t: t, k: k }; });
 
               units.forEach(function (u) {
