@@ -2060,7 +2060,9 @@ def sitemap(out_dir, urls, changed=None):
 
     So this is the date the text last moved, not the build time. A rebuild
     that changes nothing must not move it: that is the lie that gets the file
-    discounted.
+    discounted. And it is the date that one page's text moved, not the date
+    the library last moved anywhere: correcting Enoch must not tell Google
+    that Genesis changed the same morning.
     """
     if len(set(urls)) != len(urls):
         raise SystemExit("sitemap: %d URLs, %d of them distinct"
@@ -2070,33 +2072,180 @@ def sitemap(out_dir, urls, changed=None):
         # built on its own (or a test) still has to date those pages from the
         # notes file, or every one of them falls back to the text date.
         load_note_dates(os.path.join(out_dir, "data"))
-    if changed is None:
-        # The chapter and work pages changed on their own on PAGES_DATE, when
-        # each gained the "About this chapter" block: a real change to what a
-        # crawler reads, so it moves their date once. A rebuild that changes
-        # nothing still moves nothing.
-        changed = max(source_date(), PAGES_DATE)
-    # The text pages carry the date the text moved. The home page and the
-    # about, contact, privacy and press pages are the site's own writing, which
-    # moves on a different clock (privacy says "last updated" on its face), so
-    # they carry the date of the last commit that touched that writing. Never
-    # earlier than the text date: a page cannot be older than the library it
-    # describes.
-    own = max(changed, site_date())
-    own_urls = {BASE + "/", BASE + "/stories/"} | {"%s/%s/" % (BASE, p) for p in INFO_PAGES}
+    # `changed` used to be one date for every chapter, taken from the newest
+    # commit anywhere in source/. It is kept in the signature so an old caller
+    # still runs, and it is not stamped onto a page that did not change.
+    del changed
+    works = work_text_dates()
+    hubs = hub_dates()
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:
-        # A chapter page with a note moved on the day its note was written
-        # (docs/data/chapter_notes.json says which), and only that page: the
-        # note file is kept out of source_date() so that adding one note does
-        # not re-date all 2,800 pages.
-        stamp = own if u in own_urls else max(changed, NOTE_DATES.get(u, changed))
         out.append("  <url><loc>%s</loc><lastmod>%s</lastmod></url>"
-                   % (e(u), stamp))
+                   % (e(u), page_lastmod(u, works, hubs)))
     out.append("</urlset>")
     write(os.path.join(out_dir, "sitemap.xml"), NL.join(out) + NL)
 
+
+
+def _repo_root():
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
+
+
+def _git_is_shallow(root=None):
+    """True when git cannot tell an old file from one this commit touched.
+
+    A depth-1 checkout has no parent, so `git log -- path` reports the tip
+    for every path. Believing that dates the whole library as changed today,
+    which is the sitemap lie this file exists to avoid. A missing git is the
+    same: there is nothing honest to ask.
+    """
+    import subprocess
+    root = root or _repo_root()
+    try:
+        run = subprocess.run(
+            ["git", "-C", root, "rev-parse", "--is-shallow-repository"],
+            capture_output=True, text=True, encoding="utf-8", timeout=20)
+    except Exception:
+        return True
+    return (run.stdout or "").strip() != "false"
+
+
+def _git_name_dates(root, paths):
+    """Repo-relative path -> YYYY-MM-DD of the newest commit that touches it.
+
+    One log for the whole list. The first time a path appears is the newest
+    commit, because the log is newest first. Empty when git cannot answer.
+    """
+    import subprocess
+    try:
+        run = subprocess.run(
+            ["git", "-C", root, "log", "--format=%cs", "--name-only", "--"] + list(paths),
+            capture_output=True, text=True, encoding="utf-8", timeout=60)
+    except Exception:
+        return {}
+    if run.returncode != 0:
+        return {}
+    dates = {}
+    current = None
+    for line in (run.stdout or "").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if _is_date(line):
+            current = line
+            continue
+        if current and line not in dates:
+            dates[line] = current
+    return dates
+
+
+def _dates_from_env(name):
+    """A JSON object of dates handed across by the deploy.
+
+    The scratch copy the deploy builds in has no .git, so it cannot ask.
+    Only real YYYY-MM-DD values are kept. None means the variable was not
+    set, which is different from an empty object (a shallow repo handing
+    over that it could not tell).
+    """
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return None
+    try:
+        got = json.loads(raw)
+    except ValueError:
+        return None
+    if not isinstance(got, dict):
+        return None
+    return {k: v for k, v in got.items() if _is_date(v)}
+
+
+def work_text_dates():
+    """Work id -> the day that work's chapter text last moved.
+
+    The page a crawler reads is built from docs/data/works/<id>.json. The
+    library's source is one file, so a date taken from it moves all 2,800
+    chapter pages when one book is corrected, and Google then ignores the
+    file. A shallow checkout is not asked: it would answer with the tip for
+    every work, which is the same lie.
+    """
+    forced = _dates_from_env("BOOK_WORK_DATES")
+    if forced is not None:
+        return forced
+    root = _repo_root()
+    if _git_is_shallow(root):
+        return {}
+    dates = _git_name_dates(root, ["docs/data/works"])
+    prefix = "docs/data/works/"
+    out = {}
+    for path, stamp in dates.items():
+        if path.startswith(prefix) and path.endswith(".json"):
+            out[path[len(prefix):-5]] = stamp
+    return out
+
+
+# Pages that are not one work. The manifest is the contents and the timeline;
+# the thread file is every thread page; the audio catalogue is the podcast.
+_HUB_PATHS = {
+    "manifest": "docs/data/manifest.json",
+    "threads": "docs/data/threads.json",
+    "podcast": "tools/audio-published.json",
+}
+
+
+def hub_dates():
+    """The day each non-chapter page's own input last moved."""
+    forced = _dates_from_env("BOOK_HUB_DATES")
+    if forced is not None:
+        return {k: v for k, v in forced.items() if k in _HUB_PATHS}
+    root = _repo_root()
+    if _git_is_shallow(root):
+        return {}
+    found = _git_name_dates(root, list(_HUB_PATHS.values()))
+    return {name: found[path] for name, path in _HUB_PATHS.items() if path in found}
+
+
+def _max_date(*stamps):
+    best = None
+    for stamp in stamps:
+        if _is_date(stamp) and (best is None or stamp > best):
+            best = stamp
+    return best
+
+
+def page_lastmod(url, works=None, hubs=None):
+    """The lastmod of one sitemap URL.
+
+    A chapter is the day its work's text last moved, and never earlier than
+    PAGES_DATE, when every chapter page gained the "About this chapter"
+    block. A hand-written note moves only the chapter it was written for.
+    The home page and the about pages move on site_date(), not when a book
+    is corrected. Anything we cannot date keeps PAGES_DATE rather than today.
+    """
+    if works is None:
+        works = work_text_dates()
+    if hubs is None:
+        hubs = hub_dates()
+    own_urls = {BASE + "/", BASE + "/stories/"} | {
+        "%s/%s/" % (BASE, p) for p in INFO_PAGES}
+    if url in own_urls:
+        return site_date()
+    floor = PAGES_DATE
+    if url == "%s/%s/" % (BASE, ENOCH_PLAN):
+        enoch = [d for wid, d in works.items() if _ENOCH_WORK.match(wid or "")]
+        return _max_date(floor, *enoch) or floor
+    if url in (BASE + "/contents/", BASE + "/timeline/"):
+        return _max_date(floor, hubs.get("manifest")) or floor
+    if url == BASE + "/threads/" or url.startswith(BASE + "/threads/"):
+        return _max_date(floor, hubs.get("threads")) or floor
+    if url == BASE + "/podcast.xml":
+        return _max_date(floor, hubs.get("podcast")) or floor
+    prefix = BASE + "/read/"
+    if url.startswith(prefix):
+        wid = url[len(prefix):].strip("/").split("/", 1)[0]
+        base = _max_date(floor, works.get(wid)) or floor
+        return _max_date(base, NOTE_DATES.get(url)) or base
+    return floor
 
 
 def source_date_pathspec():

@@ -89,11 +89,17 @@ def stage(repo, out):
         shutil.rmtree(out)
     shutil.copytree(repo, out, ignore=shutil.ignore_patterns(".git", "node_modules", "__pycache__"))
     # The scratch copy has no git history, so the sitemap dates are asked of the real
-    # repo here and handed down (see build_pages.source_date / site_date).
+    # repo here and handed down. One date for the whole library is the lie that
+    # makes Google ignore lastmod: each work carries its own day.
     sys.path.insert(0, str(repo / "tools"))
     import build_pages
+    os.environ["BOOK_WORK_DATES"] = json.dumps(build_pages.work_text_dates())
+    os.environ["BOOK_HUB_DATES"] = json.dumps(build_pages.hub_dates())
     os.environ["BOOK_SOURCE_DATE"] = build_pages.source_date()
     os.environ["BOOK_SITE_DATE"] = build_pages.site_date()
+    if not json.loads(os.environ["BOOK_WORK_DATES"]):
+        print("sitemap: no per-work dates (shallow checkout or no git); "
+              "chapter pages keep %s" % build_pages.PAGES_DATE, file=sys.stderr)
     for cmd in (["tools/build_pages.py", "docs"],
                 ["tools/build_standalone.py", "docs", "docs/the-book.html"],
                 ["tools/build_sw.py", "docs"]):

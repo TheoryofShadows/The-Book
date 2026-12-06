@@ -84,6 +84,12 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          # A depth-1 checkout has no parent, so git reports every file as
+          # changed in the tip commit. The sitemap would then date all 2,800
+          # chapters as today, which is the stamp Google ignores. Full history
+          # is what lets a corrected book move without the rest of the library.
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
