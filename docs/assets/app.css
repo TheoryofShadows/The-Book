@@ -1416,7 +1416,9 @@ table.grid tbody tr:last-child td { border-bottom: 0; }
 }
 .lex-close {
   background: transparent; border: 0; cursor: pointer;
-  color: var(--ink-faint); font-size: 1rem; padding: .1rem .3rem;
+  color: var(--ink-faint); font-size: 1.15rem;
+  min-width: 2.75rem; min-height: 2.75rem;
+  margin: -.4rem -.35rem -.4rem 0;
   line-height: 1;
 }
 .lex-close:hover { color: var(--ink); }
@@ -2797,7 +2799,7 @@ body.listening { padding-bottom: calc(var(--player-h, 7.5rem) + 1rem); }
 
 /* Always-visible close button on the tour card and the invitation. */
 .tour-x {
-  position: absolute; top: .3rem; right: .4rem; width: 2rem; height: 2rem;
+  position: absolute; top: .25rem; right: .25rem; width: 2.75rem; height: 2.75rem;
   display: grid; place-items: center; padding: 0; cursor: pointer;
   font: 1.4rem/1 var(--sans); color: var(--ink);
   background: transparent; border: 0; border-radius: 999px;

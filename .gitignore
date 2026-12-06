@@ -46,5 +46,9 @@ source/voice/
 .env.*
 !.env.example
 docs/enoch-reading-plan/
+# Briefs for a YouTube Short. Written by tools/build_pages.py with the pages.
+docs/shorts/
+docs/shorts.json
+docs/llms.txt
 # The support page and its checkout hops: written by tools/build_pages.py
 docs/support/

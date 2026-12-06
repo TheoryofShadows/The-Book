@@ -1792,7 +1792,10 @@
               }
               verseMenu(e.currentTarget, {
                 work: workId, workTitle: meta.title, chapter: idx,
-                label: chapter.label, v: v.v, t: versePlain(v)
+                label: chapter.label, v: v.v, t: versePlain(v),
+                opening: chapter.verses, paras: chapter.paras,
+                note: (work.note && work.note[0]) || "",
+                slug: (meta.slugs && meta.slugs[idx]) || String(idx)
               });
             }
           });
@@ -2548,6 +2551,47 @@
     flash(button, "Written");
   }
 
+  function unwrapCharles(text) {
+    /* Charles marks a word he supplied or doubted with two or more brackets.
+       The words stay. A single pair is his restoration and stays too. */
+    var prev;
+    text = String(text || "");
+    do {
+      prev = text;
+      text = text.replace(/\[{2,}([\s\S]*?)\]{2,}/g, "$1");
+    } while (text !== prev);
+    text = text.replace(/\[{2,}/g, "").replace(/\]{2,}/g, "");
+    return text.replace(/\s+/g, " ").trim();
+  }
+
+  function shortBrief(ref) {
+    var bits = [];
+    (ref.opening || []).forEach(function (v) { if (v && v.t) bits.push(unwrapCharles(v.t)); });
+    if (!bits.length) (ref.paras || []).forEach(function (p) { bits.push(unwrapCharles(p)); });
+    if (!bits.length) bits.push(unwrapCharles(ref.t || ""));
+    var quote = "";
+    for (var i = 0; i < bits.length; i++) {
+      if (!bits[i]) continue;
+      if (quote && quote.split(/\s+/).length >= 70) break;
+      quote = quote ? quote + " " + bits[i] : bits[i];
+    }
+    var words = quote.split(/\s+/);
+    if (words.length > 90) quote = words.slice(0, 90).join(" ") + "…";
+    var url = "https://thebookandme.com/read/" + ref.work + "/" +
+              (ref.slug || ref.chapter) + "/";
+    return [
+      "Write a YouTube Short for The Book and Me.",
+      "Follow every rule in https://thebookandme.com/shorts.json . Those rules win if anything else conflicts.",
+      "",
+      "Chapter: " + titleCase(ref.workTitle || "") + " " + (ref.label || ""),
+      "The volume's note (a range, not a fact): " + (ref.note || "None given."),
+      "URL: " + url,
+      "",
+      "Quotation (this is the script; do not paraphrase):",
+      "“" + quote + "”"
+    ].join("\n");
+  }
+
   var menu = null;
   function closeMenu() {
     if (menu) {
@@ -2632,6 +2676,16 @@
         };
         if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, done);
         else done();
+      }
+    }));
+
+    /* The brief a model needs in order not to invent the verse. The rules
+       live in shorts.json, which is the file an automation fetches; this
+       only hands over the chapter the reader is standing in. */
+    node.appendChild(el("button", {
+      role: "menuitem", text: "🎬  Copy a short brief",
+      onclick: function (e) {
+        copyText(shortBrief(ref), e.currentTarget, "Short brief copied");
       }
     }));
 
@@ -10665,6 +10719,21 @@
   }
 
   window.addEventListener("hashchange", route);
+
+  /* Cloudflare's beacon, with spa mode on, records pushState and popstate.
+     This reader moves by setting the hash, which is neither, so a session
+     spent reading never reached the analytics. A popstate fired from here
+     is what the beacon already listens for. A real Back is a popstate that
+     arrives before the hashchange, and that one is not sent twice. */
+  (function trackHash() {
+    var viaPop = false;
+    window.addEventListener("popstate", function () { viaPop = true; });
+    window.addEventListener("hashchange", function () {
+      if (viaPop) { viaPop = false; return; }
+      window.dispatchEvent(new PopStateEvent("popstate"));
+      viaPop = false;
+    });
+  })();
 
   document.addEventListener("keydown", function (e) {
     if (e.target.matches("input, textarea, select")) return;

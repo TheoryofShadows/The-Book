@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""The short brief, and the email excerpt it is cut from.
+
+A model asked to "make a short of 1 Enoch 1" will otherwise write a verse
+that is not in the book. The brief exists so the quotation it is given is
+the chapter, and the brackets Charles used as apparatus are not part of the
+sentence a voice reads out.
+"""
+
+import json
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+
+import build_pages  # noqa: E402
+
+
+class CharlesBracketsComeOffTheWordsStay(unittest.TestCase):
+    def test_double_and_quadruple_brackets_unwrap(self):
+        raw = ("the elect [[[[and]]]] righteous, and the wicked "
+               "[[[[and godless]]]] [[and]] the rest")
+        self.assertEqual(
+            build_pages.unwrap_charles(raw),
+            "the elect and righteous, and the wicked and godless and the rest")
+
+    def test_an_unclosed_run_does_not_survive_into_the_sentence(self):
+        """1 Enoch 3 opens four brackets and never closes them."""
+        self.assertEqual(
+            build_pages.unwrap_charles("the trees [[[[seem as though they had withered"),
+            "the trees seem as though they had withered")
+
+    def test_a_single_pair_is_his_restoration_and_stays(self):
+        self.assertEqual(build_pages.unwrap_charles("he [went] home"), "he [went] home")
+
+    def test_the_weekly_file_does_not_still_carry_them(self):
+        path = os.path.join(ROOT, "docs", "data", "weekly.json")
+        with open(path, encoding="utf-8") as fh:
+            raw = fh.read()
+        self.assertNotIn("[[", raw, "an email excerpt still contains Charles's brackets")
+        data = json.loads(raw)
+        self.assertGreater(len(data["chapters"]), 100)
+        self.assertTrue(data["chapters"][0]["excerpt"])
+
+
+class TheAboutPageDoesNotClaimARecordingOfEveryChapter(unittest.TestCase):
+    def test_the_sentence_was_replaced(self):
+        with open(os.path.join(ROOT, "tools", "build_pages.py"), encoding="utf-8") as fh:
+            src = fh.read()
+        self.assertNotIn("one audio file per chapter", src)
+        self.assertIn("Not every chapter has a file yet", src)
+
+
+class TheRulesLiveInOnePlace(unittest.TestCase):
+    def test_the_reader_points_at_the_json_rather_than_restating_them(self):
+        with open(os.path.join(ROOT, "docs", "assets", "app.js"), encoding="utf-8") as fh:
+            src = fh.read()
+        self.assertIn("thebookandme.com/shorts.json", src)
+        self.assertIn("Copy a short brief", src)
+
+
+if __name__ == "__main__":
+    unittest.main()
