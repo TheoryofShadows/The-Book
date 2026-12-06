@@ -739,12 +739,19 @@ def chapter_page(manifest, section, meta, work, chapters, slugs, i, out_dir):
         '<div class="reader">',
         '<h2 class="chapter-title">%s</h2>' % e(c.get("label") or heading),
     ]
+    for sub in c.get("subtitles") or []:
+        body.append('<h3 class="chapter-subtitle">%s</h3>' % e(sub))
 
     if verses:
         body.append("<p>")
         for v in verses:
+            pieces = [e(v["t"])]
+            for alt in v.get("alts") or []:
+                pieces.append(
+                    '<span class="siglum" aria-hidden="true">G<sup>g</sup></span> '
+                    + e(alt["t"]))
             body.append('<span class="v" id="v%s"><span class="vnum">%s</span> %s </span>'
-                        % (e(v["v"]), e(v["v"]), e(v["t"])))
+                        % (e(v["v"]), e(v["v"]), " ".join(pieces)))
         body.append("</p>")
     else:
         for t in paras:

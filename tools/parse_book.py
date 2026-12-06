@@ -32,6 +32,7 @@ from collections import OrderedDict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dates  # noqa: E402
 from positions import POSITIONS  # noqa: E402
+import enoch_charles_headings  # noqa: E402
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else "THE_BOOK_COMPLETE.txt"
 OUT = sys.argv[2] if len(sys.argv) > 2 else "docs/data"
@@ -374,7 +375,9 @@ HEADING_START = re.compile(
 # The transcription set each one as a paragraph of its own, so it was joined
 # to the verse before it and read as the last words of that verse.
 MID_HEADING = re.compile(
-    r"^[IVXLC]+\.\s+\d+\.?\s*(?:[-\u2013]\s*(?:[IVXLC]+\.\s*)?\d+\.?\s+)?[A-Z]")
+    # LXXX. 2-8. Title, and the OCR form LIV. 7.-LV 2. Title (extra period,
+    # Roman without its own point before the second number).
+    r"^[IVXLC]+\.\s+\d+\.?\s*[.\-\u2013]*\s*(?:[IVXLC]+\.?\s*)?\d+\.?\s+[A-Z]")
 
 
 def strip_mid_headings(body: list[str], where: str) -> list[str]:
@@ -677,6 +680,8 @@ def parse(path: str) -> dict:
                 body = strip_trailing_headings(body, where)
             verses, style = split_verses(
                 body, allow_single=re.match(r"^[23] ENOCH ", payload) is not None)
+            if re.match(r"^1 ENOCH ", payload):
+                enoch_charles_headings.extract_alts(verses)
             chapter = {"label": label, "n": num, "raw": payload}
             if verses:
                 chapter["verses"] = verses
@@ -684,6 +689,10 @@ def parse(path: str) -> dict:
             else:
                 chapter["paras"] = [re.sub(r"\s+", " ", p).strip() for p in body]
                 chapter["style"] = "prose"
+            if re.match(r"^1 ENOCH ", payload):
+                heads = enoch_charles_headings.SUBTITLES.get(num)
+                if heads:
+                    chapter["subtitles"] = list(heads)
             work["chapters"].append(chapter)
             continue
 
@@ -721,6 +730,8 @@ def main() -> None:
             for c in work["chapters"]:
                 for v in c.get("verses", []):
                     words += v["t"].count(" ") + 1
+                    for alt in v.get("alts") or []:
+                        words += alt["t"].count(" ") + 1
                 for p in c.get("paras", []):
                     words += p.count(" ") + 1
             total_ch += nch
