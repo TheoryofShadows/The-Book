@@ -74,9 +74,44 @@ class TheShortsPageLinksEveryPublishedShort(unittest.TestCase):
             build_pages.write_shorts(tmp, [brief])
             with open(os.path.join(tmp, "shorts", "index.html"), encoding="utf-8") as fh:
                 page = fh.read()
+            with open(os.path.join(tmp, "shorts.json"), encoding="utf-8") as fh:
+                payload = json.load(fh)
         for i in ids:
             self.assertIn("https://www.youtube.com/shorts/" + i, page)
         self.assertIn('"@type":"ItemList"', page)
+        self.assertIn("Copy the YouTube brief", page)
+        self.assertIn("Copy the TikTok post", page)
+        self.assertIn("Copy the X post", page)
+        self.assertIn("Copy the Pinterest pin", page)
+        self.assertIn("Copy the Kick line", page)
+        self.assertIn('id="short-week"', page)
+        self.assertEqual(payload["channels"],
+                         ["youtube", "tiktok", "x", "pinterest", "kick"])
+
+
+class TheScoreboardIsTheDecemberSixthLine(unittest.TestCase):
+    """The numbers to beat on 13 December 2026. Ads stay at zero."""
+
+    def test_every_row_is_present_and_ads_stay_zero(self):
+        with open(os.path.join(ROOT, "tools", "scoreboard.json"), encoding="utf-8") as fh:
+            board = json.load(fh)
+        self.assertEqual(board["as_of"], "2026-12-06")
+        self.assertEqual(board["beat_by"], "2026-12-13")
+        metrics = board["metrics"]
+        self.assertEqual(set(metrics), set(board["sources"]))
+        self.assertEqual(metrics["youtube_subscribers"], 64)
+        self.assertEqual(metrics["youtube_views_all_time"], 16039)
+        self.assertEqual(metrics["sitemap_urls_indexed"], 0)
+        self.assertEqual(metrics["sitemap_urls"], 2852)
+        self.assertEqual(metrics["search_impressions_7d"], 0)
+        self.assertEqual(metrics["site_visits_7d"], 118)
+        self.assertEqual(metrics["stripe_revenue_usd"], 0)
+        self.assertEqual(metrics["google_ads_spend_usd"], 0)
+        self.assertEqual(metrics["x_followers"], 58)
+        self.assertEqual(metrics["tiktok_followers"], 0)
+        self.assertEqual(metrics["tiktok_videos"], 8)
+        self.assertEqual(metrics["kick_followers"], 28)
+        self.assertEqual(metrics["pinterest_followers"], 0)
 
 
 if __name__ == "__main__":

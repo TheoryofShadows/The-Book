@@ -2202,8 +2202,9 @@ def write_shorts(out_dir, briefs):
     for a person, with a button that copies a prompt. Both use SHORT_RULES.
     """
     payload = {
-        "for": "A model writing one YouTube Short for The Book and Me.",
+        "for": "A model writing one YouTube Short for The Book and Me. The same quotation, not a paraphrase, is what gets posted on TikTok, X, and Pinterest, and named on the Kick stream.",
         "channel": "https://www.youtube.com/@thebookandme",
+        "channels": ["youtube", "tiktok", "x", "pinterest", "kick"],
         "rules": SHORT_RULES,
         "pick": ("chapters[0] is 1 Enoch 1. For the public short of a given "
                  "UTC day, use chapters[day] where day is the number of days "
@@ -2254,9 +2255,11 @@ def write_shorts(out_dir, briefs):
         ])
     body = "\n".join([
         "<h1>Shorts briefs</h1>",
-        '<p class="lede">A YouTube Short made from this library has to use the '
+        '<p class="lede">A short made from this library has to use the '
         "chapter's own words. This page hands a model the quotation, the "
-        "citation, and the rules, so it does not invent a verse.</p>",
+        "citation, and the rules, so it does not invent a verse. The same "
+        "quotation is what goes on YouTube, TikTok, X, and Pinterest, and "
+        "what gets named on the Kick stream.</p>",
         "<h2>The rules</h2>",
         "<ul>%s</ul>" % rules,
         '<p class="muted">The same rules are in <a href="../shorts.json">shorts.json</a>, '
@@ -2270,8 +2273,18 @@ def write_shorts(out_dir, briefs):
         '<p class="muted">%s</p>' % e(shown["context"]),
         '<p><a href="%s">%s</a></p>' % (e(shown["url"].replace(BASE, "..")), e(shown["title"])),
         "</article>",
-        '<p><button type="button" class="chip" id="copy-brief">Copy today\'s brief</button> '
-        '<a class="chip" href="../shorts.json">shorts.json</a></p>',
+        '<p class="copy-row" id="copy-row">',
+        '<button type="button" class="chip" id="copy-youtube">Copy the YouTube brief</button>',
+        '<button type="button" class="chip" id="copy-tiktok">Copy the TikTok post</button>',
+        '<button type="button" class="chip" id="copy-x">Copy the X post</button>',
+        '<button type="button" class="chip" id="copy-pinterest">Copy the Pinterest pin</button>',
+        '<button type="button" class="chip" id="copy-kick">Copy the Kick line</button>',
+        "</p>",
+        '<h2 id="week">Through Saturday</h2>',
+        '<p class="muted">Seven days, starting today. Each one is the chapter\'s '
+        "own words, cut only to fit the place it is posted, and each ends with "
+        "the chapter's address.</p>",
+        '<ol id="short-week"></ol>',
         '<p class="muted">In the reader, open any verse number and choose '
         "“Copy a short brief”. That brief is the chapter you are standing in, "
         "under the same rules.</p>",
