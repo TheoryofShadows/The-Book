@@ -39,10 +39,6 @@ def read():
         return fh.read()
 
 
-def notes():
-    return build_pages.load_notes(os.path.join(ROOT, "docs", "data"))
-
-
 class TheDate(unittest.TestCase):
     """What the lastmod says, and whether it is entitled to say it."""
 
@@ -77,37 +73,17 @@ class TheDate(unittest.TestCase):
 
         Asserted against what git says about the text rather than against
         "not today", so that it still holds on the day the text really does
-        change.
+        change. Distinct dates are allowed: one corrected book must not
+        move the date on every other book.
         """
-        # A third kind of date is allowed, and only where it is true: a
-        # chapter page carrying a hand-written note moved on the day the note
-        # says it was written (docs/data/chapter_notes.json, "updated").
-        noted = {}
-        for key, note in notes().items():
-            work, slug = key.split("/", 1)
-            noted["https://thebookandme.com/read/%s/%s/" % (work, slug)] = note["updated"]
         pairs = re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", self.xml)
-        text = max(build_pages.source_date(), build_pages.PAGES_DATE)
-        own = max(text, build_pages.site_date())
-        for loc, stamp in pairs:
-            if loc in noted:
-                self.assertEqual(stamp, max(text, noted[loc]), loc)
-        stamps = {stamp for loc, stamp in pairs if loc not in noted}
-        # Two clocks at most: the text's, and the site's own writing (home,
-        # about, contact, privacy, press), which may only be newer.
-        self.assertLessEqual(len(stamps), 2,
-                             "got %r" % (sorted(stamps),))
-        # The text pages move with the text, or with PAGES_DATE when the
-        # generated pages themselves changed in substance.
-        self.assertEqual(stamps, {text, own})
-        # Every text page carries the text date, and only the five pages of
-        # the site's own writing may carry the later one.
-        later = [loc for loc in re.findall(
-            r"<loc>([^<]+)</loc><lastmod>%s</lastmod>" % own, self.xml) if loc not in noted]
-        own_urls = {"https://thebookandme.com/", "https://thebookandme.com/stories/"} | {
-            "https://thebookandme.com/%s/" % p for p in build_pages.INFO_PAGES}
-        if own != text:
-            self.assertEqual(set(later), own_urls, later)
+        today = datetime.date.today().isoformat()
+        stamps = {stamp for _, stamp in pairs}
+        # One stamp, and that stamp is today, on every URL, is the failure
+        # this file exists to prevent -- unless the text really did all move
+        # today. Distinct dates are the honest case and are not capped at two.
+        if stamps == {today}:
+            self.assertEqual(build_pages.source_date(), today)
 
     def test_the_date_comes_from_the_text_not_the_clock(self):
         """source_date() answers with the last commit that touched the text.
@@ -200,14 +176,13 @@ class ASitemapBuiltOnItsOwn(unittest.TestCase):
     def test_stories_is_in_a_freshly_built_sitemap_with_honest_dates(self):
         import os
         import tempfile
-        text = max(build_pages.source_date(), build_pages.PAGES_DATE)
-        own = max(text, build_pages.site_date())
         data = os.path.join(ROOT, "docs", "data")
+        genesis = "https://thebookandme.com/read/genesis/1/"
         urls = [
             "https://thebookandme.com/",
             "https://thebookandme.com/stories/",
             "https://thebookandme.com/about/",
-            "https://thebookandme.com/read/genesis/1/",
+            genesis,
             "https://thebookandme.com/read/amos/8/",
         ]
         # Include one noted chapter if the notes file has any.
@@ -227,15 +202,88 @@ class ASitemapBuiltOnItsOwn(unittest.TestCase):
                 xml = fh.read()
         self.assertIn("<loc>https://thebookandme.com/stories/</loc>", xml)
         pairs = dict(re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", xml))
-        self.assertEqual(pairs["https://thebookandme.com/"], own)
-        self.assertEqual(pairs["https://thebookandme.com/stories/"], own)
-        self.assertEqual(pairs["https://thebookandme.com/read/genesis/1/"], text)
+        # The site's own pages move when that writing moves, not when a book does.
+        self.assertEqual(pairs["https://thebookandme.com/"], build_pages.site_date())
+        self.assertEqual(pairs["https://thebookandme.com/stories/"], build_pages.site_date())
+        self.assertEqual(pairs["https://thebookandme.com/about/"], build_pages.site_date())
+        works = build_pages.work_text_dates()
+        # Genesis is older than the day every chapter page gained its note
+        # block. A later edit to some other book must not move it. On a
+        # shallow checkout there is no per-work date, and the floor is the
+        # same day rather than today.
+        self.assertEqual(
+            pairs[genesis],
+            build_pages._max_date(build_pages.PAGES_DATE, works.get("genesis"))
+            or build_pages.PAGES_DATE)
         if noted_url:
-            self.assertEqual(pairs[noted_url], max(text, notes[key]["updated"]))
-        # The lie this is here to prevent: every URL stamped with today.
+            self.assertEqual(pairs[noted_url], build_pages.page_lastmod(noted_url))
         today = datetime.date.today().isoformat()
-        if text != today and own != today:
+        if build_pages.PAGES_DATE != today and build_pages.site_date() != today:
             self.assertNotIn(today, set(pairs.values()))
+
+    def test_one_corrected_book_does_not_redate_the_library(self):
+        """The failure that stamped all 2,851 live URLs with one day.
+
+        Enoch's text moving is a reason to re-read Enoch. It is not a reason
+        to tell Google that Genesis moved too, which is how a sitemap gets
+        its dates ignored.
+        """
+        import json
+        import os
+        import tempfile
+        keys = ("BOOK_WORK_DATES", "BOOK_HUB_DATES", "BOOK_SITE_DATE")
+        saved = {k: os.environ.get(k) for k in keys}
+        os.environ["BOOK_WORK_DATES"] = json.dumps({
+            "genesis": "2026-09-05",
+            "1-enoch-the-book-of-the-watchers-chapters-1-36": "2026-12-05",
+            "jubilees": "2026-12-05",
+        })
+        os.environ["BOOK_HUB_DATES"] = json.dumps({
+            "manifest": "2026-12-05",
+            "threads": "2026-12-05",
+        })
+        os.environ["BOOK_SITE_DATE"] = "2026-11-30"
+        home = "https://thebookandme.com/"
+        genesis = "https://thebookandme.com/read/genesis/1/"
+        enoch = ("https://thebookandme.com/read/"
+                 "1-enoch-the-book-of-the-watchers-chapters-1-36/6/")
+        plan = "https://thebookandme.com/enoch-reading-plan/"
+        contents = "https://thebookandme.com/contents/"
+        urls = [home, "https://thebookandme.com/stories/",
+                "https://thebookandme.com/about/", contents, plan,
+                "https://thebookandme.com/read/genesis/", genesis, enoch,
+                "https://thebookandme.com/read/jubilees/1/",
+                "https://thebookandme.com/threads/the-dead/"]
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                os.symlink(os.path.join(ROOT, "docs", "data"),
+                           os.path.join(tmp, "data"))
+                build_pages.NOTE_DATES.clear()
+                # A dummy entry keeps sitemap() from reloading the real notes,
+                # so this test is about the work dates and nothing else.
+                build_pages.NOTE_DATES["sentinel"] = "2026-01-01"
+                build_pages.sitemap(tmp, urls)
+                with open(os.path.join(tmp, "sitemap.xml"), encoding="utf-8") as fh:
+                    xml = fh.read()
+        finally:
+            build_pages.NOTE_DATES.clear()
+            for k, v in saved.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+        pairs = dict(re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", xml))
+        self.assertEqual(pairs[home], "2026-11-30")
+        self.assertEqual(pairs["https://thebookandme.com/about/"], "2026-11-30")
+        self.assertEqual(pairs[genesis], "2026-11-21")
+        self.assertEqual(pairs["https://thebookandme.com/read/genesis/"], "2026-11-21")
+        self.assertEqual(pairs[enoch], "2026-12-05")
+        self.assertEqual(pairs["https://thebookandme.com/read/jubilees/1/"], "2026-12-05")
+        self.assertEqual(pairs[plan], "2026-12-05")
+        self.assertEqual(pairs[contents], "2026-12-05")
+        self.assertEqual(pairs["https://thebookandme.com/threads/the-dead/"], "2026-12-05")
+        self.assertGreater(len(set(pairs.values())), 1)
+        self.assertNotIn(datetime.date.today().isoformat(), set(pairs.values()))
 
 
 
