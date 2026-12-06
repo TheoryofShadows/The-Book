@@ -61,5 +61,23 @@ class TheRulesLiveInOnePlace(unittest.TestCase):
         self.assertIn("Copy a short brief", src)
 
 
+class TheShortsPageLinksEveryPublishedShort(unittest.TestCase):
+    def test_each_listed_short_is_a_link_and_ids_are_well_formed(self):
+        import tempfile
+        shorts = build_pages.published_shorts()
+        self.assertGreater(len(shorts), 20)
+        ids = [s["id"] for s in shorts]
+        self.assertEqual(len(ids), len(set(ids)), "a Short is listed twice")
+        brief = {"title": "t", "section": "s", "quotation": "q", "context": "c",
+                 "url": build_pages.BASE + "/read/x/1/"}
+        with tempfile.TemporaryDirectory() as tmp:
+            build_pages.write_shorts(tmp, [brief])
+            with open(os.path.join(tmp, "shorts", "index.html"), encoding="utf-8") as fh:
+                page = fh.read()
+        for i in ids:
+            self.assertIn("https://www.youtube.com/shorts/" + i, page)
+        self.assertIn('"@type":"ItemList"', page)
+
+
 if __name__ == "__main__":
     unittest.main()

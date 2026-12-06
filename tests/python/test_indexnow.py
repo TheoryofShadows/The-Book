@@ -71,5 +71,21 @@ class ThePinger(unittest.TestCase):
         json.dumps(body)
 
 
+class SinceKeepsOnlyWhatChanged(unittest.TestCase):
+    def test_old_entries_are_dropped_and_undated_ones_kept(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "sitemap.xml")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write('<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                         '<url><loc>https://thebookandme.com/a/</loc><lastmod>2026-12-01</lastmod></url>'
+                         '<url><loc>https://thebookandme.com/b/</loc><lastmod>2026-12-05</lastmod></url>'
+                         '<url><loc>https://thebookandme.com/c/</loc></url></urlset>')
+            self.assertEqual(indexnow_ping.sitemap_urls(path, "2026-12-04"),
+                             ["https://thebookandme.com/b/", "https://thebookandme.com/c/"])
+            self.assertEqual(indexnow_ping.sitemap_urls(path, "2027-01-01"),
+                             ["https://thebookandme.com/c/"])
+            self.assertEqual(len(indexnow_ping.sitemap_urls(path)), 3)
+
+
 if __name__ == "__main__":
     unittest.main()

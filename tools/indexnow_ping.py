@@ -66,16 +66,28 @@ def find_key(docs=DOCS):
     return found[0]
 
 
-def sitemap_urls(path=SITEMAP):
+def sitemap_urls(path=SITEMAP, since=None):
     if not os.path.isfile(path):
         raise SystemExit("indexnow: no sitemap at %s — build the site first "
                          "(python3 tools/build_pages.py docs)" % path)
     tree = ET.parse(path)
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-    locs = [el.text.strip() for el in tree.findall(".//sm:loc", ns) if el.text]
-    if not locs:
-        # A sitemap written without a default namespace still has to work.
+    entries = tree.findall(".//{*}url")
+    locs = []
+    for ent in entries:
+        loc = ent.find("{*}loc")
+        if loc is None or not loc.text:
+            continue
+        if since:
+            lm = ent.find("{*}lastmod")
+            # ISO dates compare as strings. An entry with no lastmod is kept.
+            if lm is not None and lm.text and lm.text.strip()[:10] < since:
+                continue
+        locs.append(loc.text.strip())
+    if not locs and not since:
         locs = [el.text.strip() for el in tree.findall(".//{*}loc") if el.text]
+    if not locs and since:
+        return []
     if not locs:
         raise SystemExit("indexnow: %s has no <loc> entries" % path)
     # Keep only this host, in the order the sitemap already chose.
@@ -128,9 +140,14 @@ def main(argv):
                     help="path to sitemap.xml (default: docs/sitemap.xml)")
     ap.add_argument("--docs", default=DOCS,
                     help="site root that holds the key file")
+    ap.add_argument("--since", metavar="YYYY-MM-DD",
+                    help="only URLs whose sitemap lastmod is on or after this date")
     args = ap.parse_args(argv)
     key, key_path = find_key(args.docs)
-    urls = sitemap_urls(args.sitemap)
+    urls = sitemap_urls(args.sitemap, args.since)
+    if not urls:
+        print("indexnow: nothing changed since %s; nothing sent" % args.since)
+        return 0
     groups = list(batches(urls))
     print("key: %s" % os.path.relpath(key_path, ROOT))
     print("urls: %d in %d batch(es)" % (len(urls), len(groups)))
