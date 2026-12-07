@@ -219,14 +219,19 @@ module.exports = async function crawlable(t, ctx) {
     fs.readFileSync(path.join(docs, 'data', 'threads.json'), 'utf8'));
   // root + contents + timeline + threads hub, then the four information pages
   // (about, contact, privacy, press), then the Stories page, then the Enoch
-  // reading plan, then the shorts briefs, then the podcast feed, then one
-  // page per thread.
-  const extras = 2 + 2 + 4 + 1 + 1 + 1 + 1 + threads.length;
+  // reading plan, then seven Enoch study pages (the hub, five sections of
+  // 1 Enoch, and Genesis 6 beside the Watchers), then the shorts briefs,
+  // then the podcast feed, then one page per thread.
+  const extras = 2 + 2 + 4 + 1 + 1 + 7 + 1 + 1 + threads.length;
   t.check('the sitemap lists the root, the hubs, the threads and every page',
           locs.length === expected + extras,
           locs.length + ' of ' + (expected + extras));
   t.check('the Stories page is listed',
           locs.indexOf(BASE_URL + '/stories/') !== -1);
+  t.check('the Enoch study pages are listed',
+          locs.indexOf(BASE_URL + '/enoch/') !== -1 &&
+          locs.indexOf(BASE_URL + '/enoch/watchers/') !== -1 &&
+          locs.indexOf(BASE_URL + '/enoch/and-genesis-6/') !== -1);
   t.check('the shorts briefs page is listed',
           locs.indexOf(BASE_URL + '/shorts/') !== -1);
   t.check('the podcast feed is listed',
