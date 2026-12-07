@@ -373,6 +373,7 @@ def footer(depth, what="a plain page of one chapter"):
     <a href="{up}about/">About</a> · <a href="{up}contact/">Contact</a> ·
     <a href="{up}privacy/">Privacy</a> · <a href="{up}press/">Press and credits</a> ·
     <a href="{up}support/">Support the project</a> ·
+    <a href="{up}enoch/">Enoch</a> ·
     <a href="{up}enoch-reading-plan/">Enoch reading plan</a> ·
     <a href="{up}shorts/">Shorts briefs</a> ·
     <a href="{up}#/account">Account (optional)</a>
@@ -1998,6 +1999,212 @@ ENOCH_GROUPS = [
      "Ishmael ascends to heaven and meets the angel Metatron, who was Enoch."),
 ]
 
+# Crawlable study pages. The addresses are /enoch/<slug>/, not a second copy
+# of the chapter pages: those already exist at /read/<work>/<chapter>/.
+ENOCH_STUDY = [
+    ("watchers", "The Book of the Watchers", 0),
+    ("parables", "The Book of Parables", 1),
+    ("astronomical-book", "The Astronomical Book", 2),
+    ("dream-visions", "The Dream Visions", 3),
+    ("epistle", "The Epistle of Enoch", 4),
+]
+
+
+def _work_chapters(data, wid):
+    with open(os.path.join(data, "works", wid + ".json"), encoding="utf-8") as fh:
+        return json.load(fh).get("chapters") or []
+
+
+def _chapter_n(chapters, slugs, n):
+    for c, slug in zip(chapters, slugs):
+        if c.get("n") == n:
+            return c, slug
+    return None, None
+
+
+def plain_span(chapter, start, end):
+    """Verses start through end, Charles's apparatus brackets removed.
+    The first paragraph, if a work has no verses. Empty if neither is there."""
+    if not chapter:
+        return ""
+    bits = []
+    for v in chapter.get("verses") or []:
+        try:
+            num = int(str(v.get("v")).split("-")[0])
+        except (TypeError, ValueError):
+            continue
+        if start <= num <= end:
+            bits.append(unwrap_charles(v.get("t") or ""))
+    if bits:
+        return " ".join(b for b in bits if b)
+    if start == 1:
+        paras = chapter.get("paras") or []
+        if paras:
+            return unwrap_charles(paras[0])
+    return ""
+
+
+def enoch_pages(manifest, out_dir, data=None):
+    """Study pages a crawler can ask for: one hub, one page for each section
+    of 1 Enoch, and one page that sets Genesis 6 beside the Watchers.
+
+    The words on the comparison page are copied out of the texts this volume
+    already prints. Nothing else is quoted, because Laurence, the Ge'ez, the
+    Greek fragments and the Qumran manuscripts are not in the library.
+    """
+    data = data or os.path.join(out_dir, "data")
+    works = {w["id"]: w for sec in manifest["sections"] for w in sec["works"]}
+    urls = []
+
+    def slugs_of(wid):
+        return (works[wid].get("slugs") or [])
+
+    def section_page(slug, title, group):
+        book, name, wid, lo, hi, intro = ENOCH_GROUPS[group]
+        chapters = _work_chapters(data, wid)
+        slugs = slugs_of(wid)
+        links = []
+        for c, s in zip(chapters, slugs):
+            n = c.get("n")
+            if not isinstance(n, int) or n < lo or (hi is not None and n > hi):
+                continue
+            links.append('<a href="../../read/%s/%s/">%d</a>' % (e(wid), e(s), n))
+        if not links:
+            raise SystemExit("enoch study: %s has no chapters" % slug)
+        url = "%s/enoch/%s/" % (BASE, slug)
+        description = describe(intro, 160)
+        body = "\n".join([
+            "<h1>%s</h1>" % e(title),
+            "<p>%s</p>" % e(intro),
+            "<p>That is when this volume places the writing. It is not the "
+            "time the story is set in. The words are R. H. Charles, 1917, "
+            "printed as published.</p>",
+            '<nav class="chapter-strip" aria-label="%s">%s</nav>' % (e(title), "".join(links)),
+            '<p><a class="chip" href="../">Enoch in this library</a> '
+            '<a class="chip" href="../../enoch-reading-plan/">Reading plan</a> '
+            '<a class="chip" href="../../read/%s/">The whole work</a></p>' % e(wid),
+        ])
+        schema = {"@context": "https://schema.org", "@type": "Article",
+                  "headline": title, "url": url, "description": description,
+                  "inLanguage": "en",
+                  "isPartOf": {"@type": "WebPage", "name": "Enoch in this library",
+                               "url": BASE + "/enoch/"}}
+        page = "\n".join([
+            head(title + " — " + BRAND, description, url, 2, ld(schema)),
+            "<body>", topbar(2),
+            '<main id="main"><div class="wrap">',
+            '<div class="crumbs"><a href="../../">The Book</a> → '
+            '<a href="../">Enoch</a> → <span>%s</span></div>' % e(title),
+            body,
+            "</div></main>",
+            footer(2, "one section of 1 Enoch"),
+        ])
+        write(os.path.join(out_dir, "enoch", slug, "index.html"), page)
+        return url
+
+    def quote_block(heading, text, href, label):
+        if not text:
+            return ""
+        return "\n".join([
+            "<h2>%s</h2>" % e(heading),
+            "<blockquote>%s</blockquote>" % e(text),
+            '<p><a href="%s">%s</a></p>' % (e(href), e(label)),
+        ])
+
+    def genesis_page():
+        def load(wid, n, a, b):
+            chapter, slug = _chapter_n(_work_chapters(data, wid), slugs_of(wid), n)
+            return plain_span(chapter, a, b), slug
+        gen, gen_slug = load("genesis", 6, 1, 4)
+        eno, eno_slug = load("1-enoch-the-book-of-the-watchers-chapters-1-36", 6, 1, 6)
+        jub, jub_slug = load("jubilees", 5, 1, 1)
+        jude, jude_slug = load("jude", 1, 14, 15)
+        pet, pet_slug = load("2-peter", 2, 4, 4)
+        if not gen or not eno:
+            raise SystemExit("enoch study: Genesis 6 or 1 Enoch 6 had no text")
+        url = BASE + "/enoch/and-genesis-6/"
+        description = ("Genesis 6, 1 Enoch 6 and Jubilees 5 tell the same story "
+                       "of the angels and the daughters of men. Three texts, not one.")
+        body = "\n".join([
+            "<h1>Genesis 6 and the Watchers</h1>",
+            "<p>Three writings in this library tell of angels and the daughters "
+            "of men. They are not one text, and they were not written at one time. "
+            "What follows is their own words.</p>",
+            quote_block("Genesis 6:1–4", gen, "../../read/genesis/%s/" % gen_slug, "Genesis 6"),
+            quote_block("1 Enoch 6", eno,
+                        "../../read/1-enoch-the-book-of-the-watchers-chapters-1-36/%s/" % eno_slug,
+                        "1 Enoch 6"),
+            quote_block("Jubilees 5", jub, "../../read/jubilees/%s/" % jub_slug, "Jubilees 5"),
+            "<h2>Where the New Testament points back</h2>",
+            quote_block("Jude 14–15", jude, "../../read/jude/%s/" % jude_slug, "Jude"),
+            quote_block("2 Peter 2:4", pet, "../../read/2-peter/%s/" % pet_slug, "2 Peter 2"),
+            "<p>Jude names Enoch. 2 Peter names the angels who sinned and does not "
+            "name Enoch. Neither verse is a date for 1 Enoch.</p>",
+            '<p><a class="chip" href="../watchers/">The Book of the Watchers</a> '
+            '<a class="chip" href="../../enoch-reading-plan/">Reading plan</a></p>',
+        ])
+        schema = {"@context": "https://schema.org", "@type": "Article",
+                  "headline": "Genesis 6 and the Watchers", "url": url,
+                  "description": description, "inLanguage": "en",
+                  "isPartOf": {"@type": "WebPage", "url": BASE + "/enoch/"}}
+        page = "\n".join([
+            head("Genesis 6 and the Watchers — " + BRAND, description, url, 2, ld(schema)),
+            "<body>", topbar(2),
+            '<main id="main"><div class="wrap">',
+            '<div class="crumbs"><a href="../../">The Book</a> → '
+            '<a href="../">Enoch</a> → <span>Genesis 6</span></div>',
+            body,
+            "</div></main>",
+            footer(2, "three tellings of the Watchers, in the words this library prints"),
+        ])
+        write(os.path.join(out_dir, "enoch", "and-genesis-6", "index.html"), page)
+        return url
+
+    section_urls = [section_page(slug, title, i) for slug, title, i in ENOCH_STUDY]
+    genesis_url = genesis_page()
+    url = BASE + "/enoch/"
+    description = ("1, 2 and 3 Enoch as this library prints them: Charles 1917, "
+                   "Morfill, and Odeberg. What is not here is said.")
+    items = []
+    for slug, title, _i in ENOCH_STUDY:
+        items.append('<li><a href="%s/">%s</a></li>' % (e(slug), e(title)))
+    items.append('<li><a href="../read/2-enoch-the-book-of-the-secrets-of-enoch/">2 Enoch</a></li>')
+    items.append('<li><a href="../read/3-enoch-the-hebrew-book-of-enoch/">3 Enoch</a></li>')
+    items.append('<li><a href="and-genesis-6/">Genesis 6 and the Watchers</a></li>')
+    items.append('<li><a href="../enoch-reading-plan/">The reading plan, every chapter</a></li>')
+    body = "\n".join([
+        "<h1>Enoch in this library</h1>",
+        "<p class=\"lede\">Three books. 1 Enoch is filed in five sections, and "
+        "the library's order is the order of the writing, not the order of the "
+        "chapters. The reading plan follows the chapter numbers instead.</p>",
+        "<ul>%s</ul>" % "".join(items),
+        "<h2>What is printed</h2>",
+        "<p>1 Enoch is R. H. Charles, 1917. 2 Enoch is W. R. Morfill's translation "
+        "of the Slavonic, 1896. 3 Enoch is Hugo Odeberg, 1928. Jubilees, which "
+        "tells the Watchers' story again, is Charles, 1917. Genesis, Jude and "
+        "2 Peter are the World English Bible. Nothing here is a modern translation.</p>",
+        "<h2>What is not here</h2>",
+        "<p>Richard Laurence's 1821 translation is not in this volume. Nor is "
+        "George H. Schodde's Enoch, the Ge'ez, the Greek fragments from Akhmim, "
+        "or the Qumran Aramaic manuscripts. This library does not mark chapters "
+        "with sigla such as 4Q201, and it does not set Charles beside a text it "
+        "does not print.</p>",
+    ])
+    schema = {"@context": "https://schema.org", "@type": "CollectionPage",
+              "name": "Enoch in this library", "url": url, "description": description,
+              "inLanguage": "en", "isPartOf": {"@id": BASE + "/#website"}}
+    page = "\n".join([
+        head("Enoch — " + BRAND, description, url, 1, ld(schema), og_type="website"),
+        "<body>", topbar(1),
+        '<main id="main"><div class="wrap">',
+        '<div class="crumbs"><a href="../">The Book</a> → <span>Enoch</span></div>',
+        body,
+        "</div></main>",
+        footer(1, "the Enoch texts this library prints, and those it does not"),
+    ])
+    write(os.path.join(out_dir, "enoch", "index.html"), page)
+    return [url] + section_urls + [genesis_url]
+
 
 def signup_form(from_path):
     """"A new chapter every week": a plain form, so it needs no script.
@@ -2083,7 +2290,9 @@ def enoch_plan_page(manifest, out_dir):
         "<h1>Enoch reading plan</h1>",
         '<p class="lede">Every chapter of the three books of Enoch, in the order '
         "the books number them: %d chapters, one link each. Read them in order, "
-        "a chapter at a time, at whatever pace suits you.</p>" % total,
+        "a chapter at a time, at whatever pace suits you. "
+        '<a href="../enoch/">What this library prints, and what it does not</a>, '
+        "is a separate page.</p>" % total,
         "\n".join(blocks),
         signup_form("/%s/" % ENOCH_PLAN),
         '<p class="muted">Translations: %s. The library itself files these works '
@@ -2508,7 +2717,8 @@ def page_lastmod(url, works=None, hubs=None):
     if url in own_urls:
         return site_date()
     floor = PAGES_DATE
-    if url in ("%s/%s/" % (BASE, ENOCH_PLAN), BASE + "/shorts/"):
+    if url.startswith(BASE + "/enoch/") or url in (
+            "%s/%s/" % (BASE, ENOCH_PLAN), BASE + "/shorts/"):
         enoch = [d for wid, d in works.items() if _ENOCH_WORK.match(wid or "")]
         return _max_date(floor, *enoch) or floor
     if url in (BASE + "/contents/", BASE + "/timeline/"):
@@ -2751,6 +2961,7 @@ def build(out_dir):
     urls.extend(info_pages(manifest, out_dir))
     plan_url, plan_total = enoch_plan_page(manifest, out_dir)
     urls.append(plan_url)
+    urls.extend(enoch_pages(manifest, out_dir))
     urls.append(BASE + "/shorts/")
     support_pages(out_dir)
     stories_url = fill_stories_page(out_dir)
