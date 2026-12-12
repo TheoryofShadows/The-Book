@@ -64,6 +64,9 @@ HEADERS = f"""/*
   X-Robots-Tag: noindex
 /sw.js
   Cache-Control: no-cache
+/podcast.xsl
+  Content-Type: text/xml; charset=utf-8
+  X-Content-Type-Options: nosniff
 https://thebookandme.pages.dev/*
   X-Robots-Tag: noindex
 https://:branch.thebookandme.pages.dev/*
