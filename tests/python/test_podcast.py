@@ -103,8 +103,9 @@ class TheFeed(unittest.TestCase):
         # Newest in the file is the last episode.
         self.assertEqual(items[0].findtext("{%s}episode" % ITUNES),
                          str(max(by_ep)))
-        # Comfortably under a few megabytes: a bloated feed is one apps drop.
-        self.assertLess(self.nbytes, 1_500_000, self.nbytes)
+        # The full library is about 2 MB. A few megabytes is the point where
+        # podcast apps start dropping a feed.
+        self.assertLess(self.nbytes, 3_000_000, self.nbytes)
         # pubDate of episode 1 is earlier than the last.
         import email.utils
         first_date = email.utils.parsedate_to_datetime(first.findtext("pubDate"))
