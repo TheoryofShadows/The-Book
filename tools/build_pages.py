@@ -1488,10 +1488,13 @@ full list, and the <a href="../#/accuracy">accuracy report</a> for what has
 been checked and what has not.</p>
 
 <h2>The livestreams</h2>
-<p>The same reading plays around the clock on {channels}. These are
-pre-rendered playback streams in the order the texts were written, not live
-performances. Where a platform has a rerun label we use it. Some replies in
-stream chat are written by an AI assistant working for the project.</p>
+<p>The same recordings play around the clock on {channels}. The title of the
+stream names the window that is on now: sometimes the order the texts were
+written, sometimes the order the story happened. These are pre-rendered
+playback, not live performances. Where a platform has a rerun label we use
+it. Some replies in stream chat are written by an AI assistant working for
+the project. A phone locks the page on this site; the stream is the reading
+that keeps going.</p>
 
 <h2>What this is not</h2>
 <ul>
@@ -2466,9 +2469,10 @@ def write_shorts(out_dir, briefs):
         "<h1>Shorts briefs</h1>",
         '<p class="lede">A short made from this library has to use the '
         "chapter's own words. This page hands a model the quotation, the "
-        "citation, and the rules, so it does not invent a verse. The same "
-        "quotation is what goes on YouTube, TikTok, X, and Pinterest, and "
-        "what gets named on the Kick stream.</p>",
+        "citation, and the rules, so it does not invent a verse. Copy that "
+        "same quotation for YouTube. The buttons also copy it for TikTok, "
+        "X, and Pinterest, and a line for the Kick stream. The shelf below "
+        "lists only the Shorts that are actually on YouTube.</p>",
         "<h2>The rules</h2>",
         "<ul>%s</ul>" % rules,
         '<p class="muted">The same rules are in <a href="../shorts.json">shorts.json</a>, '

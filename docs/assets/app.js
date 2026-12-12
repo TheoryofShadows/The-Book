@@ -8615,33 +8615,12 @@
      index.html cannot reach, because the drawer is built here rather than
      written in the page. */
   /* Whether the reading has actually been rendered and uploaded.
-     ------------------------------------------------------------------
-     Everything below this line is finished and under test: the fetch, the
-     per-verse index, the seek, the pace control, the fall back to the
-     device engine. What does not exist is the audio. The item at
-     AUDIO_BASE has never been created, and until it is, offering a voice
-     in the drawer is offering something that is not there -- the probe
-     only fires once a reader has already chosen it, so on every ordinary
-     device the drawer went on advertising it for the whole session.
-
-     The switch is data-audio on <html> rather than a constant here: it is
-     a fact about a deploy rather than about the code, it is visible in the
-     served page without reading a bundle, and the browser checks can set it
-     to exercise the player's recorded path -- which is finished, and would
-     otherwise lose its tests the moment the voice stopped being offered.
-     tools/check_audio.py reads it out of docs/index.html and checks it both
-     ways: absent while the item exists is a switch somebody forgot to flip;
-     "published" while the item is missing is a broken promise to every
-     reader. Add the attribute in the same commit that uploads the item.
-
-     A note on what "uploaded" would mean, so the next hand does not repeat
-     the search: LibriVox has read the World English Bible through and
-     dedicated it to the public domain, and Charles's Enoch and Jubilees
-     besides. That is a person rather than a model and costs no rendering
-     at all -- but an audiobook is continuous speech with no verse
-     boundaries in it, so the per-verse marks this player is built on have
-     to be recovered by forced alignment rather than recorded. That is the
-     work between here and true. */
+     The files are on the Internet Archive item the-book-read-aloud.
+     data-audio="published" on <html> is the deploy switch: present, Listen
+     plays the recording and falls back to the device voice when a chapter
+     has no file or this browser cannot play it. Absent, the drawer shows
+     only the device. tools/check_audio.py holds the attribute and the item
+     to each other, so one without the other fails the build. */
   var AUDIO_PUBLISHED =
         document.documentElement.getAttribute("data-audio") === "published";
 
@@ -10476,12 +10455,26 @@
     } catch (err) { /* private mode: leave it visible */ }
     // The YouTube stream runs around the clock, so the banner no longer waits
     // for another platform to vouch for it: YouTube always leads. Kick carries
-    // the same feed and its link is added when Kick's API says it is up; a
-    // failure there only leaves the Kick link off, never the banner.
-    // The banner is in the page from the first paint (no hidden attribute in
-    // the HTML), so it never pushes the page down after a visitor has started
-    // reading or reaching for a link. Revealing it four seconds after load
-    // used to shift the whole desktop front page (CLS ~0.5-0.75).
+    // the same feed. When Kick's API says it is up, its link is shown and the
+    // line is Kick's session title — that is the window actually playing,
+    // which is sometimes story order and sometimes written order, and a
+    // hardcoded "written order" was lying whenever the window moved. A failure
+    // there only leaves the Kick link off and the fallback sentence in place.
+    function plainTitle(title) {
+      var t = String(title).replace(/\s+/g, " ").trim();
+      t = t.replace(/\s*\|\s*24\/7\s*$/i, "");
+      if (t.length > 120) t = t.slice(0, 117).replace(/\s+\S*$/, "") + "…";
+      return t;
+    }
+    function setLiveLine(title) {
+      var text = banner.querySelector(".live-now-text");
+      if (!text || !title) return;
+      var strong = document.createElement("strong");
+      strong.textContent = "Live now";
+      text.textContent = "";
+      text.appendChild(strong);
+      text.appendChild(document.createTextNode(" — " + title));
+    }
     function get(url, ok) {
       if (!window.fetch) return Promise.resolve(false);
       return fetch(url, { cache: "no-store", credentials: "omit" })
@@ -10491,10 +10484,15 @@
     // Deferred past first paint so it stays out of the page's load budget.
     function check() {
       get("https://kick.com/api/v2/channels/jonesproject", function (r) {
-        return r.json().then(function (j) { return !!(j && j.livestream); });
+        return r.json().then(function (j) {
+          var ls = j && j.livestream;
+          if (!ls) return false;
+          return ls.session_title || true;
+        });
       }).then(function (live) {
         var kick = banner.querySelector('[data-live="kick"]');
         if (kick) kick.hidden = !live;
+        if (typeof live === "string") setLiveLine(plainTitle(live));
       });
     }
     function later() { setTimeout(check, 4000); }
