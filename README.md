@@ -8,7 +8,7 @@
 
 **One-liner:** A searchable chronological library of biblical and related literature — arranged by when scholars date each work was written, not by traditional canon order. Live reader: [thebookandme.com](https://thebookandme.com).
 
-**Audio honesty:** Press **Listen** (or `l`) in any chapter for on-device text-to-speech. Nothing is uploaded; nothing is downloaded as an audiobook file. There is **no recorded human/neural audiobook yet** — see [Listening to it](#listening-to-it) for what the player actually does.
+**Audio honesty:** Press **Listen** (or `l`) in a chapter. Where a recording exists, that is the Kokoro reading on the Internet Archive — the same synthetic voice as the 24/7 streams, not a human narrator. A chapter without a file is read by the device's own voice, and nothing is uploaded. See [Listening to it](#listening-to-it).
 
 If this is useful, a GitHub **⭐ star** helps others find it.
 
@@ -568,27 +568,23 @@ are a free download on each platform, rather than leaving you to conclude the
 site is broken. It opens rather than hovering, because the phone that most
 needs it has no tooltips.
 
-On a phone the reading usually stops when the screen locks or you switch app —
-the browser suspends the page, and this is speech, not a track playing in the
-background.
+On a phone the device voice usually stops when the screen locks or you switch app —
+the browser suspends the page. The recorded file is an audio track rather than
+the page speaking. The stream on YouTube is the reading meant to be left on
+with the screen off.
 
-### The recorded reading, which is built, not rendered, and not offered
+### The recorded reading
 
-**Nothing is uploaded, and the reader no longer offers it.** The voice is
-gated on `data-audio="published"` on `<html>` in `docs/index.html` — a
-deploy-time switch rather than a constant in the bundle, because it is a fact
-about a deploy and because the browser checks can set it to exercise the
-player's recorded path, which is finished and would otherwise lose its
-hundred tests the moment the voice stopped being offered. The attribute is
-absent, so the drawer shows the device's voices and nothing else. Nobody is
-shown a reading that would fall back the moment they chose it.
+**It is offered.** `data-audio="published"` is set on `<html>` in
+`docs/index.html`. Listen plays the Archive file when that chapter is in
+`tools/audio-published.json`, and falls back to the device voice when it is
+not, or when the browser cannot play the file. The notes below were written
+while the item did not exist yet. The player they describe is the one now in
+use. Not every chapter has a file yet.
 
-`tools/check_audio.py` is now a gate in both directions rather than a
-permanent failure. No item and no attribute is the state it reports as
-correct. An item with no attribute is a switch somebody forgot to flip; an
-attribute with no item is a broken promise to every reader. Add the audio and
-the attribute in the same commit and the check starts holding the item to its
-word.
+`tools/check_audio.py` holds the attribute and the item to each other. An
+item with no attribute is a switch somebody forgot to flip. An attribute with
+no item is a broken promise to every reader.
 
 **The cheapest way to finish it** is the one the fact-check turned up:
 LibriVox has read the World English Bible through and dedicated it to the
@@ -597,9 +593,10 @@ a model, and no rendering cost at all. What stands between that and `true` is
 alignment — an audiobook is continuous speech with no verse boundaries in it,
 and this player marks verses.
 
-Everything below is the design and the arithmetic behind it, kept because it
-is what the code implements and what the rendering will cost — not because
-any of it has been served to anybody.
+Everything below is the design and the arithmetic behind the recording. It is
+what the code implements. The rendering has been done and the files are on the
+Archive; this section is kept because it is why the voice is a file and not a
+model running in the page.
 
 The point of it, once it exists: it is the same reading on every device, and
 the machines with the worst drawers get the same voice as the best.
