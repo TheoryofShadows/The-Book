@@ -29,10 +29,11 @@ TITLE = "The Book and Me"
 AUTHOR = "The Book and Me"
 EMAIL = "hello@thebookandme.com"
 ARTWORK = BASE + "/assets/podcast-cover.jpg"
-# A comfortable ceiling for one RSS document. If the published library
-# grows past this, the feed keeps the first N chapters in story order and
-# the rest stay on the site.
-MAX_ITEMS = 2000
+# The whole story is 2,655 chapters, and the feed is about 2 MB at that
+# size. Past this ceiling the feed keeps the first N chapters in story
+# order and the rest stay on the site, so a bad file list cannot publish
+# an unbounded document.
+MAX_ITEMS = 4000
 # Compact descriptions: a long excerpt times 1,800 chapters would make the
 # feed heavier than it needs to be.
 EXCERPT = 220
