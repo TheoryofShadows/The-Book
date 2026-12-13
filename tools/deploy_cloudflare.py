@@ -72,6 +72,8 @@ HEADERS = f"""/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 /favicon.ico
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/podcast.xml
+  Cache-Control: public, max-age=3600
 /podcast.xsl
   Content-Type: text/xml; charset=utf-8
   X-Content-Type-Options: nosniff

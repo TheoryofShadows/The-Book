@@ -2976,6 +2976,28 @@ def sitemap(out_dir, urls, changed=None):
                    % (e(u), page_lastmod(u, works, hubs)))
     out.append("</urlset>")
     write(os.path.join(out_dir, "sitemap.xml"), NL.join(out) + NL)
+    priority_sitemap(out_dir, urls, works, hubs)
+
+
+_CHAPTER_URL = re.compile(r"^https?://[^/]+/read/[^/]+/[^/]+/$")
+
+
+def priority_sitemap(out_dir, urls, works, hubs):
+    """sitemap-priority.xml: the hubs, the study pages and the work pages, and
+    not the ~2,650 chapter pages. The same URLs and the same honest dates as
+    sitemap.xml, as a short list. Search Console reports each sitemap's indexed
+    count on its own, so this one shows whether the pages that carry this
+    library's own writing are being taken, apart from the chapters, which print
+    public-domain text that many other sites also carry."""
+    out = ['<?xml version="1.0" encoding="UTF-8"?>',
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for u in urls:
+        if _CHAPTER_URL.match(u) or u.endswith("/podcast.xml"):
+            continue
+        out.append("  <url><loc>%s</loc><lastmod>%s</lastmod></url>"
+                   % (e(u), page_lastmod(u, works, hubs)))
+    out.append("</urlset>")
+    write(os.path.join(out_dir, "sitemap-priority.xml"), NL.join(out) + NL)
 
 
 
@@ -3341,7 +3363,8 @@ def robots(out_dir):
           "Disallow: {prefix}/the-book\n"
           "Disallow: {prefix}/the-book.html\n"
           "\n"
-          "Sitemap: {base}/sitemap.xml\n".format(prefix=PREFIX, base=BASE))
+          "Sitemap: {base}/sitemap.xml\n"
+          "Sitemap: {base}/sitemap-priority.xml\n".format(prefix=PREFIX, base=BASE))
 
 
 # ---------------------------------------------------------------- main
