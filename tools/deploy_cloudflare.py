@@ -64,6 +64,14 @@ HEADERS = f"""/*
   X-Robots-Tag: noindex
 /sw.js
   Cache-Control: no-cache
+/assets/*.png
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/assets/*.jpg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/assets/*.svg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/favicon.ico
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 /podcast.xsl
   Content-Type: text/xml; charset=utf-8
   X-Content-Type-Options: nosniff
@@ -105,6 +113,8 @@ def stage(repo, out):
               "chapter pages keep %s" % build_pages.PAGES_DATE, file=sys.stderr)
     for cmd in (["tools/build_pages.py", "docs"],
                 ["tools/build_standalone.py", "docs", "docs/the-book.html"],
+                # Before the worker, so its stamp covers the bytes actually served.
+                ["tools/minify_assets.py", "docs"],
                 ["tools/build_sw.py", "docs"]):
         subprocess.run([sys.executable] + cmd, cwd=out, check=True, stdout=subprocess.DEVNULL)
     (out / "docs" / "_headers").write_text(HEADERS)
