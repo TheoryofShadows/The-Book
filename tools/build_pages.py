@@ -963,12 +963,20 @@ def work_intro_html(meta):
 def work_page(manifest, section, meta, chapters, slugs, prev_work, next_work, out_dir):
     url = "%s/read/%s/" % (BASE, meta["id"])
     name = title_case(meta["title"])
-    title = name + " — " + SITE
+    # 2026-12-13: a title and a fallback description that say what the page is
+    # (a free place to read this work), the way people search for it.
+    title = "%s: Read Online Free | %s" % (name, BRAND)
     note = meta.get("note") or []
     description = describe(note[0]) if note else ""
     if not description or description.endswith("…"):
-        description = describe(
-            "%s, in The Book: the library arranged in the order it was written." % name)
+        if meta.get("chapters"):
+            description = describe(
+                "Read %s free online, all %d %s, in The Book and Me: the library "
+                "arranged in the order it was written."
+                % (name, meta["chapters"], "chapter" if meta["chapters"] == 1 else "chapters"))
+        else:
+            description = describe(
+                "%s, in The Book: the library arranged in the order it was written." % name)
 
     if meta.get("chapters"):
         stats = ("%d %s" % (meta["chapters"],
