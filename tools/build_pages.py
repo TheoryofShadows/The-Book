@@ -361,6 +361,7 @@ def topbar(depth):
 def footer(depth, what="a plain page of one chapter"):
     up = "../" * depth
     return """<footer class="foot">
+  <p class="muted foot-support">The Book and Me is free for everyone, forever. If it helps you, you can keep it going: <a href="{up}support/">ways to support</a></p>
   <p class="sleep-yt"><a href="https://www.youtube.com/@thebookandme/live" rel="noopener noreferrer" target="_blank">🌙 Listen live on YouTube</a> — the Bible read aloud, live around the clock.</p>
   <p>
     <strong>The texts are public domain</strong> — the World English Bible with
@@ -863,6 +864,9 @@ def chapter_page(manifest, section, meta, work, chapters, slugs, i, out_dir,
     body.append(pager(prev, nxt, big=True))
     if book:
         body.append(signup_form("/read/%s/%s/" % (meta["id"], slug)))
+    body.append('<p class="muted chapter-support">The Book and Me is free for everyone, '
+                'forever. If it helps you, you can keep it going: '
+                '<a href="../../../support/">ways to support</a></p>')
     body.append("</div>")
 
     schema = {
@@ -1788,6 +1792,15 @@ SUPPORT_CHOICES = [
 # Stripe's hosted customer portal (its own configuration, not the account
 # default): the payer signs in with the email they used and can cancel,
 # change the card, or download receipts.
+# What each tier helps pay for. Only costs the page already names under
+# "How contributions help"; no tier is given its own exclusive purpose,
+# because every contribution goes into running the same things.
+_HELPS = ("Helps pay for the web hosting and the domain, the storage and "
+          "delivery of the recorded readings, the 24-hour read-aloud stream, "
+          "and the time spent checking texts and adding new works.")
+SUPPORT_TIER_HELPS = {k: _HELPS for k in ("friend", "supporter", "founding")}
+SUPPORT_ONCE_HELPS = "A one-time contribution " + _HELPS[0].lower() + _HELPS[1:]
+
 SUPPORT_MANAGE_URL = "https://billing.stripe.com/p/login/aFa5kCgXX9igaCudtr5c400"
 _STRIPE_LINK = re.compile(r"^https://buy\.stripe\.com/[A-Za-z0-9_]+$")
 
@@ -1838,6 +1851,7 @@ SUPPORT_STYLE = """<style>
   .tiers li { border: 1px solid var(--rule); border-radius: 1rem; background: var(--raised); padding: .85rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
   .tiers strong { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; }
   .tier-price { color: var(--ink-soft); }
+  .tier-helps { color: var(--ink-soft); font-size: .9rem; display: inline-block; max-width: 30rem; margin-top: .2rem; }
   .give { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; min-width: 7.5rem; padding: .45rem 1.1rem; border-radius: 999px; background: var(--accent); border: 1px solid var(--accent); color: var(--paper); font: inherit; font-weight: 600; text-decoration: none; }
   .give:hover, .give:focus-visible { filter: brightness(1.1); }
   .give.closed { background: var(--raised); color: var(--ink-faint); border-color: var(--rule); font-weight: 400; }
@@ -1864,8 +1878,9 @@ def support_pages(out_dir, links=None):
     links = support_links() if links is None else links
     is_open = any(links.values())
     monthly = "\n".join(
-        '<li><span><strong>{name}</strong><br><span class="tier-price">${amt} a month</span></span>{btn}</li>'
-        .format(name=e(label), amt=amt,
+        '<li><span><strong>{name}</strong><br><span class="tier-price">${amt} a month</span>'
+        '<br><span class="tier-helps">{helps}</span></span>{btn}</li>'
+        .format(name=e(label), amt=amt, helps=e(SUPPORT_TIER_HELPS[key]),
                 btn=_give_link(key, links, "%s, $%d a month" % (label, amt), "Choose"))
         for key, label, amt, kind in SUPPORT_CHOICES if kind == "monthly")
     once = "\n".join(
@@ -1894,6 +1909,7 @@ contribution. Nothing is locked behind it.</p>
 <h2>One-time contribution</h2>
 <p>Pick a suggested amount. You can change it to any amount you like on the
 next screen.</p>
+<p class="muted tier-helps">{once_helps}</p>
 <div class="once">
 {once}
 </div>
@@ -1929,7 +1945,7 @@ keep it going.</dd>
 <a href="../privacy/#support">Privacy</a>.</dd>
 </dl>
 """.format(status=status, monthly=monthly, once=once, mail=mail,
-           manage=e(SUPPORT_MANAGE_URL),
+           manage=e(SUPPORT_MANAGE_URL), once_helps=e(SUPPORT_ONCE_HELPS),
            publisher=e(PUBLISHER))
     url = _simple_page(
         "support", "Support — " + ORG,
