@@ -21,6 +21,8 @@ docs/about/
 docs/contact/
 docs/privacy/
 docs/press/
+# The free Bible study resources page: written by tools/build_pages.py
+docs/resources/
 docs/sitemap.xml
 docs/robots.txt
 docs/404.html
