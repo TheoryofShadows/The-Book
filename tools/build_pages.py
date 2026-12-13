@@ -292,13 +292,15 @@ def head(title, description, canonical, depth, extra_head="", og_type="article")
         '<meta name="theme-color" content="#12295f" media="(prefers-color-scheme: light)">',
         '<meta name="theme-color" content="#0a1d49" media="(prefers-color-scheme: dark)">',
         '<meta name="referrer" content="strict-origin-when-cross-origin">',
+        # Google AdSense site verification.
+        '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4554950234745543" crossorigin="anonymous"></script>',
         # The download URL redirects onto ia*.us.archive.org and
         # dn*.ca.archive.org. A policy that names only archive.org itself
         # blocks that hop, so the chapter index and the recording never
         # arrive. *.archive.org is the CDN. blob: is the retyped file
         # Firefox will decode; the archive serves .opus as
         # application/octet-stream.
-        '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; base-uri \'self\'; form-action \'self\'; object-src \'none\'; img-src \'self\' data:; style-src \'self\' \'unsafe-inline\'; script-src \'self\' https://static.cloudflareinsights.com; worker-src \'self\'; manifest-src \'self\'; connect-src \'self\' https://cloudflareinsights.com https://archive.org https://*.archive.org; media-src \'self\' blob: https://archive.org https://*.archive.org">',
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; base-uri \'self\'; form-action \'self\'; object-src \'none\'; img-src \'self\' data: https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://adservice.google.com https://www.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google; frame-src \'self\' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google; style-src \'self\' \'unsafe-inline\'; script-src \'self\' https://static.cloudflareinsights.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://adservice.google.com https://www.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google; worker-src \'self\'; manifest-src \'self\'; connect-src \'self\' https://cloudflareinsights.com https://archive.org https://*.archive.org https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://adservice.google.com https://www.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google; media-src \'self\' blob: https://archive.org https://*.archive.org">',
         # Cloudflare Web Analytics, cookieless; allowed by the policy above.
         '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "8f4f21d9a22040fbb72ceb3302ecb4ea", "spa": true}\'></script>',
         # Lets Google use a large image and a real snippet. Without it,
@@ -1319,7 +1321,8 @@ def not_found_page(out_dir):
 <title>Not found — {site}</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self'; manifest-src 'self'; connect-src 'self' https://archive.org https://*.archive.org; media-src 'self' blob: https://archive.org https://*.archive.org">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4554950234745543" crossorigin="anonymous"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; img-src 'self' data: https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://adservice.google.com https://www.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google; frame-src \'self\' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google; style-src 'self' 'unsafe-inline'; script-src 'self' https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://adservice.google.com https://www.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google; worker-src 'self'; manifest-src 'self'; connect-src 'self' https://archive.org https://*.archive.org https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://adservice.google.com https://www.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google; media-src 'self' blob: https://archive.org https://*.archive.org">
 <link rel="stylesheet" href="{base}/assets/app.css">
 <link rel="icon" href="{base}/assets/favicon.svg" type="image/svg+xml">
 <script src="/assets/short-link.js"></script>

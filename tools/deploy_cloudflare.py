@@ -18,20 +18,11 @@ SKIP = {".nojekyll", "CNAME", "_headers", "_redirects", "_routes.json", "_worker
 # adds the live-status hosts the Watch box asks), so the header never blocks anything
 # a page's own policy allows, and adds frame-ancestors, which a <meta> cannot carry.
 # Both are enforced together, so each page is held to the stricter of the two.
-CSP = ("default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; "
-       "frame-ancestors 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
-       "script-src 'self' https://static.cloudflareinsights.com; worker-src 'self'; manifest-src 'self'; "
-       "connect-src 'self' https://cloudflareinsights.com https://archive.org https://*.archive.org "
-       "https://kick.com; media-src 'self' blob: https://archive.org https://*.archive.org")
+CSP = ("default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'; img-src 'self' data: https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://adservice.google.com https://www.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google; frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google; style-src 'self' 'unsafe-inline'; script-src 'self' https://static.cloudflareinsights.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://adservice.google.com https://www.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google; worker-src 'self'; manifest-src 'self'; connect-src 'self' https://cloudflareinsights.com https://archive.org https://*.archive.org https://kick.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://adservice.google.com https://www.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google; media-src 'self' blob: https://archive.org https://*.archive.org")
 # The daily-reading widget is meant to be framed by other sites. Everything
 # else on the origin stays unframeable. These three path spellings are all
 # needed: /embed, /embed/ and /embed/* are different matches in _headers.
-EMBED_CSP = ("default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; "
-             "frame-ancestors *; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
-             "script-src 'self' https://static.cloudflareinsights.com; worker-src 'self'; "
-             "manifest-src 'self'; connect-src 'self' https://cloudflareinsights.com "
-             "https://archive.org https://*.archive.org; "
-             "media-src 'self' blob: https://archive.org https://*.archive.org")
+EMBED_CSP = ("default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors *; img-src 'self' data: https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://adservice.google.com https://www.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google; frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google; style-src 'self' 'unsafe-inline'; script-src 'self' https://static.cloudflareinsights.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://adservice.google.com https://www.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google; worker-src 'self'; manifest-src 'self'; connect-src 'self' https://cloudflareinsights.com https://archive.org https://*.archive.org https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://adservice.google.com https://www.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google; media-src 'self' blob: https://archive.org https://*.archive.org")
 
 # HSTS: six months, and deliberately NOT includeSubDomains or preload -- send.thebookandme.com
 # and the mail records live on subdomains this file knows nothing about, and preload is not
@@ -67,6 +58,8 @@ HEADERS = f"""/*
 /podcast.xsl
   Content-Type: text/xml; charset=utf-8
   X-Content-Type-Options: nosniff
+/ads.txt
+  Content-Type: text/plain; charset=utf-8
 https://thebookandme.pages.dev/*
   X-Robots-Tag: noindex
 https://:branch.thebookandme.pages.dev/*
