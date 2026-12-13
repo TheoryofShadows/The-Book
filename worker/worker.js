@@ -103,6 +103,37 @@ export async function verifyStripeSignature(raw, header, secret, nowMs) {
 }
 
 const SUPPORT_CHOICES = new Set(["friend", "supporter", "founding", "once-5", "once-10", "once-25"]);
+/* The Bible Geography Map Guide: a $7 PDF sold through its own Stripe Payment
+   Link, tagged metadata[project]=thebookandme-guide, choice=guide. Its sales are
+   recorded in the same table as support payments (no email, name or card), and
+   the buyer is sent the download link once. The PDF itself is not in this
+   repository: tools/deploy_cloudflare.py copies it into the deploy under a
+   random path and writes that path over the placeholder below. Until that has
+   happened the download answers guide_not_configured rather than a broken file. */
+const GUIDE_PROJECT = "thebookandme-guide";
+const GUIDE_ASSET_PATH = "__GUIDE_ASSET_PATH__";
+const GUIDE_FILENAME = "Bible-Geography-Map-Guide.pdf";
+const KNOWN_CHOICES = new Set([...SUPPORT_CHOICES, "guide"]);
+
+export function isGuideEvent(obj) {
+  const meta = (obj && obj.metadata) || {};
+  return meta.project === GUIDE_PROJECT;
+}
+
+export function guideMessage(sessionId) {
+  const link = "https://thebookandme.com/guide/download/?session_id=" + encodeURIComponent(sessionId);
+  const text = "Thank you for buying the Bible Geography Map Guide.\n\n" +
+    "Download it here. The link keeps working, so keep this email:\n" + link + "\n\n" +
+    "Stripe sends your payment receipt separately.\n\n" +
+    "The library at thebookandme.com stays free for everyone. Thank you for helping keep it going.\n\n" +
+    "The Book and Me\nhello@thebookandme.com\n";
+  const html = "<p>Thank you for buying the <strong>Bible Geography Map Guide</strong>.</p>" +
+    "<p><a href=\"" + link + "\">Download your guide</a>. The link keeps working, so keep this email.</p>" +
+    "<p>Stripe sends your payment receipt separately.</p>" +
+    "<p>The library at thebookandme.com stays free for everyone. Thank you for helping keep it going.</p>" +
+    "<p>The Book and Me<br>hello@thebookandme.com</p>";
+  return { subject: "Your Bible Geography Map Guide", text, html };
+}
 
 export function isBookSupportEvent(obj) {
   if (!obj || typeof obj !== "object") return false;
@@ -148,7 +179,7 @@ export function paymentFromStripeEvent(event, nowMs) {
     amount_cents: amount,
     currency: currency ? String(currency).toLowerCase() : "",
     livemode: event.livemode ? 1 : 0,
-    choice: SUPPORT_CHOICES.has(String(choice)) ? String(choice) : "",
+    choice: KNOWN_CHOICES.has(String(choice)) ? String(choice) : "",
     mode
   };
 }
@@ -323,7 +354,8 @@ export class D1Store {
     ).bind(row.event_id, row.created_at, row.type, row.session_id || null,
            row.invoice_id || null, row.amount_cents, row.currency || null,
            row.livemode ? 1 : 0, row.choice || null, row.mode || null).run();
-    return true;
+    // true only when this event was new, so a retried webhook sends no second email
+    return !(r && r.meta && r.meta.changes === 0);
   }
   async getSupportPaymentBySession(sessionId) {
     await this.db.batch(PAYMENTS_TABLES.map(s => this.db.prepare(s)));
@@ -413,7 +445,7 @@ export class MemoryStore {
     this.users.delete(userId);
   }
   async recordSupportPayment(row) {
-    if (this.payments.has(row.event_id)) return true;
+    if (this.payments.has(row.event_id)) return false;
     this.payments.set(row.event_id, row);
     return true;
   }
@@ -652,14 +684,49 @@ export function createHandler(deps) {
       return json(200, { ok: true, ignored: true });
     }
     const obj = event.data && event.data.object;
-    if (!isBookSupportEvent(obj) &&
+    const guide = isGuideEvent(obj);
+    if (!guide && !isBookSupportEvent(obj) &&
         !(obj && obj.subscription_details && isBookSupportEvent({ metadata: obj.subscription_details.metadata }))) {
+      return json(200, { ok: true, ignored: true });
+    }
+    if (guide && (type !== "checkout.session.completed" || obj.payment_status !== "paid")) {
       return json(200, { ok: true, ignored: true });
     }
     if (!store || !store.recordSupportPayment) return json(503, { error: "accounts_not_configured" });
     const row = paymentFromStripeEvent(event, now());
-    if (row && row.event_id) await store.recordSupportPayment(row);
+    if (guide && row) row.choice = "guide";
+    let fresh = false;
+    if (row && row.event_id) fresh = await store.recordSupportPayment(row);
+    if (guide && fresh && row.session_id) {
+      // The address is used once, to send the link, and is not stored.
+      const to = obj.customer_details && obj.customer_details.email;
+      const mailer = chooseMailer(env, { local: false });
+      if (to && mailer && !mailer.dev) {
+        try { await mailer.send(to, guideMessage(row.session_id)); } catch (e) { /* the download page still works */ }
+      }
+    }
     return json(200, { ok: true });
+  }
+
+  async function guidePaid(url, store) {
+    const id = (url.searchParams.get("session_id") || "").trim();
+    if (!/^cs_[A-Za-z0-9_]+$/.test(id) || !store || !store.getSupportPaymentBySession) return false;
+    const row = await store.getSupportPaymentBySession(id);
+    return !!(row && row.event_id && row.choice === "guide");
+  }
+
+  async function guideDownload(request, env, url, store) {
+    if (!(await guidePaid(url, store))) return json(404, { error: "not_found" });
+    if (GUIDE_ASSET_PATH.indexOf("__") === 0 || !env.ASSETS) return json(503, { error: "guide_not_configured" });
+    const res = await env.ASSETS.fetch(new Request(new URL(GUIDE_ASSET_PATH, url.origin).toString()));
+    if (!res.ok) return json(503, { error: "guide_unavailable" });
+    return new Response(res.body, { status: 200, headers: {
+      "content-type": "application/pdf",
+      "content-disposition": "attachment; filename=\"" + GUIDE_FILENAME + "\"",
+      "cache-control": "private, no-store",
+      "x-robots-tag": "noindex",
+      "x-content-type-options": "nosniff"
+    } });
   }
 
   async function stripeThanks(url, store) {
@@ -686,6 +753,12 @@ export function createHandler(deps) {
     }
     if (path === "/api/stripe/thanks" && method === "GET") {
       return stripeThanks(url, store);
+    }
+    if (path === "/api/guide/status" && method === "GET") {
+      return json(200, { paid: await guidePaid(url, store) });
+    }
+    if (path === "/api/guide/download" && method === "GET") {
+      return guideDownload(request, env, url, store);
     }
     if (!store) return json(503, { error: "accounts_not_configured" });
 

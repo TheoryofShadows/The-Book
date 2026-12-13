@@ -221,8 +221,9 @@ module.exports = async function crawlable(t, ctx) {
   // (about, contact, privacy, press), then the Stories page, then the Enoch
   // reading plan, then seven Enoch study pages (the hub, five sections of
   // 1 Enoch, and Genesis 6 beside the Watchers), then the shorts briefs,
-  // then the podcast feed, then one page per thread.
-  const extras = 2 + 2 + 4 + 1 + 1 + 7 + 1 + 1 + threads.length;
+  // then the podcast feed, then the Bible study resources page, then the map
+  // guide page, then one page per thread.
+  const extras = 2 + 2 + 4 + 1 + 1 + 7 + 1 + 1 + 1 + 1 + threads.length;
   t.check('the sitemap lists the root, the hubs, the threads and every page',
           locs.length === expected + extras,
           locs.length + ' of ' + (expected + extras));

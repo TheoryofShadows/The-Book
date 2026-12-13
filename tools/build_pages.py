@@ -374,6 +374,7 @@ def footer(depth, what="a plain page of one chapter"):
     <a href="{up}about/">About</a> · <a href="{up}contact/">Contact</a> ·
     <a href="{up}privacy/">Privacy</a> · <a href="{up}press/">Press and credits</a> ·
     <a href="{up}support/">Support the project</a> ·
+    <a href="{up}resources/">Bible study resources</a> ·
     <a href="{up}enoch/">Enoch</a> ·
     <a href="{up}enoch-reading-plan/">Enoch reading plan</a> ·
     <a href="{up}shorts/">Shorts briefs</a> ·
@@ -1488,7 +1489,7 @@ def _channel_links():
     return " · ".join(_ext(u, n) for n, u in CHANNELS)
 
 
-def _info_page(slug, title, description, body, page_type, manifest):
+def _info_page(slug, title, description, body, page_type, manifest, extra=""):
     """Write /<slug>/index.html and return its URL."""
     url = "%s/%s/" % (BASE, slug)
     nodes = [{
@@ -1505,7 +1506,7 @@ def _info_page(slug, title, description, body, page_type, manifest):
         nodes += [org_schema(), website_schema()]
     schema = {"@context": "https://schema.org", "@graph": nodes}
     page = "\n".join([
-        head(title, description, url, 1, ld(schema), og_type="website"),
+        head(title, description, url, 1, ld(schema) + extra, og_type="website"),
         "<body>",
         topbar(1),
         '<main id="main">',
@@ -1720,6 +1721,13 @@ Nothing else is asked for and no cookie is set. Every email has a one-click
 unsubscribe link; using it deletes your address and your place in the plan
 straight away. You can also write to us and we will remove it by hand.</p>
 
+<h2 id="guide">The map guide</h2>
+<p>If you buy the <a href="../guide/">Bible Geography Map Guide</a>, the payment
+is taken by Stripe on its own checkout page, as below. We keep a record of the
+sale (the amount, the date and Stripe’s reference for it) so the download page
+can check that the guide was paid for. Stripe passes us your email address
+once, and we use it only to send you the download link; it is not stored.</p>
+
 <h2 id="support">Support payments</h2>
 <p>If you choose to contribute on the <a href="../support/">Support</a> page,
 the payment is taken by <strong>Stripe</strong> on its own checkout page. Your
@@ -1847,6 +1855,298 @@ def info_pages(manifest, out_dir):
     _OUT[0] = out_dir
     return [about_page(manifest), contact_page(manifest),
             privacy_page(manifest), press_page(manifest)]
+
+
+# ---------------------------------------------------------------- Bible study resources
+#
+# /resources/: free ways into the library, the places the Then and Now Shorts
+# map (each linked to a chapter that names it), and the two streaming channels.
+# The Bible Geography Map Guide is described and linked to its own page,
+# /guide/, which carries the price and the buy button. One thing is a
+# placeholder on purpose:
+#   * book and software recommendations: AFFILIATE_LINKS is empty, so that
+#     section is not written at all. When an affiliate programme has approved
+#     the site, add (label, url, note) rows below and the section and its
+#     disclosure appear. Nothing here may carry an affiliate link before then.
+
+RESOURCES = "resources"
+# (part, [(place, work id, chapter, reference)]) -- the places of the Then and
+# Now Shorts, in the order the story meets them. The chapter named is one
+# where the place is named, and the build refuses a chapter that does not exist.
+RESOURCE_PLACES = [
+    ("Beginnings and the patriarchs", [
+        ("Mount Ararat", "genesis", 8, "Genesis 8:4"),
+        ("Babylon", "genesis", 11, "Genesis 11:9"),
+        ("Haran", "genesis", 12, "Genesis 12:4"),
+        ("Shechem", "genesis", 12, "Genesis 12:6"),
+        ("Beersheba", "genesis", 21, "Genesis 21:31"),
+    ]),
+    ("Judges, kings and prophets", [
+        ("Bethel", "genesis", 28, "Genesis 28:19"),
+        ("Shiloh", "joshua", 18, "Joshua 18:1"),
+        ("Megiddo", "revelation", 16, "Revelation 16:16"),
+        ("Mount Carmel", "1-kings", 18, "1 Kings 18:20"),
+    ]),
+    ("The Gospels", [
+        ("Bethlehem", "matthew", 2, "Matthew 2:1"),
+        ("Nazareth", "luke", 4, "Luke 4:16"),
+        ("Sea of Galilee", "mark", 1, "Mark 1:16"),
+        ("Bethsaida", "john", 1, "John 1:44"),
+        ("Jerusalem", "2-samuel", 5, "2 Samuel 5:7"),
+    ]),
+    ("Paul's journeys", [
+        ("Damascus", "acts", 9, "Acts 9:3"),
+        ("Tarsus", "acts", 21, "Acts 21:39"),
+        ("Antioch", "acts", 11, "Acts 11:26"),
+        ("Philippi", "acts", 16, "Acts 16:12"),
+        ("Athens", "acts", 17, "Acts 17:16"),
+        ("Corinth", "acts", 18, "Acts 18:1"),
+        ("Ephesus", "acts", 19, "Acts 19:1"),
+        ("Rome", "acts", 28, "Acts 28:16"),
+    ]),
+    ("Revelation and the churches of Asia", [
+        ("Patmos", "revelation", 1, "Revelation 1:9"),
+        ("Pergamum", "revelation", 2, "Revelation 2:12"),
+        ("Thyatira", "revelation", 2, "Revelation 2:18"),
+        ("Laodicea", "revelation", 3, "Revelation 3:14"),
+    ]),
+]
+
+# Book and software recommendations. EMPTY until an affiliate programme has
+# approved this site; rows are (label, https url, one-line note). While it is
+# empty the section is not written, and neither is the disclosure.
+AFFILIATE_LINKS = []
+AFFILIATE_DISCLOSURE = ("Some links in this section are affiliate links. If you buy "
+                        "through one, The Book and Me may earn a small commission at "
+                        "no extra cost to you. Nothing in the library depends on it: "
+                        "the texts stay free to read and listen to.")
+
+RESOURCES_STYLE = """<style>
+  .resources-page { max-width: 44rem; }
+  .resources-page h1 { font-family: var(--serif); letter-spacing: .04em; font-size: 1.7rem; line-height: 1.2; margin: .6rem 0 .5rem; }
+  .resources-page h2 { font-family: var(--serif); color: var(--rubric); font-size: 1.2rem; margin: 1.8rem 0 .5rem; }
+  .resources-page h3 { font-family: var(--serif); font-size: 1rem; margin: 1.1rem 0 .3rem; }
+  .res-list { margin: 0; padding-left: 1.2rem; }
+  .res-list li { margin: .35rem 0; }
+  .res-places { list-style: none; margin: 0; padding: 0; columns: 2 15rem; column-gap: 1.5rem; }
+  .res-places li { margin: .2rem 0; break-inside: avoid; }
+  .res-soon { border: 1px solid var(--rule); border-radius: 1rem; background: var(--raised); padding: .85rem 1rem; margin-top: .6rem; }
+  .res-soon strong { font-family: var(--serif); font-weight: 600; }
+</style>"""
+
+
+def _resource_place_links(manifest, out_dir):
+    """The place lists as HTML, each chapter checked against the manifest."""
+    works = {w["id"]: w for sec in manifest["sections"] for w in sec["works"]}
+    cache = {}
+    blocks = []
+    for part, places in RESOURCE_PLACES:
+        items = []
+        for name, wid, ch, ref in places:
+            meta = works.get(wid)
+            if meta is None:
+                raise SystemExit("resources: no work %s in the manifest" % wid)
+            if wid not in cache:
+                with open(os.path.join(out_dir, "data", "works", wid + ".json"),
+                          encoding="utf-8") as fh:
+                    chapters = json.load(fh).get("chapters") or []
+                cache[wid] = (chapters, chapter_slugs(meta, chapters))
+            chapters, slugs = cache[wid]
+            idx = [i for i, c in enumerate(chapters) if c.get("n") == ch]
+            if len(idx) != 1:
+                raise SystemExit("resources: %s has no single chapter %d" % (wid, ch))
+            items.append('<li><a href="../read/%s/%s/">%s</a> <span class="muted">· %s</span></li>'
+                         % (e(wid), e(slugs[idx[0]]), e(name), e(ref)))
+        blocks.append("<h3>%s</h3>\n<ul class=\"res-places\">\n%s\n</ul>"
+                      % (e(part), "\n".join(items)))
+    return "\n".join(blocks)
+
+
+def affiliate_block(links=None):
+    """The recommendations section and its disclosure, or "" while there are none."""
+    links = AFFILIATE_LINKS if links is None else links
+    if not links:
+        return ""
+    rows = "\n".join('<li><a href="%s" rel="sponsored noopener noreferrer">%s</a> — %s</li>'
+                     % (e(url), e(label), e(note)) for label, url, note in links)
+    return ('<h2 id="recommended">Books and software we recommend</h2>\n'
+            '<p class="muted"><strong>Disclosure:</strong> %s</p>\n'
+            '<ul class="res-list">\n%s\n</ul>' % (e(AFFILIATE_DISCLOSURE), rows))
+
+
+def resources_page(manifest, out_dir):
+    """/resources/ -- returns its URL."""
+    _OUT[0] = out_dir
+    body = """
+<h1>Bible study resources</h1>
+<p class="lede">Free ways into the texts, the places they name, and the
+channels that read them aloud. The library has no ads and no paywalls, and it
+stays that way.</p>
+
+<h2 id="read">Read and listen, free</h2>
+<ul class="res-list">
+<li><a href="../contents/">Contents</a> — every work in the library, by period.</li>
+<li><a href="../stories/">Stories</a> — the events in the order they are told, beginning with Genesis 1.</li>
+<li><a href="../enoch-reading-plan/">Enoch reading plan</a> — every chapter of 1, 2 and 3 Enoch, in order, one link each.</li>
+<li><a href="../timeline/">Timeline</a> — every work in the library, laid out against time.</li>
+<li><a href="../threads/">Threads</a> — one question at a time, followed across the whole collection.</li>
+<li><a href="../#/search">Search</a> — find a word or a phrase across the whole library.</li>
+</ul>
+
+<h2 id="places">Bible places, in the text</h2>
+<p>These are the places we map in our “Then and Now” videos. Each link opens a
+free chapter where the place is named.</p>
+{places}
+
+<h2 id="watch">Watch and listen</h2>
+<p>The same recordings play around the clock, and the YouTube channel also posts
+short “Then and Now” videos about Bible places. {channels}</p>
+
+<h2 id="map-guide">Bible Geography Map Guide</h2>
+<div class="res-soon">
+<p>A printable guide to 32 of these places, with a satellite map, the key
+verses and a short “then and now” note for each, a map of Paul’s journeys,
+and a link back to the free reading. <a href="../guide/">See what is inside</a>.</p>
+</div>
+{affiliate}
+<p class="muted">The library itself is free for everyone, forever. If it helps
+you, you can <a href="../support/">keep it going</a>.</p>
+""".format(places=_resource_place_links(manifest, out_dir),
+           channels=_channel_links(), affiliate=affiliate_block())
+    return _info_page(
+        RESOURCES, "Bible study resources — " + ORG,
+        "Free ways into the library: reading plans, the Bible places we map, and "
+        "the channels that read it aloud.", body, "CollectionPage", manifest,
+        extra=RESOURCES_STYLE)
+
+
+# ---------------------------------------------------------------- Map guide
+
+# /guide/ sells the Bible Geography Map Guide, a $7 PDF, through its own
+# Stripe Payment Link (metadata project=thebookandme-guide). Stripe sends the
+# buyer to /guide/download/, which asks the Worker whether that checkout was
+# recorded by a signed webhook and then offers the file. The PDF is not in
+# this repository; tools/deploy_cloudflare.py stages it at deploy time.
+GUIDE = "guide"
+GUIDE_LINK = "https://buy.stripe.com/8x2eVc8rrfGEdOGexv5c40A"
+GUIDE_PRICE = 7
+GUIDE_PAGES = 39
+GUIDE_PARTS = [
+    ("Beginnings and the Patriarchs", ["Mount Ararat", "Babylon", "Haran", "Shechem", "Beersheba", "Bethel"]),
+    ("Judges, Kings and Prophets", ["Shiloh", "Gaza", "Samaria", "Mount Carmel", "Megiddo"]),
+    ("The Gospels", ["Bethlehem", "Nazareth", "Cana", "Sea of Galilee", "Bethsaida", "Sidon", "Jerusalem"]),
+    ("Paul’s journeys", ["Damascus", "Tarsus", "Antioch", "Iconium", "Philippi", "Thessalonica",
+                         "Athens", "Corinth", "Ephesus", "Rome"]),
+    ("Revelation and the churches of Asia", ["Patmos", "Pergamum", "Thyatira", "Laodicea"]),
+]
+
+GUIDE_STYLE = """<style>
+  .guide-page { max-width: 46rem; }
+  .guide-page h1 { font-family: var(--serif); letter-spacing: .04em; font-size: 1.8rem; line-height: 1.2; margin: .6rem 0 .5rem; }
+  .guide-page h2 { font-family: var(--serif); color: var(--rubric); font-size: 1.2rem; margin: 1.8rem 0 .5rem; }
+  .guide-buy { border: 1px solid var(--rule); border-radius: 1rem; background: var(--raised); padding: 1rem 1.1rem; display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; margin: 1.2rem 0; }
+  .guide-buy strong { font-family: var(--serif); font-size: 1.25rem; }
+  .guide-buy .muted { display: block; font-size: .9rem; }
+  .give { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; min-width: 9rem; padding: .45rem 1.2rem; border-radius: 999px; background: var(--accent); border: 1px solid var(--accent); color: var(--paper); font: inherit; font-weight: 600; text-decoration: none; }
+  .give:hover, .give:focus-visible { filter: brightness(1.1); }
+  .guide-shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .8rem; margin: 1rem 0; }
+  .guide-shots figure { margin: 0; }
+  .guide-shots img { width: 100%; height: auto; border: 1px solid var(--rule); border-radius: .5rem; display: block; }
+  .guide-shots figcaption { color: var(--ink-soft); font-size: .85rem; margin-top: .3rem; }
+  .guide-page ul { padding-left: 1.2rem; }
+  .guide-page dt { font-weight: 600; margin-top: .9rem; }
+  .guide-page dd { margin: .2rem 0 0; color: var(--ink-soft); }
+  .guide-places li { margin: .25rem 0; }
+  .secure { color: var(--ink-faint); font-size: .9rem; }
+</style>"""
+
+
+def guide_pages(manifest, out_dir, link=None):
+    """/guide/ (in the sitemap) and /guide/download/ (noindex). Returns the
+    guide page's URL."""
+    _OUT[0] = out_dir
+    link = GUIDE_LINK if link is None else link
+    if not _STRIPE_LINK.match(link):
+        raise SystemExit("guide: %r is not a Stripe Payment Link" % link)
+    count = sum(len(names) for _, names in GUIDE_PARTS)
+    places = "\n".join(
+        '<li><strong>%s:</strong> %s</li>' % (e(part), e(", ".join(names)))
+        for part, names in GUIDE_PARTS)
+    buy = """<div class="guide-buy">
+<div><strong>[object Object]</strong> <span class="muted">One-time payment. Instant PDF download, {pages} pages.</span></div>
+<a class="give" href="{link}" rel="noopener">Buy the guide</a>
+</div>""".format(price=GUIDE_PRICE, pages=GUIDE_PAGES, link=e(link))
+    body = """
+<h1>Bible Geography Map Guide</h1>
+<p class="lede">{count} places from Genesis to Revelation, then and now. A
+printable PDF with a real satellite map of every place, the verses that name
+it, and a link to read the whole chapter free on The Book and Me.</p>
+{buy}
+<div class="guide-shots">
+<figure><img src="../assets/guide/cover.jpg" width="760" height="984" alt="The guide's cover: the Sea of Galilee from space" loading="lazy"><figcaption>The cover</figcaption></figure>
+<figure><img src="../assets/guide/place.jpg" width="760" height="984" alt="A place page: Cana, with its satellite map, key verse and notes" loading="lazy"><figcaption>A place page (Cana)</figcaption></figure>
+<figure><img src="../assets/guide/journeys.jpg" width="760" height="984" alt="Paul's journeys on one map" loading="lazy"><figcaption>Paul’s journeys</figcaption></figure>
+</div>
+
+<h2 id="inside">What is inside</h2>
+<ul>
+<li>A page for each of {count} places, each with a satellite map, the key verses
+with their references, what happened there, “then and now”, and the chapters to
+read next, linked to the free text.</li>
+<li>Overview maps of the lands of the Bible and of the Holy Land.</li>
+<li>A map of Paul’s three missionary journeys and his voyage to Rome.</li>
+<li>A printable checklist to tick off each place as you read.</li>
+</ul>
+
+<h2 id="places">The places</h2>
+<ul class="guide-places">
+{places}
+</ul>
+
+<h2 id="faq">Good to know</h2>
+<dl>
+<dt>Where do the maps come from?</dt>
+<dd>Real satellite images from the European Union’s Copernicus Sentinel-2
+satellites, with country outlines from Natural Earth. Nothing is drawn in.</dd>
+<dt>Which Bible is quoted?</dt>
+<dd>The World English Bible, the same text you can read free here. Every
+reference was checked against it.</dd>
+<dt>How do I get it?</dt>
+<dd>Pay on Stripe’s secure checkout and you go straight to your download page.
+We also email you the download link, and Stripe emails your receipt.</dd>
+<dt>Questions or trouble downloading?</dt>
+<dd>Write to <a href="mailto:hello@thebookandme.com">hello@thebookandme.com</a>.</dd>
+</dl>
+{buy}
+<p class="secure">Checkout is handled by Stripe on its own secure page. Your
+card details never reach this site. See the <a href="../privacy/#guide">privacy
+page</a>.</p>
+<p class="muted">The library itself is free for everyone, forever. The guide is
+an optional extra that helps keep it going.</p>
+""".format(count=count, buy=buy, places=places)
+    url = _info_page(
+        GUIDE, "Bible Geography Map Guide — " + ORG,
+        "A printable PDF of %d Bible places from Genesis to Revelation: satellite "
+        "maps, key verses, then and now, and Paul's journeys. $%d." % (count, GUIDE_PRICE),
+        '<div class="guide-page">' + body + "</div>", "WebPage", manifest,
+        extra=GUIDE_STYLE)
+
+    dl = """
+<div class="crumbs"><a href="../../">The Book</a> → <a href="../">Map guide</a> → <span>Download</span></div>
+<h1>Your map guide</h1>
+<p class="lede">Thank you for buying the Bible Geography Map Guide.</p>
+<p id="guide-status">Open this page from the link Stripe sent you back with, or
+from your email.</p>
+<p><a class="give" id="guide-download" href="#" hidden>Download the PDF</a></p>
+<p class="muted">We also email you this page’s link, so you can download the
+guide again later. Trouble? Write to
+<a href="mailto:hello@thebookandme.com">hello@thebookandme.com</a>.</p>
+<script src="../../assets/guide-download.js" defer></script>
+"""
+    _simple_page("guide/download", "Download your map guide — " + ORG,
+                 "Download the Bible Geography Map Guide.", dl, 2,
+                 noindex=True, extra=GUIDE_STYLE)
+    return url
 
 
 # ---------------------------------------------------------------- Support
@@ -2809,7 +3109,7 @@ def page_lastmod(url, works=None, hubs=None):
         works = work_text_dates()
     if hubs is None:
         hubs = hub_dates()
-    own_urls = {BASE + "/", BASE + "/stories/"} | {
+    own_urls = {BASE + "/", BASE + "/stories/", "%s/%s/" % (BASE, RESOURCES)} | {
         "%s/%s/" % (BASE, p) for p in INFO_PAGES}
     if url in own_urls:
         return site_date()
@@ -3058,6 +3358,8 @@ def build(out_dir):
             timeline_page(manifest, out_dir),
             thread_hub_page(threads, out_dir)]
     urls.extend(info_pages(manifest, out_dir))
+    urls.append(resources_page(manifest, out_dir))
+    urls.append(guide_pages(manifest, out_dir))
     plan_url, plan_total = enoch_plan_page(manifest, out_dir)
     urls.append(plan_url)
     urls.extend(enoch_pages(manifest, out_dir))
@@ -3138,7 +3440,7 @@ def build(out_dir):
     if stories_url:
         print("  the Stories page")
     print("  %d URLs in sitemap.xml, plus robots.txt and 404.html" % len(urls))
-    print("  %d pages" % (works + chapters_written + len(threads) + 4 + len(INFO_PAGES)))
+    print("  %d pages" % (works + chapters_written + len(threads) + 4 + len(INFO_PAGES) + 1))
     print("  podcast.xml, %d episodes, %d bytes" % (podcast_n, podcast_bytes))
     print("  embed widget, %d daily readings" % embed_n)
 
