@@ -65,5 +65,16 @@ class TheHeaders(unittest.TestCase):
             self.assertIn("X-Robots-Tag: noindex", block, path)
 
 
+    def test_images_are_cached_for_a_week_and_the_code_is_not(self):
+        """Images and icons rarely change and are not fingerprinted, so a week with
+        a day of stale-while-revalidate. The scripts and stylesheet keep the
+        platform default, because they change with the data they read."""
+        for path in ("/assets/*.png", "/assets/*.jpg", "/assets/*.svg", "/favicon.ico"):
+            block = self.h.split("\n" + path + "\n", 1)[1].split("\n/")[0]
+            self.assertIn("Cache-Control: public, max-age=604800", block, path)
+        for path in ("/assets/*.js", "/assets/*.css", "/assets/*"):
+            self.assertNotIn("\n" + path + "\n", self.h, path)
+
+
 if __name__ == "__main__":
     unittest.main()
