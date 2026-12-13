@@ -120,5 +120,28 @@ class Config(unittest.TestCase):
             self.assertNotRegex(read(root, rel), r"\b[sr]k_(live|test)_[A-Za-z0-9]|whsec_[A-Za-z0-9]")
 
 
+LINE = "The Book and Me is free for everyone, forever. If it helps you, you can keep it going:"
+
+
+class Visible(unittest.TestCase):
+    """Support is easy to find, and says only what is already true."""
+
+    def test_each_tier_says_what_it_helps_pay_for(self):
+        out = tempfile.mkdtemp()
+        build_pages.support_pages(out, {k: "https://buy.stripe.com/test_%s" % k.replace("-", "") for k in KEYS})
+        page = read(out, "support", "index.html")
+        self.assertEqual(page.count('tier-helps"'), 4)
+        text = flat(page)
+        self.assertEqual(text.count("Helps pay for the web hosting and the domain"), 3)
+        self.assertIn("A one-time contribution helps pay for the web hosting", text)
+
+    def test_footer_and_chapter_pages_carry_the_line(self):
+        root = os.path.join(HERE, os.pardir, os.pardir)
+        self.assertIn(LINE, flat(read(root, "docs", "index.html")))
+        footer = build_pages.footer(3)
+        self.assertIn(LINE, flat(footer))
+        self.assertIn('href="../../../support/">ways to support</a>', footer)
+
+
 if __name__ == "__main__":
     unittest.main()
