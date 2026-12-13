@@ -1721,6 +1721,13 @@ Nothing else is asked for and no cookie is set. Every email has a one-click
 unsubscribe link; using it deletes your address and your place in the plan
 straight away. You can also write to us and we will remove it by hand.</p>
 
+<h2 id="guide">The map guide</h2>
+<p>If you buy the <a href="../guide/">Bible Geography Map Guide</a>, the payment
+is taken by Stripe on its own checkout page, as below. We keep a record of the
+sale (the amount, the date and Stripe’s reference for it) so the download page
+can check that the guide was paid for. Stripe passes us your email address
+once, and we use it only to send you the download link; it is not stored.</p>
+
 <h2 id="support">Support payments</h2>
 <p>If you choose to contribute on the <a href="../support/">Support</a> page,
 the payment is taken by <strong>Stripe</strong> on its own checkout page. Your
@@ -1854,9 +1861,9 @@ def info_pages(manifest, out_dir):
 #
 # /resources/: free ways into the library, the places the Then and Now Shorts
 # map (each linked to a chapter that names it), and the two streaming channels.
-# Two things are placeholders on purpose and say so:
-#   * the Bible Geography Map Guide: "coming soon", with no price and no buy
-#     link until the owner has signed off a product and a Stripe link;
+# The Bible Geography Map Guide is described and linked to its own page,
+# /guide/, which carries the price and the buy button. One thing is a
+# placeholder on purpose:
 #   * book and software recommendations: AFFILIATE_LINKS is empty, so that
 #     section is not written at all. When an affiliate programme has approved
 #     the site, add (label, url, note) rows below and the section and its
@@ -1995,12 +2002,11 @@ free chapter where the place is named.</p>
 <p>The same recordings play around the clock, and the YouTube channel also posts
 short “Then and Now” videos about Bible places. {channels}</p>
 
-<h2 id="map-guide">Bible Geography Map Guide <span class="muted">· coming soon</span></h2>
+<h2 id="map-guide">Bible Geography Map Guide</h2>
 <div class="res-soon">
-<p><strong>Coming soon.</strong> A printable guide to these places, with a
-satellite map, the key verses and a short “then and now” note for each, and a
-link back to the free reading. It is not on sale yet. This page will say so
-here when it is.</p>
+<p>A printable guide to 32 of these places, with a satellite map, the key
+verses and a short “then and now” note for each, a map of Paul’s journeys,
+and a link back to the free reading. <a href="../guide/">See what is inside</a>.</p>
 </div>
 {affiliate}
 <p class="muted">The library itself is free for everyone, forever. If it helps
@@ -2012,6 +2018,135 @@ you, you can <a href="../support/">keep it going</a>.</p>
         "Free ways into the library: reading plans, the Bible places we map, and "
         "the channels that read it aloud.", body, "CollectionPage", manifest,
         extra=RESOURCES_STYLE)
+
+
+# ---------------------------------------------------------------- Map guide
+
+# /guide/ sells the Bible Geography Map Guide, a $7 PDF, through its own
+# Stripe Payment Link (metadata project=thebookandme-guide). Stripe sends the
+# buyer to /guide/download/, which asks the Worker whether that checkout was
+# recorded by a signed webhook and then offers the file. The PDF is not in
+# this repository; tools/deploy_cloudflare.py stages it at deploy time.
+GUIDE = "guide"
+GUIDE_LINK = "https://buy.stripe.com/8x2eVc8rrfGEdOGexv5c40A"
+GUIDE_PRICE = 7
+GUIDE_PAGES = 39
+GUIDE_PARTS = [
+    ("Beginnings and the Patriarchs", ["Mount Ararat", "Babylon", "Haran", "Shechem", "Beersheba", "Bethel"]),
+    ("Judges, Kings and Prophets", ["Shiloh", "Gaza", "Samaria", "Mount Carmel", "Megiddo"]),
+    ("The Gospels", ["Bethlehem", "Nazareth", "Cana", "Sea of Galilee", "Bethsaida", "Sidon", "Jerusalem"]),
+    ("Paul’s journeys", ["Damascus", "Tarsus", "Antioch", "Iconium", "Philippi", "Thessalonica",
+                         "Athens", "Corinth", "Ephesus", "Rome"]),
+    ("Revelation and the churches of Asia", ["Patmos", "Pergamum", "Thyatira", "Laodicea"]),
+]
+
+GUIDE_STYLE = """<style>
+  .guide-page { max-width: 46rem; }
+  .guide-page h1 { font-family: var(--serif); letter-spacing: .04em; font-size: 1.8rem; line-height: 1.2; margin: .6rem 0 .5rem; }
+  .guide-page h2 { font-family: var(--serif); color: var(--rubric); font-size: 1.2rem; margin: 1.8rem 0 .5rem; }
+  .guide-buy { border: 1px solid var(--rule); border-radius: 1rem; background: var(--raised); padding: 1rem 1.1rem; display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; margin: 1.2rem 0; }
+  .guide-buy strong { font-family: var(--serif); font-size: 1.25rem; }
+  .guide-buy .muted { display: block; font-size: .9rem; }
+  .give { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; min-width: 9rem; padding: .45rem 1.2rem; border-radius: 999px; background: var(--accent); border: 1px solid var(--accent); color: var(--paper); font: inherit; font-weight: 600; text-decoration: none; }
+  .give:hover, .give:focus-visible { filter: brightness(1.1); }
+  .guide-shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .8rem; margin: 1rem 0; }
+  .guide-shots figure { margin: 0; }
+  .guide-shots img { width: 100%; height: auto; border: 1px solid var(--rule); border-radius: .5rem; display: block; }
+  .guide-shots figcaption { color: var(--ink-soft); font-size: .85rem; margin-top: .3rem; }
+  .guide-page ul { padding-left: 1.2rem; }
+  .guide-page dt { font-weight: 600; margin-top: .9rem; }
+  .guide-page dd { margin: .2rem 0 0; color: var(--ink-soft); }
+  .guide-places li { margin: .25rem 0; }
+  .secure { color: var(--ink-faint); font-size: .9rem; }
+</style>"""
+
+
+def guide_pages(manifest, out_dir, link=None):
+    """/guide/ (in the sitemap) and /guide/download/ (noindex). Returns the
+    guide page's URL."""
+    _OUT[0] = out_dir
+    link = GUIDE_LINK if link is None else link
+    if not _STRIPE_LINK.match(link):
+        raise SystemExit("guide: %r is not a Stripe Payment Link" % link)
+    count = sum(len(names) for _, names in GUIDE_PARTS)
+    places = "\n".join(
+        '<li><strong>%s:</strong> %s</li>' % (e(part), e(", ".join(names)))
+        for part, names in GUIDE_PARTS)
+    buy = """<div class="guide-buy">
+<div><strong>[object Object]</strong> <span class="muted">One-time payment. Instant PDF download, {pages} pages.</span></div>
+<a class="give" href="{link}" rel="noopener">Buy the guide</a>
+</div>""".format(price=GUIDE_PRICE, pages=GUIDE_PAGES, link=e(link))
+    body = """
+<h1>Bible Geography Map Guide</h1>
+<p class="lede">{count} places from Genesis to Revelation, then and now. A
+printable PDF with a real satellite map of every place, the verses that name
+it, and a link to read the whole chapter free on The Book and Me.</p>
+{buy}
+<div class="guide-shots">
+<figure><img src="../assets/guide/cover.jpg" width="760" height="984" alt="The guide's cover: the Sea of Galilee from space" loading="lazy"><figcaption>The cover</figcaption></figure>
+<figure><img src="../assets/guide/place.jpg" width="760" height="984" alt="A place page: Cana, with its satellite map, key verse and notes" loading="lazy"><figcaption>A place page (Cana)</figcaption></figure>
+<figure><img src="../assets/guide/journeys.jpg" width="760" height="984" alt="Paul's journeys on one map" loading="lazy"><figcaption>Paul’s journeys</figcaption></figure>
+</div>
+
+<h2 id="inside">What is inside</h2>
+<ul>
+<li>A page for each of {count} places, each with a satellite map, the key verses
+with their references, what happened there, “then and now”, and the chapters to
+read next, linked to the free text.</li>
+<li>Overview maps of the lands of the Bible and of the Holy Land.</li>
+<li>A map of Paul’s three missionary journeys and his voyage to Rome.</li>
+<li>A printable checklist to tick off each place as you read.</li>
+</ul>
+
+<h2 id="places">The places</h2>
+<ul class="guide-places">
+{places}
+</ul>
+
+<h2 id="faq">Good to know</h2>
+<dl>
+<dt>Where do the maps come from?</dt>
+<dd>Real satellite images from the European Union’s Copernicus Sentinel-2
+satellites, with country outlines from Natural Earth. Nothing is drawn in.</dd>
+<dt>Which Bible is quoted?</dt>
+<dd>The World English Bible, the same text you can read free here. Every
+reference was checked against it.</dd>
+<dt>How do I get it?</dt>
+<dd>Pay on Stripe’s secure checkout and you go straight to your download page.
+We also email you the download link, and Stripe emails your receipt.</dd>
+<dt>Questions or trouble downloading?</dt>
+<dd>Write to <a href="mailto:hello@thebookandme.com">hello@thebookandme.com</a>.</dd>
+</dl>
+{buy}
+<p class="secure">Checkout is handled by Stripe on its own secure page. Your
+card details never reach this site. See the <a href="../privacy/#guide">privacy
+page</a>.</p>
+<p class="muted">The library itself is free for everyone, forever. The guide is
+an optional extra that helps keep it going.</p>
+""".format(count=count, buy=buy, places=places)
+    url = _info_page(
+        GUIDE, "Bible Geography Map Guide — " + ORG,
+        "A printable PDF of %d Bible places from Genesis to Revelation: satellite "
+        "maps, key verses, then and now, and Paul's journeys. $%d." % (count, GUIDE_PRICE),
+        '<div class="guide-page">' + body + "</div>", "WebPage", manifest,
+        extra=GUIDE_STYLE)
+
+    dl = """
+<div class="crumbs"><a href="../../">The Book</a> → <a href="../">Map guide</a> → <span>Download</span></div>
+<h1>Your map guide</h1>
+<p class="lede">Thank you for buying the Bible Geography Map Guide.</p>
+<p id="guide-status">Open this page from the link Stripe sent you back with, or
+from your email.</p>
+<p><a class="give" id="guide-download" href="#" hidden>Download the PDF</a></p>
+<p class="muted">We also email you this page’s link, so you can download the
+guide again later. Trouble? Write to
+<a href="mailto:hello@thebookandme.com">hello@thebookandme.com</a>.</p>
+<script src="../../assets/guide-download.js" defer></script>
+"""
+    _simple_page("guide/download", "Download your map guide — " + ORG,
+                 "Download the Bible Geography Map Guide.", dl, 2,
+                 noindex=True, extra=GUIDE_STYLE)
+    return url
 
 
 # ---------------------------------------------------------------- Support
@@ -3224,6 +3359,7 @@ def build(out_dir):
             thread_hub_page(threads, out_dir)]
     urls.extend(info_pages(manifest, out_dir))
     urls.append(resources_page(manifest, out_dir))
+    urls.append(guide_pages(manifest, out_dir))
     plan_url, plan_total = enoch_plan_page(manifest, out_dir)
     urls.append(plan_url)
     urls.extend(enoch_pages(manifest, out_dir))

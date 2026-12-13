@@ -125,7 +125,34 @@ def stage(repo, out):
     if src.exists():
         shutil.copyfile(src, out / "docs" / "_worker.js")
         (out / "docs" / "_routes.json").write_text(ROUTES)
+        stage_guide(out / "docs")
     return out / "docs"
+
+
+# The paid map guide is not in the repository (it is public). The deploy copies
+# it in from GUIDE_PDF (or the default path below, when it exists) under a fresh
+# random directory, and writes that path into the staged worker, which only
+# hands the file to a buyer whose Stripe session it has recorded. A deploy
+# without the file still works; the download then says it is not configured.
+GUIDE_DEFAULT = "/workspace/thebook-stream/products/guide-private/bible-geography-map-guide.pdf"
+
+def stage_guide(site):
+    import secrets
+    pdf = Path(os.environ.get("GUIDE_PDF") or GUIDE_DEFAULT)
+    worker = site / "_worker.js"
+    if not pdf.is_file():
+        print("guide: no PDF at %s; the guide download will answer guide_not_configured" % pdf,
+              file=sys.stderr)
+        return
+    rel = "/g/%s/%s" % (secrets.token_hex(16), "Bible-Geography-Map-Guide.pdf")
+    dest = site / rel.lstrip("/")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(pdf, dest)
+    code = worker.read_text(encoding="utf-8")
+    if "__GUIDE_ASSET_PATH__" not in code:
+        raise SystemExit("guide: the worker has no __GUIDE_ASSET_PATH__ placeholder")
+    worker.write_text(code.replace("__GUIDE_ASSET_PATH__", rel, 1), encoding="utf-8")
+    print("guide: staged %d bytes" % dest.stat().st_size)
 
 def manifest(site):
     from blake3 import blake3

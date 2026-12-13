@@ -23,6 +23,8 @@ docs/privacy/
 docs/press/
 # The free Bible study resources page: written by tools/build_pages.py
 docs/resources/
+# The map guide page and its download page: written by tools/build_pages.py
+docs/guide/
 docs/sitemap.xml
 docs/robots.txt
 docs/404.html

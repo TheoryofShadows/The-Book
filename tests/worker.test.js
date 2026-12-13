@@ -31,7 +31,7 @@ function d1Shim(DatabaseSync, sql) {
     let args = [];
     const o = {
       bind: (...a) => { args = a; return o; },
-      run: async () => { stmt.run(...args); return { success: true }; },
+      run: async () => { const info = stmt.run(...args); return { success: true, meta: { changes: Number(info.changes) } }; },
       first: async () => { const r = stmt.get(...args); return r === undefined ? null : { ...r }; },
       all: async () => ({ results: stmt.all(...args).map(r => ({ ...r })) }),
       _exec: () => stmt.run(...args)
@@ -390,6 +390,46 @@ async function suite(label, W, makeStore) {
     });
     r = await post(inv, sign(inv, stamp), senv);
     check('a signed support invoice.paid is accepted', r.status === 200 && r.json && r.json.ok === true);
+    // the map guide: a paid checkout is recorded, the buyer is emailed the link
+    // once, and only a recorded session may download
+    {
+      const sent = [];
+      const realFetch2 = global.fetch;
+      global.fetch = async (u, init) => { sent.push({ u: String(u), body: JSON.parse(init.body) }); return new Response('{}', { status: 200 }); };
+      const genv = { ...senv, RESEND_API_KEY: 're_test_not_real', MAIL_FROM: 'X <x@y.z>' };
+      const guide = ev('evt_g1', 'checkout.session.completed', {
+        id: 'cs_test_guide1', amount_total: 700, currency: 'usd', mode: 'payment', payment_status: 'paid',
+        customer_details: { email: 'reader@example.com' },
+        metadata: { project: 'thebookandme-guide', choice: 'guide' }
+      });
+      let g = await call('GET', '/api/guide/status?session_id=cs_test_guide1');
+      check('guide status is unpaid before the webhook', g.status === 200 && g.json.paid === false);
+      g = await post(guide, sign(guide, stamp), genv);
+      check('a signed guide checkout is stored', g.status === 200 && g.json && g.json.ok === true && !g.json.ignored);
+      check('the buyer is emailed the download link once', sent.length === 1 && sent[0].body.to[0] === 'reader@example.com' &&
+            sent[0].body.text.includes('https://thebookandme.com/guide/download/?session_id=cs_test_guide1'), JSON.stringify(sent.map(x => x.body.to)));
+      g = await post(guide, sign(guide, stamp), genv);
+      check('a retried guide webhook sends no second email', g.status === 200 && sent.length === 1, String(sent.length));
+      g = await call('GET', '/api/guide/status?session_id=cs_test_guide1');
+      check('guide status is paid after the webhook', g.json.paid === true);
+      g = await call('GET', '/api/guide/status?session_id=cs_test_abc');
+      check('a support session is not a guide purchase', g.json.paid === false);
+      const unpaid = ev('evt_g2', 'checkout.session.completed', {
+        id: 'cs_test_guide2', amount_total: 700, currency: 'usd', mode: 'payment', payment_status: 'unpaid',
+        customer_details: { email: 'later@example.com' },
+        metadata: { project: 'thebookandme-guide', choice: 'guide' }
+      });
+      g = await post(unpaid, sign(unpaid, stamp), genv);
+      check('an unpaid guide checkout is not recorded or emailed', g.json.ignored === true && sent.length === 1);
+      g = await call('GET', '/api/guide/download?session_id=cs_test_guide2');
+      check('download refuses a session that has not paid', g.status === 404);
+      g = await call('GET', '/api/guide/download?session_id=nope');
+      check('download refuses a malformed session id', g.status === 404);
+      g = await call('GET', '/api/guide/download?session_id=cs_test_guide1');
+      check('download without a staged PDF says it is not configured', g.status === 503 && g.json.error === 'guide_not_configured');
+      check('the guide email names the guide', W.guideMessage('cs_x').subject === 'Your Bible Geography Map Guide');
+      global.fetch = realFetch2;
+    }
     const h = await call('GET', '/api/health', { e: senv });
     check('health reports stripe when the secret is set', h.json.stripe === true);
     const h2 = await call('GET', '/api/health');

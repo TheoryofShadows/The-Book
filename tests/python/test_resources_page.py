@@ -2,8 +2,8 @@
 """The Bible study resources page links only to free things and promises nothing.
 
 It is built by tools/build_pages.py. What is held here: every place it lists
-opens a chapter that exists, the map guide is "coming soon" with no price and
-no way to pay, no affiliate link or disclosure is written until a programme has
+opens a chapter that exists, the map guide links to /guide/ and takes no payment
+here, no affiliate link or disclosure is written until a programme has
 approved the site, and the page is reachable from the footer and the sitemap.
 """
 
@@ -65,10 +65,10 @@ class ResourcesPage(unittest.TestCase):
         for n in names:
             self.assertEqual(self.html.count(">%s</a>" % n), 1, n)
 
-    def test_map_guide_is_coming_soon_with_no_price_and_no_way_to_pay(self):
+    def test_map_guide_links_to_its_own_page_and_takes_no_payment_here(self):
         text = flat(self.html)
-        self.assertIn("coming soon", text.lower())
-        self.assertIn("It is not on sale yet", text)
+        self.assertIn('href="../guide/"', self.html)
+        self.assertNotIn("coming soon", text.lower())
         for banned in ("$", "buy.stripe.com", "/support/go/", "checkout", "Buy now",
                        "Add to cart", "USD"):
             self.assertNotIn(banned, self.html, banned)
@@ -93,7 +93,7 @@ class ResourcesPage(unittest.TestCase):
         for href in set(re.findall(r'href="\.\./([a-z-]+)/"', self.html)):
             self.assertIn(href, {"contents", "stories", "enoch-reading-plan", "timeline",
                                  "threads", "support", "about", "contact", "privacy",
-                                 "press", "shorts", "enoch", "resources"}, href)
+                                 "press", "shorts", "enoch", "resources", "guide"}, href)
 
 
 class AffiliateBlock(unittest.TestCase):
