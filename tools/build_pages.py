@@ -913,6 +913,52 @@ def _is_date(s):
         return False
 
 
+# A short introduction for a few work pages that would otherwise be a list of
+# chapter numbers. Each says only what the manifest and the volume's own notes
+# say about the work; the figures are read from the manifest, not typed here.
+def work_intro_html(meta):
+    wid = meta.get("id")
+    chapters = meta.get("chapters") or 0
+    words = format(meta.get("words") or 0, ",")
+    if wid == "genesis":
+        return [
+            "Genesis is the first book of the Torah and of the Christian Old "
+            "Testament. This library prints it in the World English Bible, a "
+            "public-domain translation published by eBible.org: %d chapters, %s "
+            "verses, %s words. Chapters 1\u201311 are the primeval history, from "
+            "creation to the tower of Babel, and chapters 12\u201350 follow the "
+            "ancestral narratives of Abraham, Isaac, Jacob and Joseph. The "
+            '<a href="../../stories/">stories</a> page begins with Genesis 1.'
+            % (chapters, format(meta.get("verses") or 0, ","), words),
+            "Jewish and Christian tradition ascribes the Torah to Moses. Critical "
+            "scholars read it as a composite whose final form took shape in the "
+            "Persian period, c. 500\u2013400 BCE, which is why this library places "
+            "Genesis in Section V, Early Post-Exilic / Persian Period, and not "
+            "first. That placement is a scholarly reconstruction, not a fact. "
+            '<a href="../jubilees/">Jubilees</a>, in Section VII, rewrites Genesis '
+            'and the early part of Exodus. The full list is on the '
+            '<a href="../../contents/">contents</a> page.',
+        ]
+    if wid == "the-testament-of-benjamin":
+        return [
+            "The Testament of Benjamin is the last of the Testaments of the Twelve "
+            "Patriarchs: twelve deathbed addresses, one from each son of Jacob, "
+            "each recalling the patriarch\u2019s own life and drawing a moral "
+            "from it. Here Benjamin, the youngest son, speaks to his sons after "
+            "he had lived a hundred and twenty years. It has %d short chapters, "
+            "%s words in all." % (chapters, words),
+            "The Testaments were composed in Greek, probably in the second century "
+            "BCE, and carry later Christian interpolations. Aramaic and Hebrew "
+            "fragments of Levi and Naphtali found at Qumran show that part of "
+            "the tradition is older than the Christian era. The English is from "
+            "the Ante-Nicene Fathers, edited by Roberts and Donaldson in 1885 "
+            "and public domain by age; it has no verse numbers, and the chapter "
+            'divisions are the editors\u2019. See the <a href="../../contents/">'
+            "contents</a> for the other eleven testaments.",
+        ]
+    return []
+
+
 def work_page(manifest, section, meta, chapters, slugs, prev_work, next_work, out_dir):
     url = "%s/read/%s/" % (BASE, meta["id"])
     name = title_case(meta["title"])
@@ -946,6 +992,14 @@ def work_page(manifest, section, meta, chapters, slugs, prev_work, next_work, ou
         body.append('<div class="note-block">')
         for p in note:
             body.append("<p>%s</p>" % e(p))
+        body.append("</div>")
+
+    intro_paras = work_intro_html(meta)
+    if intro_paras:
+        body.append('<div class="note-block work-intro">')
+        body.append("<h2>About this work</h2>")
+        for p in intro_paras:
+            body.append("<p>%s</p>" % p)
         body.append("</div>")
 
     if chapters:
@@ -1012,6 +1066,16 @@ def contents_page(manifest, out_dir):
     body = ['<div class="wrap">',
             "<h1>Contents</h1>",
             '<p class="lede">%s</p>' % e(description),
+            '<p>This page lists every work in the library, grouped by the period '
+            'scholars place it in, with %s works and %s chapters in all. That order '
+            'is a scholarly reconstruction, not the traditional order of the Bible, '
+            'and each work page names the period it sits in. Pick a title to see '
+            'its chapters. To follow the events as they are told instead, try the '
+            '<a href="../stories/">stories</a>, the <a href="../timeline/">timeline</a> '
+            'or the <a href="../threads/">threads</a>; <a href="../about/">About</a> '
+            'explains how the library is made and what is read aloud by a synthetic '
+            'voice.</p>' % (format(totals.get("works", 0), ","),
+                            format(totals.get("chapters", 0), ",")),
             '<p>New to the Enoch books? The <a href="../%s/">Enoch reading plan</a> '
             'takes 1, 2 and 3 Enoch chapter by chapter.</p>' % ENOCH_PLAN]
 
@@ -1023,8 +1087,12 @@ def contents_page(manifest, out_dir):
         body.append('<div class="era open">')
         body.append("<h2>%s%s</h2>" % (e(name),
                                        e(" · " + s["dates"]) if s.get("dates") else ""))
-        if s.get("intro"):
-            body.append('<p class="muted">%s</p>' % e(s["intro"]))
+        intro = s.get("intro")
+        if intro:
+            # The manifest keeps a section's intro as a list of paragraphs.
+            for para in ([intro] if isinstance(intro, str) else intro):
+                if str(para).strip():
+                    body.append('<p class="muted">%s</p>' % e(para))
         body.append("<ul>")
         for w in s["works"]:
             meta = ("%d %s" % (w["chapters"], "chapter" if w["chapters"] == 1 else "chapters")
@@ -1490,6 +1558,15 @@ and the Ante-Nicene Fathers, among others. Nothing is taken from a modern
 copyrighted translation. See the <a href="../press/">credits</a> for the
 full list, and the <a href="../#/accuracy">accuracy report</a> for what has
 been checked and what has not.</p>
+
+<h2>Where to start</h2>
+<p>The <a href="../contents/">contents</a> lists every work by period. The
+<a href="../stories/">stories</a> page follows the events in the order they are
+told, beginning with creation in <a href="../read/genesis/">Genesis</a>. For a
+short text from the wider library, try the
+<a href="../read/the-testament-of-benjamin/">Testament of Benjamin</a>, twelve
+short chapters. The <a href="../timeline/">timeline</a> and the
+<a href="../threads/">threads</a> are two other ways into the same texts.</p>
 
 <h2>The livestreams</h2>
 <p>The same recordings play around the clock on {channels}. The title of the
@@ -2807,7 +2884,9 @@ def stories_fallback_html(data_dir):
         "<a href=\"/\">The Book</a>. Pieces from outside the Hebrew Bible and the "
         "New Testament are marked Wider library. These are the named episodes. "
         "<a href=\"/?order=story#/\">Read every chapter in this order</a>, including "
-        "the ones that are not a story of their own.</p>",
+        "the ones that are not a story of their own. To browse by book instead, see "
+        "the <a href=\"/contents/\">contents</a>; <a href=\"/about/\">About</a> explains "
+        "how the library is made.</p>",
     ]
     by_era = {era["id"]: [] for era in eras}
     for i, story in enumerate(stories, 1):
