@@ -71,6 +71,9 @@ class TheFeed(unittest.TestCase):
         self.assertTrue(channel.findtext("{%s}explicit" % ITUNES) in ("false", "no"))
         self_link = channel.find("{%s}link" % ATOM)
         self.assertEqual(self_link.get("href"), "https://thebookandme.com/podcast.xml")
+        with open(self.path, encoding="utf-8") as fh:
+            head = fh.read(300)
+        self.assertIn('<?xml-stylesheet type="text/xsl" href="/podcast.xsl"?>', head)
 
     def test_every_enclosure_is_a_published_m4a(self):
         catalog = audio_catalog.load()["chapters"]

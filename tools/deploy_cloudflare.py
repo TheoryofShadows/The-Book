@@ -64,6 +64,7 @@ HEADERS = f"""/*
   X-Robots-Tag: noindex
 /sw.js
   Cache-Control: no-cache
+<<<<<<< HEAD
 /assets/*.png
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 /assets/*.jpg
@@ -72,6 +73,11 @@ HEADERS = f"""/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 /favicon.ico
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+=======
+/podcast.xsl
+  Content-Type: text/xml; charset=utf-8
+  X-Content-Type-Options: nosniff
+>>>>>>> origin/main
 https://thebookandme.pages.dev/*
   X-Robots-Tag: noindex
 https://:branch.thebookandme.pages.dev/*
