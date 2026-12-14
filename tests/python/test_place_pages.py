@@ -137,6 +137,22 @@ class PlacePages(unittest.TestCase):
         self.assertIn("guide-offer", self.pages["sea-of-galilee"])
         self.assertNotIn("guide-offer", self.pages["carmel"])
 
+    def test_place_shorts_and_click_counting(self):
+        vids = build_pages.place_videos()
+        self.assertIn("youtube.com/shorts/%s" % vids["mount-carmel"], self.pages["mount-carmel"])
+        for slug, html in self.pages.items():
+            self.assertEqual("place-video" in html, slug in vids, slug)
+            if "guide-offer" in html:
+                self.assertIn('data-track="guide_click" data-src="place-%s"' % slug, html)
+                self.assertIn('data-track="buy_click" data-src="place-%s"' % slug, html)
+                self.assertIn("assets/track.js", html)
+            else:
+                self.assertNotIn("track.js", html)
+
+    def test_places_lastmod_is_launch_day(self):
+        self.assertEqual(build_pages.page_lastmod("https://thebookandme.com/places/jerusalem/", {}, {}),
+                         build_pages.PLACES_DATE)
+
     def test_disputed_sites_say_so(self):
         self.assertIn("traditional site", self.pages["mount-sinai"])
         self.assertIn("one proposed site", self.pages["sodom"])
