@@ -1,0 +1,183 @@
+{
+ "_about": "Batch 2 place notes: a plain 'what it is' and 'why it matters' for each place page added after the first 75. Written for this site; scripture references are to where the place is named. Places with disputed sites say so. Key = gazetteer key in docs/data/places.",
+ "capernaum": {
+  "about": "A fishing town on the north-west shore of the Sea of Galilee, usually identified with the ruins at Tell Hum.",
+  "why": "The Gospels make it the base of Jesus' work in Galilee. Matthew 4:13 says he made his home there after leaving Nazareth, and Mark 1 and Luke 4 set a synagogue healing and the healing of Simon Peter's mother-in-law there. Matthew 8 places the centurion whose servant is healed in Capernaum too."
+ },
+ "joppa": {
+  "about": "A port city on the Mediterranean coast, today the old harbour quarter of Jaffa in Tel Aviv-Yafo.",
+  "why": "In the Old Testament it is the harbour where cedar for the temple is brought ashore (2 Chronicles 2:16) and where Jonah boards a ship for Tarshish (Jonah 1:3). In Acts 9 and 10 Peter raises Tabitha there, then sees the vision of the sheet from a rooftop before he goes to the house of Cornelius."
+ },
+ "bethany 1": {
+  "about": "A village on the eastern slope of the Mount of Olives, about fifteen stadia (roughly two miles) from Jerusalem according to John 11:18. The traditional site is al-Eizariya, whose Arabic name is tied to Lazarus.",
+  "why": "It is the home of Mary, Martha and Lazarus, and where Lazarus is raised in John 11. Jesus is anointed there in Mark 14 and John 12, and Mark 11 has him lodging at Bethany during the last week before his death. John 1:28 names a different Bethany \"beyond the Jordan\"; this page is the village near Jerusalem."
+ },
+ "caesarea": {
+  "about": "Caesarea Maritima, the harbour city on the Mediterranean coast that Herod the Great built in the late first century BCE and named for Augustus. It became the Roman capital of Judea. It is not Caesarea Philippi, which lay far to the north.",
+  "why": "Acts keeps returning to it: Philip arrives there (8:40), Peter baptizes the centurion Cornelius there (chapter 10), and Herod Agrippa I dies there (12:19-23). Paul is held at Caesarea for two years under Felix and then Festus before he sails for Rome (Acts 23 to 27)."
+ },
+ "nineveh": {
+  "about": "The capital of the Assyrian empire in its last century, on the east bank of the Tigris opposite modern Mosul in northern Iraq. Its ruins are at Kuyunjik and Nebi Yunus.",
+  "why": "Jonah is sent to preach there and the whole city repents (Jonah 1 to 4). Nahum and Zephaniah foretell its fall, and 2 Kings 19:36 has Sennacherib withdraw to Nineveh after his campaign against Judah. Babylonians and Medes destroyed it in 612 BCE."
+ },
+ "caesarea philippi": {
+  "about": "A town at the foot of Mount Hermon beside the springs of the Banias, rebuilt by Herod's son Philip, who renamed it in honour of the emperor and himself. It is a different city from Caesarea on the coast.",
+  "why": "Matthew 16 and Mark 8 set Peter's confession that Jesus is the Messiah in the district of Caesarea Philippi, the turning point where Jesus first speaks of his coming suffering."
+ },
+ "ashdod": {
+  "about": "One of the five Philistine cities, on the southern coastal plain. The Greek form of the name is Azotus.",
+  "why": "After the Philistines capture the ark of the covenant they bring it to the temple of Dagon at Ashdod, where the statue falls before it (1 Samuel 5). Uzziah breaks down its wall (2 Chronicles 26:6), Isaiah 20 mentions its capture by the Assyrian king Sargon, and Acts 8:40 has Philip turn up at Azotus."
+ },
+ "ashkelon": {
+  "about": "A Philistine port city on the Mediterranean coast, between Gaza and Ashdod.",
+  "why": "Samson goes down to Ashkelon and kills thirty men to pay his wager (Judges 14:19), and David's lament for Saul says \"publish it not in the streets of Ashkelon\" (2 Samuel 1:20). Jeremiah 47, Zephaniah 2 and Zechariah 9 all foretell its ruin."
+ },
+ "anathoth": {
+  "about": "A village a few miles north-east of Jerusalem in the land of Benjamin, set aside for the priests (Joshua 21:18). It is usually placed at or near the modern village of Anata.",
+  "why": "It is Jeremiah's home town: he is a priest's son from Anathoth (Jeremiah 1:1), his own townsmen plot against him (11:21), and while Jerusalem is under siege he buys a field there from his cousin (chapter 32). Solomon had earlier sent the priest Abiathar there (1 Kings 2:26)."
+ },
+ "gezer": {
+  "about": "A city on the road from the coast toward Jerusalem, at the edge of the Judean foothills. Its mound is Tel Gezer.",
+  "why": "Joshua defeats its king (Joshua 10:33), the Canaanites there are not driven out (Judges 1:29), and 1 Kings 9:15-17 says an Egyptian pharaoh captured it and gave it to his daughter, Solomon's wife, after which Solomon rebuilt it."
+ },
+ "hazor 1": {
+  "about": "A large Canaanite city on a mound north of the Sea of Galilee; Tel Hazor is one of the biggest ancient sites in Israel.",
+  "why": "Joshua 11 calls Hazor \"the head of all those kingdoms\" and says Joshua burned it. Judges 4 names Jabin, king of Hazor, in the story of Deborah and Barak. Solomon fortifies it (1 Kings 9:15), and Tiglath-pileser of Assyria captures it (2 Kings 15:29)."
+ },
+ "goshen 1": {
+  "about": "The region of Egypt where Jacob's family settled, usually placed in the eastern Nile delta. Its exact boundaries are not known.",
+  "why": "Joseph settles his father and brothers in the land of Goshen (Genesis 45 to 47), and the Israelites are still there at the start of Exodus. Exodus 8 and 9 say the plagues of flies and hail spared Goshen."
+ },
+ "ziklag": {
+  "about": "A town in the Negev, the south of Judah, given to David by the Philistine king Achish. Its site is uncertain and several mounds in the northern Negev have been proposed.",
+  "why": "David lives there while he serves among the Philistines (1 Samuel 27). Amalekites burn it while his men are away and David recovers the people (1 Samuel 30), and it is where he hears of Saul's death (2 Samuel 1)."
+ },
+ "jabeshgilead": {
+  "about": "A town in Gilead, east of the Jordan. Which ruin it was is debated.",
+  "why": "Saul's first victory as king is rescuing Jabesh-gilead from Nahash the Ammonite (1 Samuel 11). Its men later take the bodies of Saul and his sons down from the wall of Beth-shan and bury them (1 Samuel 31). Judges 21 tells how Israel destroyed it for ignoring the muster against Benjamin."
+ },
+ "cyprus": {
+  "about": "The large island in the eastern Mediterranean, south of Asia Minor.",
+  "why": "Barnabas came from Cyprus (Acts 4:36). Paul and Barnabas begin the first missionary journey there, preaching at Salamis and Paphos, where the proconsul Sergius Paulus believes (Acts 13:4-12). Barnabas takes Mark back to Cyprus in Acts 15:39."
+ },
+ "arnon": {
+  "about": "A deep gorge that drains west into the Dead Sea from the plateau of Transjordan, today Wadi Mujib in Jordan.",
+  "why": "It is the border between Moab and the Amorites (Numbers 21:13), and after the wilderness years Israel crosses toward it. Deuteronomy 3:12 gives it as the southern edge of the land Moses assigned to Reuben and Gad."
+ },
+ "kidron": {
+  "about": "The valley, or wadi, that runs along the east side of Jerusalem between the city and the Mount of Olives.",
+  "why": "David crosses it as he flees Absalom (2 Samuel 15:23). Kings burn idols there (1 Kings 15:13; 2 Kings 23:4-6), and in John 18:1 Jesus crosses it with his disciples to the garden where he is arrested."
+ },
+ "valley of the son of hinnom": {
+  "about": "A ravine curving around the south-west of Jerusalem.",
+  "why": "It marks part of the border between Judah and Benjamin (Joshua 15:8). Children were burned to Molech there (2 Kings 23:10; Jeremiah 7:31). The Hebrew name Ge-Hinnom is the source of Gehenna, the word the Gospels use for a place of judgment."
+ },
+ "tirzah": {
+  "about": "An old Canaanite town in the hills north of Shechem. A proposed site is Tell el-Far'ah (north); this is one identification, not a settled one.",
+  "why": "It is the first capital of the northern kingdom after the split: Jeroboam, Baasha, Elah and Zimri rule from Tirzah, Zimri burns the palace on himself, and Omri reigns there before he builds Samaria (1 Kings 14 to 16)."
+ },
+ "elam": {
+  "about": "A kingdom and region east of Mesopotamia, in what is now south-western Iran, with Susa as its chief city.",
+  "why": "Chedorlaomer king of Elam leads the raid in Abraham's time (Genesis 14). Isaiah, Jeremiah and Ezekiel announce Elam's fall, Daniel sees a vision at Susa (Daniel 8:2), Esther is set there, and Acts 2:9 lists Elamites among the crowd at Pentecost."
+ },
+ "cush": {
+  "about": "The land south of Egypt along the upper Nile, often called Nubia; Greek and many English Bibles render the name Ethiopia. The Bible uses the name loosely, so the point on the map is a rough guide to a region, not an exact place.",
+  "why": "Genesis 10 lists Cush among the sons of Ham. Numbers 12:1 says Moses had a Cushite wife, Isaiah 18 addresses a land beyond the rivers of Cush, and in Jeremiah 38 Ebed-melech the Cushite pulls Jeremiah out of the cistern."
+ },
+ "kadesh 1": {
+  "about": "An oasis region in the wilderness south of Canaan, usually called Kadesh-barnea. One proposed site is the springs at Ain Qudeirat in the north-east of the Sinai; this is not a settled identification.",
+  "why": "It is where Israel camps for many years in the wilderness: the spies are sent from there (Numbers 13), Miriam dies there (Numbers 20:1), and Moses strikes the rock at Meribah (Numbers 20). Joshua 15:3 uses it to mark the southern edge of Judah."
+ },
+ "tekoa": {
+  "about": "A hill town about ten miles south of Jerusalem, near Bethlehem, now the ruin Khirbet Tuqu'.",
+  "why": "It is the home of Amos the shepherd (Amos 1:1). Joab fetches the wise woman of Tekoa to speak to David about Absalom (2 Samuel 14), Rehoboam fortifies it (2 Chronicles 11:6), and Jeremiah 6:1 calls on the people to sound the trumpet in Tekoa."
+ },
+ "michmash": {
+  "about": "A town in the land of Benjamin, north-east of Jerusalem, across a steep pass from Geba. The village of Mukhmas keeps the name.",
+  "why": "In 1 Samuel 13 and 14 the Philistines camp at Michmash, and Jonathan and his armour-bearer climb the pass and strike their garrison. Isaiah 10:28 lists it on the route of an invading army heading for Jerusalem."
+ },
+ "adullam": {
+  "about": "A town in the Judean foothills south-west of Jerusalem. It is usually placed at Tel Adullam, but the site is not certain.",
+  "why": "David flees to the cave of Adullam from Gath, and his family and about four hundred distressed men gather to him there (1 Samuel 22:1-2). Joshua 12:15, Micah 1:15 and Nehemiah 11:30 also name the town."
+ },
+ "zoar": {
+  "about": "A small town near the Dead Sea whose site is uncertain; one proposal puts it south-east of the sea.",
+  "why": "Lot begs to flee to Zoar when Sodom is destroyed, and the town is spared for his sake (Genesis 19:20-23). Genesis 14:2 gives its older name Bela, and Isaiah 15:5 and Jeremiah 48:34 name it in oracles against Moab."
+ },
+ "bethshemesh 1": {
+  "about": "A town in the Sorek valley, on the border of Judah and Dan, identified with Tel Beth Shemesh about twenty miles west of Jerusalem. Other places also carry the name Beth-shemesh.",
+  "why": "When the Philistines send the ark home on a cart pulled by two cows, it comes to Beth-shemesh (1 Samuel 6). Later Joash of Israel captures King Amaziah of Judah there (2 Kings 14:11-13)."
+ },
+ "keilah": {
+  "about": "A town in the Judean lowland, now the ruin Khirbet Qila.",
+  "why": "David saves Keilah from a Philistine raid (1 Samuel 23), then learns the townspeople would hand him over to Saul and leaves with his men."
+ },
+ "zorah": {
+  "about": "A town on the border of Judah and Dan in the foothills west of Jerusalem, near the Sorek valley.",
+  "why": "It is Samson's home: the angel announces his birth to Manoah and his wife there (Judges 13), and Samson is buried between Zorah and Eshtaol (Judges 16:31)."
+ },
+ "aijalon": {
+  "about": "A town and a valley north-west of Jerusalem, on the route from the coast up into the hills; the village of Yalo keeps the name.",
+  "why": "In the battle at Gibeon, Joshua says \"Moon, stay in the valley of Aijalon\" (Joshua 10:12). The area also appears in the Philistine wars of 1 Samuel 14 and among the towns Rehoboam fortified (2 Chronicles 11:10)."
+ },
+ "memphis": {
+  "about": "An ancient capital of Egypt on the Nile just south of modern Cairo, whose site is marked by the village of Mit Rahina. The Hebrew Bible calls it Noph.",
+  "why": "The prophets name it in their oracles against Egypt (Isaiah 19:13; Jeremiah 46:19; Ezekiel 30:13), and Hosea 9:6 says that if Israelites flee to Egypt, Memphis will bury them."
+ },
+ "zoan": {
+  "about": "An Egyptian city in the eastern Nile delta, usually identified with Tanis, now San el-Hagar.",
+  "why": "Numbers 13:22 says Hebron was built seven years before Zoan in Egypt, and Psalm 78:12 places the wonders of the exodus in \"the field of Zoan\". Isaiah 19:11 and 30:4 speak of Zoan's officials."
+ },
+ "gerar": {
+  "about": "A town in the south-west of Canaan, toward the Negev, whose site is uncertain; Tel Haror and Tel Abu Hureira have both been suggested.",
+  "why": "Abraham and Isaac each live for a time among Abimelech king of Gerar (Genesis 20 and 26): Abraham passes Sarah off as his sister, and Isaac digs wells and argues with the local herdsmen. 2 Chronicles 14:13 has King Asa chase the Cushite army as far as Gerar."
+ },
+ "salt sea": {
+  "about": "The Dead Sea, the name the Old Testament uses for it. Its shore is the lowest dry land on earth, roughly 430 metres (about 1,400 feet) below sea level, and its water is far saltier than the ocean's.",
+  "why": "It forms the south-eastern edge of Judah (Joshua 15:2-5), and Genesis 14:3 says the Valley of Siddim \"is the Salt Sea\". In Ezekiel 47 a stream flows into it and makes its water fresh."
+ },
+ "pisgah": {
+  "about": "A ridge in the mountains east of the Dead Sea, linked with Mount Nebo. The traditional site is one proposal among several.",
+  "why": "Balak takes Balaam to the top of Pisgah (Numbers 23:14), and from Pisgah Moses is shown the land he will not enter (Deuteronomy 3:27; 34:1)."
+ },
+ "mount of olives": {
+  "about": "A ridge east of the old city of Jerusalem, across the Kidron valley, rising to about 800 metres above sea level.",
+  "why": "David climbs it weeping during Absalom's revolt (2 Samuel 15:30). In the Gospels Jesus teaches the Olivet discourse there (Matthew 24; Mark 13) and goes out to it on the night of his arrest, Acts 1:12 has the disciples return from it after the ascension, and Zechariah 14:4 pictures the Lord standing on it."
+ },
+ "rabbah": {
+  "about": "The capital of the Ammonites, on the site of modern Amman, Jordan.",
+  "why": "Joab besieges Rabbah while David stays in Jerusalem (2 Samuel 11 and 12), the setting of David, Bathsheba and Uriah. Amos 1:14, Jeremiah 49:2 and Ezekiel 25:5 announce judgment on it."
+ },
+ "riblah 1": {
+  "about": "A town on the Orontes river, in what is now Syria.",
+  "why": "Pharaoh Neco has King Jehoahaz removed there (2 Kings 23:33). When Jerusalem falls, Nebuchadnezzar's headquarters are at Riblah, where Zedekiah is sentenced, his sons killed and his eyes put out (2 Kings 25:6-7; Jeremiah 39 and 52)."
+ },
+ "kedesh 1": {
+  "about": "A city in the hill country of Naphtali, in upper Galilee, at Tel Qedesh. Other places named Kedesh exist.",
+  "why": "It is a city of refuge (Joshua 20:7) and the home of Barak, who rallies the tribes there with Deborah (Judges 4:6-10). Tiglath-pileser of Assyria captures it (2 Kings 15:29)."
+ },
+ "edrei": {
+  "about": "A city in Bashan, east of the Jordan, usually identified with Daraa in southern Syria.",
+  "why": "Israel defeats Og king of Bashan at Edrei (Numbers 21:33-35; Deuteronomy 3:1-3), and it falls to the half-tribe of Manasseh (Joshua 13:31)."
+ },
+ "dibon 1": {
+  "about": "A town of Moab east of the Dead Sea, today Dhiban in Jordan, where the Mesha Stele was found in 1868.",
+  "why": "Numbers 32 gives it to Gad and Reuben, and it later passes back to Moab. Isaiah 15:2 and Jeremiah 48:18 name Dibon in oracles against Moab, and the Mesha Stele, a Moabite king's own inscription, comes from the same place."
+ },
+ "shephelah": {
+  "about": "The lowland of rolling hills between the Judean hill country and the coastal plain. The name means \"lowland\".",
+  "why": "It was the frontier between Judah and the Philistines, and many stories are set in it: Samson at Zorah, David and Goliath in the valley of Elah (1 Samuel 17), and towns such as Adullam and Beth-shemesh."
+ },
+ "valley of rephaim": {
+  "about": "A valley south-west of old Jerusalem, running toward Bethlehem, usually identified with the Baq'a plain.",
+  "why": "The Philistines spread out in it twice and David defeats them (2 Samuel 5:17-25; 1 Chronicles 14). Joshua 15:8 and 18:16 use it on the border between Judah and Benjamin."
+ },
+ "chaldea": {
+  "about": "The land of the Chaldeans in southern Mesopotamia, near the head of the Persian Gulf, in what is now southern Iraq. In the later books the name often stands for Babylonia as a whole.",
+  "why": "Abraham's family comes from Ur of the Chaldeans (Genesis 11:28, 31). The Chaldeans, meaning the Babylonians, take Jerusalem in 587 or 586 BCE, and Ezekiel prophesies among the exiles in the land of the Chaldeans (Ezekiel 1:3)."
+ },
+ "media": {
+  "about": "The region in north-western Iran where the Medes lived, with its centre near modern Hamadan.",
+  "why": "Assyria settles exiles from Israel in the cities of the Medes (2 Kings 17:6), Isaiah 13:17 names the Medes as the power that will strike Babylon, and Daniel 6:8 speaks of \"the law of the Medes and Persians\"."
+ }
+}

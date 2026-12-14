@@ -158,5 +158,35 @@ class PlacePages(unittest.TestCase):
         self.assertIn("one proposed site", self.pages["sodom"])
 
 
+class BatchTwoNotes(unittest.TestCase):
+    """tools/place_notes.json: every note names a real place, says something,
+    and the places it covers get their own page with that text on it."""
+
+    @classmethod
+    def setUpClass(cls):
+        build_pages.load_context(DATA)
+        cls.places = build_pages.CONTEXT["places"]
+        cls.notes = build_pages.place_notes()
+
+    def test_notes_name_real_places_and_have_text(self):
+        self.assertGreaterEqual(len(self.notes), 40)
+        for key, n in self.notes.items():
+            self.assertIn(key, self.places, key)
+            self.assertGreater(len(n["about"]), 40, key)
+            self.assertGreater(len(n["why"]), 60, key)
+        self.assertEqual(len({n["about"] for n in self.notes.values()}), len(self.notes))
+
+    def test_must_have_places_are_covered(self):
+        sel = build_pages.select_places(self.places, include=self.notes)
+        for key in ("capernaum", "joppa", "bethany 1", "caesarea", "nineveh",
+                    "caesarea philippi"):
+            self.assertIn(key, sel)
+            self.assertIn(key, self.notes)
+
+    def test_disputed_sites_are_hedged(self):
+        for key in ("ziklag", "tirzah", "gerar", "zoar", "kadesh 1"):
+            self.assertTrue(build_pages.place_disputed(key), key)
+
+
 if __name__ == "__main__":
     unittest.main()
