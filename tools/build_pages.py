@@ -2275,7 +2275,7 @@ def guide_pages(manifest, out_dir, link=None):
         '<li><strong>%s:</strong> %s</li>' % (e(part), e(", ".join(names)))
         for part, names in GUIDE_PARTS)
     buy = """<div class="guide-buy">
-<div><strong>[object Object]</strong> <span class="muted">One-time payment. Instant PDF download, {pages} pages.</span></div>
+<div><strong>${price}</strong> <span class="muted">One-time payment. Instant PDF download, {pages} pages.</span></div>
 <a class="give" href="{link}" rel="noopener">Buy the guide</a>
 </div>""".format(price=GUIDE_PRICE, pages=GUIDE_PAGES, link=e(link))
     body = """
