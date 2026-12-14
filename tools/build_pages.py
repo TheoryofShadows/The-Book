@@ -1573,12 +1573,17 @@ _PLACE_DISPUTED = {
                    "proposed site among several.",
 }
 _PLACE_DISPUTED_KEYS = {"sodom", "gomorrah", "tarshish", "ai 1", "ararat",
-                        "bethsaida", "cana", "gilgal 1", "mizpah 3", "gibeah 1"}
+                        "bethsaida", "cana", "gilgal 1", "mizpah 3", "gibeah 1",
+                        # batch 2: sites whose location is argued or only traditional
+                        "goshen 1", "ziklag", "jabeshgilead", "tirzah", "kadesh 1",
+                        "zoar", "gerar", "pisgah", "adullam"}
 
 
 # Names English reads with "the": seas, rivers and named stretches of land.
 _PLACE_THE = {"sea of galilee", "red sea", "nile", "euphrates", "jordan",
-              "negeb", "arabah"}
+              "negeb", "arabah", "salt sea", "arnon", "kidron", "shephelah",
+              "mount of olives", "valley of the son of hinnom",
+              "valley of rephaim"}
 
 
 def place_the(key, name):
@@ -1635,14 +1640,16 @@ def _place_slug(name):
 
 
 def select_places(places, minimum=PLACE_MIN_MENTIONS, extra=(),
-                  extra_minimum=GUIDE_PLACE_MIN_MENTIONS):
+                  extra_minimum=GUIDE_PLACE_MIN_MENTIONS, include=()):
     """{place key: slug} for the places named often enough to earn a page,
     plus the keys in extra (the guide's places) named at least extra_minimum
     times. Two keys that share a display name ("Bethel 1", "Bethel 2") keep
     the better-attested one under the plain name and suffix the rest."""
     extra = set(extra)
+    include = set(include)
     keys = sorted((k for k, p in places.items()
-                   if (p.get("mentions") or 0) >= minimum
+                   if k in include
+                   or (p.get("mentions") or 0) >= minimum
                    or (k in extra and (p.get("mentions") or 0) >= extra_minimum)),
                   key=lambda k: (-(places[k].get("mentions") or 0), k))
     out, taken = {}, set()
@@ -1684,6 +1691,24 @@ def _place_chapters(manifest, slugs_by_work):
     return by_place
 
 
+PLACE_NOTES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "place_notes.json")
+
+
+def place_notes(path=None):
+    """{place key: {"about", "why"}}: the hand-written text for the places added
+    after the first batch. A key listed here earns a page whatever its mention
+    count, because someone wrote it a page's worth of words."""
+    try:
+        with open(path or PLACE_NOTES_FILE, encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, ValueError):
+        return {}
+    return {k: v for k, v in data.items()
+            if not k.startswith("_") and isinstance(v, dict)
+            and str(v.get("about") or "").strip() and str(v.get("why") or "").strip()}
+
+
 PLACE_VIDEOS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "place_videos.json")
 _YT_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
@@ -1711,7 +1736,9 @@ def place_pages(manifest, slugs_by_work, out_dir):
     if missing:
         raise SystemExit("places: guide names with no place in the data: %s"
                          % ", ".join(missing))
-    PLACE_SLUGS.update(select_places(places, extra=guide))
+    notes = place_notes()
+    PLACE_SLUGS.update(select_places(places, extra=guide,
+                                     include=[k for k in notes if k in places]))
     GUIDE_KEYS.clear()
     GUIDE_KEYS.update(guide)
     chapters = _place_chapters(manifest, slugs_by_work)
@@ -1742,7 +1769,9 @@ def place_pages(manifest, slugs_by_work, out_dir):
         titles.add(shown)
         title = "Where is %s in the Bible? Every chapter that names it — %s" % (
             place_the(key, shown), SITE)
-        description = describe(lede + " " + certainty)
+        note = notes.get(key)
+        description = describe(((note["about"] + " ") if note else "") + lede
+                               + ("" if note else " " + certainty))
 
         near = {}
         for ch, keys in CONTEXT["mentions"].items():
@@ -1757,6 +1786,11 @@ def place_pages(manifest, slugs_by_work, out_dir):
                 '<a href="../">Places</a> → <span>%s</span></div>' % e(shown),
                 "<h1>Where is %s in the Bible?</h1>" % e(place_the(key, shown)),
                 '<p class="lede">%s</p>' % e(lede)]
+        if note:
+            body.append("<h2>What %s is</h2>" % e(place_the(key, shown)))
+            body.append("<p>%s</p>" % e(note["about"]))
+            body.append("<h2>Why it matters</h2>")
+            body.append("<p>%s</p>" % e(note["why"]))
         if slug in videos:
             body.append('<p class="place-video">Watch the one-minute Short: '
                         '<a href="https://www.youtube.com/shorts/%s" rel="noopener">'
