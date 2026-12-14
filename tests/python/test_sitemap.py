@@ -83,7 +83,9 @@ class TheDate(unittest.TestCase):
         # this file exists to prevent -- unless the text really did all move
         # today. Distinct dates are the honest case and are not capped at two.
         if stamps == {today}:
-            self.assertEqual(build_pages.source_date(), today)
+            # PAGES_DATE is set by hand when every chapter page changes, so it
+            # is a true date even when it is today; the clock never is.
+            self.assertIn(today, (build_pages.source_date(), build_pages.PAGES_DATE))
 
     def test_the_date_comes_from_the_text_not_the_clock(self):
         """source_date() answers with the last commit that touched the text.
@@ -275,15 +277,24 @@ class ASitemapBuiltOnItsOwn(unittest.TestCase):
         pairs = dict(re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", xml))
         self.assertEqual(pairs[home], "2026-11-30")
         self.assertEqual(pairs["https://thebookandme.com/about/"], "2026-11-30")
-        self.assertEqual(pairs[genesis], "2026-11-21")
-        self.assertEqual(pairs["https://thebookandme.com/read/genesis/"], "2026-11-21")
-        self.assertEqual(pairs[enoch], "2026-12-05")
-        self.assertEqual(pairs["https://thebookandme.com/read/jubilees/1/"], "2026-12-05")
-        self.assertEqual(pairs[plan], "2026-12-05")
-        self.assertEqual(pairs[contents], "2026-12-05")
-        self.assertEqual(pairs["https://thebookandme.com/threads/the-dead/"], "2026-12-05")
+        # A chapter is never older than PAGES_DATE, the day every chapter page
+        # last changed in substance; past that, only its own work moves it.
+        self.assertEqual(pairs[genesis], build_pages.PAGES_DATE)
+        self.assertEqual(pairs["https://thebookandme.com/read/genesis/"],
+                         build_pages._max_date("2026-11-21", build_pages.PAGES_DATE))
+        self.assertEqual(pairs[enoch], build_pages._max_date("2026-12-05", build_pages.PAGES_DATE))
+        floor = build_pages.PAGES_DATE
+        self.assertEqual(pairs["https://thebookandme.com/read/jubilees/1/"],
+                         build_pages._max_date("2026-12-05", floor))
+        self.assertEqual(pairs[plan], build_pages._max_date("2026-12-05", floor))
+        self.assertEqual(pairs[contents], build_pages._max_date("2026-12-05", floor))
+        self.assertEqual(pairs["https://thebookandme.com/threads/the-dead/"],
+                         build_pages._max_date("2026-12-05", floor))
         self.assertGreater(len(set(pairs.values())), 1)
-        self.assertNotIn(datetime.date.today().isoformat(), set(pairs.values()))
+        # Today may appear only because PAGES_DATE is today (the chapter pages
+        # really changed); never because the build stamped its own clock.
+        if floor != datetime.date.today().isoformat():
+            self.assertNotIn(datetime.date.today().isoformat(), set(pairs.values()))
 
 
 

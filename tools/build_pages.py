@@ -59,7 +59,7 @@ ENOCH_PLAN = "enoch-reading-plan"
 
 # The last day the generated text pages changed in substance (not merely
 # rebuilt). Bump it only when what a chapter page says changes.
-PAGES_DATE = "2026-11-21"
+PAGES_DATE = "2026-12-14"
 # The day the Places pages went live (PR #114); their sitemap lastmod.
 PLACES_DATE = "2026-12-14"
 
@@ -820,6 +820,291 @@ def library_frame(text):
             "<h2>Where this sits</h2><p>%s</p></section>" % e(text))
 
 
+
+# ---------------------------------------------------------------------------
+# What makes each chapter page this site's own, beyond the text every other
+# copy prints: a line about the book it belongs to, and a block built only
+# from data the library already holds -- the places the chapter names and the
+# verses that name them, other chapters that name the same places, the words
+# that set the chapter apart from the rest of the library, and its size.
+# Nothing here is written by hand per chapter, and nothing is guessed: a
+# sentence is left out when there is no data behind it.
+
+# Words that are common everywhere in old English translations and say
+# nothing about one chapter, on top of the document-frequency cut below.
+_KW_STOP = set("""
+about above after again against also among another because been before being
+behold between both came cometh come could didst doth down each even every
+from have having hath hear heard here himself into itself just know known
+let like made make many more most much must neither never none nothing now
+once only other ought over said same saying says shall should since some
+such than that their them themselves then there therefore these they thing
+things this those thou thee thine thus thy till toward under unto upon very
+were what when where which while whom whose will with within without would
+your yourselves according again great good went go goes going yea also ye
+""".split())
+
+KEYWORDS = {}
+SLUGS_BY_WORK = {}
+PLACE_INDEX = {}
+WORK_RANK = {}
+
+
+def chapter_plain_text(c):
+    verses = c.get("verses") or []
+    if verses:
+        return " ".join(str(v.get("t") or "") for v in verses)
+    return " ".join(str(p) for p in (c.get("paras") or []))
+
+
+def compute_keywords(data, ordered):
+    """{"<work>/<index>": [word, ...]}: up to five words used at least twice
+    in a chapter and in few other chapters of the library, scored by
+    tf * idf. Deterministic, and drawn only from the chapter's own words."""
+    import math
+    from collections import Counter
+    KEYWORDS.clear()
+    per, df = {}, Counter()
+    for _section, meta in ordered:
+        path = os.path.join(data, "works", meta["id"] + ".json")
+        try:
+            with open(path, encoding="utf-8") as fh:
+                chapters = json.load(fh).get("chapters") or []
+        except (OSError, ValueError):
+            continue
+        for i, c in enumerate(chapters):
+            forms = {}
+            tf = Counter()
+            for w in re.findall(r"[A-Za-z][A-Za-z]+", chapter_plain_text(c)):
+                lw = w.lower()
+                if len(lw) < 4 or lw in _KW_STOP:
+                    continue
+                tf[lw] += 1
+                forms.setdefault(lw, Counter())[w] += 1
+            per["%s/%d" % (meta["id"], i)] = (tf, forms)
+            df.update(tf.keys())
+    n = max(len(per), 1)
+    cap = max(3, int(n * 0.04))
+    for key, (tf, forms) in per.items():
+        scored = [(tf[w] * math.log(n / df[w]), w) for w in tf
+                  if tf[w] >= 2 and df[w] <= cap]
+        scored.sort(key=lambda t: (-t[0], t[1]))
+        if len(scored) < 3:
+            # A short chapter (a psalm, a commandment) seldom repeats a rare
+            # word; take its rarest words used once instead.
+            once = sorted((df[w], w) for w in tf if tf[w] == 1 and df[w] <= cap // 2)
+            scored += [(0, w) for _, w in once[:5 - len(scored)]]
+        KEYWORDS[key] = [forms[w].most_common(1)[0][0] for _, w in scored[:5]]
+    return KEYWORDS
+
+
+def build_place_index(ordered, slugs_by_work):
+    """{place key: [(rank, work id, index)]} in library order."""
+    PLACE_INDEX.clear()
+    WORK_RANK.clear()
+    for n, (_s, meta) in enumerate(ordered):
+        WORK_RANK[meta["id"]] = (n, meta)
+    for ch, keys in CONTEXT["mentions"].items():
+        wid, _, idx = ch.rpartition("/")
+        if wid not in WORK_RANK or not idx.isdigit():
+            continue
+        if int(idx) >= len(slugs_by_work.get(wid) or []):
+            continue
+        for k in set(keys):
+            PLACE_INDEX.setdefault(k, []).append((WORK_RANK[wid][0], wid, int(idx)))
+    for k in PLACE_INDEX:
+        PLACE_INDEX[k].sort()
+
+
+def _pick(url, options):
+    """One of several wordings, chosen by the page's address, so the same
+    page always reads the same and neighbouring pages read differently."""
+    import zlib
+    return options[zlib.crc32(url.encode("utf-8")) % len(options)]
+
+
+def _and(items):
+    items = list(items)
+    if len(items) <= 1:
+        return "".join(items)
+    return ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def _verse_list(nums):
+    nums = [str(x) for x in nums]
+    if len(nums) == 1:
+        return "verse " + nums[0]
+    return "verses " + _and(nums)
+
+
+def book_about_text(meta):
+    """The book's own introduction as plain text: tools/chapter_intros.json,
+    else the introduction written into work_intro_html, else its first note."""
+    ent = load_chapter_intros()["works"].get(meta.get("id"))
+    if isinstance(ent, dict) and ent.get("paras"):
+        return " ".join(" ".join(str(p) for p in ent["paras"]).split())
+    paras = work_intro_html(meta)
+    if paras:
+        return " ".join(re.sub(r"<[^>]+>", "", html.unescape(p)) for p in paras)
+    note = meta.get("note") or []
+    return " ".join(str(note[0]).split()) if note else ""
+
+
+def book_about_lead(meta, limit=260):
+    text = book_about_text(meta)
+    if not text:
+        return ""
+    lead = whole_sentences(text, limit)
+    return lead or describe(text, limit)
+
+
+def book_about_block(meta, url):
+    lead = book_about_lead(meta)
+    if not lead:
+        return ""
+    name = title_case(meta["title"])
+    more = _pick(url, ["More about %s", "Read the introduction to %s",
+                       "About %s, in full", "The whole introduction to %s"]) % name
+    return ('<section class="note-block book-about" aria-label="About this book">'
+            '<h2>About this book</h2><p>%s <a href="../">%s</a></p></section>'
+            % (e(lead), e(more)))
+
+
+def chapter_label(wid, i, slugs):
+    rank_meta = WORK_RANK.get(wid)
+    name = title_case(rank_meta[1]["title"]) if rank_meta else title_case(wid)
+    slug = slugs[i] if i < len(slugs) else str(i + 1)
+    return "%s %s" % (name, slug) if slug.isdigit() else "%s, %s" % (name, slug)
+
+
+def chapter_facts(meta, c, i, slug, url, slugs_by_work, depth=3):
+    """The block of facts only this page carries. Returns (html, summary
+    bits for the meta description)."""
+    up = "../" * depth
+    short_name = title_case(meta["title"])
+    verses = c.get("verses") or []
+    text = chapter_plain_text(c)
+    words = len(text.split())
+    out = []
+    bits = {"places": [], "keywords": []}
+
+    if words:
+        minutes = max(1, int(round(words / 200.0)))
+        size = ("%d verses and %s words" % (len(verses), format(words, ","))
+                if len(verses) > 1 else "%s words" % format(words, ","))
+        out.append("<p>%s</p>" % e(_pick(url, [
+            "This chapter has %s, about %d minute%s to read or hear.",
+            "At %s, this chapter takes about %d minute%s to read aloud.",
+            "In all it runs to %s: roughly %d minute%s of reading.",
+        ]) % (size, minutes, "" if minutes == 1 else "s")))
+
+    keys = CONTEXT["mentions"].get("%s/%d" % (meta["id"], i)) or []
+    seen, places = set(), []
+    for k in keys:
+        nm, _modern = place_label(k)
+        if nm.lower() in seen:
+            continue
+        seen.add(nm.lower())
+        places.append((k, nm))
+    if places:
+        lines = []
+        for k, nm in places[:8]:
+            label = e(nm)
+            if k in PLACE_SLUGS:
+                label = '<a href="%splaces/%s/">%s</a>' % (e(up), PLACE_SLUGS[k], label)
+            nums = []
+            if verses:
+                pat = re.compile(r"\b%s\b" % re.escape(nm))
+                nums = [v.get("v") for v in verses if pat.search(str(v.get("t") or ""))]
+            if nums:
+                lines.append("%s (%s)" % (label, e(_verse_list(nums[:6]))))
+            else:
+                lines.append(label)
+        lead = _pick(url, ["Where it happens: ", "Places this chapter names: ",
+                           "The chapter names ", "On the map, this chapter names "])
+        more = " and %d more" % (len(places) - 8) if len(places) > 8 else ""
+        joined = "; ".join(lines[:-1]) + ("; and " if len(lines) > 2 else " and ") + lines[-1]             if len(lines) > 1 else lines[0]
+        out.append("<p>%s%s%s.</p>" % (e(lead), joined, more))
+        bits["places"] = [nm for _, nm in places[:4]]
+
+        # Other chapters naming the same places: the first elsewhere in the
+        # library and the nearest in this same work, for up to three places.
+        rel, used = [], {(meta["id"], i)}
+        for k, nm in places:
+            if k not in PLACE_SLUGS:
+                continue
+            others = [t for t in PLACE_INDEX.get(k, []) if (t[1], t[2]) not in used]
+            pick = [t for t in others if t[1] != meta["id"]][:1]
+            same = sorted((t for t in others if t[1] == meta["id"]),
+                          key=lambda t: abs(t[2] - i))[:1]
+            got = []
+            for _r, wid, j in same + pick:
+                used.add((wid, j))
+                sl = slugs_by_work.get(wid) or []
+                got.append('<a href="%sread/%s/%s/">%s</a>'
+                           % (e(up), e(wid), e(sl[j]), e(chapter_label(wid, j, sl))))
+            if got:
+                rel.append((nm, got))
+            if len(rel) >= 3:
+                break
+        if rel:
+            parts = [_pick(url + nm, ["%s also comes up in %s",
+                                      "%s appears again in %s",
+                                      "%s is named as well in %s"])
+                     % (e(nm), _and(got)) for nm, got in rel]
+            out.append("<p>%s.</p>" % "; ".join(parts))
+
+        guide = [GUIDE_KEYS[k] for k, _ in places if k in GUIDE_KEYS]
+        if guide:
+            out.append('<p class="guide-callout">%s <a href="%sguide/">%s</a></p>' % (
+                e(_pick(url, ["%s: among the places mapped in the printable Bible map guide.",
+                              "The Bible map guide covers %s.",
+                              "%s: on a printable map in the Bible map guide."]) % _and(guide[:3])),
+                e(up), e("Open the guide")))
+
+    kw = KEYWORDS.get("%s/%d" % (meta["id"], i)) or []
+    if kw:
+        out.append("<p>%s</p>" % e(_pick(url, [
+            "Words that set this chapter apart from the rest of the library: %s.",
+            "Words used here and seldom elsewhere in the library: %s.",
+            "Distinctive words in this chapter, compared with every other: %s.",
+        ]) % _and(kw)))
+        bits["keywords"] = kw[:4]
+
+    if not out:
+        return "", bits
+    heading = _pick(url, ["In this chapter", "This chapter at a glance",
+                          "What is in this chapter"])
+    return ('<section class="note-block chapter-facts" aria-label="%s">\n<h2>%s</h2>\n%s\n</section>'
+            % (heading, heading, "\n".join(out)), bits)
+
+
+def chapter_meta_description(short, bits, meta, n_verses):
+    """A description built from this chapter's own places or words and the
+    book's introduction, rather than the stock placement line."""
+    if bits.get("places"):
+        first = "%s names %s." % (short, _and(bits["places"]))
+    elif bits.get("keywords"):
+        first = "%s uses words such as %s." % (short, _and(bits["keywords"]))
+    elif n_verses:
+        first = "%s, %d verses." % (short, n_verses)
+    else:
+        first = "%s." % short
+    lead = book_about_lead(meta, 400)
+    if lead:
+        room = 160 - len(first) - 1
+        more = whole_sentences(lead, room) if room > 40 else ""
+        if not more and room > 50:
+            cut = lead[:room - 1]
+            cut = cut[:cut.rfind(" ")] if " " in cut else cut
+            more = cut.rstrip(" ,;:.—-") + "…"
+        if more:
+            return "%s %s" % (first, more)
+    if len(first) > 160:
+        return describe(first, 160)
+    return first if len(first) >= 50 else "%s Read it free online in The Book and Me." % first
+
+
 def chapter_page(manifest, section, meta, work, chapters, slugs, i, out_dir,
                  shelf=None):
     c = chapters[i]
@@ -861,12 +1146,9 @@ def chapter_page(manifest, section, meta, work, chapters, slugs, i, out_dir,
     # A chapter with no note of its own was described by its first verse,
     # which is the sentence every other copy of that verse already uses.
     # The snippet is this library's placement instead.
+    facts_html, facts_bits = chapter_facts(meta, c, i, slug, url, SLUGS_BY_WORK)
     if not note:
-        lead = whole_sentences(frame_text, 160)
-        if len(lead) < 50:
-            lead = describe(frame_text, 160)
-        if len(lead) >= 50:
-            description = lead
+        description = chapter_meta_description(short, facts_bits, meta, len(verses))
 
     def near(k):
         return chapter_heading(meta["title"], chapters[k].get("label") or "")
@@ -923,6 +1205,11 @@ def chapter_page(manifest, section, meta, work, chapters, slugs, i, out_dir,
                         'public-domain sources this volume is built from.</p>')
 
     body.append("</div>")
+    if facts_html:
+        body.append(facts_html)
+    about = book_about_block(meta, url)
+    if about:
+        body.append(about)
     ctx = chapter_context(meta, section, i, slug, 3, more=bool(note))
     if ctx:
         body.append(ctx)
@@ -1261,6 +1548,9 @@ def contents_page(manifest, out_dir):
 # copy of text found everywhere else.
 PLACE_MIN_MENTIONS = 20
 PLACE_SLUGS = {}
+# {place key: guide name} for the places the Bible map guide covers, filled in
+# by place_pages() so a chapter can say so only when it names one of them.
+GUIDE_KEYS = {}
 
 _PLACE_CERTAINTY = {
     "point": "OpenBible.info places it at a single site; some identifications are still debated.",
@@ -1422,6 +1712,8 @@ def place_pages(manifest, slugs_by_work, out_dir):
         raise SystemExit("places: guide names with no place in the data: %s"
                          % ", ".join(missing))
     PLACE_SLUGS.update(select_places(places, extra=guide))
+    GUIDE_KEYS.clear()
+    GUIDE_KEYS.update(guide)
     chapters = _place_chapters(manifest, slugs_by_work)
     urls = []
     hub_items = []
@@ -3844,6 +4136,10 @@ def build(out_dir):
     for t in threads:
         urls.append(thread_page(manifest, slugs_by_work, t, out_dir))
     urls.extend(place_pages(manifest, slugs_by_work, out_dir))
+    SLUGS_BY_WORK.clear()
+    SLUGS_BY_WORK.update(slugs_by_work)
+    build_place_index(ordered, slugs_by_work)
+    compute_keywords(data, ordered)
     works = 0
     chapters_written = 0
     chapters_expected = 0
