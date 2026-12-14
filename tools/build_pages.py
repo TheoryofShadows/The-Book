@@ -60,6 +60,8 @@ ENOCH_PLAN = "enoch-reading-plan"
 # The last day the generated text pages changed in substance (not merely
 # rebuilt). Bump it only when what a chapter page says changes.
 PAGES_DATE = "2026-11-21"
+# The day the Places pages went live (PR #114); their sitemap lastmod.
+PLACES_DATE = "2026-12-14"
 
 # The reader's own title, for the pages that are not a single chapter.
 FULL_TITLE = "The Book — Biblical and Related Ancient Texts in Order of Composition"
@@ -1306,6 +1308,25 @@ def _place_chapters(manifest, slugs_by_work):
     return by_place
 
 
+PLACE_VIDEOS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "place_videos.json")
+_YT_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
+
+
+def place_videos(path=None):
+    """{place slug: YouTube video ID} of the channel's "Where was ...?" Shorts."""
+    try:
+        with open(path or PLACE_VIDEOS_FILE, encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, ValueError):
+        return {}
+    return {k: v for k, v in data.items()
+            if not k.startswith("_") and isinstance(v, str) and _YT_ID.match(v)}
+
+
+TRACK_JS = '<script src="%sassets/track.js" defer></script>'
+
+
 def place_pages(manifest, slugs_by_work, out_dir):
     """/places/ and one page per selected place. Returns their URLs."""
     places = CONTEXT["places"]
@@ -1319,6 +1340,7 @@ def place_pages(manifest, slugs_by_work, out_dir):
     urls = []
     hub_items = []
     titles = set()
+    videos = place_videos()
 
     for key, slug in PLACE_SLUGS.items():
         p = places[key]
@@ -1357,6 +1379,11 @@ def place_pages(manifest, slugs_by_work, out_dir):
                 '<a href="../">Places</a> → <span>%s</span></div>' % e(shown),
                 "<h1>Where is %s in the Bible?</h1>" % e(place_the(key, shown)),
                 '<p class="lede">%s</p>' % e(lede)]
+        if slug in videos:
+            body.append('<p class="place-video">Watch the one-minute Short: '
+                        '<a href="https://www.youtube.com/shorts/%s" rel="noopener">'
+                        'Where was %s? Then and now</a> (YouTube)</p>'
+                        % (videos[slug], e(place_the(key, shown))))
         lat, lon = p.get("lat"), p.get("lon")
         if lat is not None and lon is not None:
             body.append('<p>%s Coordinates %.4f, %.4f. '
@@ -1374,13 +1401,15 @@ def place_pages(manifest, slugs_by_work, out_dir):
             # rides through Stripe's Payment Link onto the Checkout Session, so a
             # paid session can be traced to the page that sold it.
             body.append('<div class="callout guide-offer"><p>%s has its own page '
-                        'in the <a href="../../guide/">Bible Geography Map Guide</a>: '
+                        'in the <a href="../../guide/" data-track="guide_click" '
+                        'data-src="place-%s">Bible Geography Map Guide</a>: '
                         'a real satellite map, the key verses and “then and now”, '
                         'with %d other places from Genesis to Revelation. '
-                        '<a href="%s?client_reference_id=place-%s" rel="noopener">'
+                        '<a href="%s?client_reference_id=place-%s" rel="noopener" '
+                        'data-track="buy_click" data-src="place-%s">'
                         'Get the PDF, $%d</a></p></div>'
-                        % (e(guide[key]), sum(len(n) for _, n in GUIDE_PARTS) - 1,
-                           e(GUIDE_LINK), slug, GUIDE_PRICE))
+                        % (e(guide[key]), slug, sum(len(n) for _, n in GUIDE_PARTS) - 1,
+                           e(GUIDE_LINK), slug, slug, GUIDE_PRICE))
         body.append("<h2>Every chapter that names %s</h2>" % e(name))
         body.append('<ul class="place-chapters">')
         grouped = []
@@ -1415,7 +1444,8 @@ def place_pages(manifest, slugs_by_work, out_dir):
         if lat is not None and lon is not None:
             schema[0]["geo"] = {"@type": "GeoCoordinates", "latitude": lat, "longitude": lon}
         page = "\n".join([
-            head(title, description, url, 2, "".join(ld(s) for s in schema)),
+            head(title, description, url, 2, "".join(ld(s) for s in schema)
+                 + (TRACK_JS % "../../" if key in guide else "")),
             "<body>", topbar(2), '<main id="main">', "\n".join(body), "</main>",
             footer(2, "one place, as a plain page"),
         ])
@@ -1966,6 +1996,10 @@ also serves the site and, like any host, handles the technical details of a
 request (such as the IP address) to deliver pages and block abuse, under its
 <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener noreferrer">own
 privacy policy</a>.</p>
+<p>On the map guide page and the place pages it covers, this site also counts
+two kinds of click on its own server: a link to the guide and a press of a buy
+button. Each adds one to a daily total for the page it came from. Nothing about
+the person is sent or kept: no cookie, no identifier, no IP address.</p>
 
 <h2>What stays on your device</h2>
 <p>The reader remembers your theme, reading position, saved verses and any
@@ -2385,7 +2419,7 @@ def guide_pages(manifest, out_dir, link=None):
         for part, names in GUIDE_PARTS)
     buy = """<div class="guide-buy">
 <div><strong>${price}</strong> <span class="muted">One-time payment. Instant PDF download, {pages} pages.</span></div>
-<a class="give" href="{link}" rel="noopener">Buy the guide</a>
+<a class="give" href="{link}" rel="noopener" data-track="buy_click" data-src="guide-page">Buy the guide</a>
 </div>""".format(price=GUIDE_PRICE, pages=GUIDE_PAGES,
                 link=e(link + "?client_reference_id=guide-page"))
     body = """
@@ -2441,7 +2475,7 @@ an optional extra that helps keep it going.</p>
         "A printable PDF of %d Bible places from Genesis to Revelation: satellite "
         "maps, key verses, then and now, and Paul's journeys. $%d." % (count, GUIDE_PRICE),
         '<div class="guide-page">' + body + "</div>", "WebPage", manifest,
-        extra=GUIDE_STYLE)
+        extra=GUIDE_STYLE + TRACK_JS % "../")
 
     dl = """
 <div class="crumbs"><a href="../../">The Book</a> → <a href="../">Map guide</a> → <span>Download</span></div>
@@ -3458,6 +3492,8 @@ def page_lastmod(url, works=None, hubs=None):
         return _max_date(floor, hubs.get("threads")) or floor
     if url == BASE + "/podcast.xml":
         return _max_date(floor, hubs.get("podcast")) or floor
+    if url.startswith(BASE + "/places/"):
+        return _max_date(PLACES_DATE, floor) or PLACES_DATE
     prefix = BASE + "/read/"
     if url.startswith(prefix):
         wid = url[len(prefix):].strip("/").split("/", 1)[0]

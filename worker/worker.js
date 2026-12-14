@@ -29,7 +29,10 @@
  *   AUTH_DEV_MODE   "1" returns the link in the response -- honoured ONLY on localhost
  */
 
+export const EVENT_NAMES = new Set(["guide_click", "buy_click"]);
+
 export const LIMITS = {
+  eventsPerIpPerHour: 30,
   tokenTtlMs: 15 * 60 * 1000,
   sessionTtlMs: 30 * 24 * 3600 * 1000,
   tombstoneMs: 90 * 24 * 3600 * 1000,
@@ -285,6 +288,15 @@ export class D1Store {
         "ON CONFLICT(email) DO NOTHING").bind(email, now, source)
     ]);
   }
+  /* Anonymous click totals (see docs/assets/track.js): one row per day,
+     event and source page. Made here, IF NOT EXISTS, like subscribers. */
+  async countEvent(day, name, src) {
+    await this.db.batch([
+      this.db.prepare("CREATE TABLE IF NOT EXISTS events (day TEXT NOT NULL, name TEXT NOT NULL, src TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, name, src))"),
+      this.db.prepare("INSERT INTO events(day,name,src,n) VALUES(?1,?2,?3,1) " +
+        "ON CONFLICT(day,name,src) DO UPDATE SET n = n + 1").bind(day, name, src)
+    ]);
+  }
   async unsubscribe(email) {
     await this.db.batch(WEEKLY_TABLES.map(t => this.db.prepare(t)).concat([
       this.db.prepare("DELETE FROM subscribers WHERE email = ?1").bind(email),
@@ -370,6 +382,11 @@ export class MemoryStore {
     this.users = new Map(); this.tokens = new Map(); this.sessions = new Map();
     this.items = new Map(); this.rate = new Map(); this.subscribers = new Map();
     this.progress = new Map(); this.months = new Map(); this.payments = new Map();
+  }
+  async countEvent(day, name, src) {
+    if (!this.events) this.events = new Map();
+    const k = day + "|" + name + "|" + src;
+    this.events.set(k, (this.events.get(k) || 0) + 1);
   }
   async subscribe(email, now, source) {
     if (!this.subscribers.has(email)) this.subscribers.set(email, { created_at: now, source });
@@ -737,6 +754,28 @@ export function createHandler(deps) {
     return json(200, { verified: !!(row && row.event_id) });
   }
 
+  /* POST /api/event {e, s}: one anonymous click, added to a daily total. A
+     click is never a sale; Stripe's paid sessions are the sales. */
+  async function countEvent(request, store) {
+    if (!store) return new Response(null, { status: 204 });
+    let body = null;
+    try {
+      const raw = await request.text();
+      if (raw.length <= 300) body = JSON.parse(raw);
+    } catch (e) { body = null; }
+    const name = body && body.e, src = body && body.s;
+    if (!EVENT_NAMES.has(name) || typeof src !== "string" || !/^[a-z0-9-]{1,60}$/.test(src)) {
+      return json(400, { error: "bad_event" });
+    }
+    const ip = request.headers.get("cf-connecting-ip") || "";
+    const hour = Math.floor(Date.now() / 3600000);
+    if ((await store.hit("ev:" + await sha256("ip:" + ip), hour)) > LIMITS.eventsPerIpPerHour) {
+      return new Response(null, { status: 204 });
+    }
+    await store.countEvent(new Date().toISOString().slice(0, 10), name, src);
+    return new Response(null, { status: 204 });
+  }
+
   async function handle(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "");
@@ -748,6 +787,7 @@ export function createHandler(deps) {
       return json(200, { ok: true, accounts: !!store, mail: m ? m.name : null,
                          stripe: !!env.STRIPE_WEBHOOK_SECRET });
     }
+    if (path === "/api/event" && method === "POST") return countEvent(request, store);
     if (path === "/api/stripe/webhook" && method === "POST") {
       return stripeWebhook(request, env, store);
     }

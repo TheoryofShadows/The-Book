@@ -450,6 +450,21 @@ async function main() {
   const W = await import(pathToFileURL(path.join(__dirname, '..', 'worker', 'worker.js')).href);
   await suite('worker, in-memory store', W, () => new W.MemoryStore());
 
+  {
+    const st = new W.MemoryStore();
+    const h = W.createHandler({ store: () => st, now: () => Date.now() });
+    const mk = (b) => new Request('https://thebookandme.test/api/event',
+      { method: 'POST', body: b, headers: { 'content-type': 'text/plain' } });
+    let r = await h(mk(JSON.stringify({ e: 'guide_click', s: 'place-mount-carmel' })), {});
+    check('a guide click is counted, with nothing about the person',
+          r.status === 204 && st.events && [...st.events.keys()][0].endsWith('|guide_click|place-mount-carmel'));
+    r = await h(mk(JSON.stringify({ e: 'purchase', s: 'guide-page' })), {});
+    check('an event that is not a click is refused (a sale is never counted here)', r.status === 400);
+    r = await h(mk(JSON.stringify({ e: 'buy_click', s: '<b>x</b>' })), {});
+    check('a malformed source is refused', r.status === 400);
+  }
+
+
   let sqlite = null;
   try { sqlite = require('node:sqlite'); } catch (e) { /* older Node */ }
   if (sqlite) {
