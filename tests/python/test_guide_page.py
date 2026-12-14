@@ -47,7 +47,7 @@ class GuidePage(unittest.TestCase):
 
     def test_the_only_payment_link_is_the_guide_link(self):
         links = set(re.findall(r'href="(https://buy\.stripe\.com/[^"]+)"', self.html))
-        self.assertEqual(links, {build_pages.GUIDE_LINK})
+        self.assertEqual(links, {build_pages.GUIDE_LINK + "?client_reference_id=guide-page"})
         self.assertIn("$7", self.html)
 
     def test_it_lists_every_place_and_the_count_matches(self):

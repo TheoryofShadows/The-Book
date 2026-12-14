@@ -223,10 +223,24 @@ module.exports = async function crawlable(t, ctx) {
   // 1 Enoch, and Genesis 6 beside the Watchers), then the shorts briefs,
   // then the podcast feed, then the Bible study resources page, then the map
   // guide page, then one page per thread.
-  const extras = 2 + 2 + 4 + 1 + 1 + 7 + 1 + 1 + 1 + 1 + threads.length;
+  // Then the places hub and one page per place the build wrote. The places
+  // are counted from the output rather than written down here, because how
+  // many places earn a page follows the data (build_pages.select_places).
+  const placesDir = path.join(docs, 'places');
+  const places = fs.existsSync(placesDir)
+    ? fs.readdirSync(placesDir).filter(d =>
+        fs.existsSync(path.join(placesDir, d, 'index.html')))
+    : [];
+  const extras = 2 + 2 + 4 + 1 + 1 + 7 + 1 + 1 + 1 + 1 + threads.length +
+    (places.length ? 1 + places.length : 0);
   t.check('the sitemap lists the root, the hubs, the threads and every page',
           locs.length === expected + extras,
           locs.length + ' of ' + (expected + extras));
+  t.check('the places hub and every place page are listed',
+          places.length === 0 ||
+          (locs.indexOf(BASE_URL + '/places/') !== -1 &&
+           places.every(d => locs.indexOf(BASE_URL + '/places/' + d + '/') !== -1)),
+          places.length + ' place pages');
   t.check('the Stories page is listed',
           locs.indexOf(BASE_URL + '/stories/') !== -1);
   t.check('the Enoch study pages are listed',
