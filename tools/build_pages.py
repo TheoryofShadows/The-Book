@@ -2429,7 +2429,7 @@ printable PDF with a real satellite map of every place, the verses that name
 it, and a link to read the whole chapter free on The Book and Me.</p>
 {buy}
 <div class="guide-shots">
-<figure><img src="../assets/guide/cover.jpg" width="760" height="984" alt="The guide's cover: the Sea of Galilee from space" loading="lazy"><figcaption>The cover</figcaption></figure>
+<figure><img src="../assets/guide/cover.jpg" width="760" height="984" alt="The guide's cover: the Sea of Galilee from space" fetchpriority="high"><figcaption>The cover</figcaption></figure>
 <figure><img src="../assets/guide/place.jpg" width="760" height="984" alt="A place page: Cana, with its satellite map, key verse and notes" loading="lazy"><figcaption>A place page (Cana)</figcaption></figure>
 <figure><img src="../assets/guide/journeys.jpg" width="760" height="984" alt="Paul's journeys on one map" loading="lazy"><figcaption>Paul’s journeys</figcaption></figure>
 </div>
