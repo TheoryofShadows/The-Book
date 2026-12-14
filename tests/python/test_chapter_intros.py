@@ -39,6 +39,21 @@ class Intros(unittest.TestCase):
         self.assertGreaterEqual(len(self.doc["works"]), 15)
         self.assertGreaterEqual(len(self.doc["chapters"]), 3)
 
+    def test_every_book_with_chapters_has_an_intro(self):
+        """Every work that has chapter pages has an introduction of its own;
+        the editorial entries with no text keep their written note."""
+        with open(os.path.join(DATA, "manifest.json"), encoding="utf-8") as fh:
+            manifest = json.load(fh)
+        missing = []
+        for s in manifest["sections"]:
+            for w in s["works"]:
+                if build_pages.book_about_text(w) and (
+                        w["id"] in self.doc["works"] or build_pages.work_intro_html(w)
+                        or not w.get("chapters")):
+                    continue
+                missing.append(w["id"])
+        self.assertEqual(missing, [])
+
     def test_every_key_is_a_real_page(self):
         for wid in self.doc["works"]:
             self.assertIn(wid, self.slugs, wid)
@@ -154,6 +169,36 @@ class BuiltPages(unittest.TestCase):
                       % re.escape(build_pages.BASE), xml)
         self.assertTrue(m)
         self.assertGreaterEqual(m.group(1), "2026-12-14")
+
+    def chapter_pages(self):
+        import glob
+        return sorted(glob.glob(os.path.join(self.out, "read", "*", "*", "index.html")))
+
+    def test_every_chapter_page_has_a_book_block_and_a_facts_block(self):
+        pages = self.chapter_pages()
+        self.assertGreater(len(pages), 2000)
+        for p in pages:
+            html = open(p, encoding="utf-8").read()
+            self.assertIn('class="note-block book-about"', html, p)
+            self.assertIn('class="note-block chapter-facts"', html, p)
+
+    def test_no_two_chapter_pages_share_a_description(self):
+        seen = {}
+        for p in self.chapter_pages():
+            html = open(p, encoding="utf-8").read()
+            m = re.search(r'<meta name="description" content="([^"]*)"', html)
+            self.assertTrue(m, p)
+            d = m.group(1)
+            self.assertLessEqual(len(build_pages.html.unescape(d)), 165, p)
+            self.assertNotIn(d, seen, "%s and %s" % (p, seen.get(d)))
+            seen[d] = p
+
+    def test_the_facts_name_places_with_their_verses(self):
+        html = self.read("read/genesis/12/index.html")
+        block = re.search(r'chapter-facts.*?</section>', html, re.S).group(0)
+        self.assertIn("places/bethel/", block)
+        self.assertRegex(block, r"Bethel</a> \(verse 8\)")
+        self.assertIn("Abram", block)
 
     def test_home_contents_and_footer_link_to_places(self):
         for rel in ("index.html", "contents/index.html", "read/genesis/index.html"):
