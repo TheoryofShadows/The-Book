@@ -1,0 +1,261 @@
+{
+ "about": [
+  "Short original introductions for pages whose text is public domain and so printed by many other sites. Each says what the work or chapter is, where it sits, and why people read it, in this library's own words.",
+  "works: keyed by work id, printed as 'About this work' on the work page. chapters: keyed by <work>/<slug>, printed as 'About this chapter' on pages that have no note in docs/data/chapter_notes.json (that file wins). paras: plain text, about 80 to 150 words in all. links: optional [{href, label}] to other pages of this site, as site-root paths such as /places/rome/. updated: the day the text was written or last changed (YYYY-MM-DD); the sitemap gives the page this date, so change it only when the text changes.",
+  "Be careful and hedge where scholars disagree. No invented claims, no outside links, no medical, legal or doctrinal claims stated as fact. tests/python/test_chapter_intros.py checks the shape. The sitemap-priority.xml lists every page that has one."
+ ],
+ "works": {
+  "1-enoch-the-book-of-the-watchers-chapters-1-36": {
+   "paras": [
+    "The Book of the Watchers is the first section of 1 Enoch, a collection of Enoch writings that the Ethiopian Orthodox Tewahedo Church counts as scripture and most other churches do not. It expands the brief story in Genesis 6:1–4 of heavenly beings who took human wives. In chapters 6–11 angels called Watchers descend, teach forbidden arts and father giants. In chapters 12–16 Enoch is asked to plead for them and is told the plea is refused. In chapters 17–36 he travels to the places of the dead and the ends of the earth.",
+    "Scholars generally date it to the third century BCE, and Aramaic fragments of it were found among the Dead Sea Scrolls. Jude 14–15 quotes 1 Enoch 1:9. This library prints R. H. Charles’s 1917 translation."
+   ],
+   "links": [
+    {
+     "href": "/read/jude/1/",
+     "label": "Jude 1, which quotes 1 Enoch 1:9"
+    },
+    {
+     "href": "/enoch-reading-plan/",
+     "label": "Enoch reading plan"
+    }
+   ],
+   "updated": "2026-12-14"
+  },
+  "1-enoch-the-astronomical-book-chapters-72-82": {
+   "paras": [
+    "The Astronomical Book, chapters 72–82 of 1 Enoch, is about the heavens. The angel Uriel shows Enoch how the sun rises and sets through fixed gates, how the moon waxes and wanes, and how the stars and winds keep their order. It argues for a solar year of 364 days, and not for a calendar kept by the moon.",
+    "Longer Aramaic fragments of this material were found at Qumran, and the Ethiopic text printed here appears to be an abridgement of it. Many scholars think it is among the oldest parts of 1 Enoch, perhaps from the third century BCE or earlier, which is why this library places it early and out of numerical order. Its calendar matters for Jubilees and for the festival reckoning of the Qumran community. Translation: R. H. Charles, 1917."
+   ],
+   "links": [
+    {
+     "href": "/read/1-enoch-the-book-of-the-watchers-chapters-1-36/",
+     "label": "The Book of the Watchers"
+    },
+    {
+     "href": "/enoch-reading-plan/",
+     "label": "Enoch reading plan"
+    }
+   ],
+   "updated": "2026-12-14"
+  },
+  "1-enoch-the-book-of-parables-chapters-37-71": {
+   "paras": [
+    "The Book of Parables, chapters 37–71 of 1 Enoch, is made of three visions of coming judgment that Enoch is shown. Its central figure is called the Son of Man, the Elect One and the Righteous One, who sits on a throne of glory and judges kings and the mighty.",
+    "Most scholars date it to the late first century BCE or the first century CE, later than the rest of 1 Enoch, partly because no part of it has been identified among the Dead Sea Scrolls. Scholars still debate how its Son of Man relates to the Son of Man in the Gospels, and whether the two are connected at all. Translation: R. H. Charles, 1917."
+   ],
+   "links": [
+    {
+     "href": "/read/1-enoch-dream-visions-and-the-epistle-of-enoch-chapters-83-108/",
+     "label": "Dream Visions and the Epistle of Enoch"
+    },
+    {
+     "href": "/enoch-reading-plan/",
+     "label": "Enoch reading plan"
+    }
+   ],
+   "updated": "2026-12-14"
+  },
+  "1-enoch-dream-visions-and-the-epistle-of-enoch-chapters-83-108": {
+   "paras": [
+    "Chapters 83–108 close 1 Enoch in two parts. The Dream Visions (83–90) include the Animal Apocalypse, which retells Israel’s history with people shown as animals, such as bulls and sheep, and ends in a final judgment. It is usually tied to the Maccabean crisis of the 160s BCE, which gives it a rarely firm date.",
+    "The Epistle of Enoch (91–108) contains the Apocalypse of Weeks, which divides history into ten weeks, and a series of woes against the rich and the oppressor. It ends with an account of the birth of Noah and a short closing chapter. Aramaic fragments of parts of this section were found at Qumran. Translation: R. H. Charles, 1917."
+   ],
+   "links": [
+    {
+     "href": "/read/1-enoch-the-book-of-parables-chapters-37-71/",
+     "label": "The Book of Parables"
+    },
+    {
+     "href": "/enoch-reading-plan/",
+     "label": "Enoch reading plan"
+    }
+   ],
+   "updated": "2026-12-14"
+  },
+  "the-apocalypse-of-peter": {
+   "paras": [
+    "The Apocalypse of Peter is an early Christian vision of the end. This is the Ethiopic text, which survives in Qalementos, a collection of books attributed to Clement in the Ethiopian church. On the Mount of Olives, Peter asks the Lord for the signs of his coming and is shown the end of the world, the punishments of hell and the garden of the righteous.",
+    "A Greek version was read in some churches in the second century, and the Muratorian list of books names it beside the Apocalypse of John while noting that some did not want it read in church. How the Greek and Ethiopic versions relate is still discussed. The English is M. R. James’s, from 1924. It was recovered from a scan and has not been checked verse by verse."
+   ],
+   "updated": "2026-12-14"
+  },
+  "the-book-of-the-covenant": {
+   "paras": [
+    "The Book of the Covenant is the second book of the Mets’hafe Kidan, the Testament of our Lord, in the Ethiopian canon. This part is a discourse of the risen Jesus to the eleven apostles, which also survives as the Epistle of the Apostles, a work usually dated to the second century.",
+    "Guerrier published the Ethiopic as the Testament of our Lord in Galilee, and M. R. James translated it into English in 1924, reading the Ethiopic beside Schmidt’s Coptic. The Book of the Covenant has two parts. The first, on church order, has no public-domain English translation, so this is the second part only. It was recovered from a scan, so it has not been checked verse by verse."
+   ],
+   "updated": "2026-12-14"
+  },
+  "the-sinodos": {
+   "paras": [
+    "The Sinodos is a body of church law in the Ethiopian Orthodox tradition, presented as the rules the apostles laid down. What is printed here is the Statutes of the Apostles, the largest part of it, and not the whole collection. It opens by naming itself: “This is the Sinodos of the fathers, the Apostles.”",
+    "The English is Horner’s of 1904, who printed it beside the Ge’ez to argue about where the eighth book of the Apostolic Constitutions came from. Scholars generally treat church orders of this kind as later compilations attributed to the apostles. The divisions, numbers and titles are Horner’s, and he numbers two statutes 40. Like the other recovered texts here, it comes from a scan and is unverified."
+   ],
+   "updated": "2026-12-14"
+  },
+  "the-ethiopic-didascalia": {
+   "paras": [
+    "The Ethiopic Didascalia is a book of church order from the Ethiopian tradition, and one of the five books of the Ethiopian canon this library once listed as absent. Its sections deal with matters of church life, such as widows and orphans.",
+    "The English is by Thomas Pell Platt, printed in 1834 with the Ge’ez and the English on facing pages, and old enough to be public domain. This text was recovered from a scan of that printing. No reference counts exist to check it against, so it has not been verified verse by verse. Three of Platt’s headings did not survive the scan, so their text runs on inside the section before. Read it as a text recovered, not as a text verified."
+   ],
+   "updated": "2026-12-14"
+  },
+  "ketef-hinnom-silver-scrolls-found-1979": {
+   "paras": [
+    "Ketef Hinnom is a burial site on the slope above the Hinnom Valley, just outside the old city of Jerusalem. In 1979 a team led by Gabriel Barkay found two tiny rolled silver amulets in one of its burial chambers. Opening them took about three years. They carry words close to the priestly blessing of Numbers 6:24–26.",
+    "They are usually dated to around 600 BCE, before the exile, though scholars still debate the exact date and some of the readings. They are often described as the oldest surviving fragments of any biblical text, older than the Dead Sea Scrolls by about four centuries. This page is described rather than printed, since there is no public-domain text of the amulets to print."
+   ],
+   "links": [
+    {
+     "href": "/places/jerusalem/",
+     "label": "Jerusalem, Places of the Bible"
+    }
+   ],
+   "updated": "2026-12-14"
+  },
+  "psalm-151": {
+   "paras": [
+    "Psalm 151 is a short extra psalm at the end of the Greek Psalter. Its Greek title calls it David’s own, written “outside the number” of the 150, when he fought Goliath. David, the youngest of his brothers, says he tended his father’s sheep, tuned a lyre, was chosen and anointed over his taller brothers, and then beheaded the Philistine with his own sword.",
+    "It is found in the Greek and Syriac Psalters and in Orthodox Bibles, but not in the Jewish, Protestant or Catholic canons. Hebrew psalms related to it were found in the Psalms Scroll at Qumran, where the material is older and appears as two separate short poems."
+   ],
+   "links": [
+    {
+     "href": "/read/psalms/",
+     "label": "The Psalms"
+    }
+   ],
+   "updated": "2026-12-14"
+  },
+  "psalms": {
+   "paras": [
+    "The Psalms are 150 songs and prayers, arranged in five books (1–41, 42–72, 73–89, 90–106 and 107–150), each of the first four ending with a short blessing. The Hebrew titles credit 73 psalms to David, and others to Asaph, the sons of Korah, Solomon and Moses. Modern scholars think the psalms were written over many centuries, from the monarchy to after the exile, and that the collection took its present form later.",
+    "Numbering differs between traditions. Many psalms are one number lower in the Greek and Latin Bibles, so Psalm 91 in English is Psalm 90 there. Psalm scrolls from Qumran show a different order and extra compositions. This library prints the World English Bible."
+   ],
+   "links": [
+    {
+     "href": "/read/psalms/91/",
+     "label": "Psalm 91"
+    },
+    {
+     "href": "/read/psalm-151/",
+     "label": "Psalm 151"
+    }
+   ],
+   "updated": "2026-12-14"
+  },
+  "the-gospel-of-nicodemus-part-i-the-acts-of-pilate": {
+   "paras": [
+    "The Acts of Pilate, also called Part I of the Gospel of Nicodemus, retells the trial of Jesus before Pontius Pilate, with Nicodemus and Joseph of Arimathea among those who speak, and goes on to the witnesses of the resurrection. A prologue says a man named Ananias found records from Pilate’s time in Hebrew and translated them into Greek.",
+    "Scholars do not take that at face value. The work is usually dated to the fourth century or a little earlier, long after the events, and it is a Christian writing, not an official record. The name “Gospel of Nicodemus” is later, and the book was widely copied in the Middle Ages. It is read for how early Christians pictured the trial. The English is from the Ante-Nicene Fathers."
+   ],
+   "links": [
+    {
+     "href": "/places/jerusalem/",
+     "label": "Jerusalem, Places of the Bible"
+    }
+   ],
+   "updated": "2026-12-14"
+  },
+  "the-epistle-of-ignatius-to-the-romans": {
+   "paras": [
+    "In this letter Ignatius, bishop of Antioch in Syria, begs the church at Rome not to save him from martyrdom. Early Christian tradition says he was arrested and taken to Rome under guard to be put to death, probably in the early second century (around 107–110 by the traditional reckoning, though some scholars date it later). On the way he wrote seven letters.",
+    "This one is unlike the others. He gives little about church order and asks the Romans not to use their influence on his behalf, because he wants to die as a martyr: “I am the wheat of God.” The English is from the Ante-Nicene Fathers (1885)."
+   ],
+   "links": [
+    {
+     "href": "/places/rome/",
+     "label": "Rome, Places of the Bible"
+    },
+    {
+     "href": "/places/antioch/",
+     "label": "Antioch, Places of the Bible"
+    }
+   ],
+   "updated": "2026-12-14"
+  },
+  "the-epistle-of-ignatius-to-the-smyrnaeans": {
+   "paras": [
+    "This is a letter from Ignatius, bishop of Antioch, to the church at Smyrna, written on his journey to Rome as a prisoner, apparently from Troas. Smyrna had sheltered him on the way, and its bishop was Polycarp.",
+    "Ignatius insists that Christ truly suffered and truly rose, against people who said he only seemed to. He also urges the church to do nothing without its bishop. Chapter 8 is often cited as one of the earliest surviving uses of the phrase “the Catholic Church.” His date of death is uncertain, usually put in the early second century. The English is from the Ante-Nicene Fathers (1885)."
+   ],
+   "links": [
+    {
+     "href": "/places/antioch/",
+     "label": "Antioch, Places of the Bible"
+    },
+    {
+     "href": "/read/the-epistle-of-polycarp-to-the-philippians/",
+     "label": "Polycarp to the Philippians"
+    }
+   ],
+   "updated": "2026-12-14"
+  },
+  "the-epistle-of-ignatius-to-the-magnesians": {
+   "paras": [
+    "This is a letter from Ignatius, bishop of Antioch, to the church at Magnesia on the Meander, in Asia Minor. He wrote it on his way to Rome as a prisoner, in the early second century by the usual dating. The church had sent its bishop and clergy to see him.",
+    "He urges the church to live in unity under its bishop, as a settled order, and warns against “Judaizing” ways. In chapter 9 he speaks of people who no longer keep the Sabbath but live by the Lord’s Day. Scholars read these passages as evidence of how early Christians were separating from Jewish practice, a process they still discuss. The English is from the Ante-Nicene Fathers (1885)."
+   ],
+   "links": [
+    {
+     "href": "/places/antioch/",
+     "label": "Antioch, Places of the Bible"
+    }
+   ],
+   "updated": "2026-12-14"
+  },
+  "the-epistle-of-mathetes-to-diognetus": {
+   "paras": [
+    "The Epistle to Diognetus is an anonymous defence of the Christian way of life, addressed to an otherwise unknown man named Diognetus. Editions often call the writer Mathetes, which simply means “disciple.” It is usually placed in the second century, though some scholars date it later.",
+    "Chapter 5 is the best known part: Christians, it says, share the country, language and customs of their neighbours, yet live as foreigners in their own homeland. Many scholars think chapters 11–12 were added by another hand. The one medieval manuscript was destroyed in a fire at Strasbourg in 1870, so the text survives only through earlier copies and printed editions. The English is from the Ante-Nicene Fathers."
+   ],
+   "updated": "2026-12-14"
+  },
+  "fragments-of-papias": {
+   "paras": [
+    "Papias was bishop of Hierapolis in Asia Minor. He wrote five books around 110–140 CE, now lost. All that survives is a few quotations in later writers, chiefly Eusebius and Irenaeus. This page gathers those quotations.",
+    "They are short, but they matter, because Papias is the earliest witness to who wrote Mark and Matthew. What he says about the sources of the Gospels is quoted second-hand and still argued over, since scholars disagree about what he meant and how much to trust the report. The English is from the Ante-Nicene Fathers."
+   ],
+   "updated": "2026-12-14"
+  },
+  "the-testament-of-gad": {
+   "paras": [
+    "The Testament of Gad is one of the twelve deathbed addresses that make up the Testaments of the Twelve Patriarchs. Here Gad, the seventh son of Jacob, speaks to his sons in the 127th year of his life. Its subject is hatred. Gad recalls how he came to hate Joseph, and how that hatred led to Joseph being sold, and he warns his sons that it poisons a person from within and that love is the cure.",
+    "The Testaments were composed in Greek, probably in the second century BCE, and carry later Christian additions. The English is from the Ante-Nicene Fathers. See the other testaments on the contents page."
+   ],
+   "links": [
+    {
+     "href": "/places/hebron/",
+     "label": "Hebron, Places of the Bible"
+    }
+   ],
+   "updated": "2026-12-14"
+  }
+ },
+ "chapters": {
+  "jude/1": {
+   "intro": "Jude is a single chapter of 25 verses, written by a man who calls himself the brother of James. It warns a church against teachers who have slipped in and, in the writer’s view, twist grace into permission to do as they like. It gives three examples of judgment as warnings: the people brought out of Egypt who did not believe, angels who left their dwelling, and Sodom and Gomorrah. In verses 14–15 Jude quotes a prophecy of Enoch that matches 1 Enoch 1:9, which is the clearest link between the New Testament and the Enoch books. Verse 9 refers to a dispute over the body of Moses that is not told in any other book of the Bible.",
+   "links": [
+    {
+     "href": "/read/1-enoch-the-book-of-the-watchers-chapters-1-36/",
+     "label": "1 Enoch: the Book of the Watchers"
+    }
+   ],
+   "updated": "2026-12-14"
+  },
+  "the-epistle-of-barnabas/18": {
+   "intro": "Chapter 18 is where the Epistle of Barnabas turns from reading the Old Testament as a code to plain moral teaching. It sets out two ways, the way of light and the way of darkness, each with its own angels. The long list of conduct that follows continues to the end of chapter 20. The same two-ways teaching appears in the Didache, and many scholars think both writers drew on an earlier Jewish source, though that is a reconstruction. The Epistle is anonymous and is usually dated between about 70 and 135 CE.",
+   "updated": "2026-12-14"
+  },
+  "the-first-epistle-of-clement-to-the-corinthians/59": {
+   "intro": "Here the letter turns from warning to prayer. It first says that anyone who disobeys will entangle himself in no small danger, and then it begins a long prayer that God keep his chosen safe and open “the eyes of our hearts.” This part of the letter was missing from the main manuscript, and the English for chapters 58 to 63 is J. B. Lightfoot’s of 1891, made after the whole letter was found in Constantinople in 1873. The letter is traditionally ascribed to Clement of Rome and is often dated to about 95–96 CE. It was written to settle a dispute in the church at Corinth.",
+   "links": [
+    {
+     "href": "/places/corinth/",
+     "label": "Corinth, Places of the Bible"
+    }
+   ],
+   "updated": "2026-12-14"
+  }
+ }
+}

@@ -377,6 +377,7 @@ def footer(depth, what="a plain page of one chapter"):
     <a href="{up}privacy/">Privacy</a> · <a href="{up}press/">Press and credits</a> ·
     <a href="{up}support/">Support the project</a> ·
     <a href="{up}resources/">Bible study resources</a> ·
+    <a href="{up}places/">Places of the Bible</a> ·
     <a href="{up}enoch/">Enoch</a> ·
     <a href="{up}enoch-reading-plan/">Enoch reading plan</a> ·
     <a href="{up}shorts/">Shorts briefs</a> ·
@@ -537,7 +538,61 @@ def load_note_dates(data):
             continue
         work, slug = key.split("/", 1)
         NOTE_DATES["%s/read/%s/%s/" % (BASE, work, slug)] = note["updated"]
+    ci = load_chapter_intros()
+    for wid, ent in ci["works"].items():
+        if isinstance(ent, dict) and _is_date(ent.get("updated")):
+            NOTE_DATES["%s/read/%s/" % (BASE, wid)] = ent["updated"]
+    for key, ent in ci["chapters"].items():
+        if isinstance(ent, dict) and _is_date(ent.get("updated")):
+            NOTE_DATES["%s/read/%s/" % (BASE, key)] = ent["updated"]
     return NOTE_DATES
+
+
+CHAPTER_INTROS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                   "chapter_intros.json")
+
+
+def load_chapter_intros(path=None):
+    """tools/chapter_intros.json: the short original introductions for pages
+    that would otherwise be a bare copy of a public-domain text. {"works":
+    {work id: {...}}, "chapters": {"<work>/<slug>": {...}}}, each entry with
+    "paras" (works) or "intro" (chapters), optional "links" and "updated"."""
+    try:
+        with open(path or CHAPTER_INTROS_FILE, encoding="utf-8") as fh:
+            got = json.load(fh)
+    except (OSError, ValueError):
+        return {"works": {}, "chapters": {}}
+    out = {}
+    for k in ("works", "chapters"):
+        v = got.get(k) if isinstance(got, dict) else None
+        out[k] = v if isinstance(v, dict) else {}
+    return out
+
+
+def intro_links_html(entry, depth):
+    """The "Related" links under an introduction: site-root paths such as
+    /places/rome/, written relative to the page like every other link here."""
+    links = [l for l in (entry.get("links") or [])
+             if isinstance(l, dict) and str(l.get("href") or "").startswith("/")
+             and l.get("label")]
+    if not links:
+        return ""
+    up = "../" * depth
+    return ('<p class="intro-links">Related: %s</p>'
+            % " \u00b7 ".join('<a href="%s%s">%s</a>'
+                              % (up, e(l["href"].lstrip("/")), e(l["label"]))
+                              for l in links))
+
+
+def intro_page_urls(data=None):
+    """The public URLs of the chapter and work pages that carry a note or an
+    introduction of their own, works first."""
+    ci = load_chapter_intros()
+    urls = ["%s/read/%s/" % (BASE, wid) for wid in ci["works"]]
+    urls += ["%s/read/%s/" % (BASE, key) for key in ci["chapters"]]
+    if data:
+        urls += ["%s/read/%s/" % (BASE, key) for key in load_notes(data) if "/" in key]
+    return urls
 
 
 def load_context(data):
@@ -596,13 +651,18 @@ def breadcrumb_ld(items):
 
 def chapter_note(meta, slug):
     """The hand-written note for this chapter, or None."""
-    n = CONTEXT["notes"].get("%s/%s" % (meta["id"], slug))
-    if not isinstance(n, dict) or not str(n.get("intro") or "").strip():
-        return None
-    return n
+    key = "%s/%s" % (meta["id"], slug)
+    n = CONTEXT["notes"].get(key)
+    if isinstance(n, dict) and str(n.get("intro") or "").strip():
+        return n
+    # No hand-written note: tools/chapter_intros.json may carry a short one.
+    n = load_chapter_intros()["chapters"].get(key)
+    if isinstance(n, dict) and str(n.get("intro") or "").strip():
+        return n
+    return None
 
 
-def chapter_intro(note):
+def chapter_intro(note, depth=3):
     """The note, printed above the text: what happens here and why it
     matters, then the places it names with a line on each. Server-rendered,
     so a crawler reads it without running a script, and a fixed block of text
@@ -618,6 +678,8 @@ def chapter_intro(note):
         for p in places:
             out.append("<li><strong>%s.</strong> %s</li>" % (e(p["name"]), e(p["note"])))
         out.append("</ul>")
+    if note.get("links"):
+        out.append(intro_links_html(note, depth))
     out.append("</section>")
     return "\n".join(out)
 
@@ -974,6 +1036,9 @@ def work_intro_html(meta):
             'divisions are the editors\u2019. See the <a href="../../contents/">'
             "contents</a> for the other eleven testaments.",
         ]
+    ent = load_chapter_intros()["works"].get(wid)
+    if isinstance(ent, dict) and ent.get("paras"):
+        return [e(" ".join(str(p).split())) for p in ent["paras"]]
     return []
 
 
@@ -994,6 +1059,19 @@ def work_page(manifest, section, meta, chapters, slugs, prev_work, next_work, ou
         else:
             description = describe(
                 "%s, in The Book: the library arranged in the order it was written." % name)
+
+    ent = load_chapter_intros()["works"].get(meta.get("id"))
+    if (not note or len(description) < 50 or description.startswith("Read ")) and isinstance(ent, dict) and ent.get("paras"):
+        # No manifest note (or one too short to describe the page): describe
+        # it by its own introduction rather than by the stock "read free
+        # online" line every work would share.
+        intro = " ".join(" ".join(str(p) for p in ent["paras"]).split())
+        lead = whole_sentences(intro, 160)
+        if len(lead) < 50:
+            cut = intro[:158]
+            cut = cut[:cut.rfind(" ")] if cut.rfind(" ") > 40 else cut
+            lead = cut.rstrip(" ,;:.—-") + "…"
+        description = lead
 
     if meta.get("chapters"):
         stats = ("%d %s" % (meta["chapters"],
@@ -1026,6 +1104,11 @@ def work_page(manifest, section, meta, chapters, slugs, prev_work, next_work, ou
         body.append("<h2>About this work</h2>")
         for p in intro_paras:
             body.append("<p>%s</p>" % p)
+        ent = load_chapter_intros()["works"].get(meta.get("id"))
+        if isinstance(ent, dict):
+            body.append(intro_links_html(ent, 2))
+            if _is_date(ent.get("updated")):
+                NOTE_DATES[url] = ent["updated"]
         body.append("</div>")
 
     if chapters:
@@ -1102,6 +1185,9 @@ def contents_page(manifest, out_dir):
             'explains how the library is made and what is read aloud by a synthetic '
             'voice.</p>' % (format(totals.get("works", 0), ","),
                             format(totals.get("chapters", 0), ",")),
+            '<p>Looking for where something happened? <a href="../places/">Places of '
+            'the Bible</a> has a page for each place, with the chapters that '
+            'name it.</p>',
             '<p>New to the Enoch books? The <a href="../%s/">Enoch reading plan</a> '
             'takes 1, 2 and 3 Enoch chapter by chapter.</p>' % ENOCH_PLAN]
 
@@ -3321,22 +3407,38 @@ _CHAPTER_URL = re.compile(r"^https?://[^/]+/read/[^/]+/[^/]+/$")
 
 
 def priority_sitemap(out_dir, urls, works, hubs):
-    """sitemap-priority.xml: the hubs, the study pages and the work pages, and
-    not the ~2,650 chapter pages. The same URLs and the same honest dates as
-    sitemap.xml, as a short list. Search Console reports each sitemap's indexed
-    count on its own, so this one shows whether the pages that carry this
-    library's own writing are being taken, apart from the chapters, which print
-    public-domain text that many other sites also carry."""
+    """sitemap-priority.xml: the pages that carry this library's own writing,
+    and not the ~2,650 chapter pages that print public-domain text many other
+    sites also carry. Same URLs, same honest dates as sitemap.xml, as a short
+    list in the order that matters: the home page, the guide, the Places hub
+    and every place page, the chapter and work pages that have a note or an
+    introduction of their own, then the contents and the book index pages and
+    the rest. sitemap.xml stays complete; nothing is removed from it. Search
+    Console reports each sitemap's indexed count on its own, so this one
+    shows whether the pages that carry original text are being taken."""
+    have = set(urls)
+    first = [BASE + "/", BASE + "/guide/", BASE + "/places/"]
+    first += sorted(u for u in urls if u.startswith(BASE + "/places/") and u != BASE + "/places/")
+    first += intro_page_urls(os.path.join(out_dir, "data"))
+    first += [BASE + "/contents/"]
+    ordered, seen = [], set()
+    for u in first + list(urls):
+        if u in seen or u not in have:
+            continue
+        seen.add(u)
+        if u.endswith("/podcast.xml"):
+            continue
+        if _CHAPTER_URL.match(u) and u not in first:
+            continue
+        ordered.append(u)
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for u in urls:
-        if _CHAPTER_URL.match(u) or u.endswith("/podcast.xml"):
-            continue
+    for u in ordered:
         out.append("  <url><loc>%s</loc><lastmod>%s</lastmod></url>"
                    % (e(u), page_lastmod(u, works, hubs)))
     out.append("</urlset>")
     write(os.path.join(out_dir, "sitemap-priority.xml"), NL.join(out) + NL)
-
+    return ordered
 
 
 def _repo_root():

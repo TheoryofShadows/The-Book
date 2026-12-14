@@ -93,7 +93,7 @@ class ResourcesPage(unittest.TestCase):
         for href in set(re.findall(r'href="\.\./([a-z-]+)/"', self.html)):
             self.assertIn(href, {"contents", "stories", "enoch-reading-plan", "timeline",
                                  "threads", "support", "about", "contact", "privacy",
-                                 "press", "shorts", "enoch", "resources", "guide"}, href)
+                                 "press", "shorts", "enoch", "resources", "guide", "places"}, href)
 
 
 class AffiliateBlock(unittest.TestCase):
