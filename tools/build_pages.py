@@ -563,11 +563,23 @@ def load_context(data):
     CONTEXT.update(ctx)
 
 
+# OpenBible's "modern" column is mostly empty and otherwise mixes real names
+# ("Now Wadi Mojib") with editing marks ("~", "?"), kinds ("water", "river")
+# and the odd source URL. Only something that reads as a place name is shown.
+_MODERN_JUNK = {"~", "?", "water", "river", "island", "from tyndale"}
+
+
+def _modern_name(raw):
+    m = (raw or "").strip()
+    if not m or m.lower() in _MODERN_JUNK or "://" in m or not re.search(r"[A-Za-z]{3}", m):
+        return ""
+    return re.sub(r"^now\s+", "", m, flags=re.I)
+
+
 def place_label(key):
     p = CONTEXT["places"].get(key) or {}
     name = re.sub(r"\s+\d+$", "", p.get("name") or title_case(key))
-    modern = (p.get("modern") or "").strip()
-    return name, modern
+    return name, _modern_name(p.get("modern"))
 
 
 def breadcrumb_ld(items):
@@ -1170,16 +1182,90 @@ _PLACE_CERTAINTY = {
 }
 
 
+# Places the guide covers earn a page at a lower bar than the rest, so the
+# guide offer has a free, useful page to sit on; below this they stay thin.
+GUIDE_PLACE_MIN_MENTIONS = 4
+
+# Disputed sites: the page says so plainly instead of implying certainty.
+# Only places whose identification is openly debated belong here; the text
+# names no candidate sites beyond what the coordinates already show.
+_PLACE_DISPUTED = {
+    "mount sinai": "Where Mount Sinai was is debated. The point shown is the "
+                   "traditional site in the south of the Sinai peninsula, one "
+                   "proposed site among several.",
+}
+_PLACE_DISPUTED_KEYS = {"sodom", "gomorrah", "tarshish", "ai 1", "ararat",
+                        "bethsaida", "cana", "gilgal 1", "mizpah 3", "gibeah 1"}
+
+
+# Names English reads with "the": seas, rivers and named stretches of land.
+_PLACE_THE = {"sea of galilee", "red sea", "nile", "euphrates", "jordan",
+              "negeb", "arabah"}
+
+
+def place_the(key, name):
+    return ("the " + name) if key in _PLACE_THE else name
+
+
+def place_disputed(key):
+    if key in _PLACE_DISPUTED:
+        return _PLACE_DISPUTED[key]
+    if key in _PLACE_DISPUTED_KEYS:
+        return ("Where exactly %s was is debated. The point shown is one "
+                "proposed site, not a settled identification." % place_label(key)[0])
+    return ""
+
+
+def _norm_place(s):
+    """Compare place names without case, punctuation or the dataset's
+    "Bethel 1" suffixes: "Ramoth-gilead" == "ramothgilead" == "Ramoth Gilead"."""
+    s = re.sub(r"\s+\d+$", "", (s or "").strip().lower())
+    return re.sub(r"[^a-z0-9]+", "", s)
+
+
+def guide_place_keys(places, parts=None, aliases=None):
+    """{place key: guide name} for every GUIDE_PARTS name found in the place
+    data, matched on _norm_place of the key or the display name, then through
+    GUIDE_ALIASES. Of several matches the most-named wins (Antioch of Syria
+    over Pisidian Antioch, the Bethel of Genesis over the other one).
+    Returns (mapping, [guide names with no match])."""
+    parts = GUIDE_PARTS if parts is None else parts
+    aliases = GUIDE_ALIASES if aliases is None else aliases
+    index = {}
+    for k, p in places.items():
+        for n in {_norm_place(k), _norm_place(p.get("name"))}:
+            index.setdefault(n, []).append(k)
+    out, missing = {}, []
+    for _, names in parts:
+        for gname in names:
+            cands = [gname] + list(aliases.get(_norm_place(gname), []))
+            found = []
+            for c in cands:
+                found.extend(index.get(_norm_place(c), []))
+                if found:
+                    break
+            if not found:
+                missing.append(gname)
+                continue
+            best = max(found, key=lambda k: ((places[k].get("mentions") or 0), k))
+            out[best] = gname
+    return out, missing
+
+
 def _place_slug(name):
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
-def select_places(places, minimum=PLACE_MIN_MENTIONS):
-    """{place key: slug} for the places named often enough to earn a page.
-    Two keys that share a display name ("Bethel 1", "Bethel 2") keep the
-    better-attested one under the plain name and suffix the rest."""
+def select_places(places, minimum=PLACE_MIN_MENTIONS, extra=(),
+                  extra_minimum=GUIDE_PLACE_MIN_MENTIONS):
+    """{place key: slug} for the places named often enough to earn a page,
+    plus the keys in extra (the guide's places) named at least extra_minimum
+    times. Two keys that share a display name ("Bethel 1", "Bethel 2") keep
+    the better-attested one under the plain name and suffix the rest."""
+    extra = set(extra)
     keys = sorted((k for k, p in places.items()
-                   if (p.get("mentions") or 0) >= minimum),
+                   if (p.get("mentions") or 0) >= minimum
+                   or (k in extra and (p.get("mentions") or 0) >= extra_minimum)),
                   key=lambda k: (-(places[k].get("mentions") or 0), k))
     out, taken = {}, set()
     for k in keys:
@@ -1224,11 +1310,15 @@ def place_pages(manifest, slugs_by_work, out_dir):
     """/places/ and one page per selected place. Returns their URLs."""
     places = CONTEXT["places"]
     PLACE_SLUGS.clear()
-    PLACE_SLUGS.update(select_places(places))
+    guide, missing = guide_place_keys(places)
+    if missing:
+        raise SystemExit("places: guide names with no place in the data: %s"
+                         % ", ".join(missing))
+    PLACE_SLUGS.update(select_places(places, extra=guide))
     chapters = _place_chapters(manifest, slugs_by_work)
-    guide = {n.lower() for _, names in GUIDE_PARTS for n in names}
     urls = []
     hub_items = []
+    titles = set()
 
     for key, slug in PLACE_SLUGS.items():
         p = places[key]
@@ -1242,12 +1332,17 @@ def place_pages(manifest, slugs_by_work, out_dir):
             if wt not in works:
                 works.append(wt)
         lede = "%s is named in %d verses across %d chapters of %s." % (
-            name, p.get("mentions") or 0, len(chs),
+            place_the(key, name)[:1].upper() + place_the(key, name)[1:], p.get("mentions") or 0, len(chs),
             works[0] if len(works) == 1 else "%d books" % len(works))
         if modern:
             lede += " Today: %s." % modern.rstrip(".")
-        title = "Where is %s in the Bible? Every chapter that names it — %s" % (name, SITE)
-        description = describe(lede + " " + _PLACE_CERTAINTY.get(p.get("kind"), ""))
+        disputed = place_disputed(key)
+        certainty = disputed or _PLACE_CERTAINTY.get(p.get("kind"), "")
+        shown = name if name not in titles else "%s (%s)" % (name, modern or slug)
+        titles.add(shown)
+        title = "Where is %s in the Bible? Every chapter that names it — %s" % (
+            place_the(key, shown), SITE)
+        description = describe(lede + " " + certainty)
 
         near = {}
         for ch, keys in CONTEXT["mentions"].items():
@@ -1259,26 +1354,33 @@ def place_pages(manifest, slugs_by_work, out_dir):
 
         body = ['<div class="wrap">',
                 '<div class="crumbs"><a href="../../">The Book</a> → '
-                '<a href="../">Places</a></div>',
-                "<h1>Where is %s in the Bible?</h1>" % e(name),
+                '<a href="../">Places</a> → <span>%s</span></div>' % e(shown),
+                "<h1>Where is %s in the Bible?</h1>" % e(place_the(key, shown)),
                 '<p class="lede">%s</p>' % e(lede)]
         lat, lon = p.get("lat"), p.get("lon")
         if lat is not None and lon is not None:
             body.append('<p>%s Coordinates %.4f, %.4f. '
                         '<a href="https://www.openstreetmap.org/?mlat=%.5f&amp;mlon=%.5f#map=10/%.5f/%.5f" '
                         'rel="noopener">Open on a map</a></p>'
-                        % (e(_PLACE_CERTAINTY.get(p.get("kind"), "")), lat, lon,
+                        % (e(certainty), lat, lon,
                            lat, lon, lat, lon))
         base = re.sub(r"\s+\d+$", "", key)
         if base != key and any(re.sub(r"\s+\d+$", "", k) == base and k != key for k in places):
             body.append('<p class="muted">Several places in the Bible share this '
                         'name. This page covers the one named most often; the '
                         'others are listed under their own chapters.</p>')
-        if name.lower() in guide:
-            body.append('<div class="callout"><p>%s has its own page, with a '
-                        'real satellite map, the key verses and “then and now”, in '
-                        'the <a href="../../guide/">Bible Geography Map Guide</a>.</p></div>'
-                        % e(name))
+        if key in guide:
+            # Shown only on the places the guide covers. The ?client_reference_id
+            # rides through Stripe's Payment Link onto the Checkout Session, so a
+            # paid session can be traced to the page that sold it.
+            body.append('<div class="callout guide-offer"><p>%s has its own page '
+                        'in the <a href="../../guide/">Bible Geography Map Guide</a>: '
+                        'a real satellite map, the key verses and “then and now”, '
+                        'with %d other places from Genesis to Revelation. '
+                        '<a href="%s?client_reference_id=place-%s" rel="noopener">'
+                        'Get the PDF, $%d</a></p></div>'
+                        % (e(guide[key]), sum(len(n) for _, n in GUIDE_PARTS) - 1,
+                           e(GUIDE_LINK), slug, GUIDE_PRICE))
         body.append("<h2>Every chapter that names %s</h2>" % e(name))
         body.append('<ul class="place-chapters">')
         grouped = []
@@ -1306,10 +1408,10 @@ def place_pages(manifest, slugs_by_work, out_dir):
         schema = [{
             "@context": "https://schema.org",
             "@type": "Place",
-            "name": name,
+            "name": shown,
             "url": url,
             "description": description,
-        }, breadcrumb_ld([(SITE, BASE + "/"), ("Places", BASE + "/places/"), (name, url)])]
+        }, breadcrumb_ld([(SITE, BASE + "/"), ("Places", BASE + "/places/"), (shown, url)])]
         if lat is not None and lon is not None:
             schema[0]["geo"] = {"@type": "GeoCoordinates", "latitude": lat, "longitude": lon}
         page = "\n".join([
@@ -1319,7 +1421,7 @@ def place_pages(manifest, slugs_by_work, out_dir):
         ])
         write(os.path.join(out_dir, "places", slug, "index.html"), page)
         urls.append(url)
-        hub_items.append((name, slug, len(chs), modern))
+        hub_items.append((shown, slug, len(chs), modern))
 
     url = "%s/places/" % BASE
     description = describe("%d places of the Bible: where each one is today, how "
@@ -2242,6 +2344,13 @@ GUIDE_PARTS = [
     ("Revelation and the churches of Asia", ["Patmos", "Pergamum", "Thyatira", "Laodicea"]),
 ]
 
+# Guide names that the place data spells another way, compared after
+# _norm_place. Only real alternative names of the same place belong here.
+GUIDE_ALIASES = {
+    "mountararat": ["Ararat"],
+    "seaofgalilee": ["Sea of Tiberias", "Sea of Chinnereth"],
+}
+
 GUIDE_STYLE = """<style>
   .guide-page { max-width: 46rem; }
   .guide-page h1 { font-family: var(--serif); letter-spacing: .04em; font-size: 1.8rem; line-height: 1.2; margin: .6rem 0 .5rem; }
@@ -2277,7 +2386,8 @@ def guide_pages(manifest, out_dir, link=None):
     buy = """<div class="guide-buy">
 <div><strong>${price}</strong> <span class="muted">One-time payment. Instant PDF download, {pages} pages.</span></div>
 <a class="give" href="{link}" rel="noopener">Buy the guide</a>
-</div>""".format(price=GUIDE_PRICE, pages=GUIDE_PAGES, link=e(link))
+</div>""".format(price=GUIDE_PRICE, pages=GUIDE_PAGES,
+                link=e(link + "?client_reference_id=guide-page"))
     body = """
 <h1>Bible Geography Map Guide</h1>
 <p class="lede">{count} places from Genesis to Revelation, then and now. A
