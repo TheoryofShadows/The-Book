@@ -640,7 +640,10 @@ def chapter_context(meta, section, i, slug, depth, more=False):
         if nm.lower() in seen:
             continue
         seen.add(nm.lower())
-        names.append(e(nm) + ((" <span class=\"muted\">(%s)</span>" % e(modern))
+        label = e(nm)
+        if k in PLACE_SLUGS:
+            label = '<a href="%splaces/%s/">%s</a>' % (e(up), PLACE_SLUGS[k], label)
+        names.append(label + ((" <span class=\"muted\">(%s)</span>" % e(modern))
                               if modern else ""))
     if names:
         out.append('<p><strong>Places named in this chapter.</strong> %s. '
@@ -1145,6 +1148,197 @@ def contents_page(manifest, out_dir):
 # reader has 2,655 chapters at real URLs and eleven threads at fragments --
 # which is the wrong way round, because the chapters are in every Bible and
 # the threads are the thing this arrangement exists to make possible.
+
+
+# ---------------------------------------------------------------- places
+
+# One plain page per much-named place. The reader already knows, chapter by
+# chapter, which places a text names (build_mentions.py, from OpenBible's own
+# curated verse lists -- never a regex guess). Turned round, that is the page
+# someone searching "where is Bethel in the Bible" wants: what the place is
+# now, how sure anyone is of the spot, and every chapter that names it, each
+# linked to the free text. That combination is this site's own data, not a
+# copy of text found everywhere else.
+PLACE_MIN_MENTIONS = 20
+PLACE_SLUGS = {}
+
+_PLACE_CERTAINTY = {
+    "point": "OpenBible.info places it at a single site; some identifications are still debated.",
+    "approximate": "OpenBible.info marks its location as approximate: known roughly, not precisely.",
+    "region": "This is a region, so the point marks roughly its middle.",
+    "within": "OpenBible.info places it inside a larger city, so the point marks that city.",
+}
+
+
+def _place_slug(name):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def select_places(places, minimum=PLACE_MIN_MENTIONS):
+    """{place key: slug} for the places named often enough to earn a page.
+    Two keys that share a display name ("Bethel 1", "Bethel 2") keep the
+    better-attested one under the plain name and suffix the rest."""
+    keys = sorted((k for k, p in places.items()
+                   if (p.get("mentions") or 0) >= minimum),
+                  key=lambda k: (-(places[k].get("mentions") or 0), k))
+    out, taken = {}, set()
+    for k in keys:
+        name, _ = place_label(k)
+        slug = _place_slug(name) or _place_slug(k)
+        n = 2
+        base = slug
+        while slug in taken:
+            slug = "%s-%d" % (base, n)
+            n += 1
+        taken.add(slug)
+        out[k] = slug
+    return out
+
+
+def _place_chapters(manifest, slugs_by_work):
+    """{place key: [(work title, chapter label, href from /places/x/)]} in the
+    library's own order."""
+    order, titles, labels = [], {}, {}
+    for sec in manifest["sections"]:
+        for w in sec["works"]:
+            order.append(w["id"])
+            titles[w["id"]] = title_case(w["title"])
+    rank = {wid: n for n, wid in enumerate(order)}
+    by_place = {}
+    for ch, keys in CONTEXT["mentions"].items():
+        wid, _, idx = ch.rpartition("/")
+        if wid not in rank or not idx.isdigit():
+            continue
+        i = int(idx)
+        slugs = slugs_by_work.get(wid) or []
+        href = ("../../read/%s/%s/" % (wid, slugs[i]) if i < len(slugs)
+                else "../../read/%s/" % wid)
+        for k in set(keys):
+            by_place.setdefault(k, []).append((rank[wid], i, titles[wid], i + 1, href))
+    for k in by_place:
+        by_place[k].sort()
+    return by_place
+
+
+def place_pages(manifest, slugs_by_work, out_dir):
+    """/places/ and one page per selected place. Returns their URLs."""
+    places = CONTEXT["places"]
+    PLACE_SLUGS.clear()
+    PLACE_SLUGS.update(select_places(places))
+    chapters = _place_chapters(manifest, slugs_by_work)
+    guide = {n.lower() for _, names in GUIDE_PARTS for n in names}
+    urls = []
+    hub_items = []
+
+    for key, slug in PLACE_SLUGS.items():
+        p = places[key]
+        name, modern = place_label(key)
+        chs = chapters.get(key) or []
+        if not chs:
+            continue
+        url = "%s/places/%s/" % (BASE, slug)
+        works = []
+        for _, _, wt, _, _ in chs:
+            if wt not in works:
+                works.append(wt)
+        lede = "%s is named in %d verses across %d chapters of %s." % (
+            name, p.get("mentions") or 0, len(chs),
+            works[0] if len(works) == 1 else "%d books" % len(works))
+        if modern:
+            lede += " Today: %s." % modern.rstrip(".")
+        title = "Where is %s in the Bible? Every chapter that names it — %s" % (name, SITE)
+        description = describe(lede + " " + _PLACE_CERTAINTY.get(p.get("kind"), ""))
+
+        near = {}
+        for ch, keys in CONTEXT["mentions"].items():
+            if key in keys:
+                for other in keys:
+                    if other != key and other in PLACE_SLUGS:
+                        near[other] = near.get(other, 0) + 1
+        near = sorted(near, key=lambda o: (-near[o], o))[:8]
+
+        body = ['<div class="wrap">',
+                '<div class="crumbs"><a href="../../">The Book</a> → '
+                '<a href="../">Places</a></div>',
+                "<h1>Where is %s in the Bible?</h1>" % e(name),
+                '<p class="lede">%s</p>' % e(lede)]
+        lat, lon = p.get("lat"), p.get("lon")
+        if lat is not None and lon is not None:
+            body.append('<p>%s Coordinates %.4f, %.4f. '
+                        '<a href="https://www.openstreetmap.org/?mlat=%.5f&amp;mlon=%.5f#map=10/%.5f/%.5f" '
+                        'rel="noopener">Open on a map</a></p>'
+                        % (e(_PLACE_CERTAINTY.get(p.get("kind"), "")), lat, lon,
+                           lat, lon, lat, lon))
+        base = re.sub(r"\s+\d+$", "", key)
+        if base != key and any(re.sub(r"\s+\d+$", "", k) == base and k != key for k in places):
+            body.append('<p class="muted">Several places in the Bible share this '
+                        'name. This page covers the one named most often; the '
+                        'others are listed under their own chapters.</p>')
+        if name.lower() in guide:
+            body.append('<div class="callout"><p>%s has its own page, with a '
+                        'real satellite map, the key verses and “then and now”, in '
+                        'the <a href="../../guide/">Bible Geography Map Guide</a>.</p></div>'
+                        % e(name))
+        body.append("<h2>Every chapter that names %s</h2>" % e(name))
+        body.append('<ul class="place-chapters">')
+        grouped = []
+        for _, _, wt, n, href in chs:
+            label = href.rstrip("/").rsplit("/", 1)[-1]
+            link = '<a href="%s">%s</a>' % (e(href), e(label if label.isdigit() else str(n)))
+            if grouped and grouped[-1][0] == wt:
+                grouped[-1][1].append(link)
+            else:
+                grouped.append((wt, [link]))
+        for wt, links in grouped:
+            body.append("<li><strong>%s</strong>: %s</li>" % (e(wt), ", ".join(links)))
+        body.append("</ul>")
+        if near:
+            body.append("<h2>Named alongside it</h2><p>")
+            body.append(" · ".join('<a href="../%s/">%s</a>' % (PLACE_SLUGS[o], e(place_label(o)[0]))
+                                   for o in near))
+            body.append("</p>")
+        body.append('<p class="tiny">Places and coordinates from OpenBible.info’s '
+                    'Bible Geocoding (CC BY 4.0), parts derived from OpenStreetMap '
+                    '(ODbL). Which chapters name a place comes from that dataset’s '
+                    'own verse lists, not a text search. The text is public domain.</p>')
+        body.append("</div>")
+
+        schema = [{
+            "@context": "https://schema.org",
+            "@type": "Place",
+            "name": name,
+            "url": url,
+            "description": description,
+        }, breadcrumb_ld([(SITE, BASE + "/"), ("Places", BASE + "/places/"), (name, url)])]
+        if lat is not None and lon is not None:
+            schema[0]["geo"] = {"@type": "GeoCoordinates", "latitude": lat, "longitude": lon}
+        page = "\n".join([
+            head(title, description, url, 2, "".join(ld(s) for s in schema)),
+            "<body>", topbar(2), '<main id="main">', "\n".join(body), "</main>",
+            footer(2, "one place, as a plain page"),
+        ])
+        write(os.path.join(out_dir, "places", slug, "index.html"), page)
+        urls.append(url)
+        hub_items.append((name, slug, len(chs), modern))
+
+    url = "%s/places/" % BASE
+    description = describe("%d places of the Bible: where each one is today, how "
+                           "sure anyone is of the spot, and every chapter that "
+                           "names it, linked to the free text." % len(hub_items))
+    body = ['<div class="wrap">', crumbs(1, None), "<h1>Places of the Bible</h1>",
+            '<p class="lede">%s</p>' % e(description), '<ul class="thread-list">']
+    for name, slug, n, modern in sorted(hub_items):
+        body.append('<li><a href="%s/">%s</a> <span class="muted">%d chapters%s</span></li>'
+                    % (slug, e(name), n, (" · " + e(modern)) if modern else ""))
+    body.append("</ul></div>")
+    page = "\n".join([
+        head("Places of the Bible: where they are and every chapter that names them — " + SITE,
+             description, url, 1, ld(breadcrumb_ld([(SITE, BASE + "/"), ("Places", url)]))),
+        "<body>", topbar(1), '<main id="main">', "\n".join(body), "</main>",
+        footer(1, "the places, as a plain page"),
+    ])
+    write(os.path.join(out_dir, "places", "index.html"), page)
+    return [url] + urls
 
 
 def thread_hub_page(threads, out_dir):
@@ -3401,6 +3595,7 @@ def build(out_dir):
         urls.append(stories_url)
     for t in threads:
         urls.append(thread_page(manifest, slugs_by_work, t, out_dir))
+    urls.extend(place_pages(manifest, slugs_by_work, out_dir))
     works = 0
     chapters_written = 0
     chapters_expected = 0
