@@ -110,3 +110,35 @@ The repository has two distinct production-capable workflows:
 The reported totals differed by 58 (2,861 versus 2,919). Inspection of the generator found two separate counting paths: the sitemap URL list includes the URLs returned by `place_pages()`, while the console's second “pages” total was reconstructed with a separate arithmetic formula that did not include those place pages. The 58-URL delta therefore matches the place-page family; it is a reporting mismatch, not evidence that 58 pages are missing from the build. The exact generated category totals are now printed from the same `urls` list that is written to `sitemap.xml`, including a separate count for `place`, and tests protect the 58-place-page case. The sitemap's own duplicate-URL guard remains in place.
 
 This fixes the source of the inconsistent build report; it does **not** prove the live sitemap currently serves 2,919 URLs. The public sitemap and robots.txt endpoints could not be fetched in this environment, so a production response-level check remains outstanding.
+
+## Search Console coverage export (uploaded 2026-12-14; analyzed 2026-12-15)
+
+The user's December 14 Search Console exports materially change the diagnosis. This is a real indexing collapse, not merely a discrepancy between two page counters.
+
+### What the exports say
+
+- The Coverage chart reports **1,362 indexed pages on 2026-10-22**. It falls to **501 on 2026-10-23**, **69 on 2026-11-06**, **17 on 2026-11-09**, **11 on 2026-11-16**, and **6 on 2026-12-10**.
+- On 2026-12-10, the same chart reports **2,849 not indexed** and **6 indexed**.
+- The issue summary breaks the not-indexed set into **1,361 “Crawled — currently not indexed”**, **1,485 “Discovered — currently not indexed”**, and **3 “Page with redirect”**.
+- The crawled-not-indexed validation export contains 1,361 URLs: **627 Failed** and **734 Pending**. It does not include the underlying reason for each failed URL.
+- The crawled-not-indexed URL sample is dominated by reader pages: 1,192 chapter URLs and 164 work URLs, plus five other pages. The export's URL table is capped at 1,000 rows, so it is not a complete per-URL list.
+- The discovered-not-indexed export contains 1,000 rows, all with the export's 1969-12-31 last-crawled sentinel. That is not a real crawl date; it means the exported rows have no recorded crawl date. The issue chart says the full bucket is 1,485 pages. The sample is mostly chapter URLs and includes 10 curated Thread URLs.
+- The Search performance export covers 2026-09-13 through 2026-12-12. Its daily chart totals **43 clicks and 1,190 impressions**; its Pages export totals 43 clicks and 1,228 impressions across 358 page rows (the report surfaces can differ slightly). The daily chart has effectively no impressions after early November. The top page is the Book of the Watchers reader with 6 clicks, 50 impressions and average position 5.82. Some individual pages had strong positions before the collapse.
+
+### What this means — and what it does not mean
+
+This is not explained by the 58-page sitemap-reporting mismatch fixed above. Google is explicitly reporting two different states: pages it crawled but did not index, and pages it discovered but has not crawled. The issue labels are not a noindex or robots-blocking diagnosis. “Crawled — currently not indexed” means Google fetched the page but did not choose to index it; “Discovered — currently not indexed” means it knows the URL but has not crawled it yet. These labels alone do not prove why Google made those decisions.
+
+The pattern points to a broad index-selection problem concentrated in the /read/ corpus, with crawl backlog also present. Public-domain source text is valuable, but chapter pages need visible, original study value beyond a text copy: accurate context, evidence-linked notes, transparent chronology, canon distinctions, manuscript/source references where applicable, and helpful navigation. This is a reason to audit the actual rendered templates and sampled URLs, not to mass-generate commentary or blindly noindex the library.
+
+The indexed-page fall begins on 2026-10-23, before the account system was deployed to production on 2026-10-25. That rules out the account launch as the cause of the start of the drop, but does not rule out a hosting, DNS, canonical, content, or other deployment change around October 22–23. The exports do not establish Cloudflare as the cause.
+
+### Next diagnostic actions
+
+1. In Search Console URL Inspection, compare at least five URLs from each state: currently indexed, crawled-not-indexed, discovered-not-indexed, and the three redirects. Record the Google-selected canonical, user-declared canonical, last crawl, fetch result, robots/noindex, and rendered HTML.
+2. Compare those exact URLs against live response status, redirect chain, final host, canonical tag, X-Robots-Tag, robots.txt and HTML body on the canonical domain and any active alternate host.
+3. Run a page-value audit across representative work and chapter templates. Measure authored chapter notes, source citations, cross-links, original contextual explanation and repeated boilerplate separately from the public-domain verse text.
+4. Use the evidence to decide which pages should be improved, consolidated, or excluded. Do not mass-noindex all chapters or rewrite the source text.
+5. Recheck the sitemap submission and the 3 redirect URLs. The current exports do not expose the redirect URL list or the per-URL reason behind the 627 failed validation rows.
+
+The production HTTP checks remain blocked in this environment: direct DNS resolution of the public domain and the guessed Pages host failed, and the web reader could not retrieve the sitemap/robots endpoints. This is a tooling/network limitation, not evidence that the site is down.
