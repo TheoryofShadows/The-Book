@@ -15,6 +15,8 @@ module.exports = async function questionThreads(t, ctx) {
   t.check('every generated stop includes quoted source text', quotations > 0, 'quotes=' + quotations);
   t.check('the search accepts a multi-subject question without requiring every word in one verse',
     (await page.locator('.question-thread-output .thread-meta').innerText()).includes('resurrection, covenant'));
+  t.check('common study concepts expand to related source vocabulary without hiding the original question terms',
+    (await page.locator('.question-thread-output .thread-meta').innerText()).includes('related source vocabulary expanded'));
   t.check('the method is clearly labelled as literal matches',
     (await page.locator('.question-thread-output').innerText()).includes('literal word matches'));
 
