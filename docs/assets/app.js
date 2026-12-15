@@ -1524,9 +1524,16 @@
     body.appendChild(el("p", { class: "loading", text: "Loading…" }));
 
     var storyPromise = readingOrder() === "story" ? loadStoryOrder() : Promise.resolve(null);
-    Promise.all([getJSON("works/" + workId + ".json"), storyPromise]).then(function (loaded) {
+    Promise.all([
+      getJSON("works/" + workId + ".json"),
+      storyPromise,
+      getJSON("chapter_notes.json").catch(function () { return { notes: {} }; }),
+      getJSON("chapter_intros.json").catch(function () { return { chapters: {}, works: {} }; })
+    ]).then(function (loaded) {
       var work = loaded[0];
       var storyOrder = loaded[1];
+      var chapterNotes = loaded[2] && loaded[2].notes || {};
+      var authoredIntros = loaded[3] || { chapters: {}, works: {} };
       body.innerHTML = "";
 
       var workNotes = el("div", { class: "work-notes" });
@@ -1561,6 +1568,67 @@
       var idx = Math.max(0, Math.min(asked, work.chapters.length - 1));
       var place = storyOrder ? storyPlace(storyOrder, workId, idx) : null;
       var chapter = work.chapters[idx];
+
+      /* The static chapter pages carry these original introductions, but the
+         hash-routed reader replaces their HTML. Rebuild the same authored
+         material from the same source data so readers do not lose it after
+         the app takes over. Chapter notes take precedence; the introduction
+         catalogue fills the remaining gaps. */
+      var chapterAddress = (meta.slugs || [])[idx] || String(idx + 1);
+      var chapterKey = workId + "/" + chapterAddress;
+      var authoredChapter = chapterNotes[chapterKey] ||
+        ((authoredIntros.chapters || {})[chapterKey] || null);
+      function introBlock(note, kind, heading) {
+        if (!note) return null;
+        var paras = Array.isArray(note.paras) ? note.paras : [];
+        var intro = String(note.intro || "").trim();
+        if (!intro && !paras.length) return null;
+        var block = el("section", {
+          class: "note-block " + kind,
+          "aria-label": heading
+        });
+        block.appendChild(el("h2", { text: heading }));
+        if (intro) block.appendChild(el("p", { text: intro }));
+        paras.forEach(function (p) {
+          if (String(p || "").trim()) block.appendChild(el("p", { text: p }));
+        });
+        var places = (note.places || []).filter(function (p) {
+          return p && p.name && p.note;
+        });
+        if (places.length) {
+          block.appendChild(el("h3", { text: "Places in this chapter" }));
+          var list = el("ul", { class: "place-notes" });
+          places.forEach(function (p) {
+            list.appendChild(el("li", {}, [
+              el("strong", { text: p.name + ". " }),
+              document.createTextNode(p.note)
+            ]));
+          });
+          block.appendChild(list);
+        }
+        var links = (note.links || []).filter(function (link) {
+          return link && typeof link.href === "string" &&
+            link.href.charAt(0) === "/" && link.href.indexOf("//") !== 0 &&
+            link.label;
+        });
+        if (links.length) {
+          var related = el("p", { class: "intro-links" });
+          related.appendChild(document.createTextNode("Related: "));
+          links.forEach(function (link, i) {
+            if (i) related.appendChild(document.createTextNode(" · "));
+            related.appendChild(el("a", { href: link.href, text: link.label }));
+          });
+          block.appendChild(related);
+        }
+        return block;
+      }
+      var chapterIntro = introBlock(authoredChapter, "chapter-intro", "About this chapter");
+      if (chapterIntro) workNotes.appendChild(chapterIntro);
+      if (idx === 0) {
+        var workIntro = (authoredIntros.works || {})[workId];
+        var aboutWork = introBlock(workIntro, "book-about", "About this work");
+        if (aboutWork) workNotes.appendChild(aboutWork);
+      }
 
       /* Clamping is right -- #/read/amos/9999 should show Amos 9 rather than
          an error -- but leaving the address saying 9999 afterwards is not.
@@ -7220,7 +7288,16 @@
       their:1, them:1, then:1, there:1, these:1, they:1, this:1, those:1,
       to:1, us:1, was:1, we:1, were:1, what:1, when:1, where:1, which:1,
       who:1, why:1, will:1, with:1, would:1, you:1, your:1, bible:1,
-      biblical:1, scripture:1, scriptures:1, verse:1, verses:1, idea:1, ideas:1, develop:1, develops:1, developed:1, development:1, change:1, changes:1, changed:1, different:1, across:1, through:1, time:1};
+      biblical:1, scripture:1, scriptures:1, verse:1, verses:1, idea:1, ideas:1,
+      develop:1, develops:1, developed:1, development:1, change:1, changes:1,
+      changed:1, different:1, across:1, through:1, time:1, relate:1, related:1,
+      relationship:1, relationships:1, mean:1, means:1, meaning:1, meanings:1,
+      teach:1, teaches:1, taught:1, teaching:1, tell:1, tells:1, told:1,
+      say:1, says:1, said:1, show:1, shows:1, shown:1, appear:1, appears:1,
+      happen:1, happens:1, between:1, about:1, compare:1, compares:1,
+      comparison:1, similarities:1, similar:1, connected:1, connect:1,
+      connects:1, connection:1, connections:1, describe:1, describes:1,
+      explain:1, explains:1, explanation:1, text:1, texts:1};
     var seen = {};
     return tokenise(question).filter(function (term) {
       if (term.length < 3 || ignored[term] || seen[term]) return false;
@@ -7251,7 +7328,21 @@
     messiah: ["christ", "anointed", "king", "kingship"],
     creation: ["created", "create", "beginning", "heavens", "earth", "formed"],
     prayer: ["pray", "prayed", "supplication", "petition"],
-    wisdom: ["wise", "understanding", "knowledge", "instruction"]
+    wisdom: ["wise", "understanding", "knowledge", "instruction"],
+    god: ["lord", "yahweh", "elohim", "almighty", "creator"],
+    jesus: ["christ", "messiah", "anointed", "rabbi", "teacher"],
+    sin: ["sins", "sinned", "sinful", "transgression", "iniquity", "trespass", "wickedness"],
+    forgiveness: ["forgive", "forgiven", "pardon", "mercy", "atonement"],
+    love: ["loved", "loving", "beloved", "charity", "kindness"],
+    kingdom: ["king", "kingship", "reign", "throne", "dominion", "rule"],
+    prophecy: ["prophet", "prophets", "vision", "oracle", "seer", "foretold"],
+    temple: ["sanctuary", "house", "altar", "holy", "priest", "priests"],
+    law: ["commandment", "commandments", "statute", "statutes", "ordinance", "torah"],
+    faith: ["believe", "believed", "belief", "faithful", "trust", "trusted"],
+    heaven: ["heavens", "firmament", "paradise", "throne", "sky"],
+    hell: ["gehenna", "hades", "sheol", "pit", "torment"],
+    evil: ["wicked", "wickedness", "demon", "demons", "devil", "satan"],
+    spirit: ["spirits", "breath", "soul", "souls", "life"]
   };
 
   function questionSearchTerms(terms) {
@@ -7342,18 +7433,19 @@
           // searchable subject term, then rank the verses by term overlap.
           searchTerms.forEach(function (term) {
             var table = lookup[/^[a-z]/.test(term) ? term[0] : "0"] || {};
-            var postings = {}, matched = false, common = false;
+            var postings = {}, matched = false, usable = false;
             Object.keys(table).forEach(function (token) {
               if (token.indexOf(term) !== 0) return;
               matched = true;
-              if (table[token] === 0) { common = true; return; }
+              // A common spelling is skipped, not allowed to suppress rarer
+              // indexed variants of the same requested prefix.
+              if (table[token] === 0) return;
+              usable = true;
               table[token].forEach(function (id) { postings[id] = 1; });
             });
             if (!matched) return;
             foundTerms.push(term);
-            // A term marked too common to narrow is still used in verse
-            // scoring; rarer terms provide the candidate chapter set.
-            if (!common) Object.keys(postings).forEach(function (id) { candidate[id] = 1; });
+            if (usable) Object.keys(postings).forEach(function (id) { candidate[id] = 1; });
           });
           if (!foundTerms.length) throw new Error("I couldn't find those subject words in the library. Try the names or concepts used in the text.");
           searchTerms = foundTerms;
@@ -7402,9 +7494,16 @@
                     return new RegExp("\\b" + term, "i").test(text);
                   });
                   if (!hitTerms.length) return;
+                  var directHits = hitTerms.filter(function (term) {
+                    return terms.indexOf(term) !== -1;
+                  });
+                  var relatedHits = hitTerms.filter(function (term) {
+                    return terms.indexOf(term) === -1;
+                  });
                   var meta = workMeta[wid];
                   matches.push({
-                    score: hitTerms.length,
+                    // Original question words outrank helper vocabulary.
+                    score: directHits.length * 10 + relatedHits.length,
                     order: order[wid],
                     chapter: pair[1],
                     verse: Number(v.v) || 0,
@@ -7418,6 +7517,8 @@
                         meta.work.source !== "web" ? manifest.sources[meta.work.source].label :
                         "See source notes on the chapter page",
                       matchedTerms: hitTerms,
+                      matchedQuestionTerms: directHits,
+                      matchedRelatedTerms: relatedHits,
                       verses: [{ v: v.v, t: versePlain(v) }]
                     }
                   });
@@ -7430,8 +7531,18 @@
         });
       }).then(function (stops) {
         if (!stops.length) throw new Error("No matching passages were found for those subject words. Try a different wording or a more specific person, place or concept.");
-        latest = { id: "q-" + Date.now().toString(36), question: asked,
-          terms: terms, searchTerms: searchTerms, createdAt: Date.now(), stops: stops, note: "" };
+        latest = {
+          id: "q-" + Date.now().toString(36),
+          question: asked,
+          terms: terms,
+          searchTerms: searchTerms,
+          matchedQuestionTerms: terms.filter(function (term) { return searchTerms.indexOf(term) !== -1; }),
+          unmatchedTerms: terms.filter(function (term) { return searchTerms.indexOf(term) === -1; }),
+          relatedTerms: searchTerms.filter(function (term) { return terms.indexOf(term) === -1; }),
+          createdAt: Date.now(),
+          stops: stops,
+          note: ""
+        };
         status.textContent = "Built an evidence trail with " + stops.length +
           " passage stops. Review it before saving.";
         renderGenerated(latest);
@@ -7443,10 +7554,18 @@
     function renderGenerated(thread) {
       output.innerHTML = "";
       output.appendChild(el("h2", { text: thread.question }));
-      output.appendChild(el("p", { class: "thread-meta", text:
-        thread.stops.length + " passage stops · question terms: " + thread.terms.join(", ") +
-        (thread.searchTerms && thread.searchTerms.length > thread.terms.length ?
-          " · related source vocabulary expanded" : "") }));
+      var metaText = thread.stops.length + " passage stops · question terms: " +
+        thread.terms.join(", ");
+      if (thread.matchedQuestionTerms && thread.matchedQuestionTerms.length) {
+        metaText += " · direct matches: " + thread.matchedQuestionTerms.join(", ");
+      }
+      if (thread.unmatchedTerms && thread.unmatchedTerms.length) {
+        metaText += " · not found literally: " + thread.unmatchedTerms.join(", ");
+      }
+      if (thread.relatedTerms && thread.relatedTerms.length) {
+        metaText += " · related source vocabulary expanded";
+      }
+      output.appendChild(el("p", { class: "thread-meta", text: metaText }));
       var line = el("ol", { class: "thread" });
       var stopNodes = [];
       thread.stops.forEach(function (stop) {
@@ -7462,8 +7581,19 @@
           text: titleCase(stop.workTitle) + " · " + stop.label }));
         card.appendChild(el("p", { class: "tiny", text:
           "Source edition: " + (stop.sourceLabel || "See source notes on the chapter page") }));
-        card.appendChild(el("p", { class: "tiny", text:
-          "Matched: " + (stop.matchedTerms || []).join(", ") }));
+        if (stop.matchedQuestionTerms && stop.matchedQuestionTerms.length) {
+          card.appendChild(el("p", { class: "tiny", text:
+            "Direct question-word matches: " + stop.matchedQuestionTerms.join(", ") }));
+        }
+        if (stop.matchedRelatedTerms && stop.matchedRelatedTerms.length) {
+          card.appendChild(el("p", { class: "tiny", text:
+            "Related source-word matches: " + stop.matchedRelatedTerms.join(", ") }));
+        }
+        if ((!stop.matchedQuestionTerms || !stop.matchedQuestionTerms.length) &&
+            (!stop.matchedRelatedTerms || !stop.matchedRelatedTerms.length)) {
+          card.appendChild(el("p", { class: "tiny", text:
+            "Matched: " + (stop.matchedTerms || []).join(", ") }));
+        }
         stop.verses.forEach(function (v) {
           card.appendChild(el("blockquote", { class: "stop-text" }, [
             el("span", { class: "stop-vnum", text: String(v.v) }),
@@ -7494,10 +7624,9 @@
             (booksByWork[wid] = booksByWork[wid] || []).push(book);
           });
         });
-        var allPlaceKeys = {}, shardKeys = {};
+        var shardKeys = {};
         thread.stops.forEach(function (stop) {
           (mentions[stop.work + "/" + stop.chapter] || []).forEach(function (key) {
-            allPlaceKeys[key] = 1;
             shardKeys[/^[a-z]/.test(key) ? key[0] : "0"] = 1;
           });
         });
@@ -7515,8 +7644,8 @@
             details.appendChild(el("summary", { text: "Explore the evidence behind this passage" }));
             var body = el("div", { class: "evidence-context-body" });
             var books = booksByWork[stop.work] || [];
+            body.appendChild(el("h4", { text: "Canon context" }));
             if (books.length) {
-              body.appendChild(el("h4", { text: "Canon context" }));
               books.forEach(function (book) {
                 var states = Object.keys(book.canons || {}).map(function (key) {
                   return key + ": " + book.canons[key];
@@ -7528,13 +7657,17 @@
                   body.appendChild(el("p", { class: "tiny", text: book.partialWhy || book.absentWhy }));
                 }
               });
+            } else {
+              body.appendChild(el("p", { class: "tiny",
+                text: "No canon classification is recorded for this work in the current catalogue." }));
             }
             var witnessIds = (manuscripts.works || {})[stop.work] || [];
             var witnesses = witnessIds.map(function (id) {
               return manuscripts.witnesses && manuscripts.witnesses[id];
             }).filter(Boolean);
+            body.appendChild(el("h4", { text: "Manuscript evidence" }));
             if (witnesses.length) {
-              body.appendChild(el("h4", { text: "Manuscript witnesses for this work" }));
+              body.appendChild(el("h5", { text: "Witnesses linked to this work" }));
               witnesses.forEach(function (witness) {
                 body.appendChild(el("p", {}, [
                   el("a", { href: witness.url, target: "_blank",
@@ -7563,10 +7696,10 @@
               });
               body.appendChild(el("p", { class: "tiny", text:
                 "These are curated place mentions, not a travel sequence. Approximate or disputed locations remain identified as such." }));
-            }
-            if (!books.length && !witnesses.length && !keys.length) {
+            } else {
+              body.appendChild(el("h4", { text: "Place records" }));
               body.appendChild(el("p", { class: "tiny",
-                text: "The current catalogue has no additional canon, manuscript or place record for this passage." }));
+                text: "No curated place mentions are recorded for this chapter." }));
             }
             details.appendChild(body);
             stopNodes[index].appendChild(details);
@@ -7647,8 +7780,15 @@
       el("a", { href: "#/my-threads", text: "My saved Threads" })
     ]));
     wrap.appendChild(el("h1", { text: thread.question }));
-    wrap.appendChild(el("p", { class: "thread-meta", text:
-      (thread.stops || []).length + " passage stops · " + (thread.terms || []).join(", ") }));
+    var savedMeta = (thread.stops || []).length + " passage stops · " +
+      (thread.terms || []).join(", ");
+    if (thread.unmatchedTerms && thread.unmatchedTerms.length) {
+      savedMeta += " · not found literally: " + thread.unmatchedTerms.join(", ");
+    }
+    if (thread.relatedTerms && thread.relatedTerms.length) {
+      savedMeta += " · related source vocabulary expanded";
+    }
+    wrap.appendChild(el("p", { class: "thread-meta", text: savedMeta }));
     var line = el("ol", { class: "thread" });
     (thread.stops || []).forEach(function (stop) {
       var li = el("li", { class: "stop" });
@@ -7662,8 +7802,19 @@
         text: titleCase(stop.workTitle) + " · " + stop.label }));
       card.appendChild(el("p", { class: "tiny", text:
         "Source edition: " + (stop.sourceLabel || "See source notes on the chapter page") }));
-      card.appendChild(el("p", { class: "tiny", text:
-        "Matched: " + (stop.matchedTerms || []).join(", ") }));
+      if (stop.matchedQuestionTerms && stop.matchedQuestionTerms.length) {
+        card.appendChild(el("p", { class: "tiny", text:
+          "Direct question-word matches: " + stop.matchedQuestionTerms.join(", ") }));
+      }
+      if (stop.matchedRelatedTerms && stop.matchedRelatedTerms.length) {
+        card.appendChild(el("p", { class: "tiny", text:
+          "Related source-word matches: " + stop.matchedRelatedTerms.join(", ") }));
+      }
+      if ((!stop.matchedQuestionTerms || !stop.matchedQuestionTerms.length) &&
+          (!stop.matchedRelatedTerms || !stop.matchedRelatedTerms.length)) {
+        card.appendChild(el("p", { class: "tiny", text:
+          "Matched: " + (stop.matchedTerms || []).join(", ") }));
+      }
       (stop.verses || []).forEach(function (v) {
         card.appendChild(el("blockquote", { class: "stop-text" }, [
           el("span", { class: "stop-vnum", text: String(v.v) }),
