@@ -4243,8 +4243,27 @@ def build(out_dir):
     print("  the Enoch reading plan, %d chapters" % plan_total)
     if stories_url:
         print("  the Stories page")
+    # Report from the exact URL list that was written, not a second hand-built
+    # formula. The old formula omitted the selected /places/<slug>/ pages,
+    # which made the console report 58 fewer pages than sitemap.xml even
+    # though those pages were present, canonical and crawlable.
+    counts = {
+        "home": sum(u == BASE + "/" for u in urls),
+        "work": sum(re.match(r"^" + re.escape(BASE) + r"/read/[^/]+/$", u) is not None
+                    for u in urls),
+        "chapter": sum(re.match(r"^" + re.escape(BASE) + r"/read/[^/]+/[^/]+/$", u) is not None
+                       for u in urls),
+        "place": sum(u.startswith(BASE + "/places/") and u != BASE + "/places/" for u in urls),
+        "thread": sum(u.startswith(BASE + "/threads/") and u != BASE + "/threads/" for u in urls),
+        "podcast": sum(u == BASE + "/podcast.xml" for u in urls),
+    }
+    counts["other"] = len(urls) - sum(counts.values())
     print("  %d URLs in sitemap.xml, plus robots.txt and 404.html" % len(urls))
-    print("  %d pages" % (works + chapters_written + len(threads) + 4 + len(INFO_PAGES) + 1))
+    print("  sitemap breakdown: " + ", ".join(
+        "%s=%d" % (name, counts[name]) for name in
+        ("home", "work", "chapter", "place", "thread", "podcast", "other")))
+    print("  %d HTML pages in sitemap (podcast.xml is not HTML)" %
+          (len(urls) - counts["podcast"]))
     print("  podcast.xml, %d episodes, %d bytes" % (podcast_n, podcast_bytes))
     print("  embed widget, %d daily readings" % embed_n)
 
