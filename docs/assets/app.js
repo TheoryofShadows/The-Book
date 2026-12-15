@@ -7369,7 +7369,7 @@
           return next(0);
         });
       }).then(function (stops) {
-        if (!stops.length) throw new Error("No individual verse contains all those words. Try fewer or different subject words.");
+        if (!stops.length) throw new Error("No matching passages were found for those subject words. Try a different wording or a more specific person, place or concept.");
         latest = { id: "q-" + Date.now().toString(36), question: asked,
           terms: terms, createdAt: Date.now(), stops: stops, note: "" };
         status.textContent = "Built an evidence trail with " + stops.length +
