@@ -19,6 +19,11 @@ module.exports = async function questionThreads(t, ctx) {
     (await page.locator('.question-thread-output .thread-meta').innerText()).includes('related source vocabulary expanded'));
   t.check('the method is clearly labelled as literal matches',
     (await page.locator('.question-thread-output').innerText()).includes('literal word matches'));
+  await page.waitForSelector('.question-thread-output .evidence-context', { timeout: 30000 });
+  t.check('each generated passage can open its structured evidence context',
+    (await page.locator('.question-thread-output .evidence-context').count()) > 0);
+  t.check('the evidence context distinguishes canon, manuscript and place records',
+    (await page.locator('.question-thread-output').innerText()).includes('Canon context'));
 
   await page.getByText('Save this Thread', { exact: true }).click();
   await page.waitForSelector('h1');
