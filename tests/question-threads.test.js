@@ -13,28 +13,40 @@ module.exports = async function questionThreads(t, ctx) {
   const quotations = await page.locator('.question-thread-output blockquote').count();
   t.check('a free-form question creates evidence stops', refs > 0, 'stops=' + refs);
   t.check('every generated stop includes quoted source text', quotations > 0, 'quotes=' + quotations);
-  t.check('the search accepts a multi-subject question without requiring every word in one verse',
-    (await page.locator('.question-thread-output .thread-meta').innerText()).includes('resurrection, covenant'));
-  t.check('common study concepts expand to related source vocabulary without hiding the original question terms',
-    (await page.locator('.question-thread-output .thread-meta').innerText()).includes('related source vocabulary expanded'));
+  const meta = await page.locator('.question-thread-output .thread-meta').innerText();
+  t.check('the search keeps both original subjects even when no single verse contains both',
+    meta.includes('resurrection') && meta.includes('covenant'), meta);
+  t.check('common study concepts expand to related source vocabulary without hiding original terms',
+    meta.includes('related source vocabulary expanded'), meta);
   t.check('the method is clearly labelled as literal matches',
     (await page.locator('.question-thread-output').innerText()).includes('literal word matches'));
   await page.waitForSelector('.question-thread-output .evidence-context', { timeout: 30000 });
   t.check('each generated passage can open its structured evidence context',
     (await page.locator('.question-thread-output .evidence-context').count()) > 0);
-  t.check('the evidence context distinguishes canon, manuscript and place records',
-    (await page.locator('.question-thread-output').innerText()).includes('Canon context'));
+  await page.locator('.question-thread-output .evidence-context').evaluateAll(nodes => {
+    nodes.forEach(node => { node.open = true; });
+  });
+  const evidence = await page.locator('.question-thread-output').innerText();
+  t.check('the evidence context names canon, manuscript and place records separately',
+    evidence.includes('Canon context') && evidence.includes('Manuscript evidence') &&
+    evidence.includes('Place records'), evidence.slice(0, 1200));
 
   await page.getByText('Save this Thread', { exact: true }).click();
-  await page.waitForSelector('h1');
+  await page.waitForURL(url => url.hash.startsWith('#/my-thread/'));
+  await page.waitForSelector('textarea[placeholder*="private"]');
   await page.locator('textarea').fill('My private reflection.');
   await page.getByText('Save notes', { exact: true }).click();
+  await page.waitForFunction(() => {
+    const all = JSON.parse(localStorage.getItem('thebook:question-threads') || '[]');
+    return all.some(item => item.note === 'My private reflection.');
+  });
   await page.reload();
-  await page.waitForSelector('textarea');
+  await page.waitForSelector('textarea[placeholder*="private"]');
   t.check('a saved Thread and its reflection survive a reload',
-    (await page.locator('textarea').inputValue()) === 'My private reflection.');
+    (await page.locator('textarea[placeholder*="private"]').inputValue()) === 'My private reflection.');
   await page.getByText('Delete this Thread', { exact: true }).click();
-  await page.waitForURL(/#\/my-threads$/);
-  t.check('a reader can delete a private Thread', await page.locator('h1').innerText() === 'My saved Threads');
+  await page.waitForURL(url => url.hash === '#/my-threads');
+  t.check('a reader can delete a private Thread',
+    await page.locator('h1').innerText() === 'My saved Threads');
   await page.close();
 };
