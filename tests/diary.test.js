@@ -242,11 +242,11 @@ module.exports = async function diary(t, ctx) {
       chapter: 0, v: 1, t: 'In the beginning', label: 'Chapter 1', at: 1
     }]);
     await page.goto(ctx.base + '#/saved');
-    await page.waitForSelector('button:has-text("Back up to a file")');
+    await page.waitForSelector('button:has-text("Back up all my work")');
 
     const [file] = await Promise.all([
       page.waitForEvent('download'),
-      page.click('button:has-text("Back up to a file")')
+      page.click('button:has-text("Back up all my work")')
     ]);
     const stream = await file.createReadStream();
     let text = '';
@@ -258,7 +258,7 @@ module.exports = async function diary(t, ctx) {
             parsed.diary[0].took === 'in the backup',
             JSON.stringify(parsed.diary));
     t.check('and says which version of the format it is',
-            parsed.version === 2, String(parsed.version));
+            parsed.version === 3, String(parsed.version));
     await page.close();
   }
 
