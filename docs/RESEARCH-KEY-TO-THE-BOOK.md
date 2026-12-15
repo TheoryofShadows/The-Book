@@ -91,3 +91,15 @@ The core asset is the **joined-up dataset and transparent editorial method**. Ma
 - Public homepage observed 2026-12-14: https://thebookandme.com/
 - Historic analytics/Search Console snapshot (2026-11-29), available in project Library.
 - Google Search Central: [Spam policies](https://developers.google.com/search/docs/essentials/spam-policies), [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide), [Canonicalization](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls).
+
+
+## Additional deployment-path finding (checked after the first memo)
+
+The repository has two distinct production-capable workflows:
+
+- .github/workflows/pages.yml is named “Deploy site to GitHub Pages,” runs on push to main, builds crawlable pages and the offline bundle, then uploads a GitHub Pages artifact and deploys it. It does not execute tools/deploy_cloudflare.py.
+- tools/deploy_cloudflare.py independently builds a staging copy and direct-uploads it to Cloudflare Pages. It generates Cloudflare _headers rules including noindex for the project pages.dev host and branch preview hosts; it also uses an _routes.json limited to /api/* for the account Worker.
+- Thus a GitHub Pages deployment and a Cloudflare Pages deployment are not interchangeable configuration paths. The actual deployed path, configured custom domain, current branch/commit, canonical host and HTTP response headers must be verified together. If a stale or alternate host is public, test its redirects and canonical/noindex signals. This is a hypothesis to check, not a claim that an alternate host is currently indexed or that Cloudflare caused the visibility drop.
+- Generated docs/robots.txt and sitemap files are not committed as ordinary source files (the workflow builds them). Directly fetching their source paths from the repository therefore returns 404; inspect the generated artifact or live response, not repository raw files.
+
+**Most useful next technical check:** compare current live response from the canonical domain, the Cloudflare Pages project domain, any branch preview domain, and the GitHub Pages origin (if enabled). Record status, redirect chain, canonical tag, X-Robots-Tag, robots.txt, and the page's HTML content. Then use Search Console URL Inspection for the same canonical URLs. This can isolate domain/canonical/robots configuration from page-quality selection.
