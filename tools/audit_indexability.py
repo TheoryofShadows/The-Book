@@ -96,6 +96,9 @@ def audit(site_root, sitemap_path=None):
         if not path.is_file():
             problems.append(("missing-html", url, str(path)))
             continue
+        # XML feeds are valid sitemap URLs but are not HTML documents.
+        if path.suffix.lower() in (".xml", ".json", ".txt"):
+            continue
         head = HeadAudit()
         try:
             head.feed(path.read_text(encoding="utf-8"))
@@ -121,11 +124,11 @@ def audit(site_root, sitemap_path=None):
     for title, members in title_to_urls.items():
         if len(members) > 1:
             problems.append(("duplicate-title", members[0],
-                            "%d URLs share title %r" % (len(members), title)))
+                            "%d URLs share title %r: %s" % (len(members), title, ", ".join(members))))
     for desc, members in desc_to_urls.items():
         if len(members) > 1:
             problems.append(("duplicate-description", members[0],
-                            "%d URLs share description %r" % (len(members), desc)))
+                            "%d URLs share description %r: %s" % (len(members), desc, ", ".join(members))))
 
     return len(urls), problems
 
