@@ -7496,7 +7496,7 @@
         });
         var allPlaceKeys = {}, shardKeys = {};
         thread.stops.forEach(function (stop) {
-          (mentions[stop.work + "/" + (stop.chapter - 1)] || []).forEach(function (key) {
+          (mentions[stop.work + "/" + stop.chapter] || []).forEach(function (key) {
             allPlaceKeys[key] = 1;
             shardKeys[/^[a-z]/.test(key) ? key[0] : "0"] = 1;
           });
@@ -7550,7 +7550,7 @@
               body.appendChild(el("p", { class: "tiny",
                 text: "No manuscript witness is linked to this work in the current catalogue." }));
             }
-            var keys = (mentions[stop.work + "/" + (stop.chapter - 1)] || []).filter(function (key) {
+            var keys = (mentions[stop.work + "/" + stop.chapter] || []).filter(function (key) {
               return !!placeTable[key];
             });
             if (keys.length) {
