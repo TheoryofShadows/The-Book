@@ -7323,17 +7323,18 @@
               return b.score - a.score || a.order - b.order ||
                 a.chapter - b.chapter || a.verse - b.verse;
             });
-            var stops = [], seen = {};
+            var stops = [], seen = {}, perWork = {};
             matches.forEach(function (hit) {
               var key = hit.stop.work + "/" + hit.stop.chapter;
-              if (seen[key] || stops.length >= 16) return;
+              if (seen[key] || stops.length >= 16 || (perWork[hit.stop.work] || 0) >= 2) return;
               seen[key] = 1;
+              perWork[hit.stop.work] = (perWork[hit.stop.work] || 0) + 1;
               stops.push(hit.stop);
             });
             return stops;
           }
           function next(i) {
-            if (i >= workIds.length || matches.length >= 600) return finish();
+            if (i >= workIds.length || matches.length >= 3000) return finish();
             var wid = workIds[i];
             return getJSON("works/" + wid + ".json").then(function (data) {
               byWork[wid].forEach(function (pair) {
@@ -7356,6 +7357,7 @@
                       label: chapter.label || ("Chapter " + (pair[1] + 1)),
                       section: meta.section.roman || "",
                       dates: meta.section.dates || "Date not supplied",
+                      matchedTerms: hitTerms,
                       verses: [{ v: v.v, t: versePlain(v) }]
                     }
                   });
@@ -7395,6 +7397,8 @@
           href: "#/read/" + stop.work + "/" + stop.chapter +
             (stop.verses[0] ? "/v" + stop.verses[0].v : ""),
           text: titleCase(stop.workTitle) + " · " + stop.label }));
+        card.appendChild(el("p", { class: "tiny", text:
+          "Matched: " + (stop.matchedTerms || []).join(", ") }));
         stop.verses.forEach(function (v) {
           card.appendChild(el("blockquote", { class: "stop-text" }, [
             el("span", { class: "stop-vnum", text: String(v.v) }),
@@ -7486,6 +7490,8 @@
         href: "#/read/" + stop.work + "/" + stop.chapter +
           (stop.verses && stop.verses[0] ? "/v" + stop.verses[0].v : ""),
         text: titleCase(stop.workTitle) + " · " + stop.label }));
+      card.appendChild(el("p", { class: "tiny", text:
+        "Matched: " + (stop.matchedTerms || []).join(", ") }));
       (stop.verses || []).forEach(function (v) {
         card.appendChild(el("blockquote", { class: "stop-text" }, [
           el("span", { class: "stop-vnum", text: String(v.v) }),
