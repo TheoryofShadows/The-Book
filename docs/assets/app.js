@@ -7220,7 +7220,7 @@
       their:1, them:1, then:1, there:1, these:1, they:1, this:1, those:1,
       to:1, us:1, was:1, we:1, were:1, what:1, when:1, where:1, which:1,
       who:1, why:1, will:1, with:1, would:1, you:1, your:1, bible:1,
-      biblical:1, scripture:1, scriptures:1, verse:1, verses:1};
+      biblical:1, scripture:1, scriptures:1, verse:1, verses:1, idea:1, ideas:1, develop:1, develops:1, developed:1, development:1, change:1, changes:1, changed:1, different:1, across:1, through:1, time:1};
     var seen = {};
     return tokenise(question).filter(function (term) {
       if (term.length < 3 || ignored[term] || seen[term]) return false;
