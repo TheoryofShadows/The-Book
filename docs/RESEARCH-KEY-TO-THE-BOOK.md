@@ -103,3 +103,10 @@ The repository has two distinct production-capable workflows:
 - Generated docs/robots.txt and sitemap files are not committed as ordinary source files (the workflow builds them). Directly fetching their source paths from the repository therefore returns 404; inspect the generated artifact or live response, not repository raw files.
 
 **Most useful next technical check:** compare current live response from the canonical domain, the Cloudflare Pages project domain, any branch preview domain, and the GitHub Pages origin (if enabled). Record status, redirect chain, canonical tag, X-Robots-Tag, robots.txt, and the page's HTML content. Then use Search Console URL Inspection for the same canonical URLs. This can isolate domain/canonical/robots configuration from page-quality selection.
+
+
+## Sitemap count reconciliation (2026-12-15)
+
+The reported totals differed by 58 (2,861 versus 2,919). Inspection of the generator found two separate counting paths: the sitemap URL list includes the URLs returned by `place_pages()`, while the console's second “pages” total was reconstructed with a separate arithmetic formula that did not include those place pages. The 58-URL delta therefore matches the place-page family; it is a reporting mismatch, not evidence that 58 pages are missing from the build. The exact generated category totals are now printed from the same `urls` list that is written to `sitemap.xml`, including a separate count for `place`, and tests protect the 58-place-page case. The sitemap's own duplicate-URL guard remains in place.
+
+This fixes the source of the inconsistent build report; it does **not** prove the live sitemap currently serves 2,919 URLs. The public sitemap and robots.txt endpoints could not be fetched in this environment, so a production response-level check remains outstanding.
