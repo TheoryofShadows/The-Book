@@ -7229,6 +7229,45 @@
     }).slice(0, 6);
   }
 
+  /* Carefully curated search expansions help ordinary wording find older
+     vocabulary in the source texts. They are retrieval hints, not claims that
+     the words mean the same thing. The result always shows the actual words
+     matched in each verse, and the reader can inspect the cited passage. */
+  var QUESTION_RELATED_TERMS = {
+    resurrection: ["resurrect", "raised", "rise", "risen", "awake", "immortality"],
+    afterlife: ["death", "dead", "soul", "souls", "spirit", "spirits", "grave", "resurrection"],
+    satan: ["devil", "adversary", "serpent", "accuser", "dragon"],
+    devil: ["satan", "adversary", "serpent", "accuser"],
+    adversary: ["satan", "devil", "accuser"],
+    angels: ["angel", "messenger", "messengers", "watchers", "spirits"],
+    angel: ["angels", "messenger", "messengers", "watchers"],
+    watchers: ["angel", "angels", "giants", "nephilim"],
+    women: ["woman", "wife", "wives", "mother", "mothers", "daughter", "daughters"],
+    woman: ["women", "wife", "wives", "mother", "mothers", "daughter", "daughters"],
+    covenant: ["oath", "promise", "sworn", "testament"],
+    justice: ["righteous", "righteousness", "mercy", "poor", "widow", "orphan", "judgment"],
+    sacrifice: ["offering", "offerings", "burnt", "altar", "priest", "priests"],
+    exile: ["captive", "captivity", "babylon", "return", "scattered"],
+    messiah: ["christ", "anointed", "king", "kingship"],
+    creation: ["created", "create", "beginning", "heavens", "earth", "formed"],
+    prayer: ["pray", "prayed", "supplication", "petition"],
+    wisdom: ["wise", "understanding", "knowledge", "instruction"]
+  };
+
+  function questionSearchTerms(terms) {
+    var result = [], seen = {};
+    function add(term) {
+      if (!term || seen[term]) return;
+      seen[term] = 1;
+      result.push(term);
+    }
+    terms.forEach(function (term) {
+      add(term);
+      (QUESTION_RELATED_TERMS[term] || []).forEach(add);
+    });
+    return result.slice(0, 18);
+  }
+
   function viewQuestionBuilder(manifest) {
     var wrap = el("div", { class: "wrap" });
     wrap.appendChild(el("div", { class: "crumbs" }, [
@@ -7277,6 +7316,7 @@
     build.addEventListener("click", function () {
       var asked = question.value.trim();
       var terms = questionTerms(asked);
+      var searchTerms = questionSearchTerms(terms);
       output.innerHTML = "";
       latest = null;
       if (asked.length < 8) { status.textContent = "Please enter a fuller question."; return; }
@@ -7284,7 +7324,8 @@
         status.textContent = "Add subject words, such as resurrection, covenant or exile.";
         return;
       }
-      status.textContent = "Finding passages for: " + terms.join(", ") + "…";
+      status.textContent = "Finding passages for: " + terms.join(", ") +
+        (searchTerms.length > terms.length ? " and related source vocabulary…" : "…");
       build.disabled = true;
 
       getJSON("chapters.json").then(function (tbl) {
@@ -7299,7 +7340,7 @@
           // OR retrieval: a real question often uses several words that do
           // not occur together in one verse. Gather the chapters for each
           // searchable subject term, then rank the verses by term overlap.
-          terms.forEach(function (term) {
+          searchTerms.forEach(function (term) {
             var table = lookup[/^[a-z]/.test(term) ? term[0] : "0"] || {};
             var postings = {}, matched = false, common = false;
             Object.keys(table).forEach(function (token) {
@@ -7315,7 +7356,7 @@
             if (!common) Object.keys(postings).forEach(function (id) { candidate[id] = 1; });
           });
           if (!foundTerms.length) throw new Error("I couldn't find those subject words in the library. Try the names or concepts used in the text.");
-          terms = foundTerms;
+          searchTerms = foundTerms;
           var ids = Object.keys(candidate).map(Number);
           if (!ids.length) throw new Error("Those words are too common to narrow the library. Add a more specific person, place or subject.");
           var byWork = {};
@@ -7357,7 +7398,7 @@
                 if (!chapter || !Array.isArray(chapter.verses)) return;
                 chapter.verses.forEach(function (v) {
                   var text = fold(versePlain(v)).replace(/\\s+/g, " ");
-                  var hitTerms = terms.filter(function (term) {
+                  var hitTerms = searchTerms.filter(function (term) {
                     return new RegExp("\\b" + term, "i").test(text);
                   });
                   if (!hitTerms.length) return;
@@ -7390,7 +7431,7 @@
       }).then(function (stops) {
         if (!stops.length) throw new Error("No matching passages were found for those subject words. Try a different wording or a more specific person, place or concept.");
         latest = { id: "q-" + Date.now().toString(36), question: asked,
-          terms: terms, createdAt: Date.now(), stops: stops, note: "" };
+          terms: terms, searchTerms: searchTerms, createdAt: Date.now(), stops: stops, note: "" };
         status.textContent = "Built an evidence trail with " + stops.length +
           " passage stops. Review it before saving.";
         renderGenerated(latest);
@@ -7403,7 +7444,9 @@
       output.innerHTML = "";
       output.appendChild(el("h2", { text: thread.question }));
       output.appendChild(el("p", { class: "thread-meta", text:
-        thread.stops.length + " passage stops · search terms: " + thread.terms.join(", ") }));
+        thread.stops.length + " passage stops · question terms: " + thread.terms.join(", ") +
+        (thread.searchTerms && thread.searchTerms.length > thread.terms.length ?
+          " · related source vocabulary expanded" : "") }));
       var line = el("ol", { class: "thread" });
       thread.stops.forEach(function (stop) {
         var li = el("li", { class: "stop" });
@@ -7431,6 +7474,8 @@
       output.appendChild(line);
       output.appendChild(el("p", { class: "tiny", text:
         "These are literal word matches, not an AI-generated conclusion. " +
+        "Related search vocabulary broadens retrieval; it does not establish that " +
+        "the terms are equivalent. Inspect each quoted passage in context. " +
         "Passages are ranked by word overlap, then ordered by the library's " +
         "composition-order arrangement; " +
         "the dates are scholarly placements, not dates of the events described." }));
