@@ -4137,6 +4137,32 @@ def robots(out_dir):
 
 # ---------------------------------------------------------------- main
 
+def sitemap_counts(urls):
+    """Count the sitemap's actual URL inventory by page family.
+
+    This is intentionally derived from the emitted URLs. A second formula
+    maintained beside the generator was the source of a 58-page reporting
+    discrepancy when the Places pages were added.
+    """
+    def count(predicate):
+        return sum(1 for url in urls if predicate(url))
+
+    out = {
+        "home": count(lambda u: u == BASE + "/"),
+        "work": count(lambda u: re.match(
+            r"^" + re.escape(BASE) + r"/read/[^/]+/$", u) is not None),
+        "chapter": count(lambda u: re.match(
+            r"^" + re.escape(BASE) + r"/read/[^/]+/[^/]+/$", u) is not None),
+        "place": count(lambda u: u.startswith(BASE + "/places/")
+                       and u != BASE + "/places/"),
+        "thread": count(lambda u: u.startswith(BASE + "/threads/")
+                        and u != BASE + "/threads/"),
+        "podcast": count(lambda u: u == BASE + "/podcast.xml"),
+    }
+    out["other"] = len(urls) - sum(out.values())
+    return out
+
+
 def build(out_dir):
     data = os.path.join(out_dir, "data")
     with open(os.path.join(data, "manifest.json"), encoding="utf-8") as fh:
@@ -4247,17 +4273,7 @@ def build(out_dir):
     # formula. The old formula omitted the selected /places/<slug>/ pages,
     # which made the console report 58 fewer pages than sitemap.xml even
     # though those pages were present, canonical and crawlable.
-    counts = {
-        "home": sum(u == BASE + "/" for u in urls),
-        "work": sum(re.match(r"^" + re.escape(BASE) + r"/read/[^/]+/$", u) is not None
-                    for u in urls),
-        "chapter": sum(re.match(r"^" + re.escape(BASE) + r"/read/[^/]+/[^/]+/$", u) is not None
-                       for u in urls),
-        "place": sum(u.startswith(BASE + "/places/") and u != BASE + "/places/" for u in urls),
-        "thread": sum(u.startswith(BASE + "/threads/") and u != BASE + "/threads/" for u in urls),
-        "podcast": sum(u == BASE + "/podcast.xml" for u in urls),
-    }
-    counts["other"] = len(urls) - sum(counts.values())
+    counts = sitemap_counts(urls)
     print("  %d URLs in sitemap.xml, plus robots.txt and 404.html" % len(urls))
     print("  sitemap breakdown: " + ", ".join(
         "%s=%d" % (name, counts[name]) for name in
