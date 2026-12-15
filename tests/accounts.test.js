@@ -104,8 +104,20 @@ module.exports = async function accounts(t, ctx) {
           (await savedIds(A)).join() === aOwn.join() &&
           [...ctx.accountStore.items.values()].some(i => i.k.indexOf('saved:') === 0 && !i.d));
 
+  // A private question Thread is a first-class synced item, not a public post.
+  const questionThread = { id: 'q-sync-test', question: 'How does resurrection develop?',
+    terms: ['resurrection'], createdAt: Date.now(), stops: [], note: 'My reflection.' };
+  await A.evaluate(thread => localStorage.setItem('thebook:question-threads',
+    JSON.stringify([thread])), questionThread);
+  await sync(A);
   await signIn(B, ctx.base, EMAIL);
   await sync(B);
+  t.check('saved question Threads and private notes sync between devices',
+    await B.evaluate(() => {
+      const rows = JSON.parse(localStorage.getItem('thebook:question-threads') || '[]');
+      return rows.some(x => x.id === 'q-sync-test' && x.note === 'My reflection.');
+    }));
+
   const merged = [...aOwn, ...bOwn].sort();
   t.check("device B now has both devices' verses", (await savedIds(B)).join() === merged.join(), (await savedIds(B)).join());
   await sync(A);
