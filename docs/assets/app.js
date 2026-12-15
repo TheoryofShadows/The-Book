@@ -7448,8 +7448,10 @@
         (thread.searchTerms && thread.searchTerms.length > thread.terms.length ?
           " · related source vocabulary expanded" : "") }));
       var line = el("ol", { class: "thread" });
+      var stopNodes = [];
       thread.stops.forEach(function (stop) {
         var li = el("li", { class: "stop" });
+        stopNodes.push(li);
         li.appendChild(el("div", { class: "stop-when" }, [
           el("span", { class: "stop-era", text: stop.section || "—" }),
           el("span", { class: "stop-date", text: stop.dates })
@@ -7472,6 +7474,110 @@
         line.appendChild(li);
       });
       output.appendChild(line);
+
+      /* Evidence Explorer context is assembled from the library's own
+         structured records. It is kept separate from the verse quotation:
+         a manuscript can witness a whole work without preserving this
+         particular verse, and a place named in a chapter is not proof of a
+         journey or a precise archaeological identification. */
+      var contextLoading = el("p", { class: "tiny evidence-loading",
+        text: "Adding canon, manuscript and place context…" });
+      output.appendChild(contextLoading);
+      Promise.all([
+        getJSON("canon.json"), getJSON("manuscripts.json"),
+        getJSON("mentions.json")
+      ]).then(function (records) {
+        var canon = records[0], manuscripts = records[1], mentions = records[2];
+        var booksByWork = {};
+        (canon.books || []).forEach(function (book) {
+          (book.works || []).forEach(function (wid) {
+            (booksByWork[wid] = booksByWork[wid] || []).push(book);
+          });
+        });
+        var allPlaceKeys = {}, shardKeys = {};
+        thread.stops.forEach(function (stop) {
+          (mentions[stop.work + "/" + (stop.chapter - 1)] || []).forEach(function (key) {
+            allPlaceKeys[key] = 1;
+            shardKeys[/^[a-z]/.test(key) ? key[0] : "0"] = 1;
+          });
+        });
+        return Promise.all(Object.keys(shardKeys).map(function (key) {
+          return getJSON("places/" + key + ".json").catch(function () { return {}; });
+        })).then(function (shards) {
+          var placeTable = {};
+          Object.keys(shardKeys).forEach(function (key, i) {
+            Object.keys(shards[i]).forEach(function (name) {
+              placeTable[name] = shards[i][name];
+            });
+          });
+          thread.stops.forEach(function (stop, index) {
+            var details = el("details", { class: "evidence-context" });
+            details.appendChild(el("summary", { text: "Explore the evidence behind this passage" }));
+            var body = el("div", { class: "evidence-context-body" });
+            var books = booksByWork[stop.work] || [];
+            if (books.length) {
+              body.appendChild(el("h4", { text: "Canon context" }));
+              books.forEach(function (book) {
+                var states = Object.keys(book.canons || {}).map(function (key) {
+                  return key + ": " + book.canons[key];
+                });
+                body.appendChild(el("p", { class: "tiny", text:
+                  book.name + (book.foldedInto ? " (included within " + book.foldedInto + ")" : "") +
+                  " · " + (states.join(" · ") || "No canon classification recorded") }));
+                if (book.partialWhy || book.absentWhy) {
+                  body.appendChild(el("p", { class: "tiny", text: book.partialWhy || book.absentWhy }));
+                }
+              });
+            }
+            var witnessIds = (manuscripts.works || {})[stop.work] || [];
+            var witnesses = witnessIds.map(function (id) {
+              return manuscripts.witnesses && manuscripts.witnesses[id];
+            }).filter(Boolean);
+            if (witnesses.length) {
+              body.appendChild(el("h4", { text: "Manuscript witnesses for this work" }));
+              witnesses.forEach(function (witness) {
+                body.appendChild(el("p", {}, [
+                  el("a", { href: witness.url, target: "_blank",
+                    rel: "noopener noreferrer", text: witness.name }),
+                  document.createTextNode(" · " + (witness.date || "Date not supplied") +
+                    " · " + (witness.where || "Holding location not supplied"))
+                ]));
+                body.appendChild(el("p", { class: "tiny", text: witness.holds }));
+                body.appendChild(el("p", { class: "tiny", text: witness.why }));
+                body.appendChild(el("p", { class: "tiny", text: witness.rights }));
+              });
+            } else {
+              body.appendChild(el("p", { class: "tiny",
+                text: "No manuscript witness is linked to this work in the current catalogue." }));
+            }
+            var keys = (mentions[stop.work + "/" + (stop.chapter - 1)] || []).filter(function (key) {
+              return !!placeTable[key];
+            });
+            if (keys.length) {
+              body.appendChild(el("h4", { text: "Places named in this chapter" }));
+              keys.forEach(function (key) {
+                var place = placeTable[key];
+                body.appendChild(el("p", { class: "tiny", text:
+                  place.name + " · " + (place.kind || "location") +
+                  (place.note ? " · " + place.note : "") }));
+              });
+              body.appendChild(el("p", { class: "tiny", text:
+                "These are curated place mentions, not a travel sequence. Approximate or disputed locations remain identified as such." }));
+            }
+            if (!books.length && !witnesses.length && !keys.length) {
+              body.appendChild(el("p", { class: "tiny",
+                text: "The current catalogue has no additional canon, manuscript or place record for this passage." }));
+            }
+            details.appendChild(body);
+            stopNodes[index].appendChild(details);
+          });
+          if (contextLoading.parentNode) contextLoading.parentNode.removeChild(contextLoading);
+        });
+      }).catch(function () {
+        if (contextLoading.parentNode) contextLoading.textContent =
+          "The passage quotations are ready. Additional evidence records could not be loaded.";
+      });
+
       output.appendChild(el("p", { class: "tiny", text:
         "These are literal word matches, not an AI-generated conclusion. " +
         "Related search vocabulary broadens retrieval; it does not establish that " +
