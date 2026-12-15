@@ -7236,8 +7236,9 @@
     ]));
     wrap.appendChild(el("h1", { text: "Ask a question" }));
     wrap.appendChild(el("p", { class: "lede", text:
-      "Ask in your own words. The Book and Me finds matching passages across " +
-      "the library and lays them out in the order the writings were composed. " +
+      "Ask in your own words. The Book and Me searches the library, ranks " +
+      "passages by subject-word overlap, and arranges each relevance group " +
+      "in the order the writings were composed. " +
       "Save the investigation and add your own notes." }));
     var question = el("textarea", { rows: 3, maxlength: 500,
       placeholder: "For example: How does the idea of resurrection develop?" });
@@ -7406,7 +7407,8 @@
       output.appendChild(line);
       output.appendChild(el("p", { class: "tiny", text:
         "These are literal word matches, not an AI-generated conclusion. " +
-        "The sequence follows the library's composition-order arrangement; " +
+        "Passages are ranked by word overlap, then ordered by the library's " +
+        "composition-order arrangement; " +
         "the dates are scholarly placements, not dates of the events described." }));
       var save = el("button", { class: "chip", type: "button", text: "Save this Thread" });
       save.addEventListener("click", function () {
@@ -8262,7 +8264,7 @@
       }
       var incoming = parsed && parsed.items;
       if (!parsed || parsed.format !== BACKUP_FORMAT || !Array.isArray(incoming)) {
-        announce("That file is not a The Book and Me personal-data backup.");
+        announce("That file is not a valid personal-data backup.");
         flash(button, "Not a backup");
         return;
       }
