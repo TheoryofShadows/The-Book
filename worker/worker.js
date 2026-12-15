@@ -570,15 +570,15 @@ export function signInMessage(link) {
     "Here is your sign-in link for The Book and Me:\n\n" + link + "\n\n" +
     "It works once and expires in 15 minutes. If you did not ask for it, ignore this " +
     "email -- nothing happens unless the link is opened.\n\n" +
-    "Signing in is optional: it only keeps your saved verses, notes, diary and " +
-    "reading place in step across your devices.\n";
+    "Signing in is optional: it only keeps your saved verses, notes, question Threads " +
+    "and their reflections, diary and reading place in step across your devices.\n";
   const html =
     "<p>Here is your sign-in link for <strong>The Book and Me</strong>:</p>" +
     '<p><a href="' + link + '">Sign in</a></p>' +
     "<p>It works once and expires in 15 minutes. If you did not ask for it, ignore this " +
     "email &mdash; nothing happens unless the link is opened.</p>" +
-    "<p>Signing in is optional: it only keeps your saved verses, notes, diary and " +
-    "reading place in step across your devices.</p>";
+    "<p>Signing in is optional: it only keeps your saved verses, notes, question Threads " +
+    "and their reflections, diary and reading place in step across your devices.</p>";
   return { subject: "Your sign-in link for The Book and Me", text, html };
 }
 
