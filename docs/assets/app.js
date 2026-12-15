@@ -7321,11 +7321,11 @@
           workIds.sort(function (a, b) { return order[a] - order[b]; });
           var stops = [];
           function next(i) {
-            if (i >= workIds.length || stops.length >= 24) return stops;
+            if (i >= workIds.length || stops.length >= 16) return stops;
             var wid = workIds[i];
             return getJSON("works/" + wid + ".json").then(function (data) {
               byWork[wid].forEach(function (pair) {
-                if (stops.length >= 24) return;
+                if (stops.length >= 16) return;
                 var chapter = data.chapters[pair[1]];
                 if (!chapter || !Array.isArray(chapter.verses)) return;
                 var matches = chapter.verses.filter(function (v) {
@@ -7333,7 +7333,7 @@
                   return terms.every(function (term) {
                     return new RegExp("\\b" + term, "i").test(text);
                   });
-                }).slice(0, 2);
+                }).slice(0, 1);
                 if (!matches.length) return;
                 var meta = workMeta[wid];
                 stops.push({
@@ -7393,6 +7393,10 @@
         "the dates are scholarly placements, not dates of the events described." }));
       var save = el("button", { class: "chip", type: "button", text: "Save this Thread" });
       save.addEventListener("click", function () {
+        if (JSON.stringify(thread).length > 30000) {
+          status.textContent = "This Thread is too large to sync safely. Shorten the question or save fewer notes.";
+          return;
+        }
         var all = store.get("question-threads", []);
         if (!Array.isArray(all)) all = [];
         all = all.filter(function (item) { return item && item.id !== thread.id; });
@@ -7428,7 +7432,9 @@
       });
     }
     wrap.appendChild(el("p", {}, [
-      el("a", { class: "chip", href: "#/ask", text: "Ask another question" })
+      el("a", { class: "chip", href: "#/ask", text: "Ask another question" }),
+      " ",
+      el("a", { class: "chip", href: "#/account", text: "Sign in to sync" })
     ]));
     return wrap;
   }
@@ -7472,7 +7478,7 @@
     });
     wrap.appendChild(line);
     wrap.appendChild(el("h2", { text: "My notes" }));
-    var reflection = el("textarea", { rows: 5, maxlength: 4000,
+    var reflection = el("textarea", { rows: 5, maxlength: 1500,
       placeholder: "Your notes and reflections (private)…", value: thread.note || "" });
     wrap.appendChild(reflection);
     var save = el("button", { class: "chip", type: "button", text: "Save notes" });
