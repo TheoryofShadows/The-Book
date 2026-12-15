@@ -118,6 +118,7 @@
       var o = JSON.parse(value);
       if (k.indexOf("saved:") === 0 && o && o.at) return Math.max(1, +o.at || 1);
       if (k.indexOf("diary:") === 0 && o && o.id) return Math.max(1, Date.parse(o.id) || 1);
+      if (k.indexOf("thread:") === 0 && o) return Math.max(1, +o.updatedAt || +o.createdAt || 1);
     } catch (e) { /* fall through */ }
     return 1;
   }
