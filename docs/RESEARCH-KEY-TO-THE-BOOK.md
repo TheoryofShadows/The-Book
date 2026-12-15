@@ -105,11 +105,22 @@ The repository has two distinct production-capable workflows:
 **Most useful next technical check:** compare current live response from the canonical domain, the Cloudflare Pages project domain, any branch preview domain, and the GitHub Pages origin (if enabled). Record status, redirect chain, canonical tag, X-Robots-Tag, robots.txt, and the page's HTML content. Then use Search Console URL Inspection for the same canonical URLs. This can isolate domain/canonical/robots configuration from page-quality selection.
 
 
-## Sitemap count reconciliation (2026-12-15)
+## Sitemap count reconciliation — corrected by a full build (2026-12-15)
 
-The reported totals differed by 58 (2,861 versus 2,919). Inspection of the generator found two separate counting paths: the sitemap URL list includes the URLs returned by `place_pages()`, while the console's second “pages” total was reconstructed with a separate arithmetic formula that did not include those place pages. The 58-URL delta therefore matches the place-page family; it is a reporting mismatch, not evidence that 58 pages are missing from the build. The exact generated category totals are now printed from the same `urls` list that is written to `sitemap.xml`, including a separate count for `place`, and tests protect the 58-place-page case. The sitemap's own duplicate-URL guard remains in place.
+The earlier comparison of **2,861 expected vs 2,919 sitemap URLs** was a scope mismatch in the separate reporting formula, not 58 broken or missing pages. The formula counted the base page families but did not include the individual place-page family. At the time of that earlier comparison, the place-page delta was 58.
 
-This fixes the source of the inconsistent build report; it does **not** prove the live sitemap currently serves 2,919 URLs. The public sitemap and robots.txt endpoints could not be fetched in this environment, so a production response-level check remains outstanding.
+The current full build has since grown. It reports **2,982 URLs in sitemap.xml**, broken down as:
+- 1 home URL
+- 174 work pages
+- 2,655 chapter pages
+- 120 individual place pages
+- 11 curated Thread pages
+- 1 podcast XML feed
+- 20 other pages
+
+That is **2,981 HTML URLs plus one XML feed**. The report now derives its totals from the exact URL list written to sitemap.xml, not from a separate hard-coded formula. The current sitemap/indexability audit reports **zero issues**. The XML podcast feed is checked for existence but correctly excluded from HTML-only title/description/canonical checks.
+
+The number 58 was therefore a point-in-time delta, not the current place-page count. The current count is 120 place pages. Do not compare a sitemap URL count directly with an HTML-only page count without accounting for feeds and the extra page families.
 
 ## Search Console coverage export (uploaded 2026-12-14; analyzed 2026-12-15)
 
@@ -142,3 +153,38 @@ The indexed-page fall begins on 2026-10-23, before the account system was deploy
 5. Recheck the sitemap submission and the 3 redirect URLs. The current exports do not expose the redirect URL list or the per-URL reason behind the 627 failed validation rows.
 
 The production HTTP checks remain blocked in this environment: direct DNS resolution of the public domain and the guessed Pages host failed, and the web reader could not retrieve the sitemap/robots endpoints. This is a tooling/network limitation, not evidence that the site is down.
+
+
+## Generated page-value audit (2026-12-15)
+
+The full generated-site audit covered **2,829 reader pages** (174 work pages and 2,655 chapter pages):
+- 153 chapter pages have an authored chapter introduction; 2,502 do not.
+- All 2,655 chapter pages have a chronology-context block (median 70 words).
+- All 2,655 chapter pages have the separate library-frame context block (median 85 words).
+- The local generated HTML has zero reader pages missing an H1 or canonical, and zero reader pages with a generated noindex meta tag.
+- The sitemap audit reports zero issues across all 2,982 sitemap URLs.
+
+These are generated-HTML checks, not live HTTP header checks or Google URL Inspection results. The 153 authored introductions are 150 chapter notes plus three separate chapter introductions. The two generated context blocks are data-derived; they are not equivalent to human-written commentary. The page audit deliberately reports these separately.
+
+The Search Console pages with the most clicks already include several pages with authored chapter notes or work introductions (for example, Testament of Benjamin 9, Testament of Naphtali 5 and 2, Ignatius to the Magnesians 6, and 1 Enoch work pages). This means low authored-intro coverage across the whole corpus is a quality-distribution gap, but it does not by itself explain the indexing collapse. Do not bulk-generate notes for every chapter.
+
+## Search intent and mobile signals
+
+The 3-month Search Console query export includes low-volume but concrete topics: “1 Enoch 37–71” (10 impressions), “Book of the Watchers” (6), “Psalm 151” (6), “Noachic Fragment” (2), and “Song of the Sea Exodus” (2). The top clicked reader pages include the Book of the Watchers and chapters in the Testaments of Benjamin and Naphtali and Ignatius' letters. Treat these as a small evidence-based editorial queue, not a forecast of traffic.
+
+The device export shows 29 clicks from mobile (569 impressions) and 11 from desktop (608 impressions), with three tablet clicks (13 impressions). Mobile is therefore a priority for the question-builder and reading workflow, although the sample is small.
+
+## Google update timing and public-site verification
+
+Google's public Search Status Dashboard shows no reported crawling/indexing incident matching the October 23 collapse. The September 2026 spam update ended October 8; the November 2026 core update began November 10, after the initial October 23 indexed-page fall. This does not identify the cause; it only means there is no documented Google crawling/indexing outage that explains the first drop.
+
+The live homepage, Threads hub, a curated Thread detail page, and Genesis 1 are readable through the web reader. The web reader could not retrieve sitemap.xml or robots.txt; that is not proof those endpoints return an HTTP error. Direct production status/redirect/header checks and Google-selected canonical inspection remain outstanding.
+
+## Latest implementation verification
+
+The draft now includes:
+- a private Ask a Question → Build my Thread v1 that searches the existing chapter index, shows quoted passages, source-edition labels, chronology bands, and matched terms, and limits repetition across works;
+- local private Thread saving, notes, deletion, backup/restore, and optional cross-device sync through the existing email-link account system;
+- sitemap count reconciliation, unique work descriptions, an XML-feed-aware indexability audit, and generated page-value measurement.
+
+On the latest CI run, unit tests/lint, data verification, page-value and sitemap/indexability audits, and audio checks passed. The browser suite had not completed at the time of this memo update. No production merge or deployment has been performed.
