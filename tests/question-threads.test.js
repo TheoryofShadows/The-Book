@@ -13,7 +13,9 @@ module.exports = async function questionThreads(t, ctx) {
   const quotations = await page.locator('.question-thread-output blockquote').count();
   t.check('a free-form question creates evidence stops', refs > 0, 'stops=' + refs);
   t.check('every generated stop includes quoted source text', quotations > 0, 'quotes=' + quotations);
-  t.check('the search accepts a multi-subject question without requiring every word in one verse',\n    (await page.locator('.question-thread-output .thread-meta').innerText()).includes('resurrection, covenant'));\n  t.check('the method is clearly labelled as literal matches',
+  t.check('the search accepts a multi-subject question without requiring every word in one verse',
+    (await page.locator('.question-thread-output .thread-meta').innerText()).includes('resurrection, covenant'));
+  t.check('the method is clearly labelled as literal matches',
     (await page.locator('.question-thread-output').innerText()).includes('literal word matches'));
 
   await page.getByText('Save this Thread', { exact: true }).click();
