@@ -77,6 +77,12 @@ jobs:
       # against a written-down baseline.
       - name: Verify the text, the definitions, the pins and the links
         run: python3 tools/verify.py docs/data
+      - name: Build the generated reader pages
+        run: python3 tools/build_pages.py docs
+      - name: Audit the real chapter-page value signals
+        run: python3 tools/audit_page_value.py docs
+      - name: Audit sitemap and canonical indexability
+        run: python3 tools/audit_indexability.py docs
 
       # The map is meant to cost less than a photograph. A simplification
       # threshold is easy to loosen by accident and the result is still a
