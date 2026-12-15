@@ -2428,7 +2428,8 @@ we email you a one-time link that works once and expires in 15 minutes.</p>
 <ul>
 <li>your email address;</li>
 <li>the things you chose to keep: saved verses (with the verse text and
-reference), your notes on them, your diary entries, your reading position, and
+reference), your notes on them, saved question Threads and their notes, your
+diary entries, your reading position, and
 a few settings (theme, text size, listening speed and pace and similar);</li>
 <li>a hash of your current sign-in session on each device, and, for a short
 time, a hash of an unused sign-in link;</li>
