@@ -8,7 +8,7 @@
    copy held for them on the server.
 
    How it stays in step, in one paragraph. Every piece of data is an item with a
-   key ("saved:<id>", "diary:<id>", "last", "set:<name>"). When localStorage
+   key ("saved:<id>", "thread:<id>", "diary:<id>", "last", "set:<name>"). When localStorage
    changes, the item that changed is stamped with the time and queued. A sync
    sends the queue and asks for what has changed on the server since the last
    one. For each item the newest stamp wins; a deletion is an item too (it is
@@ -340,8 +340,8 @@
 
     function explain() {
       return el("div", {}, [
-        el("p", { text: "You do not need an account. The Book works fully without one, and your saved verses, notes, diary and place are kept in this browser." }),
-        el("p", { text: "If you want them on your other devices too, sign in with your email address. We email you a one-time link; there is no password. We then keep a copy of your saved verses, notes, diary entries, reading place and a few settings (theme, text size) so your devices stay in step. Nothing else, and no reading history." }),
+        el("p", { text: "You do not need an account. The Book works fully without one, and your saved verses, notes, question Threads, diary and place are kept in this browser." }),
+        el("p", { text: "If you want them on your other devices too, sign in with your email address. We email you a one-time link; there is no password. We then keep a copy of your saved verses, notes, question Threads and their reflections, diary entries, reading place and a few settings (theme, text size) so your devices stay in step. Nothing else, and no reading history." }),
         el("p", { class: "muted" }, ["Read exactly what is stored and how to delete it on the ",
           el("a", { href: "/privacy/#accounts", text: "privacy page" }), "."])
       ]);
@@ -403,7 +403,7 @@
       });
       return el("div", {}, [
         el("p", { text: "Open sign-in link detected. Press the button to finish signing in on this device." }),
-        el("p", { class: "muted", text: "Your saved verses, notes and diary already on this device will be added to your account, not replaced." }),
+        el("p", { class: "muted", text: "Your saved verses, notes, question Threads and diary already on this device will be added to your account, not replaced." }),
         btn, status]);
     }
 
@@ -437,7 +437,7 @@
       row.appendChild(el("button", { text: "Sign out", onclick: function () {
         api("POST", "/api/signout", {}).catch(function () {}).then(function () {
           localSignOut();
-          show(signedOutView("Signed out. Your saved verses, notes and diary stay on this device."));
+          show(signedOutView("Signed out. Your saved verses, notes, question Threads and diary stay on this device."));
           say("Signed out");
         });
       } }));
