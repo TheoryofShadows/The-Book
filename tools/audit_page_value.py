@@ -27,12 +27,14 @@ class PageParser(HTMLParser):
         self.main_depth = 0
         self.intro_depth = 0
         self.context_depth = 0
+        self.frame_depth = 0
         self.note_depth = 0
         self.hidden_depth = 0
         self.title_depth = 0
         self.main_words = 0
         self.intro_words = 0
         self.context_words = 0
+        self.frame_words = 0
         self.note_words = 0
         self.h1 = 0
         self.h2 = 0
@@ -50,6 +52,7 @@ class PageParser(HTMLParser):
             "main": tag == "main",
             "intro": "chapter-intro" in classes,
             "context": "chapter-context" in classes,
+            "frame": "library-frame" in classes,
             "note": "note-block" in classes,
             "hidden": tag in ("script", "style", "svg", "noscript"),
             "title": tag == "title",
@@ -57,6 +60,7 @@ class PageParser(HTMLParser):
         if flags["main"]: self.main_depth += 1
         if flags["intro"]: self.intro_depth += 1
         if flags["context"]: self.context_depth += 1
+        if flags["frame"]: self.frame_depth += 1
         if flags["note"]: self.note_depth += 1
         if flags["hidden"]: self.hidden_depth += 1
         if flags["title"]: self.title_depth += 1
@@ -90,6 +94,7 @@ class PageParser(HTMLParser):
             if flags["main"]: self.main_depth -= 1
             if flags["intro"]: self.intro_depth -= 1
             if flags["context"]: self.context_depth -= 1
+            if flags["frame"]: self.frame_depth -= 1
             if flags["note"]: self.note_depth -= 1
             if flags["hidden"]: self.hidden_depth -= 1
             if flags["title"]: self.title_depth -= 1
@@ -102,6 +107,7 @@ class PageParser(HTMLParser):
         self.main_words += n
         if self.intro_depth: self.intro_words += n
         if self.context_depth: self.context_words += n
+        if self.frame_depth: self.frame_words += n
         if self.note_depth: self.note_words += n
 
 
@@ -125,6 +131,7 @@ def inspect(path, root):
         "main_words": parser.main_words,
         "chapter_intro_words": parser.intro_words,
         "chapter_context_words": parser.context_words,
+        "library_frame_words": parser.frame_words,
         "note_block_words": parser.note_words,
         "internal_links": parser.internal_links,
         "external_links": parser.external_links,
@@ -151,6 +158,8 @@ def audit(site_dir):
         "chapter_pages_without_authored_intro": sum(r["chapter_intro_words"] == 0 for r in chapters),
         "chapter_pages_with_context": sum(r["chapter_context_words"] > 0 for r in chapters),
         "chapter_pages_without_context": sum(r["chapter_context_words"] == 0 for r in chapters),
+        "chapter_pages_with_library_frame": sum(r["library_frame_words"] > 0 for r in chapters),
+        "library_frame_word_median": statistics.median([r["library_frame_words"] for r in chapters]) if chapters else 0,
         "chapter_intro_word_median": statistics.median([r["chapter_intro_words"] for r in chapters]) if chapters else 0,
         "chapter_context_word_median": statistics.median([r["chapter_context_words"] for r in chapters]) if chapters else 0,
         "pages_without_h1": sum(r["h1"] == 0 for r in rows),
@@ -176,6 +185,7 @@ def main():
     for key in ("reader_pages", "work_pages", "chapter_pages",
                 "chapter_pages_with_authored_intro", "chapter_pages_without_authored_intro",
                 "chapter_pages_with_context", "chapter_pages_without_context",
+                "chapter_pages_with_library_frame", "library_frame_word_median",
                 "chapter_intro_word_median", "chapter_context_word_median",
                 "pages_without_h1", "pages_without_canonical", "pages_with_noindex"):
         print("  %s: %s" % (key, result[key]))
