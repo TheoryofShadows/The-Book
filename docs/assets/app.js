@@ -7246,6 +7246,21 @@
     var status = el("p", { class: "muted", "aria-live": "polite" });
     var output = el("div", { class: "question-thread-output" });
     wrap.appendChild(question);
+    wrap.appendChild(el("p", { class: "tiny", text: "Try a question" }));
+    var examples = [
+      "Where does the idea of Satan come from?",
+      "How does resurrection appear across the texts?",
+      "What do the texts say about women?",
+      "What do the texts say about covenant?",
+      "What do the Watchers story tell us?"
+    ];
+    var examplesRow = el("p", { class: "thread-suggestions" });
+    examples.forEach(function (sample) {
+      var chip = el("button", { class: "chip", type: "button", text: sample });
+      chip.addEventListener("click", function () { question.value = sample; question.focus(); });
+      examplesRow.appendChild(chip);
+    });
+    wrap.appendChild(examplesRow);
     wrap.appendChild(build);
     wrap.appendChild(status);
     wrap.appendChild(output);
@@ -7357,6 +7372,9 @@
                       label: chapter.label || ("Chapter " + (pair[1] + 1)),
                       section: meta.section.roman || "",
                       dates: meta.section.dates || "Date not supplied",
+                      sourceLabel: ((manifest.sources || {})[meta.work.source] || {}).label &&
+                        meta.work.source !== "web" ? manifest.sources[meta.work.source].label :
+                        "See source notes on the chapter page",
                       matchedTerms: hitTerms,
                       verses: [{ v: v.v, t: versePlain(v) }]
                     }
@@ -7397,6 +7415,8 @@
           href: "#/read/" + stop.work + "/" + stop.chapter +
             (stop.verses[0] ? "/v" + stop.verses[0].v : ""),
           text: titleCase(stop.workTitle) + " · " + stop.label }));
+        card.appendChild(el("p", { class: "tiny", text:
+          "Source edition: " + (stop.sourceLabel || "See source notes on the chapter page") }));
         card.appendChild(el("p", { class: "tiny", text:
           "Matched: " + (stop.matchedTerms || []).join(", ") }));
         stop.verses.forEach(function (v) {
@@ -7490,6 +7510,8 @@
         href: "#/read/" + stop.work + "/" + stop.chapter +
           (stop.verses && stop.verses[0] ? "/v" + stop.verses[0].v : ""),
         text: titleCase(stop.workTitle) + " · " + stop.label }));
+      card.appendChild(el("p", { class: "tiny", text:
+        "Source edition: " + (stop.sourceLabel || "See source notes on the chapter page") }));
       card.appendChild(el("p", { class: "tiny", text:
         "Matched: " + (stop.matchedTerms || []).join(", ") }));
       (stop.verses || []).forEach(function (v) {
