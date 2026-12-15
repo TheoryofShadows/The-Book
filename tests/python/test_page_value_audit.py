@@ -21,12 +21,13 @@ class PageValueAuditTests(unittest.TestCase):
 <section class="note-block chapter-intro"><h2>About this chapter</h2>
 <p>This is original editorial context for the passage.</p></section>
 <p>Source text is kept as published.</p>
-<section class="note-block chapter-context"><p>Placed in the library chronology.</p></section>
+<section class="note-block chapter-context"><p>Placed in the library chronology.</p></section><section class="note-block library-frame"><p>Unique position in this library.</p></section>
 <a href="/read/genesis/">Read Genesis</a></main></body></html>""", encoding="utf-8")
             row = audit_page_value.inspect(str(page), tmp)
             self.assertEqual(row["kind"], "chapter")
             self.assertGreater(row["chapter_intro_words"], 0)
             self.assertGreater(row["chapter_context_words"], 0)
+            self.assertGreater(row["library_frame_words"], 0)
             self.assertEqual(row["h1"], 1)
             self.assertTrue(row["canonical"].endswith("/read/genesis/1/"))
 
@@ -38,6 +39,7 @@ class PageValueAuditTests(unittest.TestCase):
             result = audit_page_value.audit(tmp)
             self.assertEqual(result["chapter_pages"], 1)
             self.assertEqual(result["chapter_pages_without_authored_intro"], 1)
+            self.assertEqual(result["chapter_pages_with_library_frame"], 0)
             self.assertEqual(result["pages_with_noindex"], 0)
 
 
