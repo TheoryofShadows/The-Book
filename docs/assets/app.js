@@ -7279,32 +7279,29 @@
         })).then(function (loaded) {
           var lookup = {};
           Object.keys(keys).forEach(function (key, i) { lookup[key] = loaded[i]; });
-          var candidate = null, missing = [];
+          var candidate = {}, foundTerms = [];
+          // OR retrieval: a real question often uses several words that do
+          // not occur together in one verse. Gather the chapters for each
+          // searchable subject term, then rank the verses by term overlap.
           terms.forEach(function (term) {
             var table = lookup[/^[a-z]/.test(term) ? term[0] : "0"] || {};
-            var set = null, matched = false, common = false;
+            var postings = {}, matched = false, common = false;
             Object.keys(table).forEach(function (token) {
               if (token.indexOf(term) !== 0) return;
               matched = true;
               if (table[token] === 0) { common = true; return; }
-              if (!set) set = {};
-              table[token].forEach(function (id) { set[id] = 1; });
+              table[token].forEach(function (id) { postings[id] = 1; });
             });
-            if (!matched) { missing.push(term); return; }
-            if (common || !set) return;
-            if (!candidate) candidate = set;
-            else {
-              var nextSet = {};
-              Object.keys(candidate).forEach(function (id) {
-                if (set[id]) nextSet[id] = 1;
-              });
-              candidate = nextSet;
-            }
+            if (!matched) return;
+            foundTerms.push(term);
+            // A term marked too common to narrow is still used in verse
+            // scoring; rarer terms provide the candidate chapter set.
+            if (!common) Object.keys(postings).forEach(function (id) { candidate[id] = 1; });
           });
-          if (missing.length) throw new Error("No text contains " + missing.join(", ") + ".");
-          var ids = candidate ? Object.keys(candidate).map(Number) :
-            tbl.chapters.map(function (_, i) { return i; });
-          if (!ids.length) throw new Error("No chapter contains all those words.");
+          if (!foundTerms.length) throw new Error("I couldn't find those subject words in the library. Try the names or concepts used in the text.");
+          terms = foundTerms;
+          var ids = Object.keys(candidate).map(Number);
+          if (!ids.length) throw new Error("Those words are too common to narrow the library. Add a more specific person, place or subject.");
           var byWork = {};
           ids.forEach(function (id) {
             var row = tbl.chapters[id];
@@ -7319,28 +7316,48 @@
           });
           var workIds = Object.keys(byWork).filter(function (id) { return !!workMeta[id]; });
           workIds.sort(function (a, b) { return order[a] - order[b]; });
-          var stops = [];
+          var matches = [];
+          function finish() {
+            matches.sort(function (a, b) {
+              return b.score - a.score || a.order - b.order ||
+                a.chapter - b.chapter || a.verse - b.verse;
+            });
+            var stops = [], seen = {};
+            matches.forEach(function (hit) {
+              var key = hit.stop.work + "/" + hit.stop.chapter;
+              if (seen[key] || stops.length >= 16) return;
+              seen[key] = 1;
+              stops.push(hit.stop);
+            });
+            return stops;
+          }
           function next(i) {
-            if (i >= workIds.length || stops.length >= 16) return stops;
+            if (i >= workIds.length || matches.length >= 600) return finish();
             var wid = workIds[i];
             return getJSON("works/" + wid + ".json").then(function (data) {
               byWork[wid].forEach(function (pair) {
-                if (stops.length >= 16) return;
                 var chapter = data.chapters[pair[1]];
                 if (!chapter || !Array.isArray(chapter.verses)) return;
-                var matches = chapter.verses.filter(function (v) {
+                chapter.verses.forEach(function (v) {
                   var text = fold(versePlain(v)).replace(/\\s+/g, " ");
-                  return terms.every(function (term) {
+                  var hitTerms = terms.filter(function (term) {
                     return new RegExp("\\b" + term, "i").test(text);
                   });
-                }).slice(0, 1);
-                if (!matches.length) return;
-                var meta = workMeta[wid];
-                stops.push({
-                  work: wid, workTitle: meta.work.title, chapter: pair[1],
-                  label: chapter.label || ("Chapter " + (pair[1] + 1)),
-                  section: meta.section.roman || "", dates: meta.section.dates || "Date not supplied",
-                  verses: matches.map(function (v) { return { v: v.v, t: versePlain(v) }; })
+                  if (!hitTerms.length) return;
+                  var meta = workMeta[wid];
+                  matches.push({
+                    score: hitTerms.length,
+                    order: order[wid],
+                    chapter: pair[1],
+                    verse: Number(v.v) || 0,
+                    stop: {
+                      work: wid, workTitle: meta.work.title, chapter: pair[1],
+                      label: chapter.label || ("Chapter " + (pair[1] + 1)),
+                      section: meta.section.roman || "",
+                      dates: meta.section.dates || "Date not supplied",
+                      verses: [{ v: v.v, t: versePlain(v) }]
+                    }
+                  });
                 });
               });
               return next(i + 1);
