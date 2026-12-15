@@ -1911,6 +1911,8 @@ def thread_hub_page(threads, out_dir):
                     '<p class="muted">%s</p></li>'
                     % (e(t["id"]), e(t["title"]), e(meta), e(t["question"])))
     body.append("</ul>")
+    body.append('<p><a class="chip" href="../#/ask">Ask your own question</a> '
+                '<a class="chip" href="../#/my-threads">My saved Threads</a></p>')
     body.append('<p><a class="chip" href="../#/threads">Open in the reader</a></p>')
     body.append("</div>")
 
