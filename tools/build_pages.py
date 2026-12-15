@@ -1329,6 +1329,19 @@ def work_intro_html(meta):
     return []
 
 
+def named_work_description(name, text, limit=160):
+    """Prefix a shared source note with the work it describes."""
+    prefix = name.strip() + ": "
+    budget = max(1, limit - len(prefix))
+    text = " ".join(str(text or "").split())
+    lead = whole_sentences(text, budget)
+    if len(lead) < min(25, budget):
+        lead = text[:budget]
+        if len(text) > budget:
+            lead = lead.rsplit(" ", 1)[0].rstrip(" ,;:.—-") + "…"
+    return (prefix + lead)[:limit]
+
+
 def work_page(manifest, section, meta, chapters, slugs, prev_work, next_work, out_dir):
     url = "%s/read/%s/" % (BASE, meta["id"])
     name = title_case(meta["title"])
@@ -1336,7 +1349,7 @@ def work_page(manifest, section, meta, chapters, slugs, prev_work, next_work, ou
     # (a free place to read this work), the way people search for it.
     title = "%s: Read Online Free | %s" % (name, BRAND)
     note = meta.get("note") or []
-    description = describe(note[0]) if note else ""
+    description = named_work_description(name, describe(note[0])) if note else ""
     if not description or description.endswith("…"):
         if meta.get("chapters"):
             description = describe(
