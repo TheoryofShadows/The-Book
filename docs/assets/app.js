@@ -7526,8 +7526,8 @@
      SAVED
      ================================================================ */
 
-  /* The backup file, shared by the saved page and the diary. One format and
-     one builder, so the two pages cannot drift into writing different files.
+  /* The backup file, shared by saved verses, the diary and private question
+     Threads. One format and one builder, so every personal collection travels together.
    */
   var BACKUP_FORMAT = "thebook.saved";
 
@@ -8244,13 +8244,10 @@
        verses between Safari and the same site installed to the home screen,
        which do not share storage with each other. */
 
-    /* Version 2 carries the diary beside the saved verses. A version 1 file
-       restores as it always did, with no diary in it; a version 2 file
-       restores on a build that predates the diary because the restore reads
-       the keys it knows and ignores the rest. One file rather than two, so
-       that a reader who keeps a copy keeps all of it -- the diary is the
-       half that cannot be written again, and it would be the half left
-       behind by a second button nobody pressed. */
+    /* Version 3 carries saved verses, diary entries and private question Threads.
+       Version 1 files still restore without a diary; version 2 files restore
+       without Threads. Unknown fields are ignored by older builds, so one
+       backup remains portable across versions. */
 
     /* Merged rather than replaced, and by id, so restoring onto a browser
        that already has notes adds what is missing instead of choosing one of
@@ -8265,7 +8262,7 @@
       }
       var incoming = parsed && parsed.items;
       if (!parsed || parsed.format !== BACKUP_FORMAT || !Array.isArray(incoming)) {
-        announce("That file is not a backup of saved verses.");
+        announce("That file is not a The Book and Me personal-data backup.");
         flash(button, "Not a backup");
         return;
       }
@@ -8441,13 +8438,13 @@
 
     var tools = el("div", { class: "toolbar" }, [
       el("button", {
-        class: "chip", text: "Back up to a file",
+        class: "chip", text: "Back up all my work",
         title: "Write everything saved here to a file you keep",
         onclick: function (e) { saveFile(backupAll(), e.currentTarget); }
       }),
       el("button", {
         class: "chip", text: "Restore from a file",
-        title: "Add the saved verses in a backup file to the ones here",
+        title: "Add saved verses, diary entries and private Threads from a backup file",
         onclick: function (e) { picker.__button = e.currentTarget; picker.click(); }
       }),
       el("button", {
