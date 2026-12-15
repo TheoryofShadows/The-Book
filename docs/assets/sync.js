@@ -154,7 +154,14 @@
       }
       return diary;
     }
-    function threadList() {,      if (!threads) {,        var t = get("question-threads", []);,        threads = (Array.isArray(t) ? t : []).slice();,      },      return threads;,    },    var writes = {};
+    function threadList() {
+      if (!threads) {
+        var t = get("question-threads", []);
+        threads = (Array.isArray(t) ? t : []).slice();
+      }
+      return threads;
+    }
+    var writes = {};
     items.forEach(function (r) {
       var mine = m.items[r.k];
       if (mine && r.t <= mine.t) return;
