@@ -7330,7 +7330,7 @@
 
       getJSON("chapters.json").then(function (tbl) {
         var keys = {};
-        terms.forEach(function (term) { keys[/^[a-z]/.test(term) ? term[0] : "0"] = 1; });
+        searchTerms.forEach(function (term) { keys[/^[a-z]/.test(term) ? term[0] : "0"] = 1; });
         return Promise.all(Object.keys(keys).map(function (key) {
           return getJSON("index/" + key + ".json").catch(function () { return {}; });
         })).then(function (loaded) {
