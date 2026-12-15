@@ -80,7 +80,7 @@
 
   /* ---------------- local data as items ---------------- */
 
-  var KEY_OK = /^(?:last|saved:[^\s]{1,160}|diary:[^\s]{1,160}|set:[a-z0-9-]{1,40})$/;
+  var KEY_OK = /^(?:last|saved:[^\s]{1,160}|diary:[^\s]{1,160}|thread:[^\s]{1,160}|set:[a-z0-9-]{1,40})$/;
 
   function currentItems() {
     var out = {}, skipped = 0;
@@ -97,6 +97,10 @@
     if (!Array.isArray(diary)) diary = get("diary-copy", []);
     if (Array.isArray(diary)) diary.forEach(function (e) {
       if (e && typeof e.id === "string") add("diary:" + e.id, e);
+    });
+    var threads = get("question-threads", []);
+    if (Array.isArray(threads)) threads.forEach(function (t) {
+      if (t && typeof t.id === "string") add("thread:" + t.id, t);
     });
     var last = get("last", null);
     if (last && typeof last === "object") add("last", last);
@@ -130,7 +134,8 @@
     });
     Object.keys(m.snap).forEach(function (k) {
       if (k in cur) return;
-      if (k.indexOf("saved:") !== 0 && k.indexOf("diary:") !== 0) return; // settings and place are never deleted
+      if (k.indexOf("saved:") !== 0 && k.indexOf("diary:") !== 0 &&
+          k.indexOf("thread:") !== 0) return; // settings and reading place are never deleted
       delete m.snap[k];
       m.items[k] = { t: t, d: 1 };
       m.pending[k] = 1; n++;
@@ -140,7 +145,7 @@
 
   /* Write what arrived from the server into the same keys the reader uses. */
   function applyRemote(m, items) {
-    var saved = null, diary = null, n = 0;
+    var saved = null, diary = null, threads = null, n = 0;
     function savedList() { if (!saved) saved = (get("saved", []) || []).slice(); return saved; }
     function diaryList() {
       if (!diary) {
@@ -149,7 +154,7 @@
       }
       return diary;
     }
-    var writes = {};
+    function threadList() {,      if (!threads) {,        var t = get("question-threads", []);,        threads = (Array.isArray(t) ? t : []).slice();,      },      return threads;,    },    var writes = {};
     items.forEach(function (r) {
       var mine = m.items[r.k];
       if (mine && r.t <= mine.t) return;
@@ -164,6 +169,10 @@
         id = r.k.slice(6);
         diaryList(); diary = diary.filter(function (e) { return e && e.id !== id; });
         if (!r.d) diary.push(value);
+      } else if (r.k.indexOf("thread:") === 0) {
+        id = r.k.slice(7);
+        threadList(); threads = threads.filter(function (t) { return t && t.id !== id; });
+        if (!r.d) threads.push(value);
       } else if (r.k === "last") {
         if (!r.d) writes.last = value;
       } else if (r.k.indexOf("set:") === 0) {
@@ -183,6 +192,10 @@
       diary.sort(function (a, b) { return a.id < b.id ? 1 : -1; });
       writes.diary = diary.slice(0, DIARY_CAP);
       writes["diary-copy"] = writes.diary;
+    }
+    if (threads) {
+      threads.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+      writes["question-threads"] = threads.slice(0, 100);
     }
     var ok = true;
     Object.keys(writes).forEach(function (k) { if (!put(k, writes[k])) ok = false; });
@@ -268,7 +281,7 @@
     var r = realSet.apply(this, arguments);
     if (active && !applying && typeof k === "string" && k.indexOf(PFX) === 0) {
       var base = k.slice(PFX.length);
-      if (base === "saved" || base === "diary" || base === "last" || SETTINGS.indexOf(base) >= 0) schedule(2500);
+      if (base === "saved" || base === "diary" || base === "question-threads" || base === "last" || SETTINGS.indexOf(base) >= 0) schedule(2500);
     }
     return r;
   };
