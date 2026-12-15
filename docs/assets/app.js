@@ -7369,6 +7369,7 @@
                     verse: Number(v.v) || 0,
                     stop: {
                       work: wid, workTitle: meta.work.title, chapter: pair[1],
+                      slug: (meta.work.slugs || [])[pair[1]] || String(pair[1] + 1),
                       label: chapter.label || ("Chapter " + (pair[1] + 1)),
                       section: meta.section.roman || "",
                       dates: meta.section.dates || "Date not supplied",
@@ -7412,8 +7413,7 @@
         ]));
         var card = el("div", { class: "stop-card" });
         card.appendChild(el("a", { class: "stop-ref",
-          href: "#/read/" + stop.work + "/" + stop.chapter +
-            (stop.verses[0] ? "/v" + stop.verses[0].v : ""),
+          href: "/read/" + stop.work + "/" + stop.slug + "/",
           text: titleCase(stop.workTitle) + " · " + stop.label }));
         card.appendChild(el("p", { class: "tiny", text:
           "Source edition: " + (stop.sourceLabel || "See source notes on the chapter page") }));
@@ -7507,8 +7507,7 @@
       ]));
       var card = el("div", { class: "stop-card" });
       card.appendChild(el("a", { class: "stop-ref",
-        href: "#/read/" + stop.work + "/" + stop.chapter +
-          (stop.verses && stop.verses[0] ? "/v" + stop.verses[0].v : ""),
+        href: "/read/" + stop.work + "/" + stop.slug + "/",
         text: titleCase(stop.workTitle) + " · " + stop.label }));
       card.appendChild(el("p", { class: "tiny", text:
         "Source edition: " + (stop.sourceLabel || "See source notes on the chapter page") }));
