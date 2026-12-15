@@ -7490,6 +7490,13 @@
       else announce("This browser could not save your notes.");
     });
     wrap.appendChild(save);
+    var remove = el("button", { class: "chip", type: "button", text: "Delete this Thread" });
+    remove.addEventListener("click", function () {
+      var remaining = all.filter(function (item) { return item.id !== id; });
+      if (store.set("question-threads", remaining)) location.hash = "#/my-threads";
+      else announce("This browser could not delete the Thread.");
+    });
+    wrap.appendChild(remove);
     wrap.appendChild(el("p", {}, [
       el("a", { class: "chip", href: "#/ask", text: "Ask another question" }),
       " ",
@@ -7509,13 +7516,16 @@
 
   function backupAll() {
     var diary = diaryEntries();
+    var questionThreads = store.get("question-threads", []);
+    if (!Array.isArray(questionThreads)) questionThreads = [];
     if (diary.length) store.set("diary-exported", localDay(new Date()));
     return JSON.stringify({
       format: BACKUP_FORMAT,
-      version: 2,
+      version: 3,
       exported: new Date().toISOString(),
       items: savedItems(),
-      diary: diary
+      diary: diary,
+      questionThreads: questionThreads
     }, null, 2);
   }
 
@@ -8274,14 +8284,34 @@
         }
       }
 
-      /* Checked after the diary rather than before it. A file whose only new
-         content is diary entries used to stop here and say nothing was
-         added, having silently dropped them -- which is the one failure this
-         whole page is built to avoid. */
+      /* Private question Threads travel in the same backup as verses and
+         diary entries. Merge by id; never replace an investigation already
+         on this device. Older backups simply have no questionThreads field. */
+      var addedThreads = 0;
+      if (Array.isArray(parsed.questionThreads)) {
+        var haveThreads = store.get("question-threads", []);
+        if (!Array.isArray(haveThreads)) haveThreads = [];
+        var knownThreads = {};
+        haveThreads.forEach(function (t) { if (t && t.id) knownThreads[t.id] = true; });
+        var newThreads = parsed.questionThreads.filter(function (t) {
+          return t && typeof t.id === "string" && typeof t.question === "string" &&
+                 Array.isArray(t.stops) && !knownThreads[t.id];
+        });
+        if (newThreads.length) {
+          var mergedThreads = haveThreads.concat(newThreads)
+            .sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); })
+            .slice(0, 100);
+          if (store.set("question-threads", mergedThreads)) addedThreads = newThreads.length;
+        }
+      }
+
+      /* Checked after all three collections rather than before them. */
       if (!added.length) {
-        if (addedDiary) {
-          announce("Restored " + addedDiary + " diary entr" +
-                   (addedDiary === 1 ? "y" : "ies") + ".");
+        if (addedDiary || addedThreads) {
+          var restored = [];
+          if (addedDiary) restored.push(addedDiary + " diary entr" + (addedDiary === 1 ? "y" : "ies"));
+          if (addedThreads) restored.push(addedThreads + " question Thread" + (addedThreads === 1 ? "" : "s"));
+          announce("Restored " + restored.join(" and ") + ".");
           flash(button, "Restored");
           route();
           return;
@@ -8308,7 +8338,9 @@
       announce("Restored " + added.length + " saved item" +
                (added.length === 1 ? "" : "s") +
                (addedDiary ? " and " + addedDiary + " diary entr" +
-                             (addedDiary === 1 ? "y" : "ies") : "") + "." +
+                             (addedDiary === 1 ? "y" : "ies") : "") +
+               (addedThreads ? " and " + addedThreads + " question Thread" +
+                               (addedThreads === 1 ? "" : "s") : "") + "." +
                (lost ? " " + lost + " of the oldest did not fit and were not " +
                        "kept: this browser is asked to hold " + SAVED_CAP +
                        ". The file still has them." : ""));
