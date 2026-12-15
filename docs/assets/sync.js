@@ -4,8 +4,8 @@
    The site's data stays in this browser's localStorage exactly as before; this
    file only (a) draws the sign-in page and the one-time "keep my place across
    devices" note, and (b) once a reader has chosen to sign in, keeps their own
-   saved verses, notes, diary, reading place and a few settings in step with the
-   copy held for them on the server.
+   saved verses, notes, question Threads, diary, reading place and a few settings
+   in step with the copy held for them on the server.
 
    How it stays in step, in one paragraph. Every piece of data is an item with a
    key ("saved:<id>", "thread:<id>", "diary:<id>", "last", "set:<name>"). When localStorage
