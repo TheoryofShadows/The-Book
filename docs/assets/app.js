@@ -7106,6 +7106,11 @@
   function viewThreads(threads) {
     var wrap = el("div", { class: "wrap" });
     wrap.appendChild(el("h1", { text: "Threads" }));
+    wrap.appendChild(el("p", {}, [
+      el("a", { class: "chip", href: "#/ask", text: "Ask your own question" }),
+      " ",
+      el("a", { class: "chip", href: "#/my-threads", text: "My saved Threads" })
+    ]));
     wrap.appendChild(el("p", { class: "lede", text:
       "One question, followed across the whole collection in the order the " +
       "texts were written. This is the thing a chronological arrangement can " +
@@ -7199,6 +7204,291 @@
       "site is built. The commentary between them is editorial, written for " +
       "this volume." }));
 
+    return wrap;
+  }
+
+  /* ================================================================
+     QUESTION THREAD BUILDER
+     Deterministic evidence retrieval, not an AI theological conclusion.
+     ================================================================ */
+
+  function questionTerms(question) {
+    var ignored = {a:1, an:1, and:1, are:1, as:1, at:1, be:1, been:1,
+      but:1, can:1, could:1, did:1, do:1, does:1, for:1, from:1, had:1,
+      has:1, have:1, how:1, i:1, in:1, into:1, is:1, it:1, its:1, me:1,
+      my:1, of:1, on:1, or:1, our:1, should:1, tell:1, that:1, the:1,
+      their:1, them:1, then:1, there:1, these:1, they:1, this:1, those:1,
+      to:1, us:1, was:1, we:1, were:1, what:1, when:1, where:1, which:1,
+      who:1, why:1, will:1, with:1, would:1, you:1, your:1, bible:1,
+      biblical:1, scripture:1, scriptures:1, verse:1, verses:1};
+    var seen = {};
+    return tokenise(question).filter(function (term) {
+      if (term.length < 3 || ignored[term] || seen[term]) return false;
+      seen[term] = 1;
+      return true;
+    }).slice(0, 6);
+  }
+
+  function viewQuestionBuilder(manifest) {
+    var wrap = el("div", { class: "wrap" });
+    wrap.appendChild(el("div", { class: "crumbs" }, [
+      el("a", { href: "#/threads", text: "Threads" })
+    ]));
+    wrap.appendChild(el("h1", { text: "Ask a question" }));
+    wrap.appendChild(el("p", { class: "lede", text:
+      "Ask in your own words. The Book and Me finds matching passages across " +
+      "the library and lays them out in the order the writings were composed. " +
+      "Save the investigation and add your own notes." }));
+    var question = el("textarea", { rows: 3, maxlength: 500,
+      placeholder: "For example: How does the idea of resurrection develop?" });
+    var build = el("button", { class: "chip", type: "button", text: "Build my Thread" });
+    var status = el("p", { class: "muted", "aria-live": "polite" });
+    var output = el("div", { class: "question-thread-output" });
+    wrap.appendChild(question);
+    wrap.appendChild(build);
+    wrap.appendChild(status);
+    wrap.appendChild(output);
+    wrap.appendChild(el("p", { class: "tiny", text:
+      "This first version finds verses containing the important words in your " +
+      "question. It does not infer doctrine or claim every match answers the " +
+      "question. Quotations come directly from this library; dates are scholarly " +
+      "composition-order placements and may be ranges or contested." }));
+    wrap.appendChild(el("p", {}, [
+      el("a", { class: "chip", href: "#/my-threads", text: "My saved Threads" })
+    ]));
+
+    var latest = null;
+    build.addEventListener("click", function () {
+      var asked = question.value.trim();
+      var terms = questionTerms(asked);
+      output.innerHTML = "";
+      latest = null;
+      if (asked.length < 8) { status.textContent = "Please enter a fuller question."; return; }
+      if (!terms.length) {
+        status.textContent = "Add subject words, such as resurrection, covenant or exile.";
+        return;
+      }
+      status.textContent = "Finding passages for: " + terms.join(", ") + "…";
+      build.disabled = true;
+
+      getJSON("chapters.json").then(function (tbl) {
+        var keys = {};
+        terms.forEach(function (term) { keys(/^[a-z]/.test(term) ? term[0] : "0") = 1; });
+        return Promise.all(Object.keys(keys).map(function (key) {
+          return getJSON("index/" + key + ".json").catch(function () { return {}; });
+        })).then(function (loaded) {
+          var lookup = {};
+          Object.keys(keys).forEach(function (key, i) { lookup[key] = loaded[i]; });
+          var candidate = null, missing = [];
+          terms.forEach(function (term) {
+            var table = lookup(/^[a-z]/.test(term) ? term[0] : "0") || {};
+            var set = null, matched = false, common = false;
+            Object.keys(table).forEach(function (token) {
+              if (token.indexOf(term) !== 0) return;
+              matched = true;
+              if (table[token] === 0) { common = true; return; }
+              if (!set) set = {};
+              table[token].forEach(function (id) { set[id] = 1; });
+            });
+            if (!matched) { missing.push(term); return; }
+            if (common || !set) return;
+            if (!candidate) candidate = set;
+            else {
+              var nextSet = {};
+              Object.keys(candidate).forEach(function (id) {
+                if (set[id]) nextSet[id] = 1;
+              });
+              candidate = nextSet;
+            }
+          });
+          if (missing.length) throw new Error("No text contains " + missing.join(", ") + ".");
+          var ids = candidate ? Object.keys(candidate).map(Number) :
+            tbl.chapters.map(function (_, i) { return i; });
+          if (!ids.length) throw new Error("No chapter contains all those words.");
+          var byWork = {};
+          ids.forEach(function (id) {
+            var row = tbl.chapters[id];
+            if (row) (byWork[row[0]] = byWork[row[0]] || []).push([id, row[1]]);
+          });
+          var workMeta = {}, order = {};
+          manifest.sections.forEach(function (section, si) {
+            section.works.forEach(function (work, wi) {
+              workMeta[work.id] = { work: work, section: section };
+              order[work.id] = si * 1000 + wi;
+            });
+          });
+          var workIds = Object.keys(byWork).filter(function (id) { return !!workMeta[id]; });
+          workIds.sort(function (a, b) { return order[a] - order[b]; });
+          var stops = [];
+          function next(i) {
+            if (i >= workIds.length || stops.length >= 24) return stops;
+            var wid = workIds[i];
+            return getJSON("works/" + wid + ".json").then(function (data) {
+              byWork[wid].forEach(function (pair) {
+                if (stops.length >= 24) return;
+                var chapter = data.chapters[pair[1]];
+                if (!chapter || !Array.isArray(chapter.verses)) return;
+                var matches = chapter.verses.filter(function (v) {
+                  var text = fold(versePlain(v)).replace(/\\s+/g, " ");
+                  return terms.every(function (term) {
+                    return new RegExp("\\b" + term, "i").test(text);
+                  });
+                }).slice(0, 2);
+                if (!matches.length) return;
+                var meta = workMeta[wid];
+                stops.push({
+                  work: wid, workTitle: meta.work.title, chapter: pair[1],
+                  label: chapter.label || ("Chapter " + (pair[1] + 1)),
+                  section: meta.section.roman || "", dates: meta.section.dates || "Date not supplied",
+                  verses: matches.map(function (v) { return { v: v.v, t: versePlain(v) }; })
+                });
+              });
+              return next(i + 1);
+            });
+          }
+          return next(0);
+        });
+      }).then(function (stops) {
+        if (!stops.length) throw new Error("No individual verse contains all those words. Try fewer or different subject words.");
+        latest = { id: "q-" + Date.now().toString(36), question: asked,
+          terms: terms, createdAt: Date.now(), stops: stops, note: "" };
+        status.textContent = "Built an evidence trail with " + stops.length +
+          " passage stops. Review it before saving.";
+        renderGenerated(latest);
+      }).catch(function (err) {
+        status.textContent = err && err.message ? err.message : "The search could not be completed.";
+      }).finally(function () { build.disabled = false; });
+    });
+
+    function renderGenerated(thread) {
+      output.innerHTML = "";
+      output.appendChild(el("h2", { text: thread.question }));
+      output.appendChild(el("p", { class: "thread-meta", text:
+        thread.stops.length + " passage stops · search terms: " + thread.terms.join(", ") }));
+      var line = el("ol", { class: "thread" });
+      thread.stops.forEach(function (stop) {
+        var li = el("li", { class: "stop" });
+        li.appendChild(el("div", { class: "stop-when" }, [
+          el("span", { class: "stop-era", text: stop.section || "—" }),
+          el("span", { class: "stop-date", text: stop.dates })
+        ]));
+        var card = el("div", { class: "stop-card" });
+        card.appendChild(el("a", { class: "stop-ref",
+          href: "#/read/" + stop.work + "/" + stop.chapter +
+            (stop.verses[0] ? "/v" + stop.verses[0].v : ""),
+          text: titleCase(stop.workTitle) + " · " + stop.label }));
+        stop.verses.forEach(function (v) {
+          card.appendChild(el("blockquote", { class: "stop-text" }, [
+            el("span", { class: "stop-vnum", text: String(v.v) }),
+            document.createTextNode(v.t)
+          ]));
+        });
+        li.appendChild(card);
+        line.appendChild(li);
+      });
+      output.appendChild(line);
+      output.appendChild(el("p", { class: "tiny", text:
+        "These are literal word matches, not an AI-generated conclusion. " +
+        "The sequence follows the library's composition-order arrangement; " +
+        "the dates are scholarly placements, not dates of the events described." }));
+      var save = el("button", { class: "chip", type: "button", text: "Save this Thread" });
+      save.addEventListener("click", function () {
+        var all = store.get("question-threads", []);
+        if (!Array.isArray(all)) all = [];
+        all = all.filter(function (item) { return item && item.id !== thread.id; });
+        all.unshift(thread);
+        all = all.slice(0, 100);
+        if (!store.set("question-threads", all)) {
+          status.textContent = "This browser could not save the Thread. Copy your question and try again.";
+          return;
+        }
+        location.hash = "#/my-thread/" + encodeURIComponent(thread.id);
+      });
+      output.appendChild(save);
+    }
+    return wrap;
+  }
+
+  function viewMyQuestionThreads() {
+    var wrap = el("div", { class: "wrap" });
+    wrap.appendChild(el("h1", { text: "My saved Threads" }));
+    wrap.appendChild(el("p", { class: "lede", text:
+      "Your private investigations, saved in this browser. Sign in to keep them in step across devices." }));
+    var all = store.get("question-threads", []);
+    if (!Array.isArray(all) || !all.length) {
+      wrap.appendChild(el("p", { class: "empty", text: "You have not saved a Thread yet." }));
+    } else {
+      all.forEach(function (thread) {
+        wrap.appendChild(el("a", { class: "thread-card",
+          href: "#/my-thread/" + encodeURIComponent(thread.id) }, [
+          el("h2", { text: thread.question }),
+          el("p", { text: (thread.stops || []).length + " passage stops · " +
+            (thread.terms || []).join(", ") })
+        ]));
+      });
+    }
+    wrap.appendChild(el("p", {}, [
+      el("a", { class: "chip", href: "#/ask", text: "Ask another question" })
+    ]));
+    return wrap;
+  }
+
+  function viewMyQuestionThread(id) {
+    var all = store.get("question-threads", []);
+    if (!Array.isArray(all)) all = [];
+    var thread = all.filter(function (item) { return item && item.id === id; })[0];
+    if (!thread) return el("div", { class: "wrap" }, [
+      el("h1", { text: "Thread not found on this device" }),
+      el("p", { class: "muted", text: "It may be on another device, or it may not have been saved." }),
+      el("a", { class: "chip", href: "#/my-threads", text: "My saved Threads" })
+    ]);
+    var wrap = el("div", { class: "wrap" });
+    wrap.appendChild(el("div", { class: "crumbs" }, [
+      el("a", { href: "#/my-threads", text: "My saved Threads" })
+    ]));
+    wrap.appendChild(el("h1", { text: thread.question }));
+    wrap.appendChild(el("p", { class: "thread-meta", text:
+      (thread.stops || []).length + " passage stops · " + (thread.terms || []).join(", ") }));
+    var line = el("ol", { class: "thread" });
+    (thread.stops || []).forEach(function (stop) {
+      var li = el("li", { class: "stop" });
+      li.appendChild(el("div", { class: "stop-when" }, [
+        el("span", { class: "stop-era", text: stop.section || "—" }),
+        el("span", { class: "stop-date", text: stop.dates || "" })
+      ]));
+      var card = el("div", { class: "stop-card" });
+      card.appendChild(el("a", { class: "stop-ref",
+        href: "#/read/" + stop.work + "/" + stop.chapter +
+          (stop.verses && stop.verses[0] ? "/v" + stop.verses[0].v : ""),
+        text: titleCase(stop.workTitle) + " · " + stop.label }));
+      (stop.verses || []).forEach(function (v) {
+        card.appendChild(el("blockquote", { class: "stop-text" }, [
+          el("span", { class: "stop-vnum", text: String(v.v) }),
+          document.createTextNode(v.t)
+        ]));
+      });
+      li.appendChild(card);
+      line.appendChild(li);
+    });
+    wrap.appendChild(line);
+    wrap.appendChild(el("h2", { text: "My notes" }));
+    var reflection = el("textarea", { rows: 5, maxlength: 4000,
+      placeholder: "Your notes and reflections (private)…", value: thread.note || "" });
+    wrap.appendChild(reflection);
+    var save = el("button", { class: "chip", type: "button", text: "Save notes" });
+    save.addEventListener("click", function () {
+      thread.note = reflection.value;
+      thread.updatedAt = Date.now();
+      var updated = all.map(function (item) { return item.id === id ? thread : item; });
+      if (store.set("question-threads", updated)) announce("Your notes are saved.");
+      else announce("This browser could not save your notes.");
+    });
+    wrap.appendChild(save);
+    wrap.appendChild(el("p", {}, [
+      el("a", { class: "chip", href: "#/ask", text: "Ask another question" }),
+      " ",
+      el("a", { class: "chip", href: "#/my-threads", text: "All my Threads" })
+    ]));
     return wrap;
   }
 
@@ -10618,6 +10908,21 @@
             : viewContents(manifest, canon));
           window.scrollTo(0, 0);
         });
+      }
+      if (view === "ask") {
+        setNav("threads"); setTitle("Ask a question");
+        main.innerHTML = ""; main.appendChild(viewQuestionBuilder(manifest));
+        window.scrollTo(0, 0); return;
+      }
+      if (view === "my-threads") {
+        setNav("threads"); setTitle("My saved Threads");
+        main.innerHTML = ""; main.appendChild(viewMyQuestionThreads());
+        window.scrollTo(0, 0); return;
+      }
+      if (view === "my-thread") {
+        setNav("threads"); setTitle("My Thread");
+        main.innerHTML = ""; main.appendChild(viewMyQuestionThread(parts[1] || ""));
+        window.scrollTo(0, 0); return;
       }
       if (view === "threads" || view === "thread") {
         setNav("threads");
