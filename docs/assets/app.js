@@ -7273,7 +7273,7 @@
 
       getJSON("chapters.json").then(function (tbl) {
         var keys = {};
-        terms.forEach(function (term) { keys(/^[a-z]/.test(term) ? term[0] : "0") = 1; });
+        terms.forEach(function (term) { keys[/^[a-z]/.test(term) ? term[0] : "0"] = 1; });
         return Promise.all(Object.keys(keys).map(function (key) {
           return getJSON("index/" + key + ".json").catch(function () { return {}; });
         })).then(function (loaded) {
@@ -7281,7 +7281,7 @@
           Object.keys(keys).forEach(function (key, i) { lookup[key] = loaded[i]; });
           var candidate = null, missing = [];
           terms.forEach(function (term) {
-            var table = lookup(/^[a-z]/.test(term) ? term[0] : "0") || {};
+            var table = lookup[/^[a-z]/.test(term) ? term[0] : "0"] || {};
             var set = null, matched = false, common = false;
             Object.keys(table).forEach(function (token) {
               if (token.indexOf(term) !== 0) return;
