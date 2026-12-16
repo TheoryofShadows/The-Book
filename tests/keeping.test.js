@@ -270,7 +270,7 @@ module.exports = async function keeping(t, ctx) {
 
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.locator('button:has-text("Back up to a file")').click()
+      page.locator('button:has-text("Back up all my work")').click()
     ]);
     t.check('the backup is offered as a file, named for the day',
             /^the-book-saved-\d{4}-\d{2}-\d{2}\.json$/.test(download.suggestedFilename()),
@@ -280,16 +280,18 @@ module.exports = async function keeping(t, ctx) {
     const text = require('fs').readFileSync(file, 'utf8');
     let parsed = null;
     try { parsed = JSON.parse(text); } catch (e) { /* reported next */ }
-    /* Version 2 since the diary: the file carries both halves. A version 1
+    /* Version 3 carries saved verses, diary entries and private question Threads. A version 1
        file still restores, which diary.test.js holds. */
     t.check('and it is JSON that says what it is',
-            !!parsed && parsed.format === 'thebook.saved' && parsed.version === 2,
+            !!parsed && parsed.format === 'thebook.saved' && parsed.version === 3,
             parsed ? parsed.format + ' v' + parsed.version : 'did not parse');
     t.check('and holds everything that was saved',
             !!parsed && parsed.items.length === before,
             parsed ? parsed.items.length + ' of ' + before : 'none');
     t.check('including the note, which is the part nothing else can rebuild',
             /the thing I was thinking/.test(text));
+    t.check('and includes the private Thread collection',
+            !!parsed && Array.isArray(parsed.questionThreads));
 
     /* The eviction, done to the browser rather than waited for. Reloaded
        rather than navigated: the page is already at #/saved, and going to
