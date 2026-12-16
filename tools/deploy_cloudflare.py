@@ -113,7 +113,8 @@ def stage(repo, out):
     if not json.loads(os.environ["BOOK_WORK_DATES"]):
         print("sitemap: no per-work dates (shallow checkout or no git); "
               "chapter pages keep %s" % build_pages.PAGES_DATE, file=sys.stderr)
-    for cmd in (["tools/build_pages.py", "docs"],
+    for cmd in (["tools/build_study_data.py", "docs"],
+                ["tools/build_pages.py", "docs"],
                 ["tools/build_standalone.py", "docs", "docs/the-book.html"],
                 # Before the worker, so its stamp covers the bytes actually served.
                 ["tools/minify_assets.py", "docs"],
