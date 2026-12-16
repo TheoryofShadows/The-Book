@@ -1524,9 +1524,16 @@
     body.appendChild(el("p", { class: "loading", text: "Loading…" }));
 
     var storyPromise = readingOrder() === "story" ? loadStoryOrder() : Promise.resolve(null);
-    Promise.all([getJSON("works/" + workId + ".json"), storyPromise]).then(function (loaded) {
+    Promise.all([
+      getJSON("works/" + workId + ".json"),
+      storyPromise,
+      getJSON("chapter_notes.json").catch(function () { return { notes: {} }; }),
+      getJSON("chapter-intros/" + workId + ".json").catch(function () { return { chapters: {}, works: {} }; })
+    ]).then(function (loaded) {
       var work = loaded[0];
       var storyOrder = loaded[1];
+      var chapterNotes = loaded[2] && loaded[2].notes || {};
+      var authoredIntros = loaded[3] || { chapters: {}, works: {} };
       body.innerHTML = "";
 
       var workNotes = el("div", { class: "work-notes" });
@@ -1561,6 +1568,67 @@
       var idx = Math.max(0, Math.min(asked, work.chapters.length - 1));
       var place = storyOrder ? storyPlace(storyOrder, workId, idx) : null;
       var chapter = work.chapters[idx];
+
+      /* The static chapter pages carry these original introductions, but the
+         hash-routed reader replaces their HTML. Rebuild the same authored
+         material from the same source data so readers do not lose it after
+         the app takes over. Chapter notes take precedence; the introduction
+         catalogue fills the remaining gaps. */
+      var chapterAddress = (meta.slugs || [])[idx] || String(idx + 1);
+      var chapterKey = workId + "/" + chapterAddress;
+      var authoredChapter = chapterNotes[chapterKey] ||
+        ((authoredIntros.chapters || {})[chapterKey] || null);
+      function introBlock(note, kind, heading) {
+        if (!note) return null;
+        var paras = Array.isArray(note.paras) ? note.paras : [];
+        var intro = String(note.intro || "").trim();
+        if (!intro && !paras.length) return null;
+        var block = el("section", {
+          class: "note-block " + kind,
+          "aria-label": heading
+        });
+        block.appendChild(el("h2", { text: heading }));
+        if (intro) block.appendChild(el("p", { text: intro }));
+        paras.forEach(function (p) {
+          if (String(p || "").trim()) block.appendChild(el("p", { text: p }));
+        });
+        var places = (note.places || []).filter(function (p) {
+          return p && p.name && p.note;
+        });
+        if (places.length) {
+          block.appendChild(el("h3", { text: "Places in this chapter" }));
+          var list = el("ul", { class: "place-notes" });
+          places.forEach(function (p) {
+            list.appendChild(el("li", {}, [
+              el("strong", { text: p.name + ". " }),
+              document.createTextNode(p.note)
+            ]));
+          });
+          block.appendChild(list);
+        }
+        var links = (note.links || []).filter(function (link) {
+          return link && typeof link.href === "string" &&
+            link.href.charAt(0) === "/" && link.href.indexOf("//") !== 0 &&
+            link.label;
+        });
+        if (links.length) {
+          var related = el("p", { class: "intro-links" });
+          related.appendChild(document.createTextNode("Related: "));
+          links.forEach(function (link, i) {
+            if (i) related.appendChild(document.createTextNode(" · "));
+            related.appendChild(el("a", { href: link.href, text: link.label }));
+          });
+          block.appendChild(related);
+        }
+        return block;
+      }
+      var chapterIntro = introBlock(authoredChapter, "chapter-intro", "About this chapter");
+      if (chapterIntro) workNotes.appendChild(chapterIntro);
+      if (idx === 0) {
+        var workIntro = (authoredIntros.works || {})[workId];
+        var aboutWork = introBlock(workIntro, "book-about", "About this work");
+        if (aboutWork) workNotes.appendChild(aboutWork);
+      }
 
       /* Clamping is right -- #/read/amos/9999 should show Amos 9 rather than
          an error -- but leaving the address saying 9999 afterwards is not.
@@ -4376,7 +4444,7 @@
       if (t) {
         var node = t.nodeType === 1 ? t : (t.startContainer && t.startContainer.parentElement);
         if (node && node.scrollIntoView) {
-          node.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+          node.scrollIntoView({ block: "center", behavior: "auto" });
         }
       }
       tour.title.textContent = s.title;
@@ -7106,6 +7174,11 @@
   function viewThreads(threads) {
     var wrap = el("div", { class: "wrap" });
     wrap.appendChild(el("h1", { text: "Threads" }));
+    wrap.appendChild(el("p", {}, [
+      el("a", { class: "chip", href: "#/ask", text: "Ask your own question" }),
+      " ",
+      el("a", { class: "chip", href: "#/my-threads", text: "My saved Threads" })
+    ]));
     wrap.appendChild(el("p", { class: "lede", text:
       "One question, followed across the whole collection in the order the " +
       "texts were written. This is the thing a chronological arrangement can " +
@@ -7203,23 +7276,602 @@
   }
 
   /* ================================================================
+     QUESTION THREAD BUILDER
+     Deterministic evidence retrieval, not an AI theological conclusion.
+     ================================================================ */
+
+  function questionTerms(question) {
+    var ignored = {a:1, an:1, and:1, are:1, as:1, at:1, be:1, been:1,
+      but:1, can:1, could:1, did:1, do:1, does:1, for:1, from:1, had:1,
+      has:1, have:1, how:1, i:1, in:1, into:1, is:1, it:1, its:1, me:1,
+      my:1, of:1, on:1, or:1, our:1, should:1, tell:1, that:1, the:1,
+      their:1, them:1, then:1, there:1, these:1, they:1, this:1, those:1,
+      to:1, us:1, was:1, we:1, were:1, what:1, when:1, where:1, which:1,
+      who:1, why:1, will:1, with:1, would:1, you:1, your:1, bible:1,
+      biblical:1, scripture:1, scriptures:1, verse:1, verses:1, idea:1, ideas:1,
+      develop:1, develops:1, developed:1, development:1, change:1, changes:1,
+      changed:1, different:1, across:1, through:1, time:1, relate:1, related:1,
+      relationship:1, relationships:1, mean:1, means:1, meaning:1, meanings:1,
+      teach:1, teaches:1, taught:1, teaching:1, tell:1, tells:1, told:1,
+      say:1, says:1, said:1, show:1, shows:1, shown:1, appear:1, appears:1,
+      happen:1, happens:1, between:1, about:1, compare:1, compares:1,
+      comparison:1, similarities:1, similar:1, connected:1, connect:1,
+      connects:1, connection:1, connections:1, describe:1, describes:1,
+      explain:1, explains:1, explanation:1, text:1, texts:1};
+    var seen = {};
+    return tokenise(question).filter(function (term) {
+      if (term.length < 3 || ignored[term] || seen[term]) return false;
+      seen[term] = 1;
+      return true;
+    }).slice(0, 6);
+  }
+
+  /* Carefully curated search expansions help ordinary wording find older
+     vocabulary in the source texts. They are retrieval hints, not claims that
+     the words mean the same thing. The result always shows the actual words
+     matched in each verse, and the reader can inspect the cited passage. */
+  var QUESTION_RELATED_TERMS = {
+    resurrection: ["resurrect", "raised", "rise", "risen", "awake", "immortality"],
+    afterlife: ["death", "dead", "soul", "souls", "spirit", "spirits", "grave", "resurrection"],
+    satan: ["devil", "adversary", "serpent", "accuser", "dragon"],
+    devil: ["satan", "adversary", "serpent", "accuser"],
+    adversary: ["satan", "devil", "accuser"],
+    angels: ["angel", "messenger", "messengers", "watchers", "spirits"],
+    angel: ["angels", "messenger", "messengers", "watchers"],
+    watchers: ["angel", "angels", "giants", "nephilim"],
+    women: ["woman", "wife", "wives", "mother", "mothers", "daughter", "daughters"],
+    woman: ["women", "wife", "wives", "mother", "mothers", "daughter", "daughters"],
+    covenant: ["oath", "promise", "sworn", "testament"],
+    justice: ["righteous", "righteousness", "mercy", "poor", "widow", "orphan", "judgment"],
+    sacrifice: ["offering", "offerings", "burnt", "altar", "priest", "priests"],
+    exile: ["captive", "captivity", "babylon", "return", "scattered"],
+    messiah: ["christ", "anointed", "king", "kingship"],
+    creation: ["created", "create", "beginning", "heavens", "earth", "formed"],
+    prayer: ["pray", "prayed", "supplication", "petition"],
+    wisdom: ["wise", "understanding", "knowledge", "instruction"],
+    god: ["lord", "yahweh", "elohim", "almighty", "creator"],
+    jesus: ["christ", "messiah", "anointed", "rabbi", "teacher"],
+    sin: ["sins", "sinned", "sinful", "transgression", "iniquity", "trespass", "wickedness"],
+    forgiveness: ["forgive", "forgiven", "pardon", "mercy", "atonement"],
+    love: ["loved", "loving", "beloved", "charity", "kindness"],
+    kingdom: ["king", "kingship", "reign", "throne", "dominion", "rule"],
+    prophecy: ["prophet", "prophets", "vision", "oracle", "seer", "foretold"],
+    temple: ["sanctuary", "house", "altar", "holy", "priest", "priests"],
+    law: ["commandment", "commandments", "statute", "statutes", "ordinance", "torah"],
+    faith: ["believe", "believed", "belief", "faithful", "trust", "trusted"],
+    heaven: ["heavens", "firmament", "paradise", "throne", "sky"],
+    hell: ["gehenna", "hades", "sheol", "pit", "torment"],
+    evil: ["wicked", "wickedness", "demon", "demons", "devil", "satan"],
+    spirit: ["spirits", "breath", "soul", "souls", "life"]
+  };
+
+  function questionSearchTerms(terms) {
+    var result = [], seen = {};
+    function add(term) {
+      if (!term || seen[term]) return;
+      seen[term] = 1;
+      result.push(term);
+    }
+    terms.forEach(function (term) {
+      add(term);
+      (QUESTION_RELATED_TERMS[term] || []).forEach(add);
+    });
+    return result.slice(0, 18);
+  }
+
+  function viewQuestionBuilder(manifest) {
+    var wrap = el("div", { class: "wrap" });
+    wrap.appendChild(el("div", { class: "crumbs" }, [
+      el("a", { href: "#/threads", text: "Threads" })
+    ]));
+    wrap.appendChild(el("h1", { text: "Ask a question" }));
+    wrap.appendChild(el("p", { class: "lede", text:
+      "Ask in your own words. The Book and Me searches the library, ranks " +
+      "passages by subject-word overlap, and arranges each relevance group " +
+      "in the order the writings were composed. " +
+      "Save the investigation and add your own notes." }));
+    var question = el("textarea", { rows: 3, maxlength: 500,
+      placeholder: "For example: How does the idea of resurrection develop?" });
+    var build = el("button", { class: "chip", type: "button", text: "Build my Thread" });
+    var status = el("p", { class: "muted", "aria-live": "polite" });
+    var output = el("div", { class: "question-thread-output" });
+    wrap.appendChild(question);
+    wrap.appendChild(el("p", { class: "tiny", text: "Try a question" }));
+    var examples = [
+      "Where does the idea of Satan come from?",
+      "How does resurrection appear across the texts?",
+      "What do the texts say about women?",
+      "What do the texts say about covenant?",
+      "What do the Watchers story tell us?"
+    ];
+    var examplesRow = el("p", { class: "thread-suggestions" });
+    examples.forEach(function (sample) {
+      var chip = el("button", { class: "chip", type: "button", text: sample });
+      chip.addEventListener("click", function () { question.value = sample; question.focus(); });
+      examplesRow.appendChild(chip);
+    });
+    wrap.appendChild(examplesRow);
+    wrap.appendChild(build);
+    wrap.appendChild(status);
+    wrap.appendChild(output);
+    wrap.appendChild(el("p", { class: "tiny", text:
+      "This first version finds verses containing the important words in your " +
+      "question. It does not infer doctrine or claim every match answers the " +
+      "question. Quotations come directly from this library; dates are scholarly " +
+      "composition-order placements and may be ranges or contested." }));
+    wrap.appendChild(el("p", {}, [
+      el("a", { class: "chip", href: "#/my-threads", text: "My saved Threads" })
+    ]));
+
+    var latest = null;
+    build.addEventListener("click", function () {
+      var asked = question.value.trim();
+      var terms = questionTerms(asked);
+      var searchTerms = questionSearchTerms(terms);
+      output.innerHTML = "";
+      latest = null;
+      if (asked.length < 8) { status.textContent = "Please enter a fuller question."; return; }
+      if (!terms.length) {
+        status.textContent = "Add subject words, such as resurrection, covenant or exile.";
+        return;
+      }
+      status.textContent = "Finding passages for: " + terms.join(", ") +
+        (searchTerms.length > terms.length ? " and related source vocabulary…" : "…");
+      build.disabled = true;
+
+      getJSON("chapters.json").then(function (tbl) {
+        var keys = {};
+        searchTerms.forEach(function (term) { keys[/^[a-z]/.test(term) ? term[0] : "0"] = 1; });
+        return Promise.all(Object.keys(keys).map(function (key) {
+          return getJSON("index/" + key + ".json").catch(function () { return {}; });
+        })).then(function (loaded) {
+          var lookup = {};
+          Object.keys(keys).forEach(function (key, i) { lookup[key] = loaded[i]; });
+          var candidate = {}, foundTerms = [];
+          // OR retrieval: a real question often uses several words that do
+          // not occur together in one verse. Gather the chapters for each
+          // searchable subject term, then rank the verses by term overlap.
+          searchTerms.forEach(function (term) {
+            var table = lookup[/^[a-z]/.test(term) ? term[0] : "0"] || {};
+            var postings = {}, matched = false, usable = false;
+            Object.keys(table).forEach(function (token) {
+              if (token.indexOf(term) !== 0) return;
+              matched = true;
+              // A common spelling is skipped, not allowed to suppress rarer
+              // indexed variants of the same requested prefix.
+              if (table[token] === 0) return;
+              usable = true;
+              table[token].forEach(function (id) { postings[id] = 1; });
+            });
+            if (!matched) return;
+            foundTerms.push(term);
+            if (usable) Object.keys(postings).forEach(function (id) { candidate[id] = 1; });
+          });
+          if (!foundTerms.length) throw new Error("I couldn't find those subject words in the library. Try the names or concepts used in the text.");
+          searchTerms = foundTerms;
+          var ids = Object.keys(candidate).map(Number);
+          if (!ids.length) throw new Error("Those words are too common to narrow the library. Add a more specific person, place or subject.");
+          var byWork = {};
+          ids.forEach(function (id) {
+            var row = tbl.chapters[id];
+            if (row) (byWork[row[0]] = byWork[row[0]] || []).push([id, row[1]]);
+          });
+          var workMeta = {}, order = {};
+          manifest.sections.forEach(function (section, si) {
+            section.works.forEach(function (work, wi) {
+              workMeta[work.id] = { work: work, section: section };
+              order[work.id] = si * 1000 + wi;
+            });
+          });
+          var workIds = Object.keys(byWork).filter(function (id) { return !!workMeta[id]; });
+          workIds.sort(function (a, b) { return order[a] - order[b]; });
+          var matches = [];
+          function finish() {
+            matches.sort(function (a, b) {
+              return b.score - a.score || a.order - b.order ||
+                a.chapter - b.chapter || a.verse - b.verse;
+            });
+            var stops = [], seen = {}, perWork = {};
+            matches.forEach(function (hit) {
+              var key = hit.stop.work + "/" + hit.stop.chapter;
+              if (seen[key] || stops.length >= 16 || (perWork[hit.stop.work] || 0) >= 2) return;
+              seen[key] = 1;
+              perWork[hit.stop.work] = (perWork[hit.stop.work] || 0) + 1;
+              stops.push(hit.stop);
+            });
+            return stops;
+          }
+          function next(i) {
+            if (i >= workIds.length || matches.length >= 3000) return finish();
+            var wid = workIds[i];
+            return getJSON("works/" + wid + ".json").then(function (data) {
+              byWork[wid].forEach(function (pair) {
+                var chapter = data.chapters[pair[1]];
+                if (!chapter || !Array.isArray(chapter.verses)) return;
+                chapter.verses.forEach(function (v) {
+                  var text = fold(versePlain(v)).replace(/\\s+/g, " ");
+                  var hitTerms = searchTerms.filter(function (term) {
+                    return new RegExp("\\b" + term, "i").test(text);
+                  });
+                  if (!hitTerms.length) return;
+                  var directHits = hitTerms.filter(function (term) {
+                    return terms.indexOf(term) !== -1;
+                  });
+                  var relatedHits = hitTerms.filter(function (term) {
+                    return terms.indexOf(term) === -1;
+                  });
+                  var meta = workMeta[wid];
+                  matches.push({
+                    // Original question words outrank helper vocabulary.
+                    score: directHits.length * 10 + relatedHits.length,
+                    order: order[wid],
+                    chapter: pair[1],
+                    verse: Number(v.v) || 0,
+                    stop: {
+                      work: wid, workTitle: meta.work.title, chapter: pair[1],
+                      slug: (meta.work.slugs || [])[pair[1]] || String(pair[1] + 1),
+                      label: chapter.label || ("Chapter " + (pair[1] + 1)),
+                      section: meta.section.roman || "",
+                      dates: meta.section.dates || "Date not supplied",
+                      sourceLabel: ((manifest.sources || {})[meta.work.source] || {}).label &&
+                        meta.work.source !== "web" ? manifest.sources[meta.work.source].label :
+                        "See source notes on the chapter page",
+                      matchedTerms: hitTerms,
+                      matchedQuestionTerms: directHits,
+                      matchedRelatedTerms: relatedHits,
+                      verses: [{ v: v.v, t: versePlain(v) }]
+                    }
+                  });
+                });
+              });
+              return next(i + 1);
+            });
+          }
+          return next(0);
+        });
+      }).then(function (stops) {
+        if (!stops.length) throw new Error("No matching passages were found for those subject words. Try a different wording or a more specific person, place or concept.");
+        latest = {
+          id: "q-" + Date.now().toString(36),
+          question: asked,
+          terms: terms,
+          searchTerms: searchTerms,
+          matchedQuestionTerms: terms.filter(function (term) { return searchTerms.indexOf(term) !== -1; }),
+          unmatchedTerms: terms.filter(function (term) { return searchTerms.indexOf(term) === -1; }),
+          relatedTerms: searchTerms.filter(function (term) { return terms.indexOf(term) === -1; }),
+          createdAt: Date.now(),
+          stops: stops,
+          note: ""
+        };
+        status.textContent = "Built an evidence trail with " + stops.length +
+          " passage stops. Review it before saving.";
+        renderGenerated(latest);
+      }).catch(function (err) {
+        status.textContent = err && err.message ? err.message : "The search could not be completed.";
+      }).finally(function () { build.disabled = false; });
+    });
+
+    function renderGenerated(thread) {
+      output.innerHTML = "";
+      output.appendChild(el("h2", { text: thread.question }));
+      var metaText = thread.stops.length + " passage stops · question terms: " +
+        thread.terms.join(", ");
+      if (thread.matchedQuestionTerms && thread.matchedQuestionTerms.length) {
+        metaText += " · direct matches: " + thread.matchedQuestionTerms.join(", ");
+      }
+      if (thread.unmatchedTerms && thread.unmatchedTerms.length) {
+        metaText += " · not found literally: " + thread.unmatchedTerms.join(", ");
+      }
+      if (thread.relatedTerms && thread.relatedTerms.length) {
+        metaText += " · related source vocabulary expanded";
+      }
+      output.appendChild(el("p", { class: "thread-meta", text: metaText }));
+      var line = el("ol", { class: "thread" });
+      var stopNodes = [];
+      thread.stops.forEach(function (stop) {
+        var li = el("li", { class: "stop" });
+        stopNodes.push(li);
+        li.appendChild(el("div", { class: "stop-when" }, [
+          el("span", { class: "stop-era", text: stop.section || "—" }),
+          el("span", { class: "stop-date", text: stop.dates })
+        ]));
+        var card = el("div", { class: "stop-card" });
+        card.appendChild(el("a", { class: "stop-ref",
+          href: "/read/" + stop.work + "/" + stop.slug + "/",
+          text: titleCase(stop.workTitle) + " · " + stop.label }));
+        card.appendChild(el("p", { class: "tiny", text:
+          "Source edition: " + (stop.sourceLabel || "See source notes on the chapter page") }));
+        if (stop.matchedQuestionTerms && stop.matchedQuestionTerms.length) {
+          card.appendChild(el("p", { class: "tiny", text:
+            "Direct question-word matches: " + stop.matchedQuestionTerms.join(", ") }));
+        }
+        if (stop.matchedRelatedTerms && stop.matchedRelatedTerms.length) {
+          card.appendChild(el("p", { class: "tiny", text:
+            "Related source-word matches: " + stop.matchedRelatedTerms.join(", ") }));
+        }
+        if ((!stop.matchedQuestionTerms || !stop.matchedQuestionTerms.length) &&
+            (!stop.matchedRelatedTerms || !stop.matchedRelatedTerms.length)) {
+          card.appendChild(el("p", { class: "tiny", text:
+            "Matched: " + (stop.matchedTerms || []).join(", ") }));
+        }
+        stop.verses.forEach(function (v) {
+          card.appendChild(el("blockquote", { class: "stop-text" }, [
+            el("span", { class: "stop-vnum", text: String(v.v) }),
+            document.createTextNode(v.t)
+          ]));
+        });
+        li.appendChild(card);
+        line.appendChild(li);
+      });
+      output.appendChild(line);
+
+      /* Evidence Explorer context is assembled from the library's own
+         structured records. It is kept separate from the verse quotation:
+         a manuscript can witness a whole work without preserving this
+         particular verse, and a place named in a chapter is not proof of a
+         journey or a precise archaeological identification. */
+      var contextLoading = el("p", { class: "tiny evidence-loading",
+        text: "Adding canon, manuscript and place context…" });
+      output.appendChild(contextLoading);
+      Promise.all([
+        getJSON("canon.json"), getJSON("manuscripts.json"),
+        getJSON("mentions.json")
+      ]).then(function (records) {
+        var canon = records[0], manuscripts = records[1], mentions = records[2];
+        var booksByWork = {};
+        (canon.books || []).forEach(function (book) {
+          (book.works || []).forEach(function (wid) {
+            (booksByWork[wid] = booksByWork[wid] || []).push(book);
+          });
+        });
+        var shardKeys = {};
+        thread.stops.forEach(function (stop) {
+          (mentions[stop.work + "/" + stop.chapter] || []).forEach(function (key) {
+            shardKeys[/^[a-z]/.test(key) ? key[0] : "0"] = 1;
+          });
+        });
+        return Promise.all(Object.keys(shardKeys).map(function (key) {
+          return getJSON("places/" + key + ".json").catch(function () { return {}; });
+        })).then(function (shards) {
+          var placeTable = {};
+          Object.keys(shardKeys).forEach(function (key, i) {
+            Object.keys(shards[i]).forEach(function (name) {
+              placeTable[name] = shards[i][name];
+            });
+          });
+          thread.stops.forEach(function (stop, index) {
+            var details = el("details", { class: "evidence-context" });
+            details.appendChild(el("summary", { text: "Explore the evidence behind this passage" }));
+            var body = el("div", { class: "evidence-context-body" });
+            var books = booksByWork[stop.work] || [];
+            body.appendChild(el("h4", { text: "Canon context" }));
+            if (books.length) {
+              books.forEach(function (book) {
+                var states = Object.keys(book.canons || {}).map(function (key) {
+                  return key + ": " + book.canons[key];
+                });
+                body.appendChild(el("p", { class: "tiny", text:
+                  book.name + (book.foldedInto ? " (included within " + book.foldedInto + ")" : "") +
+                  " · " + (states.join(" · ") || "No canon classification recorded") }));
+                if (book.partialWhy || book.absentWhy) {
+                  body.appendChild(el("p", { class: "tiny", text: book.partialWhy || book.absentWhy }));
+                }
+              });
+            } else {
+              body.appendChild(el("p", { class: "tiny",
+                text: "No canon classification is recorded for this work in the current catalogue." }));
+            }
+            var witnessIds = (manuscripts.works || {})[stop.work] || [];
+            var witnesses = witnessIds.map(function (id) {
+              return manuscripts.witnesses && manuscripts.witnesses[id];
+            }).filter(Boolean);
+            body.appendChild(el("h4", { text: "Manuscript evidence" }));
+            if (witnesses.length) {
+              body.appendChild(el("h5", { text: "Witnesses linked to this work" }));
+              witnesses.forEach(function (witness) {
+                body.appendChild(el("p", {}, [
+                  el("a", { href: witness.url, target: "_blank",
+                    rel: "noopener noreferrer", text: witness.name }),
+                  document.createTextNode(" · " + (witness.date || "Date not supplied") +
+                    " · " + (witness.where || "Holding location not supplied"))
+                ]));
+                body.appendChild(el("p", { class: "tiny", text: witness.holds }));
+                body.appendChild(el("p", { class: "tiny", text: witness.why }));
+                body.appendChild(el("p", { class: "tiny", text: witness.rights }));
+              });
+            } else {
+              body.appendChild(el("p", { class: "tiny",
+                text: "No manuscript witness is linked to this work in the current catalogue." }));
+            }
+            var keys = (mentions[stop.work + "/" + stop.chapter] || []).filter(function (key) {
+              return !!placeTable[key];
+            });
+            if (keys.length) {
+              body.appendChild(el("h4", { text: "Places named in this chapter" }));
+              keys.forEach(function (key) {
+                var place = placeTable[key];
+                body.appendChild(el("p", { class: "tiny", text:
+                  place.name + " · " + (place.kind || "location") +
+                  (place.note ? " · " + place.note : "") }));
+              });
+              body.appendChild(el("p", { class: "tiny", text:
+                "These are curated place mentions, not a travel sequence. Approximate or disputed locations remain identified as such." }));
+            } else {
+              body.appendChild(el("h4", { text: "Place records" }));
+              body.appendChild(el("p", { class: "tiny",
+                text: "No curated place mentions are recorded for this chapter." }));
+            }
+            details.appendChild(body);
+            stopNodes[index].appendChild(details);
+          });
+          if (contextLoading.parentNode) contextLoading.parentNode.removeChild(contextLoading);
+        });
+      }).catch(function () {
+        if (contextLoading.parentNode) contextLoading.textContent =
+          "The passage quotations are ready. Additional evidence records could not be loaded.";
+      });
+
+      output.appendChild(el("p", { class: "tiny", text:
+        "These are literal word matches, not an AI-generated conclusion. " +
+        "Related search vocabulary broadens retrieval; it does not establish that " +
+        "the terms are equivalent. Inspect each quoted passage in context. " +
+        "Passages are ranked by word overlap, then ordered by the library's " +
+        "composition-order arrangement; " +
+        "the dates are scholarly placements, not dates of the events described." }));
+      var save = el("button", { class: "chip", type: "button", text: "Save this Thread" });
+      save.addEventListener("click", function () {
+        if (JSON.stringify(thread).length > 30000) {
+          status.textContent = "This Thread is too large to save. Shorten the question or include fewer passages.";
+          return;
+        }
+        var all = store.get("question-threads", []);
+        if (!Array.isArray(all)) all = [];
+        all = all.filter(function (item) { return item && item.id !== thread.id; });
+        all.unshift(thread);
+        all = all.slice(0, 100);
+        if (!store.set("question-threads", all)) {
+          status.textContent = "This browser could not save the Thread. Copy your question and try again.";
+          return;
+        }
+        location.hash = "#/my-thread/" + encodeURIComponent(thread.id);
+      });
+      output.appendChild(save);
+    }
+    return wrap;
+  }
+
+  function viewMyQuestionThreads() {
+    var wrap = el("div", { class: "wrap" });
+    wrap.appendChild(el("h1", { text: "My saved Threads" }));
+    wrap.appendChild(el("p", { class: "lede", text:
+      "Your private investigations, saved privately in this browser. Export a backup to move them to another device." }));
+    var all = store.get("question-threads", []);
+    if (!Array.isArray(all) || !all.length) {
+      wrap.appendChild(el("p", { class: "empty", text: "You have not saved a Thread yet." }));
+    } else {
+      all.forEach(function (thread) {
+        wrap.appendChild(el("a", { class: "thread-card",
+          href: "#/my-thread/" + encodeURIComponent(thread.id) }, [
+          el("h2", { text: thread.question }),
+          el("p", { text: (thread.stops || []).length + " passage stops · " +
+            (thread.terms || []).join(", ") })
+        ]));
+      });
+    }
+    wrap.appendChild(el("p", {}, [
+      el("a", { class: "chip", href: "#/ask", text: "Ask another question" })
+    ]));
+    return wrap;
+  }
+
+  function viewMyQuestionThread(id) {
+    var all = store.get("question-threads", []);
+    if (!Array.isArray(all)) all = [];
+    var thread = all.filter(function (item) { return item && item.id === id; })[0];
+    if (!thread) return el("div", { class: "wrap" }, [
+      el("h1", { text: "Thread not found on this device" }),
+      el("p", { class: "muted", text: "It may be on another device, or it may not have been saved." }),
+      el("a", { class: "chip", href: "#/my-threads", text: "My saved Threads" })
+    ]);
+    var wrap = el("div", { class: "wrap" });
+    wrap.appendChild(el("div", { class: "crumbs" }, [
+      el("a", { href: "#/my-threads", text: "My saved Threads" })
+    ]));
+    wrap.appendChild(el("h1", { text: thread.question }));
+    var savedMeta = (thread.stops || []).length + " passage stops · " +
+      (thread.terms || []).join(", ");
+    if (thread.unmatchedTerms && thread.unmatchedTerms.length) {
+      savedMeta += " · not found literally: " + thread.unmatchedTerms.join(", ");
+    }
+    if (thread.relatedTerms && thread.relatedTerms.length) {
+      savedMeta += " · related source vocabulary expanded";
+    }
+    wrap.appendChild(el("p", { class: "thread-meta", text: savedMeta }));
+    var line = el("ol", { class: "thread" });
+    (thread.stops || []).forEach(function (stop) {
+      var li = el("li", { class: "stop" });
+      li.appendChild(el("div", { class: "stop-when" }, [
+        el("span", { class: "stop-era", text: stop.section || "—" }),
+        el("span", { class: "stop-date", text: stop.dates || "" })
+      ]));
+      var card = el("div", { class: "stop-card" });
+      card.appendChild(el("a", { class: "stop-ref",
+        href: "/read/" + stop.work + "/" + stop.slug + "/",
+        text: titleCase(stop.workTitle) + " · " + stop.label }));
+      card.appendChild(el("p", { class: "tiny", text:
+        "Source edition: " + (stop.sourceLabel || "See source notes on the chapter page") }));
+      if (stop.matchedQuestionTerms && stop.matchedQuestionTerms.length) {
+        card.appendChild(el("p", { class: "tiny", text:
+          "Direct question-word matches: " + stop.matchedQuestionTerms.join(", ") }));
+      }
+      if (stop.matchedRelatedTerms && stop.matchedRelatedTerms.length) {
+        card.appendChild(el("p", { class: "tiny", text:
+          "Related source-word matches: " + stop.matchedRelatedTerms.join(", ") }));
+      }
+      if ((!stop.matchedQuestionTerms || !stop.matchedQuestionTerms.length) &&
+          (!stop.matchedRelatedTerms || !stop.matchedRelatedTerms.length)) {
+        card.appendChild(el("p", { class: "tiny", text:
+          "Matched: " + (stop.matchedTerms || []).join(", ") }));
+      }
+      (stop.verses || []).forEach(function (v) {
+        card.appendChild(el("blockquote", { class: "stop-text" }, [
+          el("span", { class: "stop-vnum", text: String(v.v) }),
+          document.createTextNode(v.t)
+        ]));
+      });
+      li.appendChild(card);
+      line.appendChild(li);
+    });
+    wrap.appendChild(line);
+    wrap.appendChild(el("h2", { text: "My notes" }));
+    var reflection = el("textarea", { rows: 5, maxlength: 1500,
+      placeholder: "Your notes and reflections (private)…", value: thread.note || "" });
+    wrap.appendChild(reflection);
+    var save = el("button", { class: "chip", type: "button", text: "Save notes" });
+    save.addEventListener("click", function () {
+      thread.note = reflection.value;
+      thread.updatedAt = Date.now();
+      var updated = all.map(function (item) { return item.id === id ? thread : item; });
+      if (store.set("question-threads", updated)) announce("Your notes are saved.");
+      else announce("This browser could not save your notes.");
+    });
+    wrap.appendChild(save);
+    var remove = el("button", { class: "chip", type: "button", text: "Delete this Thread" });
+    remove.addEventListener("click", function () {
+      var remaining = all.filter(function (item) { return item.id !== id; });
+      if (store.set("question-threads", remaining)) location.hash = "#/my-threads";
+      else announce("This browser could not delete the Thread.");
+    });
+    wrap.appendChild(remove);
+    wrap.appendChild(el("p", {}, [
+      el("a", { class: "chip", href: "#/ask", text: "Ask another question" }),
+      " ",
+      el("a", { class: "chip", href: "#/my-threads", text: "All my Threads" })
+    ]));
+    return wrap;
+  }
+
+  /* ================================================================
      SAVED
      ================================================================ */
 
-  /* The backup file, shared by the saved page and the diary. One format and
-     one builder, so the two pages cannot drift into writing different files.
+  /* The backup file, shared by saved verses, the diary and private question
+     Threads. One format and one builder, so every personal collection travels together.
    */
   var BACKUP_FORMAT = "thebook.saved";
 
   function backupAll() {
     var diary = diaryEntries();
+    var questionThreads = store.get("question-threads", []);
+    if (!Array.isArray(questionThreads)) questionThreads = [];
     if (diary.length) store.set("diary-exported", localDay(new Date()));
     return JSON.stringify({
       format: BACKUP_FORMAT,
-      version: 2,
+      version: 3,
       exported: new Date().toISOString(),
       items: savedItems(),
-      diary: diary
+      diary: diary,
+      questionThreads: questionThreads
     }, null, 2);
   }
 
@@ -7921,13 +8573,10 @@
        verses between Safari and the same site installed to the home screen,
        which do not share storage with each other. */
 
-    /* Version 2 carries the diary beside the saved verses. A version 1 file
-       restores as it always did, with no diary in it; a version 2 file
-       restores on a build that predates the diary because the restore reads
-       the keys it knows and ignores the rest. One file rather than two, so
-       that a reader who keeps a copy keeps all of it -- the diary is the
-       half that cannot be written again, and it would be the half left
-       behind by a second button nobody pressed. */
+    /* Version 3 carries saved verses, diary entries and private question Threads.
+       Version 1 files still restore without a diary; version 2 files restore
+       without Threads. Unknown fields are ignored by older builds, so one
+       backup remains portable across versions. */
 
     /* Merged rather than replaced, and by id, so restoring onto a browser
        that already has notes adds what is missing instead of choosing one of
@@ -7942,7 +8591,7 @@
       }
       var incoming = parsed && parsed.items;
       if (!parsed || parsed.format !== BACKUP_FORMAT || !Array.isArray(incoming)) {
-        announce("That file is not a backup of saved verses.");
+        announce("That file is not a valid personal-data backup.");
         flash(button, "Not a backup");
         return;
       }
@@ -7978,14 +8627,34 @@
         }
       }
 
-      /* Checked after the diary rather than before it. A file whose only new
-         content is diary entries used to stop here and say nothing was
-         added, having silently dropped them -- which is the one failure this
-         whole page is built to avoid. */
+      /* Private question Threads travel in the same backup as verses and
+         diary entries. Merge by id; never replace an investigation already
+         on this device. Older backups simply have no questionThreads field. */
+      var addedThreads = 0;
+      if (Array.isArray(parsed.questionThreads)) {
+        var haveThreads = store.get("question-threads", []);
+        if (!Array.isArray(haveThreads)) haveThreads = [];
+        var knownThreads = {};
+        haveThreads.forEach(function (t) { if (t && t.id) knownThreads[t.id] = true; });
+        var newThreads = parsed.questionThreads.filter(function (t) {
+          return t && typeof t.id === "string" && typeof t.question === "string" &&
+                 Array.isArray(t.stops) && !knownThreads[t.id];
+        });
+        if (newThreads.length) {
+          var mergedThreads = haveThreads.concat(newThreads)
+            .sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); })
+            .slice(0, 100);
+          if (store.set("question-threads", mergedThreads)) addedThreads = newThreads.length;
+        }
+      }
+
+      /* Checked after all three collections rather than before them. */
       if (!added.length) {
-        if (addedDiary) {
-          announce("Restored " + addedDiary + " diary entr" +
-                   (addedDiary === 1 ? "y" : "ies") + ".");
+        if (addedDiary || addedThreads) {
+          var restored = [];
+          if (addedDiary) restored.push(addedDiary + " diary entr" + (addedDiary === 1 ? "y" : "ies"));
+          if (addedThreads) restored.push(addedThreads + " question Thread" + (addedThreads === 1 ? "" : "s"));
+          announce("Restored " + restored.join(" and ") + ".");
           flash(button, "Restored");
           route();
           return;
@@ -8012,7 +8681,9 @@
       announce("Restored " + added.length + " saved item" +
                (added.length === 1 ? "" : "s") +
                (addedDiary ? " and " + addedDiary + " diary entr" +
-                             (addedDiary === 1 ? "y" : "ies") : "") + "." +
+                             (addedDiary === 1 ? "y" : "ies") : "") +
+               (addedThreads ? " and " + addedThreads + " question Thread" +
+                               (addedThreads === 1 ? "" : "s") : "") + "." +
                (lost ? " " + lost + " of the oldest did not fit and were not " +
                        "kept: this browser is asked to hold " + SAVED_CAP +
                        ". The file still has them." : ""));
@@ -8096,13 +8767,13 @@
 
     var tools = el("div", { class: "toolbar" }, [
       el("button", {
-        class: "chip", text: "Back up to a file",
+        class: "chip", text: "Back up all my work",
         title: "Write everything saved here to a file you keep",
         onclick: function (e) { saveFile(backupAll(), e.currentTarget); }
       }),
       el("button", {
         class: "chip", text: "Restore from a file",
-        title: "Add the saved verses in a backup file to the ones here",
+        title: "Add saved verses, diary entries and private Threads from a backup file",
         onclick: function (e) { picker.__button = e.currentTarget; picker.click(); }
       }),
       el("button", {
@@ -10618,6 +11289,21 @@
             : viewContents(manifest, canon));
           window.scrollTo(0, 0);
         });
+      }
+      if (view === "ask") {
+        setNav("threads"); setTitle("Ask a question");
+        main.innerHTML = ""; main.appendChild(viewQuestionBuilder(manifest));
+        window.scrollTo(0, 0); return;
+      }
+      if (view === "my-threads") {
+        setNav("threads"); setTitle("My saved Threads");
+        main.innerHTML = ""; main.appendChild(viewMyQuestionThreads());
+        window.scrollTo(0, 0); return;
+      }
+      if (view === "my-thread") {
+        setNav("threads"); setTitle("My Thread");
+        main.innerHTML = ""; main.appendChild(viewMyQuestionThread(parts[1] || ""));
+        window.scrollTo(0, 0); return;
       }
       if (view === "threads" || view === "thread") {
         setNav("threads");
