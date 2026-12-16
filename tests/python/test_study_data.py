@@ -55,7 +55,12 @@ class StudyDataTests(unittest.TestCase):
             self.assertTrue(os.path.isdir(shard_dir))
             with open(os.path.join(ROOT, "docs", "data", "chapter_notes.json"), encoding="utf-8") as fh:
                 note_source = json.load(fh)["notes"]
-            work_ids = set(source["works"]) | {
+            with open(os.path.join(ROOT, "docs", "data", "manifest.json"), encoding="utf-8") as fh:
+                manifest = json.load(fh)
+            manifest_work_ids = {
+                work["id"] for section in manifest["sections"] for work in section["works"]
+            }
+            work_ids = manifest_work_ids | set(source["works"]) | {
                 key.split("/", 1)[0] for key in source["chapters"]
             } | {key.split("/", 1)[0] for key in note_source}
             for wid in work_ids:
