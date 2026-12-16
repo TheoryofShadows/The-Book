@@ -53,13 +53,21 @@ class StudyDataTests(unittest.TestCase):
                 source = json.load(fh)
             shard_dir = os.path.join(tmp, "chapter-intros")
             self.assertTrue(os.path.isdir(shard_dir))
-            for wid, intro in source["works"].items():
+            work_ids = set(source["works"]) | {
+                key.split("/", 1)[0] for key in source["chapters"]
+            }
+            for wid in work_ids:
                 with open(os.path.join(shard_dir, wid + ".json"), encoding="utf-8") as fh:
                     shard = json.load(fh)
-                self.assertEqual(shard["works"], {wid: intro})
-                self.assertTrue(set(shard["chapters"]).issubset({
-                    key.split("/", 1)[1] for key in source["chapters"] if key.startswith(wid + "/")
-                }))
+                self.assertEqual(shard["works"], (
+                    {wid: source["works"][wid]} if wid in source["works"] else {}
+                ))
+                expected_chapters = {
+                    key.split("/", 1)[1]: entry
+                    for key, entry in source["chapters"].items()
+                    if key.startswith(wid + "/")
+                }
+                self.assertEqual(shard["chapters"], expected_chapters)
                 self.assertLess(os.path.getsize(os.path.join(shard_dir, wid + ".json")), 20000)
 
 
