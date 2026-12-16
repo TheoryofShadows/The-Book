@@ -376,8 +376,65 @@
     /* False once a write has been refused. Read it after set(), not before:
        a quota is only ever discovered by trying. */
     works: function () { return storageWorks; },
-    /* Runs f once IndexedDB has been read (at once if it already has). */
-    ready: function (f) { if (idb.loaded) f(); else idb.waiters.push(f); }
+    /* One reader-owned contract for the account adapter. It deliberately
+       exposes only the approved cross-device data classes. */
+    syncSnapshot: function () {
+      var saved = this.get("saved", []);
+      var diary = this.get("diary", null);
+      if (!Array.isArray(diary)) diary = this.get("diary-copy", []);
+      var settings = {};
+      ["theme", "verse-per-line", "reader-size", "listen-rate", "listen-pace",
+       "listen-continue", "contents-mode", "timeline-mode", "mark-canon"].forEach(function (name) {
+        var value = store.get(name, undefined);
+        if (value !== undefined) settings[name] = value;
+      });
+      return {
+        saved: Array.isArray(saved) ? saved : [],
+        diary: Array.isArray(diary) ? diary : [],
+        last: this.get("last", null),
+        settings: settings
+      };
+    },
+    /* Apply only the same allowlisted shape. Remote values go through set(),
+       so IndexedDB's synchronous cache and localStorage stay coordinated. */
+    applySync: function (snapshot) {
+      if (!snapshot || typeof snapshot !== "object") return false;
+      var ok = true;
+      if (Array.isArray(snapshot.saved)) ok = this.set("saved", snapshot.saved) && ok;
+      if (Array.isArray(snapshot.diary)) {
+        ok = this.set("diary", snapshot.diary) && ok;
+        ok = this.set("diary-copy", snapshot.diary) && ok;
+      }
+      if (Object.prototype.hasOwnProperty.call(snapshot, "last")) {
+        if (snapshot.last === null) this.remove("last");
+        else ok = this.set("last", snapshot.last) && ok;
+      }
+      if (snapshot.settings && typeof snapshot.settings === "object") {
+        ["theme", "verse-per-line", "reader-size", "listen-rate", "listen-pace",
+         "listen-continue", "contents-mode", "timeline-mode", "mark-canon"].forEach(function (name) {
+          if (Object.prototype.hasOwnProperty.call(snapshot.settings, name)) {
+            ok = store.set(name, snapshot.settings[name]) && ok;
+          }
+        });
+      }
+      return ok;
+    },
+    /* Resolves once IndexedDB hydration is complete, or after its bounded
+       startup timeout when IndexedDB is unavailable. */
+    ready: function (f) {
+      if (typeof f === "function") {
+        if (idb.loaded) f(); else idb.waiters.push(f);
+      }
+      return idbReady;
+    }
+  };
+
+  /* Narrow public bridge for the optional account adapter. No raw storage
+     methods, arbitrary key access, private Threads, drafts or UI state. */
+  window.TheBookPersistence = {
+    ready: function () { return store.ready(); },
+    syncSnapshot: function () { return store.syncSnapshot(); },
+    applySync: function (snapshot) { return store.applySync(snapshot); }
   };
 
   /* The schema the stored data is in. Version 2 is the diary with its second
