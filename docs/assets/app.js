@@ -4347,12 +4347,27 @@
 
   function rectOf(t) {
     if (!t) return null;
-    /* A Range can wrap across lines. Its union rectangle is the stable
-       target for the tour ring; the first fragment can be off-screen even
-       when the actual highlighted word is visible. */
+    /* A highlighted place is a Range. Prefer a fragment that is actually
+       on screen: its union rectangle can include several lines and extend
+       beyond the viewport even when the word itself is visible. */
+    if (t.startContainer && t.getClientRects) {
+      var fragments = t.getClientRects();
+      for (var i = 0; i < fragments.length; i++) {
+        var fragment = fragments[i];
+        if (fragment.width && fragment.height &&
+            fragment.bottom > 0 && fragment.top < window.innerHeight) return fragment;
+      }
+      if (fragments.length) return fragments[0];
+    }
     var r = t.getBoundingClientRect ? t.getBoundingClientRect() : null;
     if ((!r || (!r.width && !r.height)) && t.getClientRects) {
       r = t.getClientRects()[0] || null;
+    }
+    /* A Range can briefly lose its own box during layout. The verse remains
+       a stable, visible fallback target rather than hiding the tour ring. */
+    if ((!r || (!r.width && !r.height)) && t.startContainer &&
+        t.startContainer.parentElement) {
+      r = t.startContainer.parentElement.getBoundingClientRect();
     }
     return r && (r.width || r.height) ? r : null;
   }
