@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
+import subprocess
 import sys
 from urllib.parse import quote
 
@@ -70,9 +72,35 @@ def strip_online_only(body: str) -> str:
     return body
 
 
+def minify_asset(source: str, loader: str) -> str:
+    """Use the same pinned esbuild minifier as the deploy, without editing source files."""
+    executable = shutil.which("esbuild")
+    command = [executable] if executable else (
+        ["npx", "--yes", "esbuild@0.25.0"] if shutil.which("npx") else None
+    )
+    if not command:
+        return source
+    try:
+        result = subprocess.run(
+            command + ["--minify", "--legal-comments=none", "--loader=" + loader],
+            input=source.encode("utf-8"), capture_output=True, timeout=120
+        )
+    except (OSError, subprocess.SubprocessError):
+        return source
+    if result.returncode != 0 or not result.stdout.strip():
+        return source
+    try:
+        smaller = result.stdout.decode("utf-8")
+    except UnicodeDecodeError:
+        return source
+    return smaller if len(result.stdout) < len(source.encode("utf-8")) else source
+
+
 def main() -> int:
     css = open(os.path.join(DOCS, "assets", "app.css"), encoding="utf-8").read()
     js = open(os.path.join(DOCS, "assets", "app.js"), encoding="utf-8").read()
+    css = minify_asset(css, "css")
+    js = minify_asset(js, "js")
     html = open(os.path.join(DOCS, "index.html"), encoding="utf-8").read()
     icon = open(os.path.join(DOCS, "assets", "favicon.svg"),
                 encoding="utf-8").read()
