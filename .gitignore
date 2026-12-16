@@ -56,3 +56,6 @@ docs/shorts.json
 docs/llms.txt
 # The support page and its checkout hops: written by tools/build_pages.py
 docs/support/
+
+# The podcast episode list page and its data: written by tools/build_podcast.py
+docs/podcast/
