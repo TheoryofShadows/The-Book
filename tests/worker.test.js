@@ -177,6 +177,16 @@ async function suite(label, W, makeStore) {
   const bad = async (change) => (await call('POST', '/api/sync', { cookie: a.cookie, body: { changes: [change] } })).status;
   check('a key outside the allowed shapes is refused', await bad({ k: 'admin:x', v: '1', t: 1 }) === 400);
   check('private Thread records are rejected by the account API', await bad({ k: 'thread:private-id', v: '{"id":"private-id"}', t: 1 }) === 400);
+  check('legacy private Thread records are purged on the next authenticated sync', await (async () => {
+    const legacy = await store.upsertUser('legacy-thread@example.com', clock, 'legacy-thread');
+    await store.upsertItems(legacy.id, [
+      { k: 'thread:old-private', v: JSON.stringify({ id: 'old-private', note: 'private reflection' }), t: clock, d: 0 }
+    ], clock);
+    const device = await signIn('legacy-thread@example.com');
+    await call('POST', '/api/sync', { cookie: device.cookie, body: { since: 0, changes: [] } });
+    const remaining = await store.allItems(legacy.id);
+    return !remaining.some(item => item.k.indexOf('thread:') === 0);
+  })());
   check('a key with whitespace is refused', await bad({ k: 'saved:a b', v: '1', t: 1 }) === 400);
   check('a value that is not JSON text is refused', await bad({ k: 'set:theme', v: 'not json{', t: 1 }) === 400);
   check('a value over 32 KB is refused', await bad({ k: 'diary:x', v: JSON.stringify('x'.repeat(40000)), t: 1 }) === 400);
