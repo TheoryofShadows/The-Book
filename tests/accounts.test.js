@@ -15,7 +15,7 @@ const VERSE = (page, base, route) => (async () => {
   await page.waitForSelector('.reader .v');
   await page.locator('.reader .v .vnum').first().click();
   await page.waitForSelector('.vmenu button');
-  await page.locator('.vmenu button').first().click();
+  await page.locator('.vmenu button', { hasText: 'Save this verse' }).click();
   await page.keyboard.press('Escape');
 })();
 
@@ -107,7 +107,7 @@ module.exports = async function accounts(t, ctx) {
     await page.waitForTimeout(1800);
     await page.locator('.reader .v .vnum').first().click();
     await page.waitForSelector('.vmenu button');
-    await page.locator('.vmenu button').first().click();
+    await page.locator('.vmenu button', { hasText: 'Save this verse' }).click();
     await page.keyboard.press('Escape');
 
     const local = await page.evaluate(async () => {
@@ -153,7 +153,7 @@ module.exports = async function accounts(t, ctx) {
     await page.waitForSelector('.reader .v .vnum');
     await page.locator('.reader .v .vnum').nth(1).click();
     await page.waitForSelector('.vmenu button');
-    await page.locator('.vmenu button').first().click();
+    await page.locator('.vmenu button', { hasText: 'Save this verse' }).click();
     await page.keyboard.press('Escape');
     const secondId = await page.evaluate(async (firstId) => {
       const db = await new Promise((resolve, reject) => {
