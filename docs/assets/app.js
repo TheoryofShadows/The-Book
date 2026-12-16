@@ -1528,7 +1528,7 @@
       getJSON("works/" + workId + ".json"),
       storyPromise,
       getJSON("chapter_notes.json").catch(function () { return { notes: {} }; }),
-      getJSON("chapter_intros.json").catch(function () { return { chapters: {}, works: {} }; })
+      getJSON("chapter-intros/" + workId + ".json").catch(function () { return { chapters: {}, works: {} }; })
     ]).then(function (loaded) {
       var work = loaded[0];
       var storyOrder = loaded[1];
@@ -4444,7 +4444,7 @@
       if (t) {
         var node = t.nodeType === 1 ? t : (t.startContainer && t.startContainer.parentElement);
         if (node && node.scrollIntoView) {
-          node.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+          node.scrollIntoView({ block: "center", behavior: "auto" });
         }
       }
       tour.title.textContent = s.title;
