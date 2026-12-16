@@ -57,6 +57,16 @@ jobs:
           python-version: "3.12"
       - name: Rebuild every data file from source
         run: ./tools/build.sh
+      - name: Prove a second build introduces no further drift
+        run: |
+          git diff --binary -- docs/data > /tmp/docs-data-first.diff
+          ./tools/build.sh
+          git diff --binary -- docs/data > /tmp/docs-data-second.diff
+          if ! cmp -s /tmp/docs-data-first.diff /tmp/docs-data-second.diff; then
+            echo "::error::the second source build changed generated data again"
+            diff -u /tmp/docs-data-first.diff /tmp/docs-data-second.diff || true
+            exit 1
+          fi
       - name: Check nothing drifted
         run: |
           if ! git diff --quiet -- docs/data; then
