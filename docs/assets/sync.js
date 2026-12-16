@@ -76,7 +76,7 @@
 
   /* ---------------- local data as items ---------------- */
 
-  var KEY_OK = /^(?:last|saved:[^\\s]{1,160}|diary:[^\\s]{1,160}|set:[a-z0-9-]{1,40})$/;
+  var KEY_OK = /^(?:last|saved:[^\s]{1,160}|diary:[^\s]{1,160}|set:[a-z0-9-]{1,40})$/;
 
   function persistence() {
     return window.TheBookPersistence || null;
@@ -120,6 +120,19 @@
   }
 
   function scan(m) {
+    /* Older builds synced private Threads. Forget only their sync metadata;
+       never touch the local question-threads collection or its backup. */
+    Object.keys(m.items || {}).forEach(function (k) {
+      if (k.indexOf("thread:") === 0) {
+        delete m.items[k]; delete m.snap[k]; delete m.pending[k];
+      }
+    });
+    Object.keys(m.snap || {}).forEach(function (k) {
+      if (k.indexOf("thread:") === 0) delete m.snap[k];
+    });
+    Object.keys(m.pending || {}).forEach(function (k) {
+      if (k.indexOf("thread:") === 0) delete m.pending[k];
+    });
     var cur = currentItems(), t = Date.now(), n = 0;
     state.skipped = cur.__skipped; delete cur.__skipped;
     Object.keys(cur).forEach(function (k) {
