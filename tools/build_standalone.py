@@ -28,12 +28,18 @@ def collect() -> dict:
     so. Walking the tree keeps the offline copy honest by construction.
     """
     bundle = {}
+    # The online reader now requests only the current work's shard. The two
+    # full editorial catalogues remain in docs/data for audits and page builds,
+    # but inlining them as well would duplicate every note in the offline file.
+    has_work_shards = os.path.isdir(os.path.join(DATA, "chapter-intros"))
     for folder, _dirs, files in os.walk(DATA):
         for fn in sorted(files):
             if not fn.endswith(".json"):
                 continue
             full = os.path.join(folder, fn)
             key = os.path.relpath(full, DATA).replace(os.sep, "/")
+            if has_work_shards and key in ("chapter_notes.json", "chapter_intros.json"):
+                continue
             with open(full, encoding="utf-8") as fh:
                 bundle[key] = json.load(fh)
     return bundle
