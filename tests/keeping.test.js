@@ -43,7 +43,7 @@ async function verseToggle(page, base, route) {
   await page.waitForSelector('.reader .v');
   await page.locator('.reader .v .vnum').first().click();
   await page.waitForSelector('.vmenu button');
-  const button = page.locator('.vmenu button').first();
+  const button = page.locator('.vmenu button', { hasText: 'Save this verse' });
   const label = (await button.textContent()) || '';
   await button.click();
   await page.keyboard.press('Escape');
