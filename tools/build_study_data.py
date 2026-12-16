@@ -40,6 +40,18 @@ def build(out_dir):
     if not isinstance(notes, dict):
         raise SystemExit("chapter notes must contain a notes object")
 
+    manifest_path = os.path.join(out_dir, "manifest.json")
+    if not os.path.isfile(manifest_path):
+        manifest_path = os.path.join(ROOT, "docs", "data", "manifest.json")
+    with open(manifest_path, encoding="utf-8") as fh:
+        manifest = json.load(fh)
+    manifest_work_ids = {
+        work.get("id")
+        for section in manifest.get("sections", [])
+        for work in section.get("works", [])
+        if isinstance(work, dict) and isinstance(work.get("id"), str)
+    }
+
     os.makedirs(out_dir, exist_ok=True)
     # Keep the full byte-identical editorial copy for audits and page builds.
     target = os.path.join(out_dir, "chapter_intros.json")
@@ -47,7 +59,7 @@ def build(out_dir):
 
     intro_by_work = _group_chapters(payload["chapters"], "chapter introduction")
     notes_by_work = _group_chapters(notes, "chapter note")
-    work_ids = set(payload["works"]) | set(intro_by_work) | set(notes_by_work)
+    work_ids = manifest_work_ids | set(payload["works"]) | set(intro_by_work) | set(notes_by_work)
 
     shard_dir = os.path.join(out_dir, "chapter-intros")
     os.makedirs(shard_dir, exist_ok=True)
