@@ -42,7 +42,7 @@ def build(out_dir):
         wid, slug = key.split("/", 1)
         if not wid or not slug:
             raise SystemExit("invalid chapter introduction key: %r" % (key,))
-        chapters_by_work.setdefault(wid, {})[slug] = entry
+        chapters_by_work.setdefault(wid, {})[key] = entry
 
     work_ids = set(payload["works"]) | set(chapters_by_work)
     for wid in sorted(work_ids):
