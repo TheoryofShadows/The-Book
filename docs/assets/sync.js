@@ -197,7 +197,7 @@
     }
     if (!bridge.applySync(writes)) {
       state.error = "This browser would not store everything that arrived.";
-      return 0; // Keep the cursor metadata unchanged so the next sync retries.
+      return -1; // Keep the server cursor unchanged so the next sync retries.
     }
     accepted.forEach(function (r) {
       m.items[r.k] = { t: r.t, d: r.d };
@@ -264,6 +264,11 @@
           else if (!m2.items[k]) delete m2.pending[k];
         });
         var n = applyRemote(m2, res.json.items || []);
+        if (n < 0) {
+          state.status = "error"; state.error = "storage_failed";
+          saveMeta(m2);
+          return; // Do not advance the cursor past data we could not store.
+        }
         m2.cursor = res.json.now || m2.cursor;
         m2.seeded = true;
         saveMeta(m2);
