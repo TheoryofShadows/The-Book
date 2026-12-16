@@ -2429,21 +2429,17 @@ button. Each adds one to a daily total for the page it came from. Nothing about
 the person is sent or kept: no cookie, no identifier, no IP address.</p>
 
 <h2>What stays on your device</h2>
-<p>The reader remembers your theme, reading position, saved verses, private
-question Threads and their notes, and any diary notes in your browser’s local storage, and keeps an offline copy of
-pages through a service worker. Unless you sign in (next section), this data
-is on your device only; the site has no server that receives it, and clearing
-your browser’s site data removes it.</p>
+<p>The reader keeps saved verses, private question Threads and their notes, diary notes, theme and reading position in browser storage, and keeps an offline copy of pages through a service worker. Private question Threads and their reflections are never sent to the account server; they remain on this device and in your personal JSON backup. Other data is synced only when you choose to sign in and only for the categories listed below.</p>
 
 <h2 id="accounts">Optional accounts</h2>
-<p>You never need an account. If you want your saved verses, question Threads and notes on more
+<p>You never need an account. If you want your saved verses, notes, diary entries, reading place and selected settings on more
 than one device you can sign in with your email address. There is no password:
 we email you a one-time link that works once and expires in 15 minutes.</p>
 <p><strong>What is stored on our server if you sign in:</strong></p>
 <ul>
 <li>your email address;</li>
 <li>the things you chose to keep: saved verses (with the verse text and
-reference), your notes on them, saved question Threads and their notes, your
+reference), your notes on them, your
 diary entries, your reading position, and
 a few settings (theme, text size, listening speed and pace and similar);</li>
 <li>a hash of your current sign-in session on each device, and, for a short
