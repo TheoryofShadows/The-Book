@@ -42,9 +42,15 @@ class StudyDataTests(unittest.TestCase):
             target = build_study_data.build(tmp)
             with open(target, encoding="utf-8") as fh:
                 built = json.load(fh)
-            with open(os.path.join(ROOT, "tools", "chapter_intros.json"), encoding="utf-8") as fh:
+            source_path = os.path.join(ROOT, "tools", "chapter_intros.json")
+            with open(source_path, encoding="utf-8") as fh:
                 source = json.load(fh)
             self.assertEqual(built, source)
+            with open(target, "rb") as fh:
+                generated_bytes = fh.read()
+            with open(source_path, "rb") as fh:
+                source_bytes = fh.read()
+            self.assertEqual(generated_bytes, source_bytes)
 
 
 if __name__ == "__main__":
