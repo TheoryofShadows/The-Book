@@ -313,10 +313,16 @@ module.exports = async function accounts(t, ctx) {
   t.check('deleting asks first and says what stays on the device',
           /Copies already in your browsers stay/.test(await B.textContent('.account-danger')));
   const bBefore = await savedIds(B);
+  const bUser = [...ctx.accountStore.users.values()].find(u => u.email === EMAIL);
+  const bUserId = bUser && bUser.id;
   await B.click('text=Yes, permanently delete');
   await B.waitForSelector('#acct-email');
-  t.check('after deletion the server holds no user, items or sessions for them',
-          ctx.accountStore.users.size === 0 && [...ctx.accountStore.items.keys()].length === 0 && ctx.accountStore.sessions.size === 0);
+  t.check('after deletion the server holds no user, items, sessions or tokens for this account',
+          !!bUserId && !ctx.accountStore.users.has(bUserId) &&
+          ![...ctx.accountStore.users.values()].some(u => u.email === EMAIL) &&
+          ![...ctx.accountStore.items.keys()].some(k => k.startsWith(bUserId + "\\n")) &&
+          ![...ctx.accountStore.sessions.values()].some(s => s.user_id === bUserId) &&
+          ![...ctx.accountStore.tokens.values()].some(t => t.email === EMAIL));
   t.check('and the browser still has its own copy', (await savedIds(B)).join() === bBefore.join() && bBefore.length > 0);
 
   await A.close(); await B.close();
