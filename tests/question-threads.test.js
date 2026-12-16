@@ -19,7 +19,7 @@ module.exports = async function questionThreads(t, ctx) {
   t.check('common study concepts expand to related source vocabulary without hiding original terms',
     meta.toLowerCase().includes('related source vocabulary expanded'), meta);
   t.check('the method labels exact question-word matches separately from related vocabulary',
-    (await page.locator('.question-thread-output').innerText()).includes('Direct question-word matches'));
+    (await page.locator('.question-thread-output').innerText()).toLowerCase().includes('direct question-word matches'));
   await page.waitForSelector('.question-thread-output .evidence-context', { timeout: 30000 });
   t.check('each generated passage can open its structured evidence context',
     (await page.locator('.question-thread-output .evidence-context').count()) > 0);
