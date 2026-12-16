@@ -2436,14 +2436,14 @@ is on your device only; the site has no server that receives it, and clearing
 your browser’s site data removes it.</p>
 
 <h2 id="accounts">Optional accounts</h2>
-<p>You never need an account. If you want your saved verses, question Threads and notes on more
+<p>You never need an account. If you want your saved verses and notes on more
 than one device you can sign in with your email address. There is no password:
 we email you a one-time link that works once and expires in 15 minutes.</p>
 <p><strong>What is stored on our server if you sign in:</strong></p>
 <ul>
 <li>your email address;</li>
 <li>the things you chose to keep: saved verses (with the verse text and
-reference), your notes on them, saved question Threads and their notes, your
+reference), your notes on them, your
 diary entries, your reading position, and
 a few settings (theme, text size, listening speed and pace and similar);</li>
 <li>a hash of your current sign-in session on each device, and, for a short
