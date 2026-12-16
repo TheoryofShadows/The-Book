@@ -1528,7 +1528,7 @@
       getJSON("works/" + workId + ".json"),
       storyPromise,
       getJSON("chapter_notes.json").catch(function () { return { notes: {} }; }),
-      getJSON("chapter-intros/" + workId + ".json").catch(function () { return { chapters: {}, works: {} }; })
+      getJSON("chapter-intros/" + workId + ".json").catch(function () { return getJSON("chapter_intros.json").catch(function () { return { chapters: {}, works: {} }; }); })
     ]).then(function (loaded) {
       var work = loaded[0];
       var storyOrder = loaded[1];
