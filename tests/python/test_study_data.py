@@ -68,6 +68,14 @@ class StudyDataTests(unittest.TestCase):
                     if key.startswith(wid + "/")
                 }
                 self.assertEqual(shard["chapters"], expected_chapters)
+                with open(os.path.join(ROOT, "docs", "data", "chapter_notes.json"), encoding="utf-8") as fh:
+                    note_source = json.load(fh)["notes"]
+                expected_notes = {
+                    key.split("/", 1)[1]: entry
+                    for key, entry in note_source.items()
+                    if key.startswith(wid + "/")
+                }
+                self.assertEqual(shard["notes"], expected_notes)
                 self.assertLess(os.path.getsize(os.path.join(shard_dir, wid + ".json")), 20000)
 
 
