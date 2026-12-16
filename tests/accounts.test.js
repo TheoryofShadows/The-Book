@@ -146,6 +146,37 @@ module.exports = async function accounts(t, ctx) {
     t.check('account sync uploads the durable IndexedDB-only saved verse',
             uploaded,
             uploaded ? 'present on server' : 'missing from account sync payload');
+
+    // While already signed in, a second IndexedDB-only save must schedule sync
+    // from the persistence bridge even though localStorage.setItem keeps failing.
+    await page.goto(ctx.base + '#/read/amos/2');
+    await page.waitForSelector('.reader .v .vnum');
+    await page.locator('.reader .v .vnum').nth(1).click();
+    await page.waitForSelector('.vmenu button');
+    await page.locator('.vmenu button').first().click();
+    await page.keyboard.press('Escape');
+    const secondId = await page.evaluate(async () => {
+      const db = await new Promise((resolve, reject) => {
+        const request = indexedDB.open('thebook', 1);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      const record = await new Promise((resolve, reject) => {
+        const request = db.transaction('kv', 'readonly').objectStore('kv').get('saved');
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error);
+      });
+      db.close();
+      return record && record.v && record.v[1] && record.v[1].id;
+    });
+    for (let i = 0; i < 20 && secondId &&
+      ![...ctx.accountStore.items.values()].some(item => item.k === 'saved:' + secondId && !item.d); i++) {
+      await new Promise(resolve => setTimeout(resolve, 200));
+    }
+    const autoUploaded = !!secondId && [...ctx.accountStore.items.values()].some(item =>
+      item.k === 'saved:' + secondId && !item.d);
+    t.check('a later IndexedDB-only save automatically schedules account sync',
+            autoUploaded, secondId || 'second saved record was not created');
     await page.close();
   }
 
