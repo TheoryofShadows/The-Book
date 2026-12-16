@@ -145,3 +145,44 @@ jobs:
         run: npm --prefix tests exec -- playwright install --with-deps chromium
       - name: Run the browser checks
         run: node tests/run.js
+
+
+  # Exercise the independent Cloudflare Pages staging build without credentials
+  # or a deployment. This validates the Worker artifact and routing separately
+  # from the GitHub Pages workflow.
+  cloudflare-stage:
+    name: Cloudflare Pages staging builds correctly (no deployment)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Build the exact Cloudflare staging artifact
+        run: python3 tools/deploy_cloudflare.py --stage-only --scratch /tmp/thebook-cloudflare-stage
+      - name: Verify Cloudflare files, routing, headers and sitemap
+        run: |
+          python3 - <<'PY'
+          import json
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          site = Path('/tmp/thebook-cloudflare-stage/docs')
+          required = ['index.html', 'sitemap.xml', 'the-book.html', 'sw.js', '_headers', '_routes.json', '_worker.js']
+          missing = [name for name in required if not (site / name).is_file() or (site / name).stat().st_size == 0]
+          assert not missing, f'missing or empty Cloudflare artifacts: {missing}'
+          routes = json.loads((site / '_routes.json').read_text())
+          assert routes.get('include') == ['/api/*'] and routes.get('exclude') == [], routes
+          headers = (site / '_headers').read_text()
+          assert 'X-Robots-Tag' not in headers.split('/embed', 1)[0], 'global headers must not noindex the site'
+          assert 'https://thebookandme.pages.dev/*' in headers and '/the-book' in headers and '/embed' in headers
+          root = ET.parse(site / 'sitemap.xml').getroot()
+          locs = [n.text for n in root.findall('.//{*}loc')]
+          assert len(locs) == 2982, f'expected 2,982 sitemap URLs, got {len(locs)}'
+          assert all(u and u.startswith('https://thebookandme.com/') for u in locs)
+          print(f'Cloudflare staging verified: {len(locs)} sitemap URLs; API-only Worker route; {len(required)} required artifacts present.')
+          PY
