@@ -82,6 +82,73 @@ module.exports = async function accounts(t, ctx) {
     await page.close();
   }
 
+  /* ---- IndexedDB fallback must be visible to account sync ----
+     This is the intersection the storage and account suites previously did
+     not cover: localStorage refuses the saved-list write, but IndexedDB is
+     available and the reader can still recover the saved verse. Sync must
+     upload that same durable record rather than report a clean, empty sync. */
+  {
+    const page = ctx.tally.watch(await ctx.browser.newPage(), 'indexeddb-sync');
+    await page.addInitScript(() => {
+      const nativeSet = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key === 'thebook:saved') {
+          const error = new Error('QuotaExceededError');
+          error.name = 'QuotaExceededError';
+          throw error;
+        }
+        return nativeSet.call(this, key, value);
+      };
+    });
+
+    await page.goto(ctx.base + '#/read/amos/2');
+    await page.waitForSelector('.reader .v');
+    // The app opens IndexedDB during startup; let that durable fallback become ready.
+    await page.waitForTimeout(1800);
+    await page.locator('.reader .v .vnum').first().click();
+    await page.waitForSelector('.vmenu button');
+    await page.locator('.vmenu button').first().click();
+    await page.keyboard.press('Escape');
+
+    const local = await page.evaluate(async () => {
+      const db = await new Promise((resolve, reject) => {
+        const request = indexedDB.open('thebook', 1);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      const record = await new Promise((resolve, reject) => {
+        const request = db.transaction('kv', 'readonly').objectStore('kv').get('saved');
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error);
+      });
+      db.close();
+      return {
+        localStorageMissing: localStorage.getItem('thebook:saved') === null,
+        indexedDBHasSaved: !!record && Array.isArray(record.v) && record.v.length === 1,
+        override: !!record && record.o === true,
+        id: record && record.v && record.v[0] && record.v[0].id
+      };
+    });
+    t.check('the saved list is absent from localStorage because quota was refused',
+            local.localStorageMissing);
+    t.check('the reader durably retained the saved verse in IndexedDB',
+            local.indexedDBHasSaved && local.override, JSON.stringify(local));
+
+    await page.goto(ctx.base + '#/saved');
+    await page.waitForSelector('.saved-row');
+    t.check('the reader can still display the IndexedDB-only saved verse',
+            await page.locator('.saved-row').count() === 1);
+
+    await signIn(page, ctx.base, 'idb-fallback@example.com');
+    await sync(page);
+    const uploaded = [...ctx.accountStore.items.values()].some(item =>
+      item.k === 'saved:' + local.id && !item.d);
+    t.check('account sync uploads the durable IndexedDB-only saved verse',
+            uploaded,
+            uploaded ? 'present on server' : 'missing from account sync payload');
+    await page.close();
+  }
+
   /* ---- 2. device A signs in; device B has data of its own ---- */
   const A = ctx.tally.watch(await ctx.browser.newPage(), 'device A');
   const B = ctx.tally.watch(await ctx.browser.newPage(), 'device B');
