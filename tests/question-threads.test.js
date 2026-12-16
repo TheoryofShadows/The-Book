@@ -40,13 +40,27 @@ module.exports = async function questionThreads(t, ctx) {
     const all = JSON.parse(localStorage.getItem('thebook:question-threads') || '[]');
     return all.some(item => item.note === 'My private reflection.');
   });
+  const savedUrl = page.url();
+  const savedId = new URL(savedUrl).hash.split('/')[2] || '';
   await page.reload();
   await page.waitForSelector('textarea[placeholder*="private"]');
+  const restoredNote = await page.locator('textarea[placeholder*="private"]').inputValue();
+  const restoredState = await page.evaluate(() => {
+    let rows = [];
+    try { rows = JSON.parse(localStorage.getItem('thebook:question-threads') || '[]'); } catch (e) {}
+    return { count: rows.length, notes: rows.map(x => x && x.note), ids: rows.map(x => x && x.id) };
+  });
   t.check('a saved Thread and its reflection survive a reload',
-    (await page.locator('textarea[placeholder*="private"]').inputValue()) === 'My private reflection.');
+    restoredNote === 'My private reflection.', JSON.stringify({ restoredNote, restoredState }));
   await page.getByText('Delete this Thread', { exact: true }).click();
   await page.waitForURL(url => url.hash === '#/my-threads');
+  const afterDelete = await page.evaluate(() => {
+    let rows = [];
+    try { rows = JSON.parse(localStorage.getItem('thebook:question-threads') || '[]'); } catch (e) {}
+    return { count: rows.length, ids: rows.map(x => x && x.id) };
+  });
   t.check('a reader can delete a private Thread',
-    await page.locator('h1').innerText() === 'My saved Threads');
+    await page.locator('h1').innerText() === 'My saved Threads' &&
+    !afterDelete.ids.includes(savedId), JSON.stringify({ savedId, afterDelete }));
   await page.close();
 };
