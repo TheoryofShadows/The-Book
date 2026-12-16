@@ -222,7 +222,7 @@
      over it, so a damaged diary can still be recovered by hand. */
   var PFX = "thebook:";
   var memory = {};
-  var DURABLE = /^(saved|diary|diary-copy|diary-draft.*|question-threads|schema)$/;
+  var DURABLE = /^(saved|diary|diary-copy|diary-draft.*|schema)$/;
   var idb = { db: null, ok: false, loaded: false, cache: {}, waiters: [] };
 
   function lsGet(k) {
