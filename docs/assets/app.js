@@ -222,7 +222,7 @@
      over it, so a damaged diary can still be recovered by hand. */
   var PFX = "thebook:";
   var memory = {};
-  var DURABLE = /^(saved|diary|diary-copy|diary-draft.*|schema)$/;
+  var DURABLE = /^(saved|diary|diary-copy|diary-draft.*|question-threads|schema)$/;
   var idb = { db: null, ok: false, loaded: false, cache: {}, waiters: [] };
 
   function lsGet(k) {
@@ -7829,16 +7829,34 @@
     wrap.appendChild(reflection);
     var save = el("button", { class: "chip", type: "button", text: "Save notes" });
     save.addEventListener("click", function () {
-      thread.note = reflection.value;
-      thread.updatedAt = Date.now();
-      var updated = all.map(function (item) { return item.id === id ? thread : item; });
+      var current = store.get("question-threads", []);
+      if (!Array.isArray(current)) current = [];
+      var found = false;
+      var updated = current.map(function (item) {
+        if (!item || item.id !== id) return item;
+        found = true;
+        return Object.assign({}, item, {
+          note: reflection.value,
+          updatedAt: Date.now()
+        });
+      });
+      if (!found) {
+        announce("This Thread is no longer saved on this device.");
+        return;
+      }
       if (store.set("question-threads", updated)) announce("Your notes are saved.");
       else announce("This browser could not save your notes.");
     });
     wrap.appendChild(save);
     var remove = el("button", { class: "chip", type: "button", text: "Delete this Thread" });
     remove.addEventListener("click", function () {
-      var remaining = all.filter(function (item) { return item.id !== id; });
+      var current = store.get("question-threads", []);
+      if (!Array.isArray(current)) current = [];
+      var remaining = current.filter(function (item) { return item && item.id !== id; });
+      if (remaining.length === current.length) {
+        announce("This Thread is no longer saved on this device.");
+        return;
+      }
       if (store.set("question-threads", remaining)) location.hash = "#/my-threads";
       else announce("This browser could not delete the Thread.");
     });
