@@ -47,7 +47,7 @@ export const LIMITS = {
 };
 
 const SESSION_COOKIE = "tbm_session";
-const KEY_OK = /^(?:last|saved:[^\s]{1,160}|diary:[^\s]{1,160}|thread:[^\s]{1,160}|set:[a-z0-9-]{1,40})$/;
+const KEY_OK = /^(?:last|saved:[^\\s]{1,160}|diary:[^\\s]{1,160}|set:[a-z0-9-]{1,40})$/;
 const EMAIL_OK = /^[^\s@<>"',;:]+@[^\s@<>"',;:]+\.[^\s@<>"',;:]+$/;
 
 /* ---------------------------------------------------------------- crypto */
