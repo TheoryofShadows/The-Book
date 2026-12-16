@@ -155,7 +155,7 @@ module.exports = async function accounts(t, ctx) {
     await page.waitForSelector('.vmenu button');
     await page.locator('.vmenu button').first().click();
     await page.keyboard.press('Escape');
-    const secondId = await page.evaluate(async () => {
+    const secondId = await page.evaluate(async (firstId) => {
       const db = await new Promise((resolve, reject) => {
         const request = indexedDB.open('thebook', 1);
         request.onsuccess = () => resolve(request.result);
@@ -167,8 +167,8 @@ module.exports = async function accounts(t, ctx) {
         request.onerror = () => reject(request.error);
       });
       db.close();
-      return record && record.v && record.v[1] && record.v[1].id;
-    });
+      return record && record.v && record.v.find(row => row && row.id !== firstId)?.id;
+    }, local.id);
     for (let i = 0; i < 20 && secondId &&
       ![...ctx.accountStore.items.values()].some(item => item.k === 'saved:' + secondId && !item.d); i++) {
       await new Promise(resolve => setTimeout(resolve, 200));
