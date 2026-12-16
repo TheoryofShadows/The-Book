@@ -63,7 +63,7 @@ class StudyDataTests(unittest.TestCase):
                     {wid: source["works"][wid]} if wid in source["works"] else {}
                 ))
                 expected_chapters = {
-                    key.split("/", 1)[1]: entry
+                    key: entry
                     for key, entry in source["chapters"].items()
                     if key.startswith(wid + "/")
                 }
