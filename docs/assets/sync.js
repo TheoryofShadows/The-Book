@@ -286,7 +286,7 @@
     var r = realSet.apply(this, arguments);
     if (active && !applying && typeof k === "string" && k.indexOf(PFX) === 0) {
       var base = k.slice(PFX.length);
-      if (base === "saved" || base === "diary" || base === "question-threads" || base === "last" || SETTINGS.indexOf(base) >= 0) schedule(2500);
+      if (base === "saved" || base === "diary" || base === "last" || SETTINGS.indexOf(base) >= 0) schedule(2500);
     }
     return r;
   };
@@ -339,7 +339,7 @@
     function explain() {
       return el("div", {}, [
         el("p", { text: "You do not need an account. The Book works fully without one, and your saved verses, notes, question Threads, diary and place are kept in this browser." }),
-        el("p", { text: "If you want them on your other devices too, sign in with your email address. We email you a one-time link; there is no password. We then keep a copy of your saved verses, notes, question Threads and their reflections, diary entries, reading place and a few settings (theme, text size) so your devices stay in step. Nothing else, and no reading history." }),
+        el("p", { text: "If you want your saved verses, notes, diary entries, reading place and selected settings on your other devices, sign in with your email address. We email you a one-time link; there is no password. Private question Threads and their reflections remain on this device and are never sent to the account server. Nothing else, and no reading history." }),
         el("p", { class: "muted" }, ["Read exactly what is stored and how to delete it on the ",
           el("a", { href: "/privacy/#accounts", text: "privacy page" }), "."])
       ]);
@@ -401,7 +401,7 @@
       });
       return el("div", {}, [
         el("p", { text: "Open sign-in link detected. Press the button to finish signing in on this device." }),
-        el("p", { class: "muted", text: "Your saved verses, notes, question Threads and diary already on this device will be added to your account, not replaced." }),
+        el("p", { class: "muted", text: "Your saved verses, notes and diary already on this device will be added to your account, not replaced. Private question Threads stay on this device." }),
         btn, status]);
     }
 
