@@ -320,7 +320,7 @@ module.exports = async function accounts(t, ctx) {
   t.check('after deletion the server holds no user, items, sessions or tokens for this account',
           !!bUserId && !ctx.accountStore.users.has(bUserId) &&
           ![...ctx.accountStore.users.values()].some(u => u.email === EMAIL) &&
-          ![...ctx.accountStore.items.keys()].some(k => k.startsWith(bUserId + "\\n")) &&
+          ![...ctx.accountStore.items.keys()].some(k => k.startsWith(bUserId + "\n")) &&
           ![...ctx.accountStore.sessions.values()].some(s => s.user_id === bUserId) &&
           ![...ctx.accountStore.tokens.values()].some(t => t.email === EMAIL));
   t.check('and the browser still has its own copy', (await savedIds(B)).join() === bBefore.join() && bBefore.length > 0);
