@@ -335,6 +335,16 @@
 
   var store = {
     get: function (k, d) {
+      /* Private question Threads have one source of truth: localStorage.
+         Never consult the asynchronous IndexedDB cache for this key. Even a
+         cache entry marked non-override can be stale when the page first
+         renders, before IndexedDB's startup transaction has completed. */
+      if (k === "question-threads") {
+        var threadRaw = lsGet(k);
+        if (threadRaw === null) return d;
+        try { return JSON.parse(threadRaw); }
+        catch (e) { quarantine(k, threadRaw); return d; }
+      }
       if (Object.prototype.hasOwnProperty.call(memory, k)) {
         try { return JSON.parse(memory[k]); } catch (e) { return d; }
       }
@@ -352,6 +362,17 @@
     set: function (k, v) {
       var json;
       try { json = JSON.stringify(v); } catch (e) { return false; }
+      /* This is intentionally local-only. A failed local write must be
+         reported rather than silently moving private reflections into a
+         second store with different startup and deletion semantics. */
+      if (k === "question-threads") {
+        try {
+          localStorage.setItem(PFX + k, json);
+          delete memory[k];
+          idbDrop(k);
+          return true;
+        } catch (e) { return false; }
+      }
       try {
         localStorage.setItem(PFX + k, json);
         delete memory[k];
@@ -375,7 +396,7 @@
     remove: function (k) {
       delete memory[k];
       try { localStorage.removeItem(PFX + k); } catch (e) {}
-      if (idb.cache[k]) idbDrop(k);
+      if (idb.cache[k] || k === "question-threads") idbDrop(k);
     },
     /* False once a write has been refused. Read it after set(), not before:
        a quota is only ever discovered by trying. */
