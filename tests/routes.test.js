@@ -136,15 +136,20 @@ module.exports = async function routes(t, ctx) {
       if (res.url().indexOf(ctx.base) !== 0) return;
       count++;
       weighed.push(res.request().sizes()
-        .then(s => s.responseBodySize).catch(() => 0));
+        .then(s => ({ url: res.url(), bytes: s.responseBodySize }))
+        .catch(() => ({ url: res.url(), bytes: 0 })));
     });
     await fresh.goto(ctx.base + route, { waitUntil: 'networkidle' });
-    const bytes = (await Promise.all(weighed)).reduce((a, b) => a + b, 0);
+    const sizes = await Promise.all(weighed);
+    const bytes = sizes.reduce((a, b) => a + b.bytes, 0);
     const kb = Math.round(bytes / 1024);
+    const largest = sizes.slice().sort((a, b) => b.bytes - a.bytes).slice(0, 5)
+      .map(x => Math.round(x.bytes / 1024) + ' KB ' + x.url.split('/').slice(-2).join('/'))
+      .join('; ');
     t.check('the first paint of ' + route + ' stays inside its budget',
             kb > 0 && kb <= budget && count <= requests,
             kb + ' KB over ' + count + ' requests, budget ' +
-            budget + ' KB and ' + requests);
+            budget + ' KB and ' + requests + '. Largest: ' + largest);
     await fresh.close();
   }
 
