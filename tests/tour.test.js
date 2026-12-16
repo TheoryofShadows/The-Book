@@ -137,7 +137,7 @@ module.exports = async function tour(t, ctx) {
   t.check('step 1 opens a real definition panel for a place',
           /Nineveh|Joppa|Tarshish/.test(await page.textContent('.lex-head')));
   await page.waitForFunction(() => /Step 2 of 5/.test(
-    document.querySelector('.tour-count').textContent));
+    document.querySelector('.tour-count').textContent), null, { timeout: 8000 });
   t.check('step 2 points at Open in Google Maps', await page.evaluate(() => {
     const ring = document.querySelector('.tour-ring').getBoundingClientRect();
     const btn = document.querySelector('.lex .place-links .chip.primary').getBoundingClientRect();
@@ -152,21 +152,21 @@ module.exports = async function tour(t, ctx) {
 
   await page.keyboard.press('ArrowRight');
   await page.waitForFunction(() => /Step 3 of 5/.test(
-    document.querySelector('.tour-count').textContent));
+    document.querySelector('.tour-count').textContent), null, { timeout: 8000 });
   t.check('moving past the place step closes the panel', (await page.$('.lex')) === null);
   await page.keyboard.press('ArrowLeft');
   await page.waitForFunction(() => /Step 2 of 5/.test(
-    document.querySelector('.tour-count').textContent));
+    document.querySelector('.tour-count').textContent), null, { timeout: 8000 });
   t.check('the left arrow goes back', true);
   await page.keyboard.press('ArrowRight');
   await page.waitForFunction(() => /Step 3 of 5/.test(
-    document.querySelector('.tour-count').textContent));
+    document.querySelector('.tour-count').textContent), null, { timeout: 8000 });
   await page.keyboard.press('ArrowRight');
   await page.waitForFunction(() => /Step 4 of 5/.test(
-    document.querySelector('.tour-count').textContent));
+    document.querySelector('.tour-count').textContent), null, { timeout: 8000 });
   await page.keyboard.press('ArrowRight');
   await page.waitForFunction(() => /Step 5 of 5/.test(
-    document.querySelector('.tour-count').textContent));
+    document.querySelector('.tour-count').textContent), null, { timeout: 8000 });
   t.check('the last step says Done',
           (await page.textContent('.tour-next')).trim() === 'Done');
   await page.click('.tour-next');
