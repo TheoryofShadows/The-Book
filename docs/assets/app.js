@@ -329,6 +329,15 @@
     main.parentNode.insertBefore(bar, main);
   }
 
+  function notifySyncChange(k, deleted) {
+    if (!/^(?:saved|diary|last|theme|verse-per-line|reader-size|listen-rate|listen-pace|listen-continue|contents-mode|timeline-mode|mark-canon)$/.test(k)) return;
+    try {
+      window.dispatchEvent(new CustomEvent("thebook:persistence-change", {
+        detail: { key: k, deleted: !!deleted }
+      }));
+    } catch (e) { /* older browser; visibility sync remains available */ }
+  }
+
   var store = {
     get: function (k, d) {
       if (Object.prototype.hasOwnProperty.call(memory, k)) {
@@ -354,12 +363,14 @@
         storageWorks = true;
         if (DURABLE.test(k)) idbPut(k, v, false);
         else if (idb.cache[k]) idbDrop(k);
+        notifySyncChange(k, false);
         return true;
       } catch (e) {
         if (idb.ok) {
           delete memory[k];
           idbPut(k, v, true);
           storageWorks = true;
+          notifySyncChange(k, false);
           return true;
         }
         memory[k] = json;
@@ -372,6 +383,7 @@
       delete memory[k];
       try { localStorage.removeItem(PFX + k); } catch (e) {}
       if (idb.cache[k]) idbDrop(k);
+      notifySyncChange(k, true);
     },
     /* False once a write has been refused. Read it after set(), not before:
        a quota is only ever discovered by trying. */
