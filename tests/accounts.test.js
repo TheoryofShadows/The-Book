@@ -171,19 +171,38 @@ module.exports = async function accounts(t, ctx) {
           (await savedIds(A)).join() === aOwn.join() &&
           [...ctx.accountStore.items.values()].some(i => i.k.indexOf('saved:') === 0 && !i.d));
 
-  // A private question Thread is a first-class synced item, not a public post.
-  const questionThread = { id: 'q-sync-test', question: 'How does resurrection develop?',
+  // Private Threads remain local and are never included in the account payload.
+  const questionThread = { id: 'q-private-test', question: 'How does resurrection develop?',
     terms: ['resurrection'], createdAt: Date.now(), stops: [], note: 'My reflection.' };
   await A.evaluate(thread => localStorage.setItem('thebook:question-threads',
     JSON.stringify([thread])), questionThread);
   await sync(A);
+  t.check('the private Thread and reflection remain on their originating device',
+    await A.evaluate(() => {
+      const rows = JSON.parse(localStorage.getItem('thebook:question-threads') || '[]');
+      return rows.some(x => x.id === 'q-private-test' && x.note === 'My reflection.');
+    }));
+  t.check('private Threads are absent from the account server',
+    ![...ctx.accountStore.items.values()].some(item => item.k.indexOf('thread:') === 0));
+
   await signIn(B, ctx.base, EMAIL);
+  const bPrivateThread = { id: 'q-private-b', question: 'A private local question',
+    createdAt: Date.now(), stops: [], note: 'Only on device B.' };
+  await B.evaluate(thread => localStorage.setItem('thebook:question-threads',
+    JSON.stringify([thread])), bPrivateThread);
   await sync(B);
-  t.check('saved question Threads and private notes sync between devices',
+  t.check('device B does not receive device A private Threads',
     await B.evaluate(() => {
       const rows = JSON.parse(localStorage.getItem('thebook:question-threads') || '[]');
-      return rows.some(x => x.id === 'q-sync-test' && x.note === 'My reflection.');
+      return !rows.some(x => x.id === 'q-private-test');
     }));
+  t.check('device B keeps its own private Thread locally',
+    await B.evaluate(() => {
+      const rows = JSON.parse(localStorage.getItem('thebook:question-threads') || '[]');
+      return rows.some(x => x.id === 'q-private-b' && x.note === 'Only on device B.');
+    }));
+  t.check('private Threads from either device never enter account storage',
+    ![...ctx.accountStore.items.values()].some(item => item.k.indexOf('thread:') === 0));
 
   const merged = [...aOwn, ...bOwn].sort();
   t.check("device B now has both devices' verses", (await savedIds(B)).join() === merged.join(), (await savedIds(B)).join());
