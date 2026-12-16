@@ -8,8 +8,11 @@ and the offline build is the one artifact nobody opens until they are already
 somewhere with no network to fix it from.
 """
 
+import json
 import os
+import tempfile
 import unittest
+from unittest.mock import patch
 
 import _tools  # noqa: F401
 
@@ -188,6 +191,32 @@ class PlaceKinds(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OfflineStudyShards(unittest.TestCase):
+    def test_offline_bundle_inlines_work_shards_without_duplicate_catalogues(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shard_dir = os.path.join(tmp, "chapter-intros")
+            os.makedirs(shard_dir)
+            files = {
+                "chapter_notes.json": {"notes": {"genesis/1": {"intro": "note"}}},
+                "chapter_intros.json": {"works": {}, "chapters": {}},
+                os.path.join("chapter-intros", "genesis.json"): {
+                    "works": {}, "chapters": {}, "notes": {"1": {"intro": "note"}}
+                },
+                "manifest.json": {"sections": []},
+            }
+            for name, value in files.items():
+                path = os.path.join(tmp, name)
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "w", encoding="utf-8") as fh:
+                    json.dump(value, fh)
+            with patch.object(build_standalone, "DATA", tmp):
+                bundle = build_standalone.collect()
+            self.assertIn("chapter-intros/genesis.json", bundle)
+            self.assertIn("manifest.json", bundle)
+            self.assertNotIn("chapter_notes.json", bundle)
+            self.assertNotIn("chapter_intros.json", bundle)
 
 
 class TheOfflineCopyCarriesNoDeadLinks(unittest.TestCase):
