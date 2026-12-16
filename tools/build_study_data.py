@@ -7,6 +7,7 @@ views on the same editorial source.
 """
 import json
 import os
+import shutil
 import sys
 
 
@@ -23,9 +24,10 @@ def build(out_dir):
         raise SystemExit("chapter introductions must contain works and chapters objects")
     os.makedirs(out_dir, exist_ok=True)
     target = os.path.join(out_dir, "chapter_intros.json")
-    with open(target, "w", encoding="utf-8", newline="\n") as fh:
-        json.dump(payload, fh, ensure_ascii=False, indent=2)
-        fh.write("\n")
+    # This is a published copy of authored editorial data, not a re-serialization.
+    # Preserve the exact source bytes so rebuilding cannot create formatting-only
+    # drift in docs/data/chapter_intros.json.
+    shutil.copyfile(SOURCE, target)
     return target
 
 
