@@ -278,6 +278,77 @@ export class D1Store {
       "SELECT k,v,t,d FROM items WHERE user_id = ?1 AND d = 0 ORDER BY k").bind(userId).all();
     return r.results || [];
   }
+  /* The weekly-chapter list. The table is made here, if it is missing, so the
+     list works on the database production already has without a migration
+     being applied by hand. Signing up twice keeps the first date. */
+  async subscribe(email, now, source) {
+    await this.db.batch([
+      this.db.prepare("CREATE TABLE IF NOT EXISTS subscribers (email TEXT PRIMARY KEY, created_at INTEGER NOT NULL, source TEXT)"),
+      this.db.prepare("INSERT INTO subscribers(email,created_at,source) VALUES(?1,?2,?3) " +
+        "ON CONFLICT(email) DO NOTHING").bind(email, now, source)
+    ]);
+  }
+  /* Anonymous click totals (see docs/assets/track.js): one row per day,
+     event and source page. Made here, IF NOT EXISTS, like subscribers. */
+  async countEvent(day, name, src) {
+    await this.db.batch([
+      this.db.prepare("CREATE TABLE IF NOT EXISTS events (day TEXT NOT NULL, name TEXT NOT NULL, src TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, name, src))"),
+      this.db.prepare("INSERT INTO events(day,name,src,n) VALUES(?1,?2,?3,1) " +
+        "ON CONFLICT(day,name,src) DO UPDATE SET n = n + 1").bind(day, name, src)
+    ]);
+  }
+  async unsubscribe(email) {
+    await this.db.batch(WEEKLY_TABLES.map(t => this.db.prepare(t)).concat([
+      this.db.prepare("DELETE FROM subscribers WHERE email = ?1").bind(email),
+      this.db.prepare("DELETE FROM subscriber_progress WHERE email = ?1").bind(email)
+    ]));
+  }
+  /* The weekly send. Who is due: signed up before this week's send began and
+     not yet sent anything since it began. pos is the next chapter's index. */
+  async weeklyDue(weekStart, limit) {
+    await this.db.batch(WEEKLY_TABLES.map(t => this.db.prepare(t)));
+    const r = await this.db.prepare(
+      "SELECT s.email AS email, COALESCE(p.pos, 0) AS pos FROM subscribers s " +
+      "LEFT JOIN subscriber_progress p ON p.email = s.email " +
+      "WHERE s.created_at < ?1 AND (p.last_sent IS NULL OR p.last_sent < ?1) " +
+      "ORDER BY s.created_at, s.email LIMIT ?2").bind(weekStart, limit).all();
+    return r.results || [];
+  }
+  async weeklyCount() {
+    await this.db.batch(WEEKLY_TABLES.map(t => this.db.prepare(t)));
+    const r = await this.db.prepare("SELECT COUNT(*) AS n FROM subscribers").first();
+    return r ? r.n : 0;
+  }
+  /* One statement for the whole list, so a send of any size stays inside
+     D1's 50 queries per request. sent is [{email, pos}] with pos the NEXT index. */
+  async weeklyMarkSent(sent, now) {
+    if (!sent.length) return;
+    await this.db.prepare(
+      "INSERT INTO subscriber_progress(email,pos,last_sent) " +
+      "SELECT json_extract(value,'$.email'), json_extract(value,'$.pos'), ?1 FROM json_each(?2) WHERE true " +
+      "ON CONFLICT(email) DO UPDATE SET pos = excluded.pos, last_sent = excluded.last_sent")
+      .bind(now, JSON.stringify(sent)).run();
+  }
+  async peek(key, bucket) {
+    const r = await this.db.prepare("SELECT n FROM rate WHERE k = ?1 AND bucket = ?2").bind(key, bucket).first();
+    return r ? r.n : 0;
+  }
+  async add(key, bucket, n) {
+    if (!n) return;
+    await this.db.prepare(
+      "INSERT INTO rate(k,bucket,n) VALUES(?1,?2,?3) " +
+      "ON CONFLICT(k,bucket) DO UPDATE SET n=n+?3").bind(key, bucket, n).run();
+  }
+  async monthSent(month) {
+    await this.db.batch(WEEKLY_TABLES.map(t => this.db.prepare(t)));
+    const r = await this.db.prepare("SELECT n FROM mail_month WHERE month = ?1").bind(month).first();
+    return r ? r.n : 0;
+  }
+  async addMonth(month, n) {
+    if (!n) return;
+    await this.db.prepare("INSERT INTO mail_month(month,n) VALUES(?1,?2) " +
+      "ON CONFLICT(month) DO UPDATE SET n=n+?2").bind(month, n).run();
+  }
   async deleteItemsWithPrefix(userId, prefix) {
     await this.db.prepare(
       "DELETE FROM items WHERE user_id = ?1 AND substr(k, 1, length(?2)) = ?2")
