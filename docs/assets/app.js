@@ -7721,7 +7721,7 @@
       var save = el("button", { class: "chip", type: "button", text: "Save this Thread" });
       save.addEventListener("click", function () {
         if (JSON.stringify(thread).length > 30000) {
-          status.textContent = "This Thread is too large to sync safely. Shorten the question or save fewer notes.";
+          status.textContent = "This Thread is too large to save. Shorten the question or include fewer passages.";
           return;
         }
         var all = store.get("question-threads", []);
@@ -7744,7 +7744,7 @@
     var wrap = el("div", { class: "wrap" });
     wrap.appendChild(el("h1", { text: "My saved Threads" }));
     wrap.appendChild(el("p", { class: "lede", text:
-      "Your private investigations, saved in this browser. Sign in to keep them in step across devices." }));
+      "Your private investigations, saved privately in this browser. Export a backup to move them to another device." }));
     var all = store.get("question-threads", []);
     if (!Array.isArray(all) || !all.length) {
       wrap.appendChild(el("p", { class: "empty", text: "You have not saved a Thread yet." }));
@@ -7759,9 +7759,7 @@
       });
     }
     wrap.appendChild(el("p", {}, [
-      el("a", { class: "chip", href: "#/ask", text: "Ask another question" }),
-      " ",
-      el("a", { class: "chip", href: "#/account", text: "Sign in to sync" })
+      el("a", { class: "chip", href: "#/ask", text: "Ask another question" })
     ]));
     return wrap;
   }
