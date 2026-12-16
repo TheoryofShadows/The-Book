@@ -160,6 +160,7 @@
     var snapshot = bridge.syncSnapshot();
     var saved = snapshot.saved.slice(), diary = snapshot.diary.slice();
     var writes = { settings: {} }, savedChanged = false, diaryChanged = false, n = 0;
+    var accepted = [];
     items.forEach(function (r) {
       if (!r || typeof r.k !== "string" || !KEY_OK.test(r.k)) return;
       var mine = m.items[r.k];
@@ -182,9 +183,7 @@
       } else if (r.k.indexOf("set:") === 0) {
         if (!r.d && SETTINGS.indexOf(r.k.slice(4)) !== -1) writes.settings[r.k.slice(4)] = value;
       } else { return; }
-      m.items[r.k] = { t: r.t, d: r.d ? 1 : 0 };
-      if (r.d) delete m.snap[r.k]; else m.snap[r.k] = hash(JSON.stringify(value));
-      delete m.pending[r.k];
+      accepted.push({ k: r.k, t: r.t, d: r.d ? 1 : 0, value: value });
       n++;
     });
     if (!n) return 0;
@@ -198,7 +197,13 @@
     }
     if (!bridge.applySync(writes)) {
       state.error = "This browser would not store everything that arrived.";
+      return 0; // Keep the cursor metadata unchanged so the next sync retries.
     }
+    accepted.forEach(function (r) {
+      m.items[r.k] = { t: r.t, d: r.d };
+      if (r.d) delete m.snap[r.k]; else m.snap[r.k] = hash(JSON.stringify(r.value));
+      delete m.pending[r.k];
+    });
     return n;
   }
 
