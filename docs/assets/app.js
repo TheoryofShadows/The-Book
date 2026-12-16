@@ -222,7 +222,7 @@
      over it, so a damaged diary can still be recovered by hand. */
   var PFX = "thebook:";
   var memory = {};
-  var DURABLE = /^(saved|diary|diary-copy|diary-draft.*|question-threads|schema)$/;
+  var DURABLE = /^(saved|diary|diary-copy|diary-draft.*|schema)$/;
   var idb = { db: null, ok: false, loaded: false, cache: {}, waiters: [] };
 
   function lsGet(k) {
@@ -296,6 +296,10 @@
             });
             Object.keys(idb.cache).forEach(function (k) {
               var rec = idb.cache[k];
+              /* Private question Threads are local-first. A stale asynchronous
+                 IndexedDB mirror must never overwrite a newer synchronous
+                 localStorage write after a reload. */
+              if (k === "question-threads") { idbDrop(k); return; }
               /* Something localStorage does not have: either it refused it,
                  or it lost it. Either way the pages showing it redraw. */
               if (rec.o || (DURABLE.test(k) && lsGet(k) === null)) idb.changed = true;
@@ -4322,8 +4326,13 @@
 
   function rectOf(t) {
     if (!t) return null;
-    var r = t.getClientRects ? t.getClientRects()[0] : null;
-    if (!r || (!r.width && !r.height)) r = t.getBoundingClientRect();
+    /* A Range can wrap across lines. Its union rectangle is the stable
+       target for the tour ring; the first fragment can be off-screen even
+       when the actual highlighted word is visible. */
+    var r = t.getBoundingClientRect ? t.getBoundingClientRect() : null;
+    if ((!r || (!r.width && !r.height)) && t.getClientRects) {
+      r = t.getClientRects()[0] || null;
+    }
     return r && (r.width || r.height) ? r : null;
   }
 
@@ -4421,6 +4430,13 @@
     var t = tour.step.target ? tour.step.target() : null;
     var r = rectOf(t);
     var ring = tour.ring, card = tour.card;
+    if (r && (r.top < 0 || r.bottom > window.innerHeight)) {
+      var node = t.nodeType === 1 ? t : (t.startContainer && t.startContainer.parentElement);
+      if (node && node.scrollIntoView) {
+        node.scrollIntoView({ block: "center", behavior: "auto" });
+        r = rectOf(tour.step.target ? tour.step.target() : t);
+      }
+    }
     if (!r) { ring.hidden = true; card.className = "tour-card tour-bottom"; return; }
     ring.hidden = false;
     var pad = 4;
