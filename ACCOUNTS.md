@@ -1,6 +1,6 @@
 # Optional reader accounts
 
-thebookandme.com works with no account and always will: saved verses, notes, question Threads, the
+thebookandme.com works with no account and always will: saved verses, notes, the
 diary, the reading place and the settings live in the browser's localStorage. An
 account is an **optional** extra that keeps those in step across a reader's devices.
 
@@ -38,7 +38,7 @@ reveal whether an address already has an account.
 
 ## What syncs
 
-`saved:<id>` (saved verses, notes), `thread:<id>` (private question Threads and reflections), `diary:<id>`, `last` (reading place) and
+`saved:<id>` (saved verses, notes), `diary:<id>`, `last` (reading place) and
 `set:<name>` for theme, text size, verse-per-line, listening rate/pace/continue,
 contents and timeline mode, and the canon mark. Per-item, **last write wins** by
 timestamp (clamped to server time + 60 s). Deletions are tombstones (no content,
