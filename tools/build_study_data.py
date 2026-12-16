@@ -53,9 +53,9 @@ def build(out_dir):
             "chapters": chapters_by_work.get(wid, {}),
         }
         path = os.path.join(shard_dir, wid + ".json")
-        with open(path, "w", encoding="utf-8", newline="\\n") as fh:
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
             json.dump(shard, fh, ensure_ascii=False, separators=(",", ":"))
-            fh.write("\\n")
+            fh.write("\n")
     return target
 
 
