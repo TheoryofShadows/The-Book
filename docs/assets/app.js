@@ -1527,13 +1527,13 @@
     Promise.all([
       getJSON("works/" + workId + ".json"),
       storyPromise,
-      getJSON("chapter_notes.json").catch(function () { return { notes: {} }; }),
-      getJSON("chapter-intros/" + workId + ".json").catch(function () { return { chapters: {}, works: {} }; })
+      getJSON("chapter-intros/" + workId + ".json").catch(function () {
+        return { chapters: {}, works: {}, notes: {} };
+      })
     ]).then(function (loaded) {
       var work = loaded[0];
       var storyOrder = loaded[1];
-      var chapterNotes = loaded[2] && loaded[2].notes || {};
-      var authoredIntros = loaded[3] || { chapters: {}, works: {} };
+      var authoredIntros = loaded[2] || { chapters: {}, works: {}, notes: {} };
       body.innerHTML = "";
 
       var workNotes = el("div", { class: "work-notes" });
@@ -1576,8 +1576,8 @@
          catalogue fills the remaining gaps. */
       var chapterAddress = (meta.slugs || [])[idx] || String(idx + 1);
       var chapterKey = workId + "/" + chapterAddress;
-      var authoredChapter = chapterNotes[chapterKey] ||
-        ((authoredIntros.chapters || {})[chapterKey] || null);
+      var authoredChapter = (authoredIntros.notes || {})[chapterAddress] ||
+        ((authoredIntros.chapters || {})[chapterAddress] || null);
       function introBlock(note, kind, heading) {
         if (!note) return null;
         var paras = Array.isArray(note.paras) ? note.paras : [];
