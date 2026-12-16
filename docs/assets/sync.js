@@ -4,11 +4,11 @@
    The site's data stays in this browser's localStorage exactly as before; this
    file only (a) draws the sign-in page and the one-time "keep my place across
    devices" note, and (b) once a reader has chosen to sign in, keeps their own
-   saved verses, notes, question Threads, diary, reading place and a few settings
-   in step with the copy held for them on the server.
+   saved verses, notes, diary, reading place and a few settings in step with the
+   copy held for them on the server.
 
    How it stays in step, in one paragraph. Every piece of data is an item with a
-   key ("saved:<id>", "thread:<id>", "diary:<id>", "last", "set:<name>"). When localStorage
+   key ("saved:<id>", "diary:<id>", "last", "set:<name>"). When localStorage
    changes, the item that changed is stamped with the time and queued. A sync
    sends the queue and asks for what has changed on the server since the last
    one. For each item the newest stamp wins; a deletion is an item too (it is
@@ -80,7 +80,7 @@
 
   /* ---------------- local data as items ---------------- */
 
-  var KEY_OK = /^(?:last|saved:[^\s]{1,160}|diary:[^\s]{1,160}|thread:[^\s]{1,160}|set:[a-z0-9-]{1,40})$/;
+  var KEY_OK = /^(?:last|saved:[^\s]{1,160}|diary:[^\s]{1,160}|set:[a-z0-9-]{1,40})$/;
 
   function currentItems() {
     var out = {}, skipped = 0;
@@ -98,10 +98,6 @@
     if (Array.isArray(diary)) diary.forEach(function (e) {
       if (e && typeof e.id === "string") add("diary:" + e.id, e);
     });
-    var threads = get("question-threads", []);
-    if (Array.isArray(threads)) threads.forEach(function (t) {
-      if (t && typeof t.id === "string") add("thread:" + t.id, t);
-    });
     var last = get("last", null);
     if (last && typeof last === "object") add("last", last);
     SETTINGS.forEach(function (name) {
@@ -118,7 +114,6 @@
       var o = JSON.parse(value);
       if (k.indexOf("saved:") === 0 && o && o.at) return Math.max(1, +o.at || 1);
       if (k.indexOf("diary:") === 0 && o && o.id) return Math.max(1, Date.parse(o.id) || 1);
-      if (k.indexOf("thread:") === 0 && o) return Math.max(1, +o.updatedAt || +o.createdAt || 1);
     } catch (e) { /* fall through */ }
     return 1;
   }
@@ -135,8 +130,7 @@
     });
     Object.keys(m.snap).forEach(function (k) {
       if (k in cur) return;
-      if (k.indexOf("saved:") !== 0 && k.indexOf("diary:") !== 0 &&
-          k.indexOf("thread:") !== 0) return; // settings and reading place are never deleted
+      if (k.indexOf("saved:") !== 0 && k.indexOf("diary:") !== 0) return; // settings and place are never deleted
       delete m.snap[k];
       m.items[k] = { t: t, d: 1 };
       m.pending[k] = 1; n++;
@@ -146,7 +140,7 @@
 
   /* Write what arrived from the server into the same keys the reader uses. */
   function applyRemote(m, items) {
-    var saved = null, diary = null, threads = null, n = 0;
+    var saved = null, diary = null, n = 0;
     function savedList() { if (!saved) saved = (get("saved", []) || []).slice(); return saved; }
     function diaryList() {
       if (!diary) {
@@ -154,13 +148,6 @@
         diary = (Array.isArray(d) ? d : (get("diary-copy", []) || [])).slice();
       }
       return diary;
-    }
-    function threadList() {
-      if (!threads) {
-        var t = get("question-threads", []);
-        threads = (Array.isArray(t) ? t : []).slice();
-      }
-      return threads;
     }
     var writes = {};
     items.forEach(function (r) {
@@ -177,10 +164,6 @@
         id = r.k.slice(6);
         diaryList(); diary = diary.filter(function (e) { return e && e.id !== id; });
         if (!r.d) diary.push(value);
-      } else if (r.k.indexOf("thread:") === 0) {
-        id = r.k.slice(7);
-        threadList(); threads = threads.filter(function (t) { return t && t.id !== id; });
-        if (!r.d) threads.push(value);
       } else if (r.k === "last") {
         if (!r.d) writes.last = value;
       } else if (r.k.indexOf("set:") === 0) {
@@ -200,10 +183,6 @@
       diary.sort(function (a, b) { return a.id < b.id ? 1 : -1; });
       writes.diary = diary.slice(0, DIARY_CAP);
       writes["diary-copy"] = writes.diary;
-    }
-    if (threads) {
-      threads.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
-      writes["question-threads"] = threads.slice(0, 100);
     }
     var ok = true;
     Object.keys(writes).forEach(function (k) { if (!put(k, writes[k])) ok = false; });
@@ -289,7 +268,7 @@
     var r = realSet.apply(this, arguments);
     if (active && !applying && typeof k === "string" && k.indexOf(PFX) === 0) {
       var base = k.slice(PFX.length);
-      if (base === "saved" || base === "diary" || base === "question-threads" || base === "last" || SETTINGS.indexOf(base) >= 0) schedule(2500);
+      if (base === "saved" || base === "diary" || base === "last" || SETTINGS.indexOf(base) >= 0) schedule(2500);
     }
     return r;
   };
@@ -341,8 +320,8 @@
 
     function explain() {
       return el("div", {}, [
-        el("p", { text: "You do not need an account. The Book works fully without one, and your saved verses, notes, question Threads, diary and place are kept in this browser." }),
-        el("p", { text: "If you want them on your other devices too, sign in with your email address. We email you a one-time link; there is no password. We then keep a copy of your saved verses, notes, question Threads and their reflections, diary entries, reading place and a few settings (theme, text size) so your devices stay in step. Nothing else, and no reading history." }),
+        el("p", { text: "You do not need an account. The Book works fully without one, and your saved verses, notes, diary and place are kept in this browser." }),
+        el("p", { text: "If you want them on your other devices too, sign in with your email address. We email you a one-time link; there is no password. We then keep a copy of your saved verses, notes, diary entries, reading place and a few settings (theme, text size) so your devices stay in step. Nothing else, and no reading history." }),
         el("p", { class: "muted" }, ["Read exactly what is stored and how to delete it on the ",
           el("a", { href: "/privacy/#accounts", text: "privacy page" }), "."])
       ]);
@@ -404,7 +383,7 @@
       });
       return el("div", {}, [
         el("p", { text: "Open sign-in link detected. Press the button to finish signing in on this device." }),
-        el("p", { class: "muted", text: "Your saved verses, notes, question Threads and diary already on this device will be added to your account, not replaced." }),
+        el("p", { class: "muted", text: "Your saved verses, notes and diary already on this device will be added to your account, not replaced." }),
         btn, status]);
     }
 
@@ -438,7 +417,7 @@
       row.appendChild(el("button", { text: "Sign out", onclick: function () {
         api("POST", "/api/signout", {}).catch(function () {}).then(function () {
           localSignOut();
-          show(signedOutView("Signed out. Your saved verses, notes, question Threads and diary stay on this device."));
+          show(signedOutView("Signed out. Your saved verses, notes and diary stay on this device."));
           say("Signed out");
         });
       } }));
