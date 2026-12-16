@@ -25,7 +25,7 @@
       <body>
         <main>
           <h1><xsl:value-of select="/rss/channel/title"/></h1>
-          <p class="note">Every chapter, read aloud, in story order. Open a chapter here, or add this page's address in a podcast app.</p>
+          <p class="note">Every chapter, read aloud, book by book, each book from its first chapter. Open a chapter here, or add this page's address in a podcast app.</p>
           <ol>
             <xsl:for-each select="/rss/channel/item">
               <li>

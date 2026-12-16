@@ -231,7 +231,8 @@ module.exports = async function crawlable(t, ctx) {
     ? fs.readdirSync(placesDir).filter(d =>
         fs.existsSync(path.join(placesDir, d, 'index.html')))
     : [];
-  const extras = 2 + 2 + 4 + 1 + 1 + 7 + 1 + 1 + 1 + 1 + threads.length +
+  // Plus the podcast episode list page at /podcast/.
+  const extras = 2 + 2 + 4 + 1 + 1 + 7 + 1 + 1 + 1 + 1 + 1 + threads.length +
     (places.length ? 1 + places.length : 0);
   t.check('the sitemap lists the root, the hubs, the threads and every page',
           locs.length === expected + extras,
@@ -249,6 +250,8 @@ module.exports = async function crawlable(t, ctx) {
           locs.indexOf(BASE_URL + '/enoch/and-genesis-6/') !== -1);
   t.check('the shorts briefs page is listed',
           locs.indexOf(BASE_URL + '/shorts/') !== -1);
+  t.check('the podcast episode list is listed',
+          locs.indexOf(BASE_URL + '/podcast/') !== -1);
   t.check('the podcast feed is listed',
           locs.indexOf(BASE_URL + '/podcast.xml') !== -1);
   t.check('the timeline and every thread are among them',
