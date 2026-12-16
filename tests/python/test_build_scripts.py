@@ -12,6 +12,7 @@ import json
 import os
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import _tools  # noqa: F401
@@ -217,6 +218,26 @@ class OfflineStudyShards(unittest.TestCase):
             self.assertIn("manifest.json", bundle)
             self.assertNotIn("chapter_notes.json", bundle)
             self.assertNotIn("chapter_intros.json", bundle)
+
+
+class OfflineAssetMinification(unittest.TestCase):
+    def test_uses_smaller_esbuild_output(self):
+        result = SimpleNamespace(returncode=0, stdout=b"minified", stderr=b"")
+        with patch.object(build_standalone.shutil, "which", return_value="/usr/bin/esbuild"), \
+             patch.object(build_standalone.subprocess, "run", return_value=result):
+            self.assertEqual(build_standalone.minify_asset("original source", "js"), "minified")
+
+    def test_keeps_source_when_minification_is_not_smaller(self):
+        result = SimpleNamespace(returncode=0, stdout=b"original source plus", stderr=b"")
+        with patch.object(build_standalone.shutil, "which", return_value="/usr/bin/esbuild"), \
+             patch.object(build_standalone.subprocess, "run", return_value=result):
+            self.assertEqual(build_standalone.minify_asset("original source", "js"), "original source")
+
+    def test_keeps_source_when_minifier_fails(self):
+        result = SimpleNamespace(returncode=1, stdout=b"", stderr=b"error")
+        with patch.object(build_standalone.shutil, "which", return_value="/usr/bin/esbuild"), \
+             patch.object(build_standalone.subprocess, "run", return_value=result):
+            self.assertEqual(build_standalone.minify_asset("original source", "css"), "original source")
 
 
 class TheOfflineCopyCarriesNoDeadLinks(unittest.TestCase):
