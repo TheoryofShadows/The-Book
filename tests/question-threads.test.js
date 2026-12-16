@@ -36,10 +36,17 @@ module.exports = async function questionThreads(t, ctx) {
   await page.waitForSelector('textarea[placeholder*="private"]');
   await page.locator('textarea').fill('My private reflection.');
   await page.getByText('Save notes', { exact: true }).click();
-  await page.waitForFunction(() => {
+  const noteStored = await page.waitForFunction(() => {
     const all = JSON.parse(localStorage.getItem('thebook:question-threads') || '[]');
     return all.some(item => item.note === 'My private reflection.');
+  }, null, { timeout: 5000 }).then(() => true).catch(() => false);
+  const noteBeforeReload = await page.evaluate(() => {
+    let rows = [];
+    try { rows = JSON.parse(localStorage.getItem('thebook:question-threads') || '[]'); } catch (e) {}
+    return { count: rows.length, notes: rows.map(x => x && x.note) };
   });
+  t.check('saving a private reflection writes it to local storage', noteStored,
+    JSON.stringify(noteBeforeReload));
   const savedUrl = page.url();
   const savedId = new URL(savedUrl).hash.split('/')[2] || '';
   await page.reload();
