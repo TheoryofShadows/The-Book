@@ -274,6 +274,11 @@ export class D1Store {
     return r.results || [];
   }
   async allItems(userId) {
+  async deleteItemsWithPrefix(userId, prefix) {
+    await this.db.prepare(
+      "DELETE FROM items WHERE user_id = ?1 AND substr(k, 1, length(?2)) = ?2")
+      .bind(userId, prefix).run();
+  }
     const r = await this.db.prepare(
       "SELECT k,v,t,d FROM items WHERE user_id = ?1 AND d = 0 ORDER BY k").bind(userId).all();
     return r.results || [];
@@ -452,6 +457,11 @@ export class MemoryStore {
       .sort((a, b) => a.srv - b.srv).map(r => ({ k: r.k, v: r.v, t: r.t, d: r.d }));
   }
   async allItems(userId) {
+  async deleteItemsWithPrefix(userId, prefix) {
+    for (const [key, row] of this._mine(userId)) {
+      if (row.k.startsWith(prefix)) this.items.delete(key);
+    }
+  }
     return this._mine(userId).map(([, r]) => r).filter(r => !r.d)
       .sort((a, b) => (a.k < b.k ? -1 : 1)).map(r => ({ k: r.k, v: r.v, t: r.t, d: r.d }));
   }
@@ -1051,6 +1061,11 @@ export function createHandler(deps) {
       const ct = Number.isFinite(c.t) ? Math.max(0, Math.min(Math.floor(c.t), t + LIMITS.skewMs)) : t;
       clean.push({ k: c.k, v, t: ct, d: del });
     }
+    /* Remove Thread items written by older clients. New clients never send
+       private Threads; this also retires historical server copies on next sync. */
+    if (typeof store.deleteItemsWithPrefix === "function") {
+      await store.deleteItemsWithPrefix(s.user.id, "thread:");
+    }
     if (clean.length) {
       const have = await store.countItems(s.user.id);
       if (have + clean.length > LIMITS.itemsPerUser + LIMITS.changesPerSync) {
@@ -1064,7 +1079,7 @@ export function createHandler(deps) {
   }
 
   async function exportData(store, s) {
-    const rows = await store.allItems(s.user.id);
+    const rows = (await store.allItems(s.user.id)).filter(r => !r.k.startsWith("thread:"));
     const out = { format: "thebook-account-export", version: 1, exported: new Date(now()).toISOString(),
                   email: s.user.email, items: rows.map(r => ({ key: r.k, changed: r.t, value: JSON.parse(r.v) })) };
     return new Response(JSON.stringify(out, null, 2), { status: 200, headers: Object.assign({}, JSON_HEADERS, {
