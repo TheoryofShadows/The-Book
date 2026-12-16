@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Publish authored introductions for the interactive reader.
-
-The crawlable page builder reads tools/chapter_intros.json directly. The
-hash-routed reader fetches one small per-work shard, not the entire editorial
-catalogue, so a chapter only downloads introductions relevant to that work.
-"""
+"""Build small per-work reader shards from the site's authored study notes."""
 import json
 import os
 import re
@@ -16,6 +11,18 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "tools", "chapter_intros.json")
 
 
+def _group_chapters(entries, label):
+    grouped = {}
+    for key, entry in entries.items():
+        if not isinstance(key, str) or "/" not in key:
+            raise SystemExit("invalid %s key: %r" % (label, key))
+        wid, slug = key.split("/", 1)
+        if not wid or not slug:
+            raise SystemExit("invalid %s key: %r" % (label, key))
+        grouped.setdefault(wid, {})[slug] = entry
+    return grouped
+
+
 def build(out_dir):
     with open(SOURCE, encoding="utf-8") as fh:
         payload = json.load(fh)
@@ -24,10 +31,23 @@ def build(out_dir):
             not isinstance(payload.get("chapters"), dict)):
         raise SystemExit("chapter introductions must contain works and chapters objects")
 
+    notes_path = os.path.join(out_dir, "chapter_notes.json")
+    if not os.path.isfile(notes_path):
+        notes_path = os.path.join(ROOT, "docs", "data", "chapter_notes.json")
+    with open(notes_path, encoding="utf-8") as fh:
+        notes_payload = json.load(fh)
+    notes = notes_payload.get("notes")
+    if not isinstance(notes, dict):
+        raise SystemExit("chapter notes must contain a notes object")
+
     os.makedirs(out_dir, exist_ok=True)
-    # Keep the full, byte-identical copy for audits and source comparisons.
+    # Keep the full byte-identical editorial copy for audits and page builds.
     target = os.path.join(out_dir, "chapter_intros.json")
     shutil.copyfile(SOURCE, target)
+
+    intro_by_work = _group_chapters(payload["chapters"], "chapter introduction")
+    notes_by_work = _group_chapters(notes, "chapter note")
+    work_ids = set(payload["works"]) | set(intro_by_work) | set(notes_by_work)
 
     shard_dir = os.path.join(out_dir, "chapter-intros")
     os.makedirs(shard_dir, exist_ok=True)
@@ -35,22 +55,13 @@ def build(out_dir):
         if name.endswith(".json"):
             os.remove(os.path.join(shard_dir, name))
 
-    chapters_by_work = {}
-    for key, entry in payload["chapters"].items():
-        if not isinstance(key, str) or "/" not in key:
-            raise SystemExit("invalid chapter introduction key: %r" % (key,))
-        wid, slug = key.split("/", 1)
-        if not wid or not slug:
-            raise SystemExit("invalid chapter introduction key: %r" % (key,))
-        chapters_by_work.setdefault(wid, {})[key] = entry
-
-    work_ids = set(payload["works"]) | set(chapters_by_work)
     for wid in sorted(work_ids):
         if not re.fullmatch(r"[a-z0-9-]+", wid):
-            raise SystemExit("unsafe work id in chapter introductions: %r" % wid)
+            raise SystemExit("unsafe work id in study data: %r" % wid)
         shard = {
             "works": ({wid: payload["works"][wid]} if wid in payload["works"] else {}),
-            "chapters": chapters_by_work.get(wid, {}),
+            "chapters": intro_by_work.get(wid, {}),
+            "notes": notes_by_work.get(wid, {}),
         }
         path = os.path.join(shard_dir, wid + ".json")
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
