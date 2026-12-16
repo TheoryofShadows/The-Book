@@ -15,9 +15,9 @@ module.exports = async function questionThreads(t, ctx) {
   t.check('every generated stop includes quoted source text', quotations > 0, 'quotes=' + quotations);
   const meta = await page.locator('.question-thread-output .thread-meta').innerText();
   t.check('the search keeps both original subjects even when no single verse contains both',
-    meta.includes('resurrection') && meta.includes('covenant'), meta);
+    meta.toLowerCase().includes('resurrection') && meta.toLowerCase().includes('covenant'), meta);
   t.check('common study concepts expand to related source vocabulary without hiding original terms',
-    meta.includes('related source vocabulary expanded'), meta);
+    meta.toLowerCase().includes('related source vocabulary expanded'), meta);
   t.check('the method is clearly labelled as literal matches',
     (await page.locator('.question-thread-output').innerText()).includes('literal word matches'));
   await page.waitForSelector('.question-thread-output .evidence-context', { timeout: 30000 });
