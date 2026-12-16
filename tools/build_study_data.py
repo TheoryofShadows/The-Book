@@ -32,6 +32,8 @@ def build(out_dir):
         raise SystemExit("chapter introductions must contain works and chapters objects")
 
     notes_path = os.path.join(out_dir, "chapter_notes.json")
+    if not os.path.isfile(notes_path):
+        notes_path = os.path.join(ROOT, "docs", "data", "chapter_notes.json")
     with open(notes_path, encoding="utf-8") as fh:
         notes_payload = json.load(fh)
     notes = notes_payload.get("notes")
