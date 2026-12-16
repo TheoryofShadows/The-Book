@@ -28,20 +28,18 @@ def collect() -> dict:
     so. Walking the tree keeps the offline copy honest by construction.
     """
     bundle = {}
-    for folder, dirs, files in os.walk(DATA):
-        # Per-work chapter-intro shards are an online optimization. The
-        # complete chapter_intros.json remains in this bundle, and app.js
-        # falls back to it when a shard is absent, so embedding every shard
-        # would only duplicate the same 113 KB editorial catalogue.
-        dirs[:] = [d for d in dirs if not (
-            os.path.relpath(os.path.join(folder, d), DATA).replace(os.sep, "/")
-            == "chapter-intros"
-        )]
+    # The interactive reader now gets notes and introductions from the
+    # current work's shard. Keep the full source catalogues on disk for audits
+    # and static page generation, but do not inline them as duplicate data.
+    has_work_shards = os.path.isdir(os.path.join(DATA, "chapter-intros"))
+    for folder, _dirs, files in os.walk(DATA):
         for fn in sorted(files):
             if not fn.endswith(".json"):
                 continue
             full = os.path.join(folder, fn)
             key = os.path.relpath(full, DATA).replace(os.sep, "/")
+            if has_work_shards and key in ("chapter_notes.json", "chapter_intros.json"):
+                continue
             with open(full, encoding="utf-8") as fh:
                 bundle[key] = json.load(fh)
     return bundle
