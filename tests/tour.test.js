@@ -106,12 +106,23 @@ module.exports = async function tour(t, ctx) {
   t.check('it says where you are in it', /Step 1 of 5/.test(await page.textContent('.tour-count')));
   t.check('focus is on the button that moves on',
           await page.evaluate(() => document.activeElement.classList.contains('tour-next')));
-  t.check('the thing it points at is ringed and on screen', await page.evaluate(() => {
+  await page.waitForFunction(() => {
     const r = document.querySelector('.tour-ring');
     if (!r || r.hidden) return false;
     const b = r.getBoundingClientRect();
-    return b.width > 10 && b.top >= 0 && b.bottom <= innerHeight;
-  }));
+    return b.width > 10 && b.height > 10 && b.top >= 0 && b.bottom <= innerHeight;
+  }, { timeout: 1200 }).catch(() => null);
+  const ringState = await page.evaluate(() => {
+    const r = document.querySelector('.tour-ring');
+    if (!r) return { exists: false };
+    const b = r.getBoundingClientRect();
+    return { exists: true, hidden: r.hidden, left: b.left, top: b.top,
+      right: b.right, bottom: b.bottom, width: b.width, height: b.height };
+  });
+  t.check('the thing it points at is ringed and on screen',
+    ringState.exists && !ringState.hidden && ringState.width > 10 &&
+    ringState.height > 10 && ringState.top >= 0 && ringState.bottom <= await page.evaluate(() => innerHeight),
+    JSON.stringify(ringState));
   t.check('the page behind it is still live and scrollable',
           await page.evaluate(() => getComputedStyle(document.querySelector('.tour-ring'))
             .pointerEvents === 'none'));
