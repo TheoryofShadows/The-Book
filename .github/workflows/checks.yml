@@ -180,6 +180,14 @@ jobs:
           required = ['index.html', 'sitemap.xml', 'the-book.html', 'sw.js', '_headers', '_routes.json', '_worker.js']
           missing = [name for name in required if not (site / name).is_file() or (site / name).stat().st_size == 0]
           assert not missing, f'missing or empty Cloudflare artifacts: {missing}'
+          manifest = json.loads((site / 'data/manifest.json').read_text())
+          work_ids = {w['id'] for section in manifest['sections'] for w in section['works']}
+          shard_dir = site / 'data/chapter-intros'
+          shards = list(shard_dir.glob('*.json')) if shard_dir.is_dir() else []
+          assert {p.stem for p in shards} == work_ids, f'study shards do not match manifest: expected {len(work_ids)}, got {len(shards)}'
+          for wid in work_ids:
+            shard = json.loads((shard_dir / (wid + '.json')).read_text())
+            assert set(shard) == {'works', 'chapters', 'notes'}, f'invalid shard: {wid}'
           routes = json.loads((site / '_routes.json').read_text())
           assert routes.get('include') == ['/api/*'], routes
           assert routes.get('exclude') == [], routes
@@ -192,5 +200,5 @@ jobs:
           locs = [n.text for n in root.findall('.//{*}loc')]
           assert len(locs) == 2982, f'expected 2,982 sitemap URLs, got {len(locs)}'
           assert all(u and u.startswith('https://thebookandme.com/') for u in locs)
-          print(f'Cloudflare staging verified: {len(locs)} sitemap URLs; API-only Worker route; preview noindex scoped; {len(required)} required artifacts present.')
+          print(f'Cloudflare staging verified: {len(locs)} sitemap URLs; {len(work_ids)} study shards; API-only Worker route; preview noindex scoped; {len(required)} required artifacts present.')
           PY
