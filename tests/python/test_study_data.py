@@ -75,8 +75,10 @@ class StudyDataTests(unittest.TestCase):
                     if key.startswith(wid + "/")
                 }
                 self.assertEqual(shard["chapters"], expected_chapters)
+                # Reader lookups use the chapter slug within a
+                # work-specific shard, not the full work/slug source key.
                 expected_notes = {
-                    key: entry
+                    key.split("/", 1)[1]: entry
                     for key, entry in note_source.items()
                     if key.startswith(wid + "/")
                 }
