@@ -7862,7 +7862,10 @@
     wrap.appendChild(line);
     wrap.appendChild(el("h2", { text: "My notes" }));
     var reflection = el("textarea", { rows: 5, maxlength: 1500,
-      placeholder: "Your notes and reflections (private)…", value: thread.note || "" });
+      placeholder: "Your notes and reflections (private)…" });
+    // The shared element helper writes attributes; textarea's current value
+    // is a property, not a reflected HTML attribute. Restore it explicitly.
+    reflection.value = typeof thread.note === "string" ? thread.note : "";
     wrap.appendChild(reflection);
     var save = el("button", { class: "chip", type: "button", text: "Save notes" });
     save.addEventListener("click", function () {
