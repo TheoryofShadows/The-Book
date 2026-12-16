@@ -281,6 +281,13 @@
     timer = setTimeout(sync, ms);
   }
 
+  /* The reader storage layer emits this even when localStorage rejects a
+     write but IndexedDB accepts it. This is the critical quota-fallback path. */
+  window.addEventListener("thebook:persistence-change", function (event) {
+    if (!active || !event || !event.detail) return;
+    schedule(1500);
+  });
+
   /* Watch the reader's own writes. A no-op unless signed in. */
   Storage.prototype.setItem = function (k) {
     var r = realSet.apply(this, arguments);
@@ -492,7 +499,10 @@
   function prompt(h) {
     if (active || account() || get("account-prompt", null)) return null;
     var el = h.el;
-    var holds = (get("saved", []) || []).length || (get("diary", []) || []).length;
+    var bridge = persistence();
+    if (!bridge) return null;
+    var snapshot = bridge.syncSnapshot();
+    var holds = (snapshot.saved || []).length || (snapshot.diary || []).length;
     if (!holds) return null;
     var box = el("aside", { class: "account-prompt", "aria-label": "Keep your place across devices" });
     box.appendChild(el("p", {}, [
