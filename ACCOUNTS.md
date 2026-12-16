@@ -1,8 +1,8 @@
 # Optional reader accounts
 
-thebookandme.com works with no account and always will: saved verses, notes, question Threads, the
-diary, the reading place and the settings live in the browser's localStorage. An
-account is an **optional** extra that keeps those in step across a reader's devices.
+thebookandme.com works with no account and always will: saved verses, notes, private question Threads, the
+diary, the reading place and the settings live in browser storage. An
+account is an **optional** extra that keeps only the explicitly listed sync data in step across a reader's devices.
 
 Nothing in the site's first paint changes. A reader who never signs in never
 downloads `assets/sync.js`, never makes a request under `/api/`, and is never
@@ -38,7 +38,7 @@ reveal whether an address already has an account.
 
 ## What syncs
 
-`saved:<id>` (saved verses, notes), `thread:<id>` (private question Threads and reflections), `diary:<id>`, `last` (reading place) and
+`saved:<id>` (saved verses, notes), `diary:<id>`, `last` (reading place) and
 `set:<name>` for theme, text size, verse-per-line, listening rate/pace/continue,
 contents and timeline mode, and the canon mark. Per-item, **last write wins** by
 timestamp (clamped to server time + 60 s). Deletions are tombstones (no content,
@@ -46,8 +46,7 @@ purged after 90 days). The first sign-in on a device merges: its items go up wit
 their own old dates (a verse keeps the day it was saved), so nothing local is
 discarded and a newer copy already on the server is not overwritten.
 
-Deliberately **not** synced: recent searches, audio position, voice choice, panel
-open/closed state. There is **no streak**: the site refuses one on purpose (see
+Deliberately **not** synced: private question Threads and their reflections (including legacy Thread sync records, which are purged on the next successful sync), diary drafts, recent searches, audio position, voice choice, panel open/closed state, and other transient/local-only data. Private Threads remain on the device and in the reader's manual JSON backup. There is **no streak**: the site refuses one on purpose (see
 the comment above `diaryShape` in app.js).
 
 Limits: 500 changes/request, 32 KB/item, 3,000 items/user, 1 MB/request.
