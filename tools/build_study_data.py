@@ -2,11 +2,12 @@
 """Publish authored introductions for the interactive reader.
 
 The crawlable page builder reads tools/chapter_intros.json directly. The
-hash-routed reader fetches docs/data, so this deterministic copy keeps both
-views on the same editorial source.
+hash-routed reader fetches docs/data, so this deterministic byte-for-byte copy
+keeps both views on the same editorial source without reformatting it.
 """
 import json
 import os
+import shutil
 import sys
 
 
@@ -23,9 +24,7 @@ def build(out_dir):
         raise SystemExit("chapter introductions must contain works and chapters objects")
     os.makedirs(out_dir, exist_ok=True)
     target = os.path.join(out_dir, "chapter_intros.json")
-    with open(target, "w", encoding="utf-8", newline="\n") as fh:
-        json.dump(payload, fh, ensure_ascii=False, indent=2)
-        fh.write("\n")
+    shutil.copyfile(SOURCE, target)
     return target
 
 
