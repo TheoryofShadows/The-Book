@@ -4391,8 +4391,22 @@
 
   function rectOf(t) {
     if (!t) return null;
+    /* Prefer a highlighted text fragment that is actually on screen. */
+    if (t.startContainer && t.getClientRects) {
+      var fragments = t.getClientRects();
+      for (var i = 0; i < fragments.length; i++) {
+        var fragment = fragments[i];
+        if (fragment.width && fragment.height &&
+            fragment.bottom > 0 && fragment.top < window.innerHeight) return fragment;
+      }
+      if (fragments.length) return fragments[0];
+    }
     var r = t.getClientRects ? t.getClientRects()[0] : null;
     if (!r || (!r.width && !r.height)) r = t.getBoundingClientRect();
+    if ((!r || (!r.width && !r.height)) && t.startContainer &&
+        t.startContainer.parentElement) {
+      r = t.startContainer.parentElement.getBoundingClientRect();
+    }
     return r && (r.width || r.height) ? r : null;
   }
 
@@ -7896,7 +7910,10 @@
     wrap.appendChild(line);
     wrap.appendChild(el("h2", { text: "My notes" }));
     var reflection = el("textarea", { rows: 5, maxlength: 1500,
-      placeholder: "Your notes and reflections (private)…", value: thread.note || "" });
+      placeholder: "Your notes and reflections (private)…" });
+    // The shared element helper writes attributes; textarea's current value
+    // is a property, not a reflected HTML attribute. Restore it explicitly.
+    reflection.value = typeof thread.note === "string" ? thread.note : "";
     wrap.appendChild(reflection);
     var save = el("button", { class: "chip", type: "button", text: "Save notes" });
     save.addEventListener("click", function () {
