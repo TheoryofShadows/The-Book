@@ -46,6 +46,22 @@ class StudyDataTests(unittest.TestCase):
                 source = json.load(fh)
             self.assertEqual(built, source)
 
+    def test_builder_writes_small_per_work_shards(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            build_study_data.build(tmp)
+            with open(os.path.join(ROOT, "tools", "chapter_intros.json"), encoding="utf-8") as fh:
+                source = json.load(fh)
+            shard_dir = os.path.join(tmp, "chapter-intros")
+            self.assertTrue(os.path.isdir(shard_dir))
+            for wid, intro in source["works"].items():
+                with open(os.path.join(shard_dir, wid + ".json"), encoding="utf-8") as fh:
+                    shard = json.load(fh)
+                self.assertEqual(shard["works"], {wid: intro})
+                self.assertTrue(set(shard["chapters"]).issubset({
+                    key.split("/", 1)[1] for key in source["chapters"] if key.startswith(wid + "/")
+                }))
+                self.assertLess(os.path.getsize(os.path.join(shard_dir, wid + ".json")), 20000)
+
 
 if __name__ == "__main__":
     unittest.main()
