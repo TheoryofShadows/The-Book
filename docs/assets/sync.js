@@ -1,21 +1,17 @@
 /* Optional reader accounts: the browser half.
 
    Nothing in here runs a network request for somebody who has not signed in.
-   The site's data stays in this browser's localStorage exactly as before; this
-   file only (a) draws the sign-in page and the one-time "keep my place across
-   devices" note, and (b) once a reader has chosen to sign in, keeps their own
-   saved verses, notes, question Threads, diary, reading place and a few settings
-   in step with the copy held for them on the server.
+   Reader-owned content is accessed only through the narrow persistence bridge
+   exposed by app.js. The bridge returns an explicit allowlisted snapshot of
+   saved verses, diary entries, reading place and selected settings. Private
+   question Threads, drafts, searches, audio state and UI state never enter it.
 
-   How it stays in step, in one paragraph. Every piece of data is an item with a
-   key ("saved:<id>", "thread:<id>", "diary:<id>", "last", "set:<name>"). When localStorage
-   changes, the item that changed is stamped with the time and queued. A sync
-   sends the queue and asks for what has changed on the server since the last
-   one. For each item the newest stamp wins; a deletion is an item too (it is
-   kept as a tombstone so other devices learn of it). The first time a device
-   signs in, its existing items are merged in with their own old dates (a saved
-   verse keeps the day it was saved), so signing in never discards the local
-   copy and a copy already on the server is not overwritten by a stale one. */
+   Sync items use "saved:<id>", "diary:<id>", "last" and "set:<name>". The
+   adapter does not read or write reader content through raw localStorage.
+   IndexedDB hydration completes before the first snapshot, and remote changes
+   are applied through the same persistence bridge so the reader's cache and
+   fallback stores stay consistent. Deletions are tombstones; newest timestamp
+   wins. Signing in merges existing local data rather than replacing it. */
 (function () {
   "use strict";
 
@@ -80,33 +76,34 @@
 
   /* ---------------- local data as items ---------------- */
 
-  var KEY_OK = /^(?:last|saved:[^\s]{1,160}|diary:[^\s]{1,160}|thread:[^\s]{1,160}|set:[a-z0-9-]{1,40})$/;
+  var KEY_OK = /^(?:last|saved:[^\\s]{1,160}|diary:[^\\s]{1,160}|set:[a-z0-9-]{1,40})$/;
+
+  function persistence() {
+    return window.TheBookPersistence || null;
+  }
 
   function currentItems() {
+    var bridge = persistence();
+    if (!bridge) throw new Error("persistence_unavailable");
+    var snapshot = bridge.syncSnapshot();
     var out = {}, skipped = 0;
     function add(k, v) {
-      var s = JSON.stringify(v);
+      var s;
+      try { s = JSON.stringify(v); } catch (e) { skipped++; return; }
       if (!KEY_OK.test(k) || s.length > MAX_VALUE) { skipped++; return; }
       out[k] = s;
     }
-    var saved = get("saved", []);
-    if (Array.isArray(saved)) saved.forEach(function (s) {
+    if (Array.isArray(snapshot.saved)) snapshot.saved.forEach(function (s) {
       if (s && typeof s.id === "string") add("saved:" + s.id, s);
     });
-    var diary = get("diary", null);
-    if (!Array.isArray(diary)) diary = get("diary-copy", []);
-    if (Array.isArray(diary)) diary.forEach(function (e) {
+    if (Array.isArray(snapshot.diary)) snapshot.diary.forEach(function (e) {
       if (e && typeof e.id === "string") add("diary:" + e.id, e);
     });
-    var threads = get("question-threads", []);
-    if (Array.isArray(threads)) threads.forEach(function (t) {
-      if (t && typeof t.id === "string") add("thread:" + t.id, t);
-    });
-    var last = get("last", null);
-    if (last && typeof last === "object") add("last", last);
+    if (snapshot.last && typeof snapshot.last === "object") add("last", snapshot.last);
     SETTINGS.forEach(function (name) {
-      var v = get(name, undefined);
-      if (v !== undefined) add("set:" + name, v);
+      if (snapshot.settings && Object.prototype.hasOwnProperty.call(snapshot.settings, name)) {
+        add("set:" + name, snapshot.settings[name]);
+      }
     });
     out.__skipped = skipped;
     return out;
@@ -118,7 +115,6 @@
       var o = JSON.parse(value);
       if (k.indexOf("saved:") === 0 && o && o.at) return Math.max(1, +o.at || 1);
       if (k.indexOf("diary:") === 0 && o && o.id) return Math.max(1, Date.parse(o.id) || 1);
-      if (k.indexOf("thread:") === 0 && o) return Math.max(1, +o.updatedAt || +o.createdAt || 1);
     } catch (e) { /* fall through */ }
     return 1;
   }
@@ -135,8 +131,7 @@
     });
     Object.keys(m.snap).forEach(function (k) {
       if (k in cur) return;
-      if (k.indexOf("saved:") !== 0 && k.indexOf("diary:") !== 0 &&
-          k.indexOf("thread:") !== 0) return; // settings and reading place are never deleted
+      if (k.indexOf("saved:") !== 0 && k.indexOf("diary:") !== 0) return; // settings and reading place are never deleted
       delete m.snap[k];
       m.items[k] = { t: t, d: 1 };
       m.pending[k] = 1; n++;
@@ -144,26 +139,16 @@
     return n;
   }
 
-  /* Write what arrived from the server into the same keys the reader uses. */
+  /* Merge server changes against the reader-owned snapshot, then apply
+     through the same bridge that reads the durable IndexedDB fallback. */
   function applyRemote(m, items) {
-    var saved = null, diary = null, threads = null, n = 0;
-    function savedList() { if (!saved) saved = (get("saved", []) || []).slice(); return saved; }
-    function diaryList() {
-      if (!diary) {
-        var d = get("diary", null);
-        diary = (Array.isArray(d) ? d : (get("diary-copy", []) || [])).slice();
-      }
-      return diary;
-    }
-    function threadList() {
-      if (!threads) {
-        var t = get("question-threads", []);
-        threads = (Array.isArray(t) ? t : []).slice();
-      }
-      return threads;
-    }
-    var writes = {};
+    var bridge = persistence();
+    if (!bridge) throw new Error("persistence_unavailable");
+    var snapshot = bridge.syncSnapshot();
+    var saved = snapshot.saved.slice(), diary = snapshot.diary.slice();
+    var writes = { settings: {} }, savedChanged = false, diaryChanged = false, n = 0;
     items.forEach(function (r) {
+      if (!r || typeof r.k !== "string" || !KEY_OK.test(r.k)) return;
       var mine = m.items[r.k];
       if (mine && r.t <= mine.t) return;
       var value = null;
@@ -171,20 +156,18 @@
       var id;
       if (r.k.indexOf("saved:") === 0) {
         id = r.k.slice(6);
-        savedList(); saved = saved.filter(function (s) { return s && s.id !== id; });
+        saved = saved.filter(function (s) { return s && s.id !== id; });
         if (!r.d) saved.push(value);
+        savedChanged = true;
       } else if (r.k.indexOf("diary:") === 0) {
         id = r.k.slice(6);
-        diaryList(); diary = diary.filter(function (e) { return e && e.id !== id; });
+        diary = diary.filter(function (e) { return e && e.id !== id; });
         if (!r.d) diary.push(value);
-      } else if (r.k.indexOf("thread:") === 0) {
-        id = r.k.slice(7);
-        threadList(); threads = threads.filter(function (t) { return t && t.id !== id; });
-        if (!r.d) threads.push(value);
+        diaryChanged = true;
       } else if (r.k === "last") {
         if (!r.d) writes.last = value;
       } else if (r.k.indexOf("set:") === 0) {
-        if (!r.d) writes[r.k.slice(4)] = value;
+        if (!r.d && SETTINGS.indexOf(r.k.slice(4)) !== -1) writes.settings[r.k.slice(4)] = value;
       } else { return; }
       m.items[r.k] = { t: r.t, d: r.d ? 1 : 0 };
       if (r.d) delete m.snap[r.k]; else m.snap[r.k] = hash(JSON.stringify(value));
@@ -192,22 +175,17 @@
       n++;
     });
     if (!n) return 0;
-    if (saved) {
+    if (savedChanged) {
       saved.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
       writes.saved = saved.slice(0, SAVED_CAP);
     }
-    if (diary) {
+    if (diaryChanged) {
       diary.sort(function (a, b) { return a.id < b.id ? 1 : -1; });
       writes.diary = diary.slice(0, DIARY_CAP);
-      writes["diary-copy"] = writes.diary;
     }
-    if (threads) {
-      threads.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
-      writes["question-threads"] = threads.slice(0, 100);
+    if (!bridge.applySync(writes)) {
+      state.error = "This browser would not store everything that arrived.";
     }
-    var ok = true;
-    Object.keys(writes).forEach(function (k) { if (!put(k, writes[k])) ok = false; });
-    if (!ok) { state.error = "This browser would not store everything that arrived."; }
     return n;
   }
 
@@ -240,36 +218,42 @@
   function sync() {
     if (!active) return Promise.resolve();
     if (running) { again = true; return Promise.resolve(); }
+    var bridge = persistence();
+    if (!bridge) {
+      state.status = "error"; state.error = "storage_unavailable";
+      return Promise.resolve();
+    }
     running = true; again = false;
     state.status = "syncing"; state.error = "";
-    var m = loadMeta();
-    scan(m); saveMeta(m);
-    var keys = Object.keys(m.pending).slice(0, BATCH);
-    var sentT = {}, cur = currentItems();
-    var changes = keys.map(function (k) {
-      var it = m.items[k] || { t: Date.now(), d: 0 };
-      sentT[k] = it.t;
-      var c = { k: k, t: it.t, d: it.d ? 1 : 0 };
-      if (!it.d) c.v = cur[k];
-      return c;
-    }).filter(function (c) { return c.d || typeof c.v === "string"; });
-    return api("POST", "/api/sync", { since: m.cursor, changes: changes }).then(function (res) {
-      if (res.status === 401) { localSignOut(); state.error = "signed_out"; emit("thebook:synced", { signedOut: true }); return; }
-      if (!res.ok) { state.status = "error"; state.error = res.json.error || ("http " + res.status); return; }
-      var m2 = loadMeta();
-      keys.forEach(function (k) {
-        if (m2.items[k] && m2.items[k].t === sentT[k]) delete m2.pending[k];
-        else if (!m2.items[k]) delete m2.pending[k];
+    return bridge.ready().then(function () {
+      var m = loadMeta();
+      scan(m); saveMeta(m);
+      var keys = Object.keys(m.pending).slice(0, BATCH);
+      var sentT = {}, cur = currentItems();
+      var changes = keys.map(function (k) {
+        var it = m.items[k] || { t: Date.now(), d: 0 };
+        sentT[k] = it.t;
+        var c = { k: k, t: it.t, d: it.d ? 1 : 0 };
+        if (!it.d) c.v = cur[k];
+        return c;
+      }).filter(function (c) { return c.d || typeof c.v === "string"; });
+      return api("POST", "/api/sync", { since: m.cursor, changes: changes }).then(function (res) {
+        if (res.status === 401) { localSignOut(); state.error = "signed_out"; emit("thebook:synced", { signedOut: true }); return; }
+        if (!res.ok) { state.status = "error"; state.error = res.json.error || ("http " + res.status); return; }
+        var m2 = loadMeta();
+        keys.forEach(function (k) {
+          if (m2.items[k] && m2.items[k].t === sentT[k]) delete m2.pending[k];
+          else if (!m2.items[k]) delete m2.pending[k];
+        });
+        var n = applyRemote(m2, res.json.items || []);
+        m2.cursor = res.json.now || m2.cursor;
+        m2.seeded = true;
+        saveMeta(m2);
+        state.status = state.error ? "error" : "idle";
+        state.last = Date.now();
+        emit("thebook:synced", { changed: n });
+        if (Object.keys(m2.pending).length) again = true;
       });
-      var n = applyRemote(m2, res.json.items || []);
-      m2.cursor = res.json.now || m2.cursor;
-      m2.seeded = true;
-      saveMeta(m2);
-      state.status = state.error ? "error" : "idle";
-      state.last = Date.now();
-      if (n) emit("thebook:synced", { changed: n });
-      else emit("thebook:synced", { changed: 0 });
-      if (Object.keys(m2.pending).length) again = true;
     }).catch(function () {
       state.status = "offline"; state.error = "offline";
     }).then(function () {
