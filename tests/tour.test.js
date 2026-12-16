@@ -111,7 +111,7 @@ module.exports = async function tour(t, ctx) {
     if (!r || r.hidden) return false;
     const b = r.getBoundingClientRect();
     return b.width > 10 && b.height > 10 && b.top >= 0 && b.bottom <= innerHeight;
-  }, { timeout: 1200 }).catch(() => null);
+  }, null, { timeout: 1200 }).catch(() => null);
   const ringState = await page.evaluate(() => {
     const r = document.querySelector('.tour-ring');
     if (!r) return { exists: false };
