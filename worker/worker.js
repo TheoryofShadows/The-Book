@@ -274,13 +274,14 @@ export class D1Store {
     return r.results || [];
   }
   async allItems(userId) {
-    return this._mine(userId).map(([, r]) => r).filter(r => !r.d)
-      .sort((a, b) => (a.k < b.k ? -1 : 1)).map(r => ({ k: r.k, v: r.v, t: r.t, d: r.d }));
+    const r = await this.db.prepare(
+      "SELECT k,v,t,d FROM items WHERE user_id = ?1 AND d = 0 ORDER BY k").bind(userId).all();
+    return r.results || [];
   }
   async deleteItemsWithPrefix(userId, prefix) {
-    for (const [key, row] of this._mine(userId)) {
-      if (row.k.startsWith(prefix)) this.items.delete(key);
-    }
+    await this.db.prepare(
+      "DELETE FROM items WHERE user_id = ?1 AND substr(k, 1, length(?2)) = ?2")
+      .bind(userId, prefix).run();
   }
   async deleteUser(userId, email) {
     await this.db.batch([
@@ -385,13 +386,13 @@ export class MemoryStore {
       .sort((a, b) => a.srv - b.srv).map(r => ({ k: r.k, v: r.v, t: r.t, d: r.d }));
   }
   async allItems(userId) {
+    return this._mine(userId).map(([, r]) => r).filter(r => !r.d)
+      .sort((a, b) => (a.k < b.k ? -1 : 1)).map(r => ({ k: r.k, v: r.v, t: r.t, d: r.d }));
+  }
   async deleteItemsWithPrefix(userId, prefix) {
     for (const [key, row] of this._mine(userId)) {
       if (row.k.startsWith(prefix)) this.items.delete(key);
     }
-  }
-    return this._mine(userId).map(([, r]) => r).filter(r => !r.d)
-      .sort((a, b) => (a.k < b.k ? -1 : 1)).map(r => ({ k: r.k, v: r.v, t: r.t, d: r.d }));
   }
   async deleteUser(userId, email) {
     for (const [k] of this._mine(userId)) this.items.delete(k);
