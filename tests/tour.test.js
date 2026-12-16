@@ -119,9 +119,10 @@ module.exports = async function tour(t, ctx) {
     return { exists: true, hidden: r.hidden, left: b.left, top: b.top,
       right: b.right, bottom: b.bottom, width: b.width, height: b.height };
   });
+  const viewportHeight = await page.evaluate(() => innerHeight);
   t.check('the thing it points at is ringed and on screen',
     ringState.exists && !ringState.hidden && ringState.width > 10 &&
-    ringState.height > 10 && ringState.top >= 0 && ringState.bottom <= await page.evaluate(() => innerHeight),
+    ringState.height > 10 && ringState.top >= 0 && ringState.bottom <= viewportHeight,
     JSON.stringify(ringState));
   t.check('the page behind it is still live and scrollable',
           await page.evaluate(() => getComputedStyle(document.querySelector('.tour-ring'))
