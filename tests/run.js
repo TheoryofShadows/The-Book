@@ -16,7 +16,8 @@ const { serve, launch, Tally, runPython } = require('./harness');
    first of the two. run.js clears what it left behind at the end. */
 const SUITES = ['routes', 'layout', 'search', 'words', 'keeping', 'diary',
                 'dating', 'resilience', 'listening', 'access', 'crawlable',
-                'installable', 'caching', 'accounts', 'tour', 'intro', 'maphandoff', 'install', 'offline', 'map'];
+                'installable', 'caching', 'accounts', 'question-threads',
+                'study-experience', 'tour', 'intro', 'maphandoff', 'install', 'offline', 'map'];
 
 /* The follow-along assertion is a timing sample of scroll position. It is
    the right check for a stream, and it is also the one check that has now
@@ -48,6 +49,10 @@ async function main() {
   const root = path.resolve(__dirname, '..');
 
   try {
+    // The reader fetches per-work introduction shards. The data job builds
+    // them separately in CI, but this browser job has a fresh checkout.
+    runPython([path.join(root, 'tools', 'build_study_data.py'),
+               path.join(root, 'docs', 'data')], { stdio: 'pipe' });
     runPython([path.join(root, 'tools', 'build_sw.py'), path.join(root, 'docs')],
               { stdio: 'pipe' });
   } catch (e) {

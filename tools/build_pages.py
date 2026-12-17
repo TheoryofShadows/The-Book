@@ -1331,6 +1331,19 @@ def work_intro_html(meta):
     return []
 
 
+def named_work_description(name, text, limit=160):
+    """Prefix a shared source note with the work it describes."""
+    prefix = name.strip() + ": "
+    budget = max(1, limit - len(prefix))
+    text = " ".join(str(text or "").split())
+    lead = whole_sentences(text, budget)
+    if len(lead) < min(25, budget):
+        lead = text[:budget]
+        if len(text) > budget:
+            lead = lead.rsplit(" ", 1)[0].rstrip(" ,;:.—-") + "…"
+    return (prefix + lead)[:limit]
+
+
 def work_page(manifest, section, meta, chapters, slugs, prev_work, next_work, out_dir):
     url = "%s/read/%s/" % (BASE, meta["id"])
     name = title_case(meta["title"])
@@ -1338,6 +1351,8 @@ def work_page(manifest, section, meta, chapters, slugs, prev_work, next_work, ou
     # (a free place to read this work), the way people search for it.
     title = "%s: Read Online Free | %s" % (name, BRAND)
     note = meta.get("note") or []
+    # named_work_description() is ready, but switching the work-page meta to it
+    # changes ~90 descriptions; held until the Dec 19 search measurement ends.
     description = describe(note[0]) if note else ""
     if not description or description.endswith("…"):
         if meta.get("chapters"):
@@ -1931,6 +1946,8 @@ def thread_hub_page(threads, out_dir):
                     '<p class="muted">%s</p></li>'
                     % (e(t["id"]), e(t["title"]), e(meta), e(t["question"])))
     body.append("</ul>")
+    body.append('<p><a class="chip" href="../#/ask">Ask your own question</a> '
+                '<a class="chip" href="../#/my-threads">My saved Threads</a></p>')
     body.append('<p><a class="chip" href="../#/threads">Open in the reader</a></p>')
     body.append("</div>")
 
@@ -2444,8 +2461,8 @@ button. Each adds one to a daily total for the page it came from. Nothing about
 the person is sent or kept: no cookie, no identifier, no IP address.</p>
 
 <h2>What stays on your device</h2>
-<p>The reader remembers your theme, reading position, saved verses and any
-diary notes in your browser’s local storage, and keeps an offline copy of
+<p>The reader remembers your theme, reading position, saved verses, private
+question Threads and their notes, and any diary notes in your browser’s local storage, and keeps an offline copy of
 pages through a service worker. Unless you sign in (next section), this data
 is on your device only; the site has no server that receives it, and clearing
 your browser’s site data removes it.</p>
@@ -2458,7 +2475,8 @@ we email you a one-time link that works once and expires in 15 minutes.</p>
 <ul>
 <li>your email address;</li>
 <li>the things you chose to keep: saved verses (with the verse text and
-reference), your notes on them, your diary entries, your reading position, and
+reference), your notes on them, your
+diary entries, your reading position, and
 a few settings (theme, text size, listening speed and pace and similar);</li>
 <li>a hash of your current sign-in session on each device, and, for a short
 time, a hash of an unused sign-in link;</li>
@@ -4167,6 +4185,32 @@ def robots(out_dir):
 
 # ---------------------------------------------------------------- main
 
+def sitemap_counts(urls):
+    """Count the sitemap's actual URL inventory by page family.
+
+    This is intentionally derived from the emitted URLs. A second formula
+    maintained beside the generator was the source of a 58-page reporting
+    discrepancy when the Places pages were added.
+    """
+    def count(predicate):
+        return sum(1 for url in urls if predicate(url))
+
+    out = {
+        "home": count(lambda u: u == BASE + "/"),
+        "work": count(lambda u: re.match(
+            r"^" + re.escape(BASE) + r"/read/[^/]+/$", u) is not None),
+        "chapter": count(lambda u: re.match(
+            r"^" + re.escape(BASE) + r"/read/[^/]+/[^/]+/$", u) is not None),
+        "place": count(lambda u: u.startswith(BASE + "/places/")
+                       and u != BASE + "/places/"),
+        "thread": count(lambda u: u.startswith(BASE + "/threads/")
+                        and u != BASE + "/threads/"),
+        "podcast": count(lambda u: u == BASE + "/podcast.xml"),
+    }
+    out["other"] = len(urls) - sum(out.values())
+    return out
+
+
 def build(out_dir):
     data = os.path.join(out_dir, "data")
     with open(os.path.join(data, "manifest.json"), encoding="utf-8") as fh:
@@ -4274,8 +4318,17 @@ def build(out_dir):
     print("  the Enoch reading plan, %d chapters" % plan_total)
     if stories_url:
         print("  the Stories page")
+    # Report from the exact URL list that was written, not a second hand-built
+    # formula. The old formula omitted the selected /places/<slug>/ pages,
+    # which made the console report 58 fewer pages than sitemap.xml even
+    # though those pages were present, canonical and crawlable.
+    counts = sitemap_counts(urls)
     print("  %d URLs in sitemap.xml, plus robots.txt and 404.html" % len(urls))
-    print("  %d pages" % (works + chapters_written + len(threads) + 4 + len(INFO_PAGES) + 1))
+    print("  sitemap breakdown: " + ", ".join(
+        "%s=%d" % (name, counts[name]) for name in
+        ("home", "work", "chapter", "place", "thread", "podcast", "other")))
+    print("  %d HTML pages in sitemap (podcast.xml is not HTML)" %
+          (len(urls) - counts["podcast"]))
     print("  podcast.xml, %d episodes, %d bytes" % (podcast_n, podcast_bytes))
     print("  embed widget, %d daily readings" % embed_n)
 

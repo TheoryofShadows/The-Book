@@ -104,6 +104,8 @@ jobs:
       # Not committed -- 2,829 files rebuilt on every text change -- so, like
       # the offline copy below, the only place they exist is here, inside the
       # artifact that gets uploaded.
+      - name: Build study-data shards
+        run: python3 tools/build_study_data.py docs/data
       - name: Build the crawlable static pages
         run: python3 tools/build_pages.py docs
       - name: Build the single-file offline copy

@@ -97,6 +97,11 @@ echo "==> audit"
 echo "==> verify"
 "$PY" tools/verify.py "$OUT"
 
+# The reader fetches authored introductions from docs/data; keep that copy
+# generated from the editorial source used by the crawlable page builder.
+echo "==> study introductions"
+"$PY" tools/build_study_data.py "$OUT"
+
 # The whole library as one file, after the audit rather than before it: a copy
 # nobody can check is a copy of whatever the data happened to be. It is not
 # committed -- 13 MB regenerated on every data change would be most of this

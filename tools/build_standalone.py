@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
+import subprocess
 import sys
 from urllib.parse import quote
 
@@ -28,12 +30,18 @@ def collect() -> dict:
     so. Walking the tree keeps the offline copy honest by construction.
     """
     bundle = {}
+    # The interactive reader now gets notes and introductions from the
+    # current work's shard. Keep the full source catalogues on disk for audits
+    # and static page generation, but do not inline them as duplicate data.
+    has_work_shards = os.path.isdir(os.path.join(DATA, "chapter-intros"))
     for folder, _dirs, files in os.walk(DATA):
         for fn in sorted(files):
             if not fn.endswith(".json"):
                 continue
             full = os.path.join(folder, fn)
             key = os.path.relpath(full, DATA).replace(os.sep, "/")
+            if has_work_shards and key in ("chapter_notes.json", "chapter_intros.json"):
+                continue
             with open(full, encoding="utf-8") as fh:
                 bundle[key] = json.load(fh)
     return bundle
@@ -64,9 +72,35 @@ def strip_online_only(body: str) -> str:
     return body
 
 
+def minify_asset(source: str, loader: str) -> str:
+    """Use the same pinned esbuild minifier as the deploy, without editing source files."""
+    executable = shutil.which("esbuild")
+    command = [executable] if executable else (
+        ["npx", "--yes", "esbuild@0.25.0"] if shutil.which("npx") else None
+    )
+    if not command:
+        return source
+    try:
+        result = subprocess.run(
+            command + ["--minify", "--legal-comments=none", "--loader=" + loader],
+            input=source.encode("utf-8"), capture_output=True, timeout=120
+        )
+    except (OSError, subprocess.SubprocessError):
+        return source
+    if result.returncode != 0 or not result.stdout.strip():
+        return source
+    try:
+        smaller = result.stdout.decode("utf-8")
+    except UnicodeDecodeError:
+        return source
+    return smaller if len(result.stdout) < len(source.encode("utf-8")) else source
+
+
 def main() -> int:
     css = open(os.path.join(DOCS, "assets", "app.css"), encoding="utf-8").read()
     js = open(os.path.join(DOCS, "assets", "app.js"), encoding="utf-8").read()
+    css = minify_asset(css, "css")
+    js = minify_asset(js, "js")
     html = open(os.path.join(DOCS, "index.html"), encoding="utf-8").read()
     icon = open(os.path.join(DOCS, "assets", "favicon.svg"),
                 encoding="utf-8").read()

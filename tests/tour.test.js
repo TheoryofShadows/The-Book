@@ -106,12 +106,24 @@ module.exports = async function tour(t, ctx) {
   t.check('it says where you are in it', /Step 1 of 5/.test(await page.textContent('.tour-count')));
   t.check('focus is on the button that moves on',
           await page.evaluate(() => document.activeElement.classList.contains('tour-next')));
-  t.check('the thing it points at is ringed and on screen', await page.evaluate(() => {
+  await page.waitForFunction(() => {
     const r = document.querySelector('.tour-ring');
     if (!r || r.hidden) return false;
     const b = r.getBoundingClientRect();
-    return b.width > 10 && b.top >= 0 && b.bottom <= innerHeight;
-  }));
+    return b.width > 10 && b.height > 10 && b.top >= 0 && b.bottom <= innerHeight;
+  }, null, { timeout: 1200 }).catch(() => null);
+  const ringState = await page.evaluate(() => {
+    const r = document.querySelector('.tour-ring');
+    if (!r) return { exists: false };
+    const b = r.getBoundingClientRect();
+    return { exists: true, hidden: r.hidden, left: b.left, top: b.top,
+      right: b.right, bottom: b.bottom, width: b.width, height: b.height };
+  });
+  const viewportHeight = await page.evaluate(() => innerHeight);
+  t.check('the thing it points at is ringed and on screen',
+    ringState.exists && !ringState.hidden && ringState.width > 10 &&
+    ringState.height > 10 && ringState.top >= 0 && ringState.bottom <= viewportHeight,
+    JSON.stringify(ringState));
   t.check('the page behind it is still live and scrollable',
           await page.evaluate(() => getComputedStyle(document.querySelector('.tour-ring'))
             .pointerEvents === 'none'));
@@ -125,7 +137,7 @@ module.exports = async function tour(t, ctx) {
   t.check('step 1 opens a real definition panel for a place',
           /Nineveh|Joppa|Tarshish/.test(await page.textContent('.lex-head')));
   await page.waitForFunction(() => /Step 2 of 5/.test(
-    document.querySelector('.tour-count').textContent));
+    document.querySelector('.tour-count').textContent), null, { timeout: 8000 });
   t.check('step 2 points at Open in Google Maps', await page.evaluate(() => {
     const ring = document.querySelector('.tour-ring').getBoundingClientRect();
     const btn = document.querySelector('.lex .place-links .chip.primary').getBoundingClientRect();
@@ -140,21 +152,21 @@ module.exports = async function tour(t, ctx) {
 
   await page.keyboard.press('ArrowRight');
   await page.waitForFunction(() => /Step 3 of 5/.test(
-    document.querySelector('.tour-count').textContent));
+    document.querySelector('.tour-count').textContent), null, { timeout: 8000 });
   t.check('moving past the place step closes the panel', (await page.$('.lex')) === null);
   await page.keyboard.press('ArrowLeft');
   await page.waitForFunction(() => /Step 2 of 5/.test(
-    document.querySelector('.tour-count').textContent));
+    document.querySelector('.tour-count').textContent), null, { timeout: 8000 });
   t.check('the left arrow goes back', true);
   await page.keyboard.press('ArrowRight');
   await page.waitForFunction(() => /Step 3 of 5/.test(
-    document.querySelector('.tour-count').textContent));
+    document.querySelector('.tour-count').textContent), null, { timeout: 8000 });
   await page.keyboard.press('ArrowRight');
   await page.waitForFunction(() => /Step 4 of 5/.test(
-    document.querySelector('.tour-count').textContent));
+    document.querySelector('.tour-count').textContent), null, { timeout: 8000 });
   await page.keyboard.press('ArrowRight');
   await page.waitForFunction(() => /Step 5 of 5/.test(
-    document.querySelector('.tour-count').textContent));
+    document.querySelector('.tour-count').textContent), null, { timeout: 8000 });
   t.check('the last step says Done',
           (await page.textContent('.tour-next')).trim() === 'Done');
   await page.click('.tour-next');
