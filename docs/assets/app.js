@@ -7422,11 +7422,14 @@
       "passages by subject-word overlap, and arranges each relevance group " +
       "in the order the writings were composed. " +
       "Save the investigation and add your own notes." }));
-    var question = el("textarea", { rows: 3, maxlength: 500,
+    var question = el("textarea", { id: "question-thread-input", rows: 3, maxlength: 500,
       placeholder: "For example: How does the idea of resurrection develop?" });
+    var questionLabel = el("label", { class: "sr-only", "for": "question-thread-input",
+      text: "Your question" });
     var build = el("button", { class: "chip", type: "button", text: "Build my Thread" });
     var status = el("p", { class: "muted", "aria-live": "polite" });
     var output = el("div", { class: "question-thread-output" });
+    wrap.appendChild(questionLabel);
     wrap.appendChild(question);
     wrap.appendChild(el("p", { class: "tiny", text: "Try a question" }));
     var examples = [
@@ -7434,7 +7437,7 @@
       "How does resurrection appear across the texts?",
       "What do the texts say about women?",
       "What do the texts say about covenant?",
-      "What do the Watchers story tell us?"
+      "What does the Watchers story tell us?"
     ];
     var examplesRow = el("p", { class: "thread-suggestions" });
     examples.forEach(function (sample) {
