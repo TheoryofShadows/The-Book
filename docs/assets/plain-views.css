@@ -1,5 +1,5 @@
 /* Plain /timeline/ and /contents/ pages: the graph, the switches, and a
-   phone layout for the static table that does not need the script. */
+   phone layout for the static table. No script is used on these pages. */
 
 /* Without the script the four-column table is wider than a phone, so the
    page scrolled sideways and each row grew tall empty gaps. Stack each row
@@ -17,13 +17,45 @@
 .pv-toolbar { margin: 1.1rem 0 .6rem; position: sticky; top: 0; z-index: 5; background: var(--paper); padding: .4rem 0; }
 .pv-label { font-size: .85rem; color: var(--ink-soft); font-weight: 600; }
 .pv-seg { max-width: 100%; flex-wrap: nowrap; }
-.pv-seg button { white-space: nowrap; }
-.pv-seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-@media (max-width: 30rem) {
-  .pv-toolbar { flex-wrap: nowrap; gap: .4rem; }
-  .pv-seg { display: flex; flex: 1 1 auto; }
-  .pv-seg button { flex: 1 1 0; padding: .5rem .3rem; font-size: .8rem; min-height: 2.5rem; }
+/* The radio itself is visually hidden but stays focusable and announced. */
+.pv-radio { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.pv-opt {
+  font: inherit; font-size: .82rem; padding: .34rem .85rem; white-space: nowrap;
+  background: transparent; color: var(--ink-soft); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
 }
+#pv-tl-crit:checked ~ .pv-toolbar label[for="pv-tl-crit"],
+#pv-tl-trad:checked ~ .pv-toolbar label[for="pv-tl-trad"],
+#pv-tl-both:checked ~ .pv-toolbar label[for="pv-tl-both"],
+#pv-ct-chrono:checked ~ .pv-toolbar label[for="pv-ct-chrono"],
+#pv-ct-story:checked ~ .pv-toolbar label[for="pv-ct-story"],
+#pv-ct-canon:checked ~ .pv-toolbar label[for="pv-ct-canon"] { background: var(--accent); color: var(--paper); }
+#pv-tl-crit:focus-visible ~ .pv-toolbar label[for="pv-tl-crit"],
+#pv-tl-trad:focus-visible ~ .pv-toolbar label[for="pv-tl-trad"],
+#pv-tl-both:focus-visible ~ .pv-toolbar label[for="pv-tl-both"],
+#pv-ct-chrono:focus-visible ~ .pv-toolbar label[for="pv-ct-chrono"],
+#pv-ct-story:focus-visible ~ .pv-toolbar label[for="pv-ct-story"],
+#pv-ct-canon:focus-visible ~ .pv-toolbar label[for="pv-ct-canon"] { outline: 2px solid var(--ink); outline-offset: -3px; }
+.pv-short { display: none; }
+/* On a phone the switch takes the full width under its label, three equal
+   segments, with the short names, so nothing is clipped. */
+@media (max-width: 34rem) {
+  .pv-toolbar { flex-wrap: wrap; gap: .3rem; }
+  .pv-label { flex: 1 0 100%; }
+  .pv-seg { display: flex; width: 100%; }
+  .pv-opt { flex: 1 1 0; min-width: 0; padding: .55rem .25rem; font-size: .86rem; min-height: 2.6rem; }
+  .pv-long { display: none; }
+  .pv-short { display: inline; }
+}
+
+.pv-panel { display: none; }
+#pv-tl-crit:checked ~ .pv-panel-crit,
+#pv-tl-trad:checked ~ .pv-panel-trad,
+#pv-tl-both:checked ~ .pv-panel-both,
+#pv-ct-chrono:checked ~ .pv-panel-chrono,
+#pv-ct-story:checked ~ .pv-panel-story,
+#pv-ct-canon:checked ~ .pv-panel-canon { display: block; }
+
 .pv-says { margin: .2rem 0 .8rem; font-size: .92rem; color: var(--ink-soft); }
 
 .pv-legend { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; padding: 0; margin: .2rem 0 .6rem; font-size: .78rem; color: var(--ink-soft); }
@@ -50,6 +82,7 @@
    read as bars, so they are drawn a little stronger than in the reader. */
 .pv-chart .tl-bar.pv-era { opacity: .6; }
 @media (max-width: 40rem) {
+  .pv-chart .tl-tick.pv-minor { display: none; }
   .pv-chart .pv-axisrow { grid-template-columns: 7.6rem 1fr; }
   .pv-chart .pv-row, .pv-chart.pv-both .pv-row { grid-template-columns: 7.6rem 1fr; }
   .pv-chart.pv-both .pv-axisrow { grid-template-columns: 7.6rem 1fr; }

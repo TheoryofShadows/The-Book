@@ -38,6 +38,7 @@ import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dates                                                # noqa: E402
+import plain_views                                               # noqa: E402
 import audio_catalog                                        # noqa: E402
 
 BASE = "https://thebookandme.com"
@@ -1451,10 +1452,10 @@ def work_page(manifest, section, meta, chapters, slugs, prev_work, next_work, ou
 
 # The plain /timeline/ and /contents/ pages keep their static HTML for
 # crawlers and readers without script; this stylesheet and script draw the
-# graph and the switches on top of it. External files only: the page policy
-# does not allow inline script.
+# switches on top of it, written into the HTML at build time by
+# tools/plain_views.py. No script: these pages are tested with every script
+# blocked, and a blocked script is itself a console error there.
 PLAIN_VIEWS_HEAD = '\n<link rel="stylesheet" href="../assets/plain-views.css">'
-PLAIN_VIEWS_SCRIPT = '<script src="../assets/plain-views.js" defer></script>'
 
 
 def contents_page(manifest, out_dir):
@@ -1523,6 +1524,16 @@ def contents_page(manifest, out_dir):
         "isPartOf": {"@type": "WebSite", "name": SITE, "url": BASE + "/"},
     }
 
+    # The three orders behind a switch, then the static list folded below.
+    _t = next(i for i, x in enumerate(body) if x.startswith('<div class="era'))
+    _end = len(body) - 1
+    _static = body[_t:_end]
+    _h = next(i for i, x in enumerate(body) if x.startswith("<h1")) + 1
+    body = (body[:_h] + [plain_views.contents_views(manifest, title_case)] + body[_h:_t]
+            + ['<details class="pv-static"><summary>The full contents list, '
+               'grouped by period</summary>'] + _static + ["</details>"]
+            + body[_end:])
+
     page = "\n".join([
         head("Contents — " + SITE, description, url, 1, ld(schema) + PLAIN_VIEWS_HEAD,
              og_type="website"),
@@ -1531,7 +1542,6 @@ def contents_page(manifest, out_dir):
         '<main id="main">',
         "\n".join(body),
         "</main>",
-        PLAIN_VIEWS_SCRIPT,
         footer(1),
     ])
     write(os.path.join(out_dir, "contents", "index.html"), page)
@@ -2123,6 +2133,16 @@ def timeline_page(manifest, out_dir):
         "inLanguage": "en",
         "isPartOf": {"@type": "WebSite", "name": SITE, "url": BASE + "/"},
     }
+    # The graph and its three-way switch, then the static table folded below.
+    _t = next(i for i, x in enumerate(body) if x.startswith("<table"))
+    _end = len(body) - 1  # the closing </div> of the wrap
+    _static = body[_t:_end]
+    _h = next(i for i, x in enumerate(body) if x.startswith("<h1")) + 1
+    body = (body[:_h] + [plain_views.timeline_views(manifest, title_case)] + body[_h:_t]
+            + ['<details class="pv-static"><summary>The same list as a table, '
+               'with the dates in words</summary>'] + _static + ["</details>"]
+            + body[_end:])
+
     page = "\n".join([
         head(title, description, url, 1, ld(schema) + PLAIN_VIEWS_HEAD, og_type="website"),
         "<body>",
@@ -2130,7 +2150,6 @@ def timeline_page(manifest, out_dir):
         '<main id="main">',
         "\n".join(body),
         "</main>",
-        PLAIN_VIEWS_SCRIPT,
         footer(1, "the timeline as a plain page"),
     ])
     write(os.path.join(out_dir, "timeline", "index.html"), page)
