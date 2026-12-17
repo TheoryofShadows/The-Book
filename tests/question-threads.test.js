@@ -61,6 +61,11 @@ module.exports = async function questionThreads(t, ctx) {
     restoredNote === 'My private reflection.', JSON.stringify({ restoredNote, restoredState }));
   await page.getByText('Delete this Thread', { exact: true }).click();
   await page.waitForURL(url => url.hash === '#/my-threads');
+  // The hash changes before the router finishes rendering the list view.
+  await page.waitForFunction(() => {
+    const h = document.querySelector('main h1, h1');
+    return h && h.textContent.trim() === 'My saved Threads';
+  }, null, { timeout: 5000 }).catch(() => {});
   const afterDelete = await page.evaluate(() => {
     let rows = [];
     try { rows = JSON.parse(localStorage.getItem('thebook:question-threads') || '[]'); } catch (e) {}

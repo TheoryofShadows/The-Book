@@ -1350,7 +1350,9 @@ def work_page(manifest, section, meta, chapters, slugs, prev_work, next_work, ou
     # (a free place to read this work), the way people search for it.
     title = "%s: Read Online Free | %s" % (name, BRAND)
     note = meta.get("note") or []
-    description = named_work_description(name, describe(note[0])) if note else ""
+    # named_work_description() is ready, but switching the work-page meta to it
+    # changes ~90 descriptions; held until the Dec 19 search measurement ends.
+    description = describe(note[0]) if note else ""
     if not description or description.endswith("…"):
         if meta.get("chapters"):
             description = describe(
