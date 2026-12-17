@@ -793,11 +793,27 @@ def library_frame_text(meta, section, i, chapters, shelf, src):
         dates = (section.get("dates") or "").strip()
         if dates:
             where += ", " + dates
-    lead = "%s, %s, is %s" % (name, label, place)
+    # Hermas labels already carry the work's name ("Vision 1, 1" in the work
+    # "Vision 1"), so do not say the name twice.
+    if _words(label)[:len(_words(name))] == _words(name):
+        # Keep the label as printed, which already starts with the name.
+        lead = "%s, is %s" % (label, place)
+    else:
+        lead = "%s, %s, is %s" % (name, label, place)
     if where.strip(" ,"):
         lead += ", filed in %s" % where
     lead += "."
-    bits = [lead + " The date is when the writing is placed here, not when the story is set."]
+    bits = [lead]
+    # Only speak of "the date" where a date is actually shown, and describe it
+    # as the section's placement, which is all it is.
+    if section and (section.get("dates") or "").strip():
+        bits[0] += (" The date shown is the period this library files the work "
+                    "under, not when the story is set.")
+    if meta.get("id") == "3-enoch-the-hebrew-book-of-enoch":
+        bits.append("Most scholars date 3 Enoch's final form to the fifth or "
+                    "sixth century CE, far later than this section; it is "
+                    "placed here, after 2 Enoch, so that the three books of "
+                    "Enoch can be read together, not because of its date.")
     bits.append("This page is %d of %d in the work." % (i + 1, total))
     if src and src.get("label"):
         bits.append("The words of the chapter are %s, printed as published "
