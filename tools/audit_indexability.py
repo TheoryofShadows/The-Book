@@ -133,6 +133,32 @@ def audit(site_root, sitemap_path=None):
     return len(urls), problems
 
 
+# SEO hold until 2026-12-19: these two book pages already share one description
+# on main. Making them distinct means changing their meta descriptions, which
+# waits until the search measurement ends. Report the pair, but do not fail on
+# it. Any other duplicate description still fails. Remove after the switch to
+# named_work_description() ships.
+HELD_DUPLICATE_DESCRIPTIONS = {
+    frozenset({
+        "https://thebookandme.com/read/similitude-1/",
+        "https://thebookandme.com/read/similitude-10/",
+    }),
+}
+
+
+def split_held(problems):
+    held, failing = [], []
+    for problem in problems:
+        kind, _url, detail = problem
+        if kind == "duplicate-description" and ": " in detail:
+            members = frozenset(detail.split(": ", 1)[1].split(", "))
+            if members in HELD_DUPLICATE_DESCRIPTIONS:
+                held.append(problem)
+                continue
+        failing.append(problem)
+    return held, failing
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("site", nargs="?", default="docs",
@@ -141,9 +167,12 @@ def main():
     args = parser.parse_args()
     count, problems = audit(args.site, args.sitemap)
     print("Audited %d sitemap URLs; %d issue(s)." % (count, len(problems)))
-    for kind, url, detail in problems:
+    held, failing = split_held(problems)
+    for kind, url, detail in held:
+        print("held-until-2026-12-19\t%s\t%s\t%s" % (kind, url, detail))
+    for kind, url, detail in failing:
         print("%s\t%s\t%s" % (kind, url, detail))
-    return 1 if problems else 0
+    return 1 if failing else 0
 
 
 if __name__ == "__main__":
