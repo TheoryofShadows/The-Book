@@ -191,8 +191,16 @@ module.exports = async function crawlable(t, ctx) {
      work, and every work page links every one of its chapters. */
   await page.goto(ctx.base + 'contents/');
   const links = await page.locator('a[href*="read/"]').count();
+  /* The page now also lists the library As a story and in Canonical order
+     behind its switch, so a work can be linked more than once. What has to
+     hold is that every work is a real anchor, and that the plain list in
+     the HTML still links each of them. */
+  const linked = await page.locator('a[href*="read/"]').evaluateAll(as =>
+    new Set(as.map(a => (a.getAttribute('href').match(/read\/([^\/#?]+)/) || [])[1]).filter(Boolean)).size);
+  const listed = await page.locator('details.pv-static a[href*="read/"]').count();
   t.check('the contents page links every work as a real anchor',
-          links === manifest.totals.works, links + ' of ' + manifest.totals.works);
+          linked === manifest.totals.works && (listed === manifest.totals.works || links === manifest.totals.works),
+          linked + ' works linked, ' + listed + ' in the plain list, of ' + manifest.totals.works);
 
   await page.goto(ctx.base + 'read/genesis/1/');
   await page.locator('.pager a[rel=next]').click();
