@@ -1449,6 +1449,14 @@ def work_page(manifest, section, meta, chapters, slugs, prev_work, next_work, ou
     return url
 
 
+# The plain /timeline/ and /contents/ pages keep their static HTML for
+# crawlers and readers without script; this stylesheet and script draw the
+# graph and the switches on top of it. External files only: the page policy
+# does not allow inline script.
+PLAIN_VIEWS_HEAD = '\n<link rel="stylesheet" href="../assets/plain-views.css">'
+PLAIN_VIEWS_SCRIPT = '<script src="../assets/plain-views.js" defer></script>'
+
+
 def contents_page(manifest, out_dir):
     """The hub. Every work is a real anchor here, and every work page carries
     a real anchor per chapter, so the whole library is two clicks from this."""
@@ -1516,13 +1524,14 @@ def contents_page(manifest, out_dir):
     }
 
     page = "\n".join([
-        head("Contents — " + SITE, description, url, 1, ld(schema),
+        head("Contents — " + SITE, description, url, 1, ld(schema) + PLAIN_VIEWS_HEAD,
              og_type="website"),
         "<body>",
         topbar(1),
         '<main id="main">',
         "\n".join(body),
         "</main>",
+        PLAIN_VIEWS_SCRIPT,
         footer(1),
     ])
     write(os.path.join(out_dir, "contents", "index.html"), page)
@@ -2050,7 +2059,7 @@ def timeline_page(manifest, out_dir):
             'comes from actually commits to. This page is the critical column, '
             'which is the one that reorders the library; the reader draws both '
             'and lets you switch between them.</p>',
-            '<table class="grid"><thead><tr>'
+            '<table class="grid timeline-table"><thead><tr>'
             "<th>Work</th><th>When</th><th>Era it is filed under</th>"
             "<th>How it is placed</th></tr></thead><tbody>"]
 
@@ -2115,12 +2124,13 @@ def timeline_page(manifest, out_dir):
         "isPartOf": {"@type": "WebSite", "name": SITE, "url": BASE + "/"},
     }
     page = "\n".join([
-        head(title, description, url, 1, ld(schema), og_type="website"),
+        head(title, description, url, 1, ld(schema) + PLAIN_VIEWS_HEAD, og_type="website"),
         "<body>",
         topbar(1),
         '<main id="main">',
         "\n".join(body),
         "</main>",
+        PLAIN_VIEWS_SCRIPT,
         footer(1, "the timeline as a plain page"),
     ])
     write(os.path.join(out_dir, "timeline", "index.html"), page)

@@ -1,0 +1,64 @@
+/* Plain /timeline/ and /contents/ pages: the graph, the switches, and a
+   phone layout for the static table that does not need the script. */
+
+/* Without the script the four-column table is wider than a phone, so the
+   page scrolled sideways and each row grew tall empty gaps. Stack each row
+   as a small card instead. */
+@media (max-width: 44rem) {
+  table.timeline-table, table.timeline-table tbody, table.timeline-table tr, table.timeline-table td { display: block; width: auto; }
+  table.timeline-table thead { display: none; }
+  table.timeline-table tr { padding: .55rem 0; border-bottom: 1px solid var(--rule-soft); }
+  table.timeline-table td { border: 0; padding: .05rem 0; white-space: normal; }
+  table.timeline-table td:first-child { width: auto; white-space: normal; }
+  table.timeline-table td:nth-child(3)::before { content: "Era: "; color: var(--ink-faint); }
+  table.timeline-table td:nth-child(4) { color: var(--ink-faint); font-size: .85em; }
+}
+
+.pv-toolbar { margin: 1.1rem 0 .6rem; position: sticky; top: 0; z-index: 5; background: var(--paper); padding: .4rem 0; }
+.pv-label { font-size: .85rem; color: var(--ink-soft); font-weight: 600; }
+.pv-seg { max-width: 100%; flex-wrap: nowrap; }
+.pv-seg button { white-space: nowrap; }
+.pv-seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (max-width: 30rem) {
+  .pv-toolbar { flex-wrap: nowrap; gap: .4rem; }
+  .pv-seg { display: flex; flex: 1 1 auto; }
+  .pv-seg button { flex: 1 1 0; padding: .5rem .3rem; font-size: .8rem; min-height: 2.5rem; }
+}
+.pv-says { margin: .2rem 0 .8rem; font-size: .92rem; color: var(--ink-soft); }
+
+.pv-legend { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; padding: 0; margin: .2rem 0 .6rem; font-size: .78rem; color: var(--ink-soft); }
+.pv-legend li { display: flex; align-items: center; gap: .4rem; }
+.pv-swatch { display: inline-block; width: 1.6rem; height: .6rem; border-radius: 2px; background: var(--accent); }
+.pv-swatch.pv-era, .tl-bar.pv-era { background-color: var(--ink-faint); opacity: .45; }
+.pv-swatch.composite { background-image: repeating-linear-gradient(45deg, transparent 0 3px, var(--paper) 3px 5px); }
+.pv-swatch.pv-trad, .tl-bar.pv-trad { background-color: #2f6f8f; }
+:root[data-theme="dark"] .pv-swatch.pv-trad, :root[data-theme="dark"] .tl-bar.pv-trad { background-color: #7fb8d6; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .pv-swatch.pv-trad, :root:not([data-theme="light"]) .tl-bar.pv-trad { background-color: #7fb8d6; }
+}
+
+.pv-chart .pv-axisrow { display: grid; grid-template-columns: 13rem 1fr 8rem; gap: .5rem; padding: 0 .25rem; }
+.pv-chart .pv-axisrow .tl-axis { grid-column: 2; }
+.pv-axisname { font-size: .72rem; color: var(--ink-faint); align-self: end; padding-bottom: .2rem; }
+.pv-chart .tl-name { white-space: normal; overflow: visible; line-height: 1.2; }
+.pv-row { padding-top: .2rem; padding-bottom: .2rem; }
+.pv-track-both { height: auto; background: transparent; display: flex; flex-direction: column; gap: 2px; }
+.pv-sub { display: block; height: .5rem; }
+.pv-row-both .tl-when { white-space: nowrap; line-height: 1.3; }
+.pv-chart.pv-both .pv-axisrow, .pv-chart.pv-both .pv-row { grid-template-columns: 13rem 1fr 12.5rem; }
+/* Era-placed bars are the looser claim, but on this page they still have to
+   read as bars, so they are drawn a little stronger than in the reader. */
+.pv-chart .tl-bar.pv-era { opacity: .6; }
+@media (max-width: 40rem) {
+  .pv-chart .pv-axisrow { grid-template-columns: 7.6rem 1fr; }
+  .pv-chart .pv-row, .pv-chart.pv-both .pv-row { grid-template-columns: 7.6rem 1fr; }
+  .pv-chart.pv-both .pv-axisrow { grid-template-columns: 7.6rem 1fr; }
+  .pv-row-both .tl-when { white-space: normal; }
+  .pv-chart .tl-name { font-size: .74rem; }
+}
+
+.pv-static { margin-top: 2rem; border-top: 1px solid var(--rule); padding-top: .8rem; }
+.pv-static > summary { cursor: pointer; color: var(--ink-soft); font-size: .9rem; }
+h2.pv-era { font-size: 1.1rem; margin: 1.4rem 0 .4rem; }
+table.pv-table td:first-child, table.pv-table th:first-child { width: auto; white-space: normal; }
+table.pv-table tr.pv-div th { text-align: left; padding-top: .9rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-faint); }
