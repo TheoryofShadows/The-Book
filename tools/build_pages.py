@@ -381,6 +381,7 @@ def footer(depth, what="a plain page of one chapter"):
     <a href="{up}enoch/">Enoch</a> ·
     <a href="{up}enoch-reading-plan/">Enoch reading plan</a> ·
     <a href="{up}shorts/">Shorts briefs</a> ·
+    <a href="{up}podcast/">Podcast</a> ·
     <a href="{up}#/account">Account (optional)</a>
     — read aloud by an AI voice.
   </p>
@@ -3934,7 +3935,7 @@ def page_lastmod(url, works=None, hubs=None):
         return _max_date(floor, hubs.get("manifest")) or floor
     if url == BASE + "/threads/" or url.startswith(BASE + "/threads/"):
         return _max_date(floor, hubs.get("threads")) or floor
-    if url == BASE + "/podcast.xml":
+    if url in (BASE + "/podcast.xml", BASE + "/podcast/"):
         return _max_date(floor, hubs.get("podcast")) or floor
     if url.startswith(BASE + "/places/"):
         return _max_date(PLACES_DATE, floor) or PLACES_DATE
@@ -4272,6 +4273,7 @@ def build(out_dir):
     import build_podcast
     import build_embed
     podcast_path, podcast_n, podcast_bytes = build_podcast.write(out_dir)
+    urls.append(BASE + "/podcast/")
     urls.append(BASE + "/podcast.xml")
     embed_dir, embed_n = build_embed.write(out_dir)
 

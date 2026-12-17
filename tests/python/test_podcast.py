@@ -1,4 +1,4 @@
-"""The podcast feed lists only recordings we actually host, in story order."""
+"""The podcast feed lists only recordings we actually host, book by book, each book in chapter order."""
 import os
 import tempfile
 import unittest
@@ -103,9 +103,18 @@ class TheFeed(unittest.TestCase):
         last = by_ep[max(by_ep)]
         self.assertIn("Genesis 1", first.findtext("title"))
         self.assertTrue(first.find("enclosure").get("url").endswith("genesis/0.m4a"))
-        # Newest in the file is the last episode.
-        self.assertEqual(items[0].findtext("{%s}episode" % ITUNES),
+        # The file itself is ascending: Genesis 1 first, the last episode last.
+        self.assertEqual(items[0].findtext("{%s}episode" % ITUNES), "1")
+        self.assertEqual(items[-1].findtext("{%s}episode" % ITUNES),
                          str(max(by_ep)))
+        self.assertEqual(
+            [int(i.findtext("{%s}episode" % ITUNES)) for i in items],
+            list(range(1, len(items) + 1)))
+        self.assertEqual(
+            self.tree.find("channel").findtext("{%s}type" % ITUNES), "serial")
+        seasons = [int(i.findtext("{%s}season" % ITUNES)) for i in items]
+        self.assertEqual(seasons[0], 1)
+        self.assertEqual(sorted(set(seasons)), list(range(1, max(seasons) + 1)))
         # The full library is about 2 MB. A few megabytes is the point where
         # podcast apps start dropping a feed.
         self.assertLess(self.nbytes, 3_000_000, self.nbytes)
@@ -120,6 +129,35 @@ class TheFeed(unittest.TestCase):
         guid = item.find("guid")
         self.assertTrue(guid.text.startswith("https://thebookandme.com/read/"))
         self.assertEqual(guid.get("isPermaLink"), "true")
+
+
+    def test_books_are_together_and_each_book_runs_in_chapter_order(self):
+        import build_podcast
+        items = self.tree.findall("channel/item")
+        books, seasons = [], []
+        for item in items:
+            wid = item.find("guid").text.split("/read/")[1].split("/")[0]
+            books.append(build_podcast.book_of(wid))
+            seasons.append(int(item.findtext("{%s}season" % ITUNES)))
+        runs = [b for k, b in enumerate(books) if k == 0 or books[k - 1] != b]
+        # No book comes back after another book has started.
+        self.assertEqual(len(runs), len(set(runs)))
+        # One season per book, contiguous, numbered in book order.
+        self.assertEqual(len(set(seasons)), len(runs))
+        for k in range(1, len(items)):
+            same = books[k] == books[k - 1]
+            self.assertEqual(seasons[k] == seasons[k - 1], same)
+        # 1 Enoch is one book, chapters 1 to 108 in order.
+        enoch = [i.findtext("title") for i, b in zip(items, books) if b == "1-enoch"]
+        self.assertEqual(enoch, ["1 Enoch Chapter %d" % n for n in range(1, 109)])
+        # Genesis is whole and in order, 1 to 50.
+        gen = [i.findtext("title") for i in items
+               if "/read/genesis/" in i.find("guid").text]
+        self.assertEqual(gen, ["Genesis %d" % n for n in range(1, 51)])
+        # Numbers sort as numbers: Vision 3 goes 1, 2, ... 9, 10, not 1, 10.
+        v3 = [i.findtext("title") for i in items
+              if "/read/vision-3/" in i.find("guid").text]
+        self.assertEqual(v3, sorted(v3, key=lambda t: int(t.rsplit(" ", 1)[1])))
 
 
 if __name__ == "__main__":
