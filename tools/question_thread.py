@@ -28,7 +28,7 @@ a an and are as at be been but can could did do does for from had has have
 how i in into is it its me my of on or our should tell that the their them
 then there these they this those to us was we were what when where which who
 why will with would you your bible biblical scripture scriptures verse verses
-idea ideas develop develops developed development change changes changed
+idea ideas develop develops developed development change changes changed writings
 different across through time relate related relationship relationships
 mean means meaning meanings teach teaches taught teaching tells told say says
 said show shows shown appear appears happen happens between about compare
