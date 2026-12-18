@@ -247,16 +247,16 @@ def build_thread(data_dir: str | Path, question: str) -> dict[str, Any]:
         "indexedTerms": found_terms,
         "matchedQuestionTerms": [
             term for term in terms
-            if any(term in stop["matchedQuestionTerms"] for stop in stops)
+            if any(term in hit["stop"]["matchedQuestionTerms"] for hit in matches)
         ],
         "unmatchedTerms": [
             term for term in terms
-            if not any(term in stop["matchedQuestionTerms"] for stop in stops)
+            if not any(term in hit["stop"]["matchedQuestionTerms"] for hit in matches)
         ],
         "relatedTerms": [
             term for term in search_terms
             if term not in terms
-            and any(term in stop["matchedRelatedTerms"] for stop in stops)
+            and any(term in hit["stop"]["matchedRelatedTerms"] for hit in matches)
         ],
         "stops": stops,
     }
