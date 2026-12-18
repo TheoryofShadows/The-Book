@@ -7355,7 +7355,7 @@
       if (term.length < 3 || ignored[term] || seen[term]) return false;
       seen[term] = 1;
       return true;
-    }).slice(0, 6);
+    }).slice(0, 10);
   }
 
   /* Carefully curated search expansions help ordinary wording find older
@@ -7404,11 +7404,14 @@
       seen[term] = 1;
       result.push(term);
     }
+    // Keep every original question term ahead of helper vocabulary. A
+    // long question must not lose its final subjects because early terms
+    // happen to have more curated expansions.
+    terms.forEach(add);
     terms.forEach(function (term) {
-      add(term);
       (QUESTION_RELATED_TERMS[term] || []).forEach(add);
     });
-    return result.slice(0, 18);
+    return result.slice(0, 36);
   }
 
   function viewQuestionBuilder(manifest) {
@@ -7536,11 +7539,9 @@
             });
             return stops;
           }
-          function next(i) {
-            if (i >= workIds.length || matches.length >= 3000) return finish();
-            var wid = workIds[i];
+          function processWork(wid) {
             return getJSON("works/" + wid + ".json").then(function (data) {
-              byWork[wid].forEach(function (pair) {
+              (byWork[wid] || []).forEach(function (pair) {
                 var chapter = data.chapters[pair[1]];
                 if (!chapter || !Array.isArray(chapter.verses)) return;
                 chapter.verses.forEach(function (v) {
@@ -7579,7 +7580,15 @@
                   });
                 });
               });
-              return next(i + 1);
+            });
+          }
+          function next(i) {
+            if (i >= workIds.length) return finish();
+            // A small bounded batch avoids a long serial waterfall while
+            // keeping the browser from opening one request per work at once.
+            var batch = workIds.slice(i, i + 4);
+            return Promise.all(batch.map(processWork)).then(function () {
+              return next(i + batch.length);
             });
           }
           return next(0);
