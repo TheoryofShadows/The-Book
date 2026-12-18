@@ -492,7 +492,8 @@
   function prompt(h) {
     if (active || account() || get("account-prompt", null)) return null;
     var el = h.el;
-    var holds = (get("saved", []) || []).length || (get("diary", []) || []).length;
+    var snapshot = readerSnapshot();
+    var holds = (snapshot.saved || []).length || (snapshot.diary || []).length;
     if (!holds) return null;
     var box = el("aside", { class: "account-prompt", "aria-label": "Keep your place across devices" });
     box.appendChild(el("p", {}, [
