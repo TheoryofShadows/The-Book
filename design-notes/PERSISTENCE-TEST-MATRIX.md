@@ -20,12 +20,22 @@
 | P-10 | IndexedDB opens slowly while user writes | Newer user write wins; startup hydration cannot overwrite it | Startup/cache logic inspected; race test required | Not yet covered |
 | P-11 | Delete while IndexedDB startup is pending | Deleted value cannot be resurrected by a stale cache | Startup/cache logic inspected; race test required | Not yet covered |
 | P-12 | Signed-in account sync, localStorage-backed saved item | Saved item is uploaded and converges across devices | `tests/accounts.test.js` | Covered |
-| P-13 | Signed-in account sync, IndexedDB-only saved item | Same durable item is uploaded; sync must not silently omit it | New regression added to PR #120; expected to fail against current adapter | Reproduction pending CI |
-| P-14 | Remote update arrives while IndexedDB cache is populated | Reader and cache agree after the update and reload | Adapter writes localStorage directly; stale-cache behavior needs a focused test | Not yet covered |
+| P-13 | Signed-in account sync, IndexedDB-only saved item | Same durable item is uploaded; sync must not silently omit it | End-to-end regression added in PR #128; forces localStorage quota and checks the server item | Pending CI |
+| P-14 | Remote update arrives while IndexedDB cache is populated | Reader and cache agree after the update and reload | End-to-end regression added in PR #128; forces the receiving device's localStorage write to fail and checks the reader snapshot | Pending CI |
 | P-15 | Sign out / account deletion | Local browser data remains; server-side copy is removed as requested | `tests/accounts.test.js` | Covered |
 | P-16 | Private question Threads on the clean review branch | Threads remain local-first, included in user backup, and excluded from account sync | PR #122 implementation and `tests/question-threads.test.js` | Covered for local persistence; sync exclusion needs explicit negative test |
 | P-17 | Recent searches, audio position, transient UI state | Never enter the account-sync payload | `tests/accounts.test.js` checks selected exclusions | Partial |
 | P-18 | Oversized item / collection cap | User is told what is skipped or removed; no false save confirmation | `tests/keeping.test.js` tests saved cap; adapter value cap needs explicit user-visible test | Partial |
+
+## Proposed shared storage contract (PR #128)
+
+The reader now owns a narrow `window.TheBookStorage` interface for account sync:
+
+- `syncSnapshot()` reads saved items, diary entries, last reading place, and the explicit settings allowlist through the reader's storage wrapper. It does not expose private Threads, drafts, recent searches, audio position, UI state, or corrupt-data quarantine.
+- `syncWrite(values)` accepts only those storage keys and writes through the same wrapper, so remote changes refresh the IndexedDB mirror instead of bypassing it.
+- Successful writes emit a storage-owner event. This catches durable IndexedDB-only writes that do not produce a localStorage event.
+
+PR #128 adds P-13 and P-14 end-to-end regressions. Their status remains pending until the full CI run is green; this note does not authorize merge or deployment.
 
 ## Confirmed account-sync mismatch
 
