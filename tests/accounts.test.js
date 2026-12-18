@@ -151,6 +151,16 @@ module.exports = async function accounts(t, ctx) {
     durableSnapshot.keys.join(", "));
 
   /* ---- 3. convergence ---- */
+  // Device B will also receive a remote update while its localStorage copy is
+  // unavailable. The reader's storage wrapper must update its IndexedDB copy.
+  await B.evaluate(() => new Promise(resolve => window.TheBookStorage.ready(resolve)));
+  await B.evaluate(() => {
+    window.__storageSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "thebook:saved") throw new DOMException("simulated quota", "QuotaExceededError");
+      return window.__storageSetItem.call(this, key, value);
+    };
+  });
   await A.goto(ctx.base + '#/saved');
   await A.waitForSelector('.saved-row');
   await A.locator('.saved-row').first().locator('.saved-note').fill('note written on A');
@@ -162,14 +172,26 @@ module.exports = async function accounts(t, ctx) {
           onServer && JSON.parse(onServer.v).note === 'note written on A');
 
   await sync(B);
-  const noteOnB = await B.evaluate(id => (JSON.parse(localStorage.getItem('thebook:saved')).find(s => s.id === id) || {}).note, firstId);
-  t.check('device B receives it', noteOnB === 'note written on A', String(noteOnB));
+  const remoteCopy = await B.evaluate(id => {
+    const snapshot = window.TheBookStorage.syncSnapshot();
+    const stored = (snapshot.saved || []).find(item => item.id === id);
+    const local = JSON.parse(localStorage.getItem('thebook:saved') || '[]')
+      .find(item => item.id === id);
+    return { snapshotNote: stored && stored.note, localNote: local && local.note };
+  }, firstId);
+  t.check('remote account updates refresh the IndexedDB-backed reader value',
+    remoteCopy.snapshotNote === 'note written on A' &&
+    remoteCopy.localNote !== 'note written on A', JSON.stringify(remoteCopy));
+  await B.evaluate(() => {
+    Storage.prototype.setItem = window.__storageSetItem;
+  });
 
   await B.waitForTimeout(30);
   await B.evaluate(id => {
-    const list = JSON.parse(localStorage.getItem('thebook:saved'));
+    const snapshot = window.TheBookStorage.syncSnapshot();
+    const list = snapshot.saved.slice();
     list.forEach(s => { if (s.id === id) s.note = 'newer edit on B'; });
-    localStorage.setItem('thebook:saved', JSON.stringify(list));
+    window.TheBookStorage.syncWrite({ saved: list });
   }, firstId);
   await sync(B); await sync(A);
   const noteOnA = await A.evaluate(id => JSON.parse(localStorage.getItem('thebook:saved')).find(s => s.id === id).note, firstId);
