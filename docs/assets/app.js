@@ -7526,6 +7526,10 @@
           });
           var workIds = Object.keys(byWork).filter(function (id) { return !!workMeta[id]; });
           workIds.sort(function (a, b) { return order[a] - order[b]; });
+          // Compile each bounded retrieval token once, not once per verse.
+          var searchPatterns = searchTerms.map(function (term) {
+            return { term: term, pattern: new RegExp("\\b" + term, "i") };
+          });
           var matches = [];
           function finish() {
             matches.sort(function (a, b) {
@@ -7549,9 +7553,9 @@
                 if (!chapter || !Array.isArray(chapter.verses)) return;
                 chapter.verses.forEach(function (v) {
                   var text = fold(versePlain(v)).replace(/\\s+/g, " ");
-                  var hitTerms = searchTerms.filter(function (term) {
-                    return new RegExp("\\b" + term, "i").test(text);
-                  });
+                  var hitTerms = searchPatterns.filter(function (entry) {
+                    return entry.pattern.test(text);
+                  }).map(function (entry) { return entry.term; });
                   if (!hitTerms.length) return;
                   var directHits = hitTerms.filter(function (term) {
                     return terms.indexOf(term) !== -1;
@@ -7603,9 +7607,21 @@
           question: asked,
           terms: terms,
           searchTerms: searchTerms,
-          matchedQuestionTerms: terms.filter(function (term) { return searchTerms.indexOf(term) !== -1; }),
-          unmatchedTerms: terms.filter(function (term) { return searchTerms.indexOf(term) === -1; }),
-          relatedTerms: searchTerms.filter(function (term) { return terms.indexOf(term) === -1; }),
+          matchedQuestionTerms: terms.filter(function (term) {
+            return stops.some(function (stop) {
+              return (stop.matchedQuestionTerms || []).indexOf(term) !== -1;
+            });
+          }),
+          unmatchedTerms: terms.filter(function (term) {
+            return !stops.some(function (stop) {
+              return (stop.matchedQuestionTerms || []).indexOf(term) !== -1;
+            });
+          }),
+          relatedTerms: searchTerms.filter(function (term) {
+            return terms.indexOf(term) === -1 && stops.some(function (stop) {
+              return (stop.matchedRelatedTerms || []).indexOf(term) !== -1;
+            });
+          }),
           createdAt: Date.now(),
           stops: stops,
           note: ""
