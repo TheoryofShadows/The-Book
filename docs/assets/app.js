@@ -7531,11 +7531,12 @@
             return { term: term, pattern: new RegExp("\\b" + term, "i") };
           });
           var matches = [];
+          function compareMatches(a, b) {
+            return b.score - a.score || a.order - b.order ||
+              a.chapter - b.chapter || a.verse - b.verse;
+          }
           function finish() {
-            matches.sort(function (a, b) {
-              return b.score - a.score || a.order - b.order ||
-                a.chapter - b.chapter || a.verse - b.verse;
-            });
+            matches.sort(compareMatches);
             var stops = [], seen = {}, perWork = {};
             matches.forEach(function (hit) {
               var key = hit.stop.work + "/" + hit.stop.chapter;
@@ -7548,6 +7549,11 @@
           }
           function processWork(wid) {
             return getJSON("works/" + wid + ".json").then(function (data) {
+              // The final Thread can keep at most two chapters per work.
+              // Retain only the best verse for each chapter while scanning,
+              // then only that work's best two chapters. Broad questions no
+              // longer need an unbounded verse-match array on a phone.
+              var bestByChapter = {};
               (byWork[wid] || []).forEach(function (pair) {
                 var chapter = data.chapters[pair[1]];
                 if (!chapter || !Array.isArray(chapter.verses)) return;
@@ -7564,7 +7570,7 @@
                     return terms.indexOf(term) === -1;
                   });
                   var meta = workMeta[wid];
-                  matches.push({
+                  var hit = {
                     // Original question words outrank helper vocabulary.
                     score: directHits.length * 10 + relatedHits.length,
                     order: order[wid],
@@ -7584,8 +7590,15 @@
                       matchedRelatedTerms: relatedHits,
                       verses: [{ v: v.v, t: versePlain(v) }]
                     }
-                  });
+                  };
+                  var prior = bestByChapter[pair[1]];
+                  if (!prior || compareMatches(hit, prior) < 0) bestByChapter[pair[1]] = hit;
                 });
+              });
+              Object.keys(bestByChapter).map(function (key) {
+                return bestByChapter[key];
+              }).sort(compareMatches).slice(0, 2).forEach(function (hit) {
+                matches.push(hit);
               });
             });
           }
