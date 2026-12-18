@@ -7332,6 +7332,7 @@
      Deterministic evidence retrieval, not an AI theological conclusion.
      ================================================================ */
 
+  /* --8<-- question-search: start --8<-- */
   function questionTerms(question) {
     var ignored = {a:1, an:1, and:1, are:1, as:1, at:1, be:1, been:1,
       but:1, can:1, could:1, did:1, do:1, does:1, for:1, from:1, had:1,
@@ -7413,6 +7414,8 @@
     });
     return result.slice(0, 36);
   }
+
+  /* --8<-- question-search: end --8<-- */
 
   function viewQuestionBuilder(manifest) {
     var wrap = el("div", { class: "wrap" });
