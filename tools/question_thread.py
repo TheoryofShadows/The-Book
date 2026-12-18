@@ -43,7 +43,7 @@ RELATED = {
     "devil": ["satan", "adversary", "serpent", "accuser"],
     "adversary": ["satan", "devil", "accuser"],
     "angels": ["angel", "messenger", "messengers", "watchers", "spirits"],
-    "angel": ["angels", "messenger", "messengers", "watchers", "spirits"],
+    "angel": ["angels", "messenger", "messengers", "watchers"],
     "watchers": ["angel", "angels", "giants", "nephilim"],
     "women": ["woman", "wife", "wives", "mother", "mothers", "daughter", "daughters"],
     "woman": ["women", "wife", "wives", "mother", "mothers", "daughter", "daughters"],
