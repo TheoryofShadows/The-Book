@@ -244,9 +244,19 @@ def build_thread(data_dir: str | Path, question: str) -> dict[str, Any]:
         "question": asked,
         "terms": terms,
         "searchTerms": found_terms,
-        "matchedQuestionTerms": [term for term in terms if term in found_terms],
-        "unmatchedTerms": [term for term in terms if term not in found_terms],
-        "relatedTerms": [term for term in found_terms if term not in terms],
+        "matchedQuestionTerms": [
+            term for term in terms
+            if any(term in stop["matchedQuestionTerms"] for stop in stops)
+        ],
+        "unmatchedTerms": [
+            term for term in terms
+            if not any(term in stop["matchedQuestionTerms"] for stop in stops)
+        ],
+        "relatedTerms": [
+            term for term in search_terms
+            if term not in terms
+            and any(term in stop["matchedRelatedTerms"] for stop in stops)
+        ],
         "stops": stops,
     }
 
