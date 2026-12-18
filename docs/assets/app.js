@@ -223,6 +223,20 @@
   var PFX = "thebook:";
   var memory = {};
   var DURABLE = /^(saved|diary|diary-copy|diary-draft.*|schema)$/;
+
+  // The only reader records an account may copy to another device. Keep this
+  // allowlist beside the storage owner, not in a second localStorage reader.
+  var SYNC_SETTINGS = ["theme", "verse-per-line", "reader-size", "listen-rate",
+    "listen-pace", "listen-continue", "contents-mode", "timeline-mode", "mark-canon"];
+  function notifySyncStorageWrite(key) {
+    if (key !== "saved" && key !== "diary" && key !== "last" &&
+        SYNC_SETTINGS.indexOf(key) === -1) return;
+    try {
+      window.dispatchEvent(new CustomEvent("thebook:storage-write", {
+        detail: { key: key }
+      }));
+    } catch (e) { /* the next explicit sync still takes a complete snapshot */ }
+  }
   var idb = { db: null, ok: false, loaded: false, cache: {}, waiters: [] };
 
   function lsGet(k) {
@@ -379,12 +393,14 @@
         storageWorks = true;
         if (DURABLE.test(k)) idbPut(k, v, false);
         else if (idb.cache[k]) idbDrop(k);
+        notifySyncStorageWrite(k);
         return true;
       } catch (e) {
         if (idb.ok) {
           delete memory[k];
           idbPut(k, v, true);
           storageWorks = true;
+          notifySyncStorageWrite(k);
           return true;
         }
         memory[k] = json;
@@ -397,12 +413,49 @@
       delete memory[k];
       try { localStorage.removeItem(PFX + k); } catch (e) {}
       if (idb.cache[k] || k === "question-threads") idbDrop(k);
+      notifySyncStorageWrite(k);
     },
+    /* A deliberately narrow contract: account sync can see only the explicit
+       sync allowlist, and all reads go through this storage wrapper so an
+       IndexedDB-only durable record is not invisible to another device. */
+    syncSnapshot: function () {
+      var settings = {};
+      SYNC_SETTINGS.forEach(function (name) {
+        var value = store.get(name, undefined);
+        if (value !== undefined) settings[name] = value;
+      });
+      var diary = store.get("diary", null);
+      if (!Array.isArray(diary)) diary = store.get("diary-copy", []);
+      return {
+        saved: store.get("saved", []),
+        diary: Array.isArray(diary) ? diary : [],
+        last: store.get("last", null),
+        settings: settings
+      };
+    },
+    /* Remote sync writes return through the same owner as local reader writes.
+       Unknown keys (including private Threads) are rejected, not persisted. */
+    syncWrite: function (values) {
+      if (!values || typeof values !== "object" || Array.isArray(values)) return false;
+      var allowed = { saved: 1, diary: 1, "diary-copy": 1, last: 1 };
+      SYNC_SETTINGS.forEach(function (name) { allowed[name] = 1; });
+      var ok = true;
+      Object.keys(values).forEach(function (key) {
+        if (!allowed[key] || !store.set(key, values[key])) ok = false;
+      });
+      return ok;
+    },
+    syncReady: function (f) { store.ready(f); },
     /* False once a write has been refused. Read it after set(), not before:
        a quota is only ever discovered by trying. */
     works: function () { return storageWorks; },
     /* Runs f once IndexedDB has been read (at once if it already has). */
     ready: function (f) { if (idb.loaded) f(); else idb.waiters.push(f); }
+  };
+  window.TheBookStorage = {
+    syncSnapshot: function () { return store.syncSnapshot(); },
+    syncWrite: function (values) { return store.syncWrite(values); },
+    ready: function (f) { return store.syncReady(f); }
   };
 
   /* The schema the stored data is in. Version 2 is the diary with its second
