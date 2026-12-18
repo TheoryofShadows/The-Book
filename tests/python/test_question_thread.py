@@ -14,11 +14,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import _tools
-
-ROOT = Path(_tools.ROOT)
-sys_path = str(ROOT / "tools")
 import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+sys_path = str(ROOT / "tools")
 if sys_path not in sys.path:
     sys.path.insert(0, sys_path)
 
