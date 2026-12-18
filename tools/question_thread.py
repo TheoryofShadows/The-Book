@@ -243,7 +243,8 @@ def build_thread(data_dir: str | Path, question: str) -> dict[str, Any]:
         "id": "q-" + hashlib.sha256(asked.encode("utf-8")).hexdigest()[:12],
         "question": asked,
         "terms": terms,
-        "searchTerms": found_terms,
+        "searchTerms": search_terms,
+        "indexedTerms": found_terms,
         "matchedQuestionTerms": [
             term for term in terms
             if any(term in stop["matchedQuestionTerms"] for stop in stops)
