@@ -7350,7 +7350,7 @@
       happen:1, happens:1, between:1, about:1, compare:1, compares:1,
       comparison:1, similarities:1, similar:1, connected:1, connect:1,
       connects:1, connection:1, connections:1, describe:1, describes:1,
-      explain:1, explains:1, explanation:1, text:1, texts:1};
+      explain:1, explains:1, explanation:1, text:1, texts:1, writings:1};
     var seen = {};
     return tokenise(question).filter(function (term) {
       if (term.length < 3 || ignored[term] || seen[term]) return false;
