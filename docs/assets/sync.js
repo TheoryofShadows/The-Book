@@ -226,44 +226,63 @@
     emit("thebook:account", { signedIn: false });
   }
 
+  function waitForReaderStorage() {
+    return new Promise(function (resolve, reject) {
+      var storage = window.TheBookStorage;
+      if (!storage || typeof storage.ready !== "function") {
+        reject(new Error("Reader storage is not ready for account sync."));
+        return;
+      }
+      storage.ready(resolve);
+    });
+  }
+
   function sync() {
     if (!active) return Promise.resolve();
     if (running) { again = true; return Promise.resolve(); }
     running = true; again = false;
     state.status = "syncing"; state.error = "";
-    var m = loadMeta();
-    scan(m); saveMeta(m);
-    var keys = Object.keys(m.pending).slice(0, BATCH);
-    var sentT = {}, cur = currentItems();
-    var changes = keys.map(function (k) {
-      var it = m.items[k] || { t: Date.now(), d: 0 };
-      sentT[k] = it.t;
-      var c = { k: k, t: it.t, d: it.d ? 1 : 0 };
-      if (!it.d) c.v = cur[k];
-      return c;
-    }).filter(function (c) { return c.d || typeof c.v === "string"; });
-    return api("POST", "/api/sync", { since: m.cursor, changes: changes }).then(function (res) {
-      if (res.status === 401) { localSignOut(); state.error = "signed_out"; emit("thebook:synced", { signedOut: true }); return; }
-      if (!res.ok) { state.status = "error"; state.error = res.json.error || ("http " + res.status); return; }
-      var m2 = loadMeta();
-      keys.forEach(function (k) {
-        if (m2.items[k] && m2.items[k].t === sentT[k]) delete m2.pending[k];
-        else if (!m2.items[k]) delete m2.pending[k];
+    // IndexedDB hydration is asynchronous. Never take an account snapshot
+    // before it has finished, or durable records can be silently skipped.
+    return waitForReaderStorage().then(function () {
+      var m = loadMeta();
+      scan(m); saveMeta(m);
+      var keys = Object.keys(m.pending).slice(0, BATCH);
+      var sentT = {}, cur = currentItems();
+      var changes = keys.map(function (k) {
+        var it = m.items[k] || { t: Date.now(), d: 0 };
+        sentT[k] = it.t;
+        var c = { k: k, t: it.t, d: it.d ? 1 : 0 };
+        if (!it.d) c.v = cur[k];
+        return c;
+      }).filter(function (c) { return c.d || typeof c.v === "string"; });
+      return api("POST", "/api/sync", { since: m.cursor, changes: changes }).then(function (res) {
+        if (res.status === 401) { localSignOut(); state.error = "signed_out"; emit("thebook:synced", { signedOut: true }); return; }
+        if (!res.ok) { state.status = "error"; state.error = res.json.error || ("http " + res.status); return; }
+        var m2 = loadMeta();
+        keys.forEach(function (k) {
+          if (m2.items[k] && m2.items[k].t === sentT[k]) delete m2.pending[k];
+          else if (!m2.items[k]) delete m2.pending[k];
+        });
+        var n = applyRemote(m2, res.json.items || []);
+        m2.cursor = res.json.now || m2.cursor;
+        m2.seeded = true;
+        saveMeta(m2);
+        state.status = state.error ? "error" : "idle";
+        state.last = Date.now();
+        if (n) emit("thebook:synced", { changed: n });
+        else emit("thebook:synced", { changed: 0 });
+        if (Object.keys(m2.pending).length) again = true;
       });
-      var n = applyRemote(m2, res.json.items || []);
-      m2.cursor = res.json.now || m2.cursor;
-      m2.seeded = true;
-      saveMeta(m2);
-      state.status = state.error ? "error" : "idle";
-      state.last = Date.now();
-      if (n) emit("thebook:synced", { changed: n });
-      else emit("thebook:synced", { changed: 0 });
-      if (Object.keys(m2.pending).length) again = true;
-    }).catch(function () {
-      state.status = "offline"; state.error = "offline";
+    }).catch(function (err) {
+      if (err && err.message === "Reader storage is not ready for account sync.") {
+        state.status = "error"; state.error = err.message;
+      } else {
+        state.status = "offline"; state.error = "offline";
+      }
     }).then(function () {
       running = false;
-      if (again && state.status !== "offline") return sync();
+      if (again && state.status !== "offline" && state.status !== "error") return sync();
     });
   }
 
