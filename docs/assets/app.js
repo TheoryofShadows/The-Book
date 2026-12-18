@@ -7531,6 +7531,7 @@
             return { term: term, pattern: new RegExp("\\b" + term, "i") };
           });
           var matches = [];
+          var allQuestionHits = {}, allRelatedHits = {};
           function compareMatches(a, b) {
             return b.score - a.score || a.order - b.order ||
               a.chapter - b.chapter || a.verse - b.verse;
@@ -7545,7 +7546,14 @@
               perWork[hit.stop.work] = (perWork[hit.stop.work] || 0) + 1;
               stops.push(hit.stop);
             });
-            return stops;
+            return {
+              stops: stops,
+              matchedQuestionTerms: terms.filter(function (term) { return !!allQuestionHits[term]; }),
+              unmatchedTerms: terms.filter(function (term) { return !allQuestionHits[term]; }),
+              relatedTerms: searchTerms.filter(function (term) {
+                return terms.indexOf(term) === -1 && !!allRelatedHits[term];
+              })
+            };
           }
           function processWork(wid) {
             return getJSON("works/" + wid + ".json").then(function (data) {
@@ -7569,6 +7577,8 @@
                   var relatedHits = hitTerms.filter(function (term) {
                     return terms.indexOf(term) === -1;
                   });
+                  directHits.forEach(function (term) { allQuestionHits[term] = 1; });
+                  relatedHits.forEach(function (term) { allRelatedHits[term] = 1; });
                   var meta = workMeta[wid];
                   var hit = {
                     // Original question words outrank helper vocabulary.
@@ -7613,28 +7623,17 @@
           }
           return next(0);
         });
-      }).then(function (stops) {
+      }).then(function (result) {
+        var stops = result.stops;
         if (!stops.length) throw new Error("No matching passages were found for those subject words. Try a different wording or a more specific person, place or concept.");
         latest = {
           id: "q-" + Date.now().toString(36),
           question: asked,
           terms: terms,
           searchTerms: searchTerms,
-          matchedQuestionTerms: terms.filter(function (term) {
-            return stops.some(function (stop) {
-              return (stop.matchedQuestionTerms || []).indexOf(term) !== -1;
-            });
-          }),
-          unmatchedTerms: terms.filter(function (term) {
-            return !stops.some(function (stop) {
-              return (stop.matchedQuestionTerms || []).indexOf(term) !== -1;
-            });
-          }),
-          relatedTerms: searchTerms.filter(function (term) {
-            return terms.indexOf(term) === -1 && stops.some(function (stop) {
-              return (stop.matchedRelatedTerms || []).indexOf(term) !== -1;
-            });
-          }),
+          matchedQuestionTerms: result.matchedQuestionTerms,
+          unmatchedTerms: result.unmatchedTerms,
+          relatedTerms: result.relatedTerms,
           createdAt: Date.now(),
           stops: stops,
           note: ""
