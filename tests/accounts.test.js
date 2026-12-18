@@ -147,8 +147,26 @@ module.exports = async function accounts(t, ctx) {
     !!indexedOnServer, indexedOnlyId || "no IndexedDB-only saved item was created");
   t.check("private question Threads are absent from the sync snapshot and server",
     !durableSnapshot.keys.includes("questionThreads") &&
-    ![...ctx.accountStore.items.values()].some(item => /question-threads|private-only/.test(item.k)),
+    ![...ctx.accountStore.items.values()].some(item =>
+      /question-threads|private-only/.test(item.k + " " + (item.v || ""))),
     durableSnapshot.keys.join(", "));
+  await A.evaluate(() => {
+    [
+      ["diary-draft", "unfinished private writing"],
+      ["recent-searches", ["private search"]],
+      ["listen-at", { position: 12 }],
+      ["listen-voice", "local voice"],
+      ["reading-order", "story"],
+      ["era:creation", true],
+      ["corrupt:saved", "{raw private data"]
+    ].forEach(([key, value]) => localStorage.setItem(
+      "thebook:" + key, JSON.stringify(value)));
+  });
+  await sync(A);
+  t.check("drafts, searches, playback, UI state and corrupt quarantine never reach account sync",
+    ![...ctx.accountStore.items.values()].some(item =>
+      /diary-draft|recent-searches|listen-at|listen-voice|reading-order|era:|corrupt:/.test(item.k)),
+    [...ctx.accountStore.items.keys()].join(", "));
 
   /* ---- 3. convergence ---- */
   // Device B will also receive a remote update while its localStorage copy is
