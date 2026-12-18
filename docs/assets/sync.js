@@ -82,27 +82,36 @@
 
   var KEY_OK = /^(?:last|saved:[^\s]{1,160}|diary:[^\s]{1,160}|set:[a-z0-9-]{1,40})$/;
 
+  function readerSnapshot() {
+    var storage = window.TheBookStorage;
+    if (!storage || typeof storage.syncSnapshot !== "function") {
+      throw new Error("Reader storage is not ready for account sync.");
+    }
+    return storage.syncSnapshot();
+  }
+
   function currentItems() {
-    var out = {}, skipped = 0;
+    var out = {}, skipped = 0, snapshot = readerSnapshot();
     function add(k, v) {
       var s = JSON.stringify(v);
       if (!KEY_OK.test(k) || s.length > MAX_VALUE) { skipped++; return; }
       out[k] = s;
     }
-    var saved = get("saved", []);
+    var saved = snapshot.saved;
     if (Array.isArray(saved)) saved.forEach(function (s) {
       if (s && typeof s.id === "string") add("saved:" + s.id, s);
     });
-    var diary = get("diary", null);
-    if (!Array.isArray(diary)) diary = get("diary-copy", []);
+    var diary = snapshot.diary;
     if (Array.isArray(diary)) diary.forEach(function (e) {
       if (e && typeof e.id === "string") add("diary:" + e.id, e);
     });
-    var last = get("last", null);
+    var last = snapshot.last;
     if (last && typeof last === "object") add("last", last);
+    var settings = snapshot.settings || {};
     SETTINGS.forEach(function (name) {
-      var v = get(name, undefined);
-      if (v !== undefined) add("set:" + name, v);
+      if (Object.prototype.hasOwnProperty.call(settings, name)) {
+        add("set:" + name, settings[name]);
+      }
     });
     out.__skipped = skipped;
     return out;
@@ -140,13 +149,13 @@
 
   /* Write what arrived from the server into the same keys the reader uses. */
   function applyRemote(m, items) {
-    var saved = null, diary = null, n = 0;
-    function savedList() { if (!saved) saved = (get("saved", []) || []).slice(); return saved; }
+    var saved = null, diary = null, n = 0, snapshot = readerSnapshot();
+    function savedList() {
+      if (!saved) saved = (Array.isArray(snapshot.saved) ? snapshot.saved : []).slice();
+      return saved;
+    }
     function diaryList() {
-      if (!diary) {
-        var d = get("diary", null);
-        diary = (Array.isArray(d) ? d : (get("diary-copy", []) || [])).slice();
-      }
+      if (!diary) diary = (Array.isArray(snapshot.diary) ? snapshot.diary : []).slice();
       return diary;
     }
     var writes = {};
@@ -184,8 +193,9 @@
       writes.diary = diary.slice(0, DIARY_CAP);
       writes["diary-copy"] = writes.diary;
     }
-    var ok = true;
-    Object.keys(writes).forEach(function (k) { if (!put(k, writes[k])) ok = false; });
+    var storage = window.TheBookStorage;
+    var ok = !!storage && typeof storage.syncWrite === "function" &&
+      storage.syncWrite(writes);
     if (!ok) { state.error = "This browser would not store everything that arrived."; }
     return n;
   }
@@ -272,6 +282,14 @@
     }
     return r;
   };
+  // The storage owner also signals successful IndexedDB-only writes, for
+  // which the browser emits no localStorage event and setItem never succeeds.
+  window.addEventListener("thebook:storage-write", function (event) {
+    if (!active) return;
+    var key = event && event.detail && event.detail.key;
+    if (key === "saved" || key === "diary" || key === "last" ||
+        SETTINGS.indexOf(key) >= 0) schedule(2500);
+  });
 
   document.addEventListener("visibilitychange", function () {
     if (!active) return;
