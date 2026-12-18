@@ -111,6 +111,45 @@ module.exports = async function accounts(t, ctx) {
   await sync(A);
   t.check("and device A got B's: signing in merged, nothing was overwritten", (await savedIds(A)).join() === merged.join());
 
+  /* ---- durable IndexedDB records must be visible to sync, without widening privacy ---- */
+  await A.evaluate(() => new Promise(resolve => window.TheBookStorage.ready(resolve)));
+  await A.evaluate(() => {
+    window.__storageSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "thebook:saved") throw new DOMException("simulated quota", "QuotaExceededError");
+      return window.__storageSetItem.call(this, key, value);
+    };
+  });
+  await VERSE(A, ctx.base, "#/read/genesis/1");
+  const durableSnapshot = await A.evaluate(() => {
+    const snapshot = window.TheBookStorage.syncSnapshot();
+    return {
+      ids: (snapshot.saved || []).map(item => item.id),
+      keys: Object.keys(snapshot)
+    };
+  });
+  const browserCopy = await A.evaluate(() =>
+    JSON.parse(localStorage.getItem("thebook:saved") || "[]").map(item => item.id));
+  const indexedOnlyId = durableSnapshot.ids.find(id => !browserCopy.includes(id));
+  await A.evaluate(() => {
+    Storage.prototype.setItem = window.__storageSetItem;
+    localStorage.setItem("thebook:question-threads", JSON.stringify([
+      { id: "private-only", question: "private reflection", note: "must not sync", stops: [] }
+    ]));
+  });
+  t.check("the reader snapshot sees a saved item held only in IndexedDB",
+    !!indexedOnlyId && durableSnapshot.keys.sort().join() === "diary,last,saved,settings",
+    JSON.stringify({ durableSnapshot, browserCopy }));
+  await sync(A);
+  const indexedOnServer = [...ctx.accountStore.items.values()].find(item =>
+    item.k === "saved:" + indexedOnlyId && !item.d);
+  t.check("an IndexedDB-only saved item is uploaded to the account",
+    !!indexedOnServer, indexedOnlyId || "no IndexedDB-only saved item was created");
+  t.check("private question Threads are absent from the sync snapshot and server",
+    !durableSnapshot.keys.includes("questionThreads") &&
+    ![...ctx.accountStore.items.values()].some(item => /question-threads|private-only/.test(item.k)),
+    durableSnapshot.keys.join(", "));
+
   /* ---- 3. convergence ---- */
   await A.goto(ctx.base + '#/saved');
   await A.waitForSelector('.saved-row');
