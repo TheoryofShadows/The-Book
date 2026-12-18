@@ -193,9 +193,14 @@
       writes.diary = diary.slice(0, DIARY_CAP);
       writes["diary-copy"] = writes.diary;
     }
-    var storage = window.TheBookStorage;
-    var ok = !!storage && typeof storage.syncWrite === "function" &&
-      storage.syncWrite(writes);
+    var storage = window.TheBookStorage, ok = false;
+    applying = true;
+    try {
+      ok = !!storage && typeof storage.syncWrite === "function" &&
+        storage.syncWrite(writes);
+    } finally {
+      applying = false;
+    }
     if (!ok) { state.error = "This browser would not store everything that arrived."; }
     return n;
   }
@@ -304,7 +309,7 @@
   // The storage owner also signals successful IndexedDB-only writes, for
   // which the browser emits no localStorage event and setItem never succeeds.
   window.addEventListener("thebook:storage-write", function (event) {
-    if (!active) return;
+    if (!active || applying) return;
     var key = event && event.detail && event.detail.key;
     if (key === "saved" || key === "diary" || key === "last" ||
         SETTINGS.indexOf(key) >= 0) schedule(2500);
