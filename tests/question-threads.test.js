@@ -100,5 +100,31 @@ module.exports = async function questionThreads(t, ctx) {
   t.check('question subjects beyond the ten-term retrieval budget are explicitly disclosed',
     cappedMeta.includes('not searched due to the ten-subject limit: manuscript, genealogy'), cappedMeta);
 
+
+  // A successful search can still have more evidence than the bounded display
+  // can show. The saved result must disclose both per-work and global caps.
+  await page.locator('textarea').first().fill(
+    'What do the writings say about love?');
+  await page.getByText('Build my Thread', { exact: true }).click();
+  await page.waitForSelector('.question-thread-output .stop-ref', { timeout: 30000 });
+  const loveMeta = (await page.locator('.question-thread-output .thread-meta').innerText()).toLowerCase();
+  t.check('large result sets disclose evidence omitted by the per-work or sixteen-stop caps',
+    loveMeta.includes('additional matching chapters omitted') ||
+    loveMeta.includes('additional candidate stops omitted'), loveMeta);
+
+  // A failed index shard must not silently look like a complete search.
+  const partial = ctx.tally.watch(await ctx.browser.newPage(), 'question partial index');
+  await partial.route('**/index/l.json*', route => route.abort());
+  await partial.goto(ctx.base + '#/ask');
+  await partial.locator('textarea').first().fill(
+    'How do love and justice appear across the writings?');
+  await partial.getByText('Build my Thread', { exact: true }).click();
+  await partial.waitForSelector('.question-thread-output .stop-ref', { timeout: 30000 });
+  const partialMeta = (await partial.locator('.question-thread-output .thread-meta').innerText()).toLowerCase();
+  t.check('partial index failure is disclosed instead of presenting results as complete',
+    partialMeta.includes('search incomplete') && partialMeta.includes('results may be missing'),
+    partialMeta);
+  await partial.close();
+
   await page.close();
 };
