@@ -170,7 +170,7 @@
       if (!diary) diary = (Array.isArray(snapshot.diary) ? snapshot.diary : []).slice();
       return diary;
     }
-    var writes = {};
+    var writes = {}, accepted = [];
     items.forEach(function (r) {
       var mine = m.items[r.k];
       if (mine && r.t <= mine.t) return;
@@ -190,9 +190,7 @@
       } else if (r.k.indexOf("set:") === 0) {
         if (!r.d) writes[r.k.slice(4)] = value;
       } else { return; }
-      m.items[r.k] = { t: r.t, d: r.d ? 1 : 0 };
-      if (r.d) delete m.snap[r.k]; else m.snap[r.k] = hash(JSON.stringify(value));
-      delete m.pending[r.k];
+      accepted.push({ key: r.k, time: r.t, deleted: !!r.d, value: value });
       n++;
     });
     if (!n) return 0;
@@ -213,7 +211,16 @@
     } finally {
       applying = false;
     }
-    if (!ok) { state.error = "This browser would not store everything that arrived."; }
+    if (!ok) {
+      state.error = "This browser would not store everything that arrived. The server changes will be retried; local sync bookkeeping was not advanced.";
+      return 0;
+    }
+    accepted.forEach(function (r) {
+      m.items[r.key] = { t: r.time, d: r.deleted ? 1 : 0 };
+      if (r.deleted) delete m.snap[r.key];
+      else m.snap[r.key] = hash(JSON.stringify(r.value));
+      delete m.pending[r.key];
+    });
     return n;
   }
 
@@ -250,7 +257,10 @@
         reject(new Error("Reader storage is not ready for account sync."));
         return;
       }
-      storage.ready(resolve);
+      storage.ready(function (ok) {
+        if (ok === false) reject(new Error("Durable reader storage could not be read; account sync is paused to avoid missing data."));
+        else resolve();
+      });
     });
   }
 
