@@ -257,7 +257,16 @@
         reject(new Error("Reader storage is not ready for account sync."));
         return;
       }
+      var settled = false;
+      var timeout = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        reject(new Error("Reader storage is taking too long to hydrate; account sync is paused to avoid missing data."));
+      }, 15000);
       storage.ready(function (ok) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
         if (ok === false) reject(new Error("Durable reader storage could not be read; account sync is paused to avoid missing data."));
         else resolve();
       });
@@ -306,7 +315,7 @@
         if (Object.keys(m2.pending).length) again = true;
       });
     }).catch(function (err) {
-      if (err && /^Durable reader storage could not be read|^Reader storage is not ready for account sync\./.test(err.message || "")) {
+      if (err && /^(?:Durable reader storage could not be read|Reader storage is not ready for account sync|Reader storage is taking too long)/.test(err.message || "")) {
         state.status = "error"; state.error = err.message;
       } else {
         state.status = "offline"; state.error = "offline";
