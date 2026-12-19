@@ -7497,7 +7497,7 @@
       if (term.length < 3 || ignored[term] || seen[term]) return false;
       seen[term] = 1;
       return true;
-    }).slice(0, 10);
+    });
   }
 
   /* Carefully curated search expansions help ordinary wording find older
@@ -7597,10 +7597,10 @@
     wrap.appendChild(status);
     wrap.appendChild(output);
     wrap.appendChild(el("p", { class: "tiny", text:
-      "This first version finds verses containing the important words in your " +
-      "question. It does not infer doctrine or claim every match answers the " +
-      "question. Quotations come directly from this library; dates are scholarly " +
-      "composition-order placements and may be ranges or contested." }));
+      "This evidence search finds verses containing important words and related source vocabulary. " +
+      "It does not infer doctrine or claim every match answers the question. " +
+      "At most sixteen passage stops are displayed, so this is an evidence trail, not a complete inventory. " +
+      "Quotations come directly from this library; composition dates may be ranges or contested." }));
     wrap.appendChild(el("p", {}, [
       el("a", { class: "chip", href: "#/my-threads", text: "My saved Threads" })
     ]));
@@ -7608,7 +7608,9 @@
     var latest = null;
     build.addEventListener("click", function () {
       var asked = question.value.trim();
-      var terms = questionTerms(asked);
+      var allTerms = questionTerms(asked);
+      var terms = allTerms.slice(0, 10);
+      var omittedTerms = allTerms.slice(10);
       var searchTerms = questionSearchTerms(terms);
       output.innerHTML = "";
       latest = null;
@@ -7707,7 +7709,7 @@
                 var chapter = data.chapters[pair[1]];
                 if (!chapter || !Array.isArray(chapter.verses)) return;
                 chapter.verses.forEach(function (v) {
-                  var text = fold(versePlain(v)).replace(/\\s+/g, " ");
+                  var text = fold(versePlain(v)).replace(/\s+/g, " ");
                   var hitTerms = searchPatterns.filter(function (entry) {
                     return entry.pattern.test(text);
                   }).map(function (entry) { return entry.term; });
@@ -7775,6 +7777,7 @@
           matchedQuestionTerms: result.matchedQuestionTerms,
           unmatchedTerms: result.unmatchedTerms,
           relatedTerms: result.relatedTerms,
+          omittedTerms: omittedTerms,
           createdAt: Date.now(),
           stops: stops,
           note: ""
@@ -7800,6 +7803,9 @@
       }
       if (thread.relatedTerms && thread.relatedTerms.length) {
         metaText += " · related source vocabulary expanded";
+      }
+      if (thread.omittedTerms && thread.omittedTerms.length) {
+        metaText += " · not searched due to the ten-subject limit: " + thread.omittedTerms.join(", ");
       }
       output.appendChild(el("p", { class: "thread-meta", text: metaText }));
       var line = el("ol", { class: "thread" });
@@ -8021,6 +8027,9 @@
     }
     if (thread.relatedTerms && thread.relatedTerms.length) {
       savedMeta += " · related source vocabulary expanded";
+    }
+    if (thread.omittedTerms && thread.omittedTerms.length) {
+      savedMeta += " · not searched due to the ten-subject limit: " + thread.omittedTerms.join(", ");
     }
     wrap.appendChild(el("p", { class: "thread-meta", text: savedMeta }));
     var line = el("ol", { class: "thread" });
