@@ -281,13 +281,35 @@
   var idbReady = new Promise(function (resolve) {
     var done = false;
     var flushMemoryToIDB = function () {
-      if (!idb.ok) return;
-      Object.keys(memory).forEach(function (k) {
+      return new Promise(function (resolve) {
+        if (!idb.ok || !idb.db) { resolve(false); return; }
+        var keys = Object.keys(memory), queued = {};
+        if (!keys.length) { resolve(true); return; }
         try {
-          idbPut(k, JSON.parse(memory[k]), true);
-          delete memory[k];
-          storageWorks = true;
-        } catch (e) {}
+          var tx = idb.db.transaction("kv", "readwrite");
+          var os = tx.objectStore("kv");
+          keys.forEach(function (k) {
+            var value = JSON.parse(memory[k]);
+            var rec = { v: value, o: true, t: Date.now() };
+            queued[k] = { raw: memory[k], rec: rec, mutation: idb.mutations[k] || 0 };
+            os.put(rec, k);
+          });
+          tx.oncomplete = function () {
+            Object.keys(queued).forEach(function (k) {
+              var item = queued[k];
+              if ((idb.mutations[k] || 0) !== item.mutation || memory[k] !== item.raw) return;
+              idb.cache[k] = item.rec;
+              delete memory[k];
+            });
+            storageWorks = true;
+            resolve(true);
+          };
+          tx.onerror = tx.onabort = function () {
+            idb.ok = false; storageWorks = false; resolve(false);
+          };
+        } catch (e) {
+          idb.ok = false; storageWorks = false; resolve(false);
+        }
       });
     };
     var notifyStorageWaiters = function () {
@@ -296,7 +318,6 @@
     var finish = function () {
       if (done) return;
       done = true; idb.loaded = true;
-      flushMemoryToIDB();
       notifyStorageWaiters();
       resolve();
     };
@@ -348,29 +369,30 @@
               try { db.transaction("kv", "readwrite").objectStore("kv").delete(k); }
               catch (e) { /* cache still refuses to resurrect the value */ }
             });
-            /* A localStorage write can fall back to the in-memory queue while
-               IndexedDB is still opening. If the UI's 1.5s fallback already
-               fired, finish() cannot flush that queue a second time. Flush it
-               explicitly now that the database is proven writable. */
-            flushMemoryToIDB();
-            var storageWarning = document.getElementById("storage-warn");
-            if (storageWarning) storageWarning.remove();
-            Object.keys(idb.cache).forEach(function (k) {
-              var rec = idb.cache[k];
-              if (k === "question-threads") { idbDrop(k); return; }
-              if (rec.o || (DURABLE.test(k) && lsGet(k) === null)) idb.changed = true;
-              if (!rec.o) return;
-              try {
-                localStorage.setItem(PFX + k, JSON.stringify(rec.v));
-                rec.o = false; idbPut(k, rec.v, false);
-              } catch (e) { /* still full; IndexedDB keeps holding it */ }
+            /* A localStorage write can fall back to memory while IndexedDB is
+               opening. Do not release account sync until that queue has been
+               committed in a real IndexedDB transaction. */
+            flushMemoryToIDB().then(function (memoryFlushed) {
+              if (!memoryFlushed) {
+                finishSync(false); finish(); return;
+              }
+              var storageWarning = document.getElementById("storage-warn");
+              if (storageWarning) storageWarning.remove();
+              Object.keys(idb.cache).forEach(function (k) {
+                var rec = idb.cache[k];
+                if (k === "question-threads") { idbDrop(k); return; }
+                if (rec.o || (DURABLE.test(k) && lsGet(k) === null)) idb.changed = true;
+                if (!rec.o) return;
+                try {
+                  localStorage.setItem(PFX + k, JSON.stringify(rec.v));
+                  rec.o = false; idbPut(k, rec.v, false);
+                } catch (e) { /* still full; IndexedDB keeps holding it */ }
+              });
+              finishSync(true);
+              var alreadyFinished = done;
+              finish();
+              if (alreadyFinished) notifyStorageWaiters();
             });
-            finishSync(true);
-            var alreadyFinished = done;
-            finish();
-            /* If the UI fallback had already released its waiters, run them
-               again so restored IndexedDB data is reflected in the page. */
-            if (alreadyFinished) notifyStorageWaiters();
           };
           tx.onerror = tx.onabort = function () {
             finishSync(false); finish();
