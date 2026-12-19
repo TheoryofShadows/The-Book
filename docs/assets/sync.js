@@ -306,7 +306,7 @@
         if (Object.keys(m2.pending).length) again = true;
       });
     }).catch(function (err) {
-      if (err && err.message === "Reader storage is not ready for account sync.") {
+      if (err && /^Durable reader storage could not be read|^Reader storage is not ready for account sync\./.test(err.message || "")) {
         state.status = "error"; state.error = err.message;
       } else {
         state.status = "offline"; state.error = "offline";
