@@ -289,6 +289,9 @@
       idb.waiters.forEach(function (f) { try { f(); } catch (e) {} });
       resolve();
     };
+    /* The UI may stop waiting after 1.5s, but account sync has its own
+       stricter gate and must wait for actual hydration or a definitive error. */
+    setTimeout(finish, 1500);
     var finishSync = function (ok) {
       idb.hydrated = !!ok;
       idb.failed = !ok;
