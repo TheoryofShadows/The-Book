@@ -237,7 +237,7 @@
       }));
     } catch (e) { /* the next explicit sync still takes a complete snapshot */ }
   }
-  var idb = { db: null, ok: false, loaded: false, cache: {}, waiters: [] };
+  var idb = { db: null, ok: false, loaded: false, cache: {}, waiters: [], mutations: {}, dropped: {} };
 
   function lsGet(k) {
     try { return localStorage.getItem(PFX + k); } catch (e) { return null; }
@@ -252,6 +252,8 @@
     idbPut("corrupt:" + k, raw, false);
   }
   function idbPut(k, v, override) {
+    idb.mutations[k] = (idb.mutations[k] || 0) + 1;
+    delete idb.dropped[k];
     idb.cache[k] = { v: v, o: !!override, t: Date.now() };
     if (!idb.db) return;
     try {
@@ -265,10 +267,12 @@
     } catch (e) { idb.ok = false; }
   }
   function idbDrop(k) {
+    idb.mutations[k] = (idb.mutations[k] || 0) + 1;
+    idb.dropped[k] = true;
     delete idb.cache[k];
     if (!idb.db) return;
     try { idb.db.transaction("kv", "readwrite").objectStore("kv").delete(k); }
-    catch (e) { /* nothing to do */ }
+    catch (e) { /* the tombstone still prevents stale startup hydration */ }
   }
   /* Opened once. Everything it holds is read into idb.cache, so get() stays
      synchronous; values localStorage had refused are written back into it if
@@ -298,6 +302,11 @@
         var db = req.result;
         idb.db = db;
         try {
+          /* Keep a record of mutations already made while IndexedDB was
+             opening. A local write or deletion must win over this older
+             startup snapshot, even when the initial read transaction finishes
+             after the user has acted. */
+          var cacheAtHydration = Object.assign({}, idb.cache);
           var tx = db.transaction("kv", "readwrite");
           var os = tx.objectStore("kv");
           os.put(Date.now(), "__probe");
@@ -306,7 +315,17 @@
             idb.ok = true;
             keys.result.forEach(function (k, i) {
               var rec = vals.result[i];
-              if (k !== "__probe" && rec && typeof rec === "object") idb.cache[k] = rec;
+              if (k === "__probe" || !rec || typeof rec !== "object") return;
+              if (idb.dropped[k]) return;
+              if (Object.prototype.hasOwnProperty.call(cacheAtHydration, k) ||
+                  Object.prototype.hasOwnProperty.call(idb.cache, k)) return;
+              idb.cache[k] = rec;
+            });
+            /* A delete made before the database connection existed could not
+               reach IndexedDB at the time. Apply those tombstones now. */
+            Object.keys(idb.dropped).forEach(function (k) {
+              try { db.transaction("kv", "readwrite").objectStore("kv").delete(k); }
+              catch (e) { /* cache still refuses to resurrect the value */ }
             });
             Object.keys(idb.cache).forEach(function (k) {
               var rec = idb.cache[k];
