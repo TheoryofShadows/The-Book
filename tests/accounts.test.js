@@ -257,11 +257,12 @@ module.exports = async function accounts(t, ctx) {
     await sync(A);
     const after = [...ctx.accountStore.items.values()].find(item =>
       item.k === 'saved:' + id);
-    const syncState = await A.evaluate(() => window.TheBookAccount.state());
-    t.check('an item too large to sync produces a visible warning',
-      syncState.status === 'error' &&
-      /could not be included in account sync/.test(syncState.error),
-      JSON.stringify(syncState));
+    await A.goto(ctx.base + '#/account');
+    await A.waitForSelector('#acct-status');
+    const visibleWarning = (await A.locator('#acct-status').textContent()) || '';
+    t.check('an item too large to sync produces a visible warning on the Account page',
+      /Sync problem: .*could not be included in account sync/.test(visibleWarning),
+      visibleWarning);
     t.check('an oversized edit does not delete the last good account copy',
       !!after && !after.d && JSON.parse(after.v).note === 'small note',
       after ? JSON.stringify({ deleted: after.d, value: after.v.slice(0, 100) }) : 'missing');
