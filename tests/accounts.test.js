@@ -273,6 +273,36 @@ module.exports = async function accounts(t, ctx) {
       recovered, String(recovered));
   }
 
+  /* ---- equal client timestamps still converge to the server's accepted value ---- */
+  {
+    const id = 'equal-timestamp-sync-regression';
+    const stamp = Date.now();
+    await A.evaluate(({ id, stamp }) => {
+      window.__realDateNow = Date.now;
+      Date.now = () => stamp;
+      const saved = window.TheBookStorage.syncSnapshot().saved.slice();
+      saved.push({ id, kind: 'verse', work: 'amos', chapter: 2, v: 11,
+        note: 'first value accepted by server', at: stamp });
+      window.TheBookStorage.syncWrite({ saved });
+    }, { id, stamp });
+    await sync(A);
+    await B.evaluate(({ id, stamp }) => {
+      window.__realDateNow = Date.now;
+      Date.now = () => stamp;
+      const saved = window.TheBookStorage.syncSnapshot().saved.slice();
+      saved.push({ id, kind: 'verse', work: 'amos', chapter: 2, v: 11,
+        note: 'competing value from second device', at: stamp });
+      window.TheBookStorage.syncWrite({ saved });
+    }, { id, stamp });
+    await sync(B);
+    const noteB = await B.evaluate(id =>
+      window.TheBookStorage.syncSnapshot().saved.find(item => item.id === id)?.note, id);
+    t.check('a same-millisecond conflict adopts the server-accepted value instead of diverging',
+      noteB === 'first value accepted by server', String(noteB));
+    await A.evaluate(() => { Date.now = window.__realDateNow; });
+    await B.evaluate(() => { Date.now = window.__realDateNow; });
+  }
+
   /* ---- corrupt local data must not be interpreted as a deletion ---- */
   {
     const id = 'corrupt-local-sync-regression';
