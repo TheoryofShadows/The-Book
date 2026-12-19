@@ -237,7 +237,7 @@
       }));
     } catch (e) { /* the next explicit sync still takes a complete snapshot */ }
   }
-  var idb = { db: null, ok: false, loaded: false, cache: {}, waiters: [], mutations: {}, dropped: {} };
+  var idb = { db: null, ok: false, loaded: false, hydrated: false, failed: false, cache: {}, waiters: [], syncWaiters: [], mutations: {}, dropped: {} };
 
   function lsGet(k) {
     try { return localStorage.getItem(PFX + k); } catch (e) { return null; }
@@ -283,29 +283,34 @@
     var finish = function () {
       if (done) return;
       done = true; idb.loaded = true;
-      /* Anything that had to wait in memory for IndexedDB to open goes into
-         it now, so it outlives the tab after all. */
       if (idb.ok) Object.keys(memory).forEach(function (k) {
         try { idbPut(k, JSON.parse(memory[k]), true); delete memory[k]; } catch (e) {}
       });
       idb.waiters.forEach(function (f) { try { f(); } catch (e) {} });
       resolve();
     };
-    setTimeout(finish, 1500);
+    var finishSync = function (ok) {
+      idb.hydrated = !!ok;
+      idb.failed = !ok;
+      var waiters = idb.syncWaiters.slice();
+      idb.syncWaiters.length = 0;
+      waiters.forEach(function (f) { try { f(idb.hydrated); } catch (e) {} });
+    };
     try {
-      if (!window.indexedDB) { finish(); return; }
+      if (!window.indexedDB) {
+        finishSync(true); finish(); return;
+      }
       var req = indexedDB.open("thebook", 1);
       req.onupgradeneeded = function () { req.result.createObjectStore("kv"); };
-      req.onerror = finish;
-      req.onblocked = finish;
+      req.onerror = function () { finishSync(false); finish(); };
+      /* A blocked open is not a failed open. Another tab may release the
+         connection later. Keep account sync paused until the request either
+         succeeds and hydration completes, or reports a real error. */
+      req.onblocked = function () {};
       req.onsuccess = function () {
         var db = req.result;
         idb.db = db;
         try {
-          /* Keep a record of mutations already made while IndexedDB was
-             opening. A local write or deletion must win over this older
-             startup snapshot, even when the initial read transaction finishes
-             after the user has acted. */
           var cacheAtHydration = Object.assign({}, idb.cache);
           var tx = db.transaction("kv", "readwrite");
           var os = tx.objectStore("kv");
@@ -321,27 +326,17 @@
                   Object.prototype.hasOwnProperty.call(idb.cache, k)) return;
               idb.cache[k] = rec;
             });
-            /* Writes made before the database connection existed updated
-               the in-memory mirror but could not reach IndexedDB. Persist
-               those newer values after the startup read transaction closes. */
             Object.keys(cacheAtHydration).forEach(function (k) {
               var rec = idb.cache[k];
               if (rec) idbPut(k, rec.v, rec.o);
             });
-            /* A delete made before the database connection existed could not
-               reach IndexedDB at the time. Apply those tombstones now. */
             Object.keys(idb.dropped).forEach(function (k) {
               try { db.transaction("kv", "readwrite").objectStore("kv").delete(k); }
               catch (e) { /* cache still refuses to resurrect the value */ }
             });
             Object.keys(idb.cache).forEach(function (k) {
               var rec = idb.cache[k];
-              /* Private question Threads are local-first. A stale asynchronous
-                 IndexedDB mirror must never overwrite a newer synchronous
-                 localStorage write after a reload. */
               if (k === "question-threads") { idbDrop(k); return; }
-              /* Something localStorage does not have: either it refused it,
-                 or it lost it. Either way the pages showing it redraw. */
               if (rec.o || (DURABLE.test(k) && lsGet(k) === null)) idb.changed = true;
               if (!rec.o) return;
               try {
@@ -349,12 +344,19 @@
                 rec.o = false; idbPut(k, rec.v, false);
               } catch (e) { /* still full; IndexedDB keeps holding it */ }
             });
+            finishSync(true);
             finish();
           };
-          tx.onerror = tx.onabort = finish;
-        } catch (e) { finish(); }
+          tx.onerror = tx.onabort = function () {
+            finishSync(false); finish();
+          };
+        } catch (e) {
+          finishSync(false); finish();
+        }
       };
-    } catch (e) { finish(); }
+    } catch (e) {
+      finishSync(false); finish();
+    }
   });
 
   /* A strip at the top of every page, once, when nothing can be kept at all.
@@ -471,7 +473,7 @@
       });
       return ok;
     },
-    syncReady: function (f) { store.ready(f); },
+    syncReady: function (f) { if (idb.hydrated || idb.failed) f(idb.hydrated); else idb.syncWaiters.push(f); },
     /* False once a write has been refused. Read it after set(), not before:
        a quota is only ever discovered by trying. */
     works: function () { return storageWorks; },
