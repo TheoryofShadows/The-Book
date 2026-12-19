@@ -949,39 +949,19 @@
       }
     });
 
-    // The chronological order is the only thing here no other Bible site can
-    // copy. Left as a filing decision it is invisible; this is where a
-    // visitor is shown what it actually reveals.
-    getJSON("threads.json").then(function (threads) {
-      var box = el("section", { class: "threads-hero" });
-      box.appendChild(el("h2", { text: "What the order reveals" }));
-      box.appendChild(el("p", { class: "muted", text:
-        "Follow one question across eight hundred years of writing. Every " +
-        "passage is the text itself; every reference is checked when the site " +
-        "is built." }));
-      // Three is a sample. Six was a second homepage. The rest are one
-      // link away, and the count says how many there are rather than
-      // implying this is all of them.
-      var SHOWN = 3;
-      var grid = el("div", { class: "thread-cards" });
-      threads.slice(0, SHOWN).forEach(function (t) {
-        grid.appendChild(el("a", { class: "thread-card", href: "#/thread/" + t.id }, [
-          el("h3", { text: t.title }),
-          el("p", { text: t.question }),
-          el("span", { class: "thread-meta", text: t.stops.length + " passages" })
-        ]));
-      });
-      box.appendChild(grid);
-      if (threads.length > SHOWN) {
-        box.appendChild(el("p", { class: "muted" }, [
-          el("a", { href: "#/threads", text:
-            "All " + threads.length + " threads" })
-        ]));
-      }
-      // Directly under the hero. The argument comes before the statistics.
-      var anchor = wrap.querySelector(".stats");
-      if (anchor) wrap.insertBefore(box, anchor);
-    }).catch(function () {});
+    // Threads are a substantial data file. Keep it off the homepage's
+    // critical path: the reader can open the full, current collection from
+    // this link, where threads.json is loaded only when requested.
+    var threadEntry = el("section", { class: "threads-hero" });
+    threadEntry.appendChild(el("h2", { text: "What the order reveals" }));
+    threadEntry.appendChild(el("p", { class: "muted", text:
+      "Follow questions across the library, with every passage quoted from " +
+      "the source text and every reference checked when the site is built." }));
+    threadEntry.appendChild(el("p", { class: "muted" }, [
+      el("a", { href: "#/threads", text: "Explore the Scripture study Threads" })
+    ]));
+    var threadAnchor = wrap.querySelector(".stats");
+    if (threadAnchor) wrap.insertBefore(threadEntry, threadAnchor);
 
     wrap.appendChild(el("details", { class: "callout about-order" }, readingOrder() === "story" ? [
       el("summary", { text: "About this order" }),
