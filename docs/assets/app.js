@@ -7627,10 +7627,13 @@
         var keys = {};
         searchTerms.forEach(function (term) { keys[/^[a-z]/.test(term) ? term[0] : "0"] = 1; });
         return Promise.all(Object.keys(keys).map(function (key) {
-          return getJSON("index/" + key + ".json").catch(function () { return {}; });
+          return getJSON("index/" + key + ".json").catch(function () { return { __loadFailed: true }; });
         })).then(function (loaded) {
           var lookup = {};
-          Object.keys(keys).forEach(function (key, i) { lookup[key] = loaded[i]; });
+          Object.keys(keys).forEach(function (key, i) {
+            if (loaded[i] && loaded[i].__loadFailed) failedIndexKeys.push(key);
+            else lookup[key] = loaded[i];
+          });
           var candidate = {}, foundTerms = [];
           // OR retrieval: a real question often uses several words that do
           // not occur together in one verse. Gather the chapters for each
@@ -7651,7 +7654,10 @@
             foundTerms.push(term);
             if (usable) Object.keys(postings).forEach(function (id) { candidate[id] = 1; });
           });
-          if (!foundTerms.length) throw new Error("I couldn't find those subject words in the library. Try the names or concepts used in the text.");
+          if (!foundTerms.length) {
+            if (failedIndexKeys.length) throw new Error("The library search could not load every index. Your results may be incomplete; please try again.");
+            throw new Error("I couldn't find those subject words in the library. Try the names or concepts used in the text.");
+          }
           searchTerms = foundTerms;
           var ids = Object.keys(candidate).map(Number);
           if (!ids.length) throw new Error("Those words are too common to narrow the library. Add a more specific person, place or subject.");
@@ -7674,6 +7680,8 @@
             return { term: term, pattern: new RegExp("\\b" + term, "i") };
           });
           var matches = [];
+          var omittedPerWork = 0;
+          var failedIndexKeys = [];
           var allQuestionHits = {}, allRelatedHits = {};
           function compareMatches(a, b) {
             return b.score - a.score || a.order - b.order ||
@@ -7691,6 +7699,9 @@
             });
             return {
               stops: stops,
+              omittedPerWork: omittedPerWork,
+              omittedByDisplayCap: Math.max(0, matches.length - stops.length),
+              searchIncomplete: failedIndexKeys.length > 0,
               matchedQuestionTerms: terms.filter(function (term) { return !!allQuestionHits[term]; }),
               unmatchedTerms: terms.filter(function (term) { return !allQuestionHits[term]; }),
               relatedTerms: searchTerms.filter(function (term) {
@@ -7748,9 +7759,11 @@
                   if (!prior || compareMatches(hit, prior) < 0) bestByChapter[pair[1]] = hit;
                 });
               });
-              Object.keys(bestByChapter).map(function (key) {
+              var rankedChapters = Object.keys(bestByChapter).map(function (key) {
                 return bestByChapter[key];
-              }).sort(compareMatches).slice(0, 2).forEach(function (hit) {
+              }).sort(compareMatches);
+              if (rankedChapters.length > 2) omittedPerWork += rankedChapters.length - 2;
+              rankedChapters.slice(0, 2).forEach(function (hit) {
                 matches.push(hit);
               });
             });
@@ -7778,6 +7791,9 @@
           unmatchedTerms: result.unmatchedTerms,
           relatedTerms: result.relatedTerms,
           omittedTerms: omittedTerms,
+          omittedPerWork: result.omittedPerWork,
+          omittedByDisplayCap: result.omittedByDisplayCap,
+          searchIncomplete: result.searchIncomplete,
           createdAt: Date.now(),
           stops: stops,
           note: ""
@@ -7806,6 +7822,15 @@
       }
       if (thread.omittedTerms && thread.omittedTerms.length) {
         metaText += " · not searched due to the ten-subject limit: " + thread.omittedTerms.join(", ");
+      }
+      if (thread.omittedPerWork) {
+        metaText += " · " + thread.omittedPerWork + " additional matching chapters omitted by the two-per-work limit";
+      }
+      if (thread.omittedByDisplayCap) {
+        metaText += " · " + thread.omittedByDisplayCap + " additional candidate stops omitted by the sixteen-stop limit";
+      }
+      if (thread.searchIncomplete) {
+        metaText += " · search incomplete: one or more library indexes could not be loaded; results may be missing";
       }
       output.appendChild(el("p", { class: "thread-meta", text: metaText }));
       var line = el("ol", { class: "thread" });
@@ -8031,6 +8056,9 @@
     if (thread.omittedTerms && thread.omittedTerms.length) {
       savedMeta += " · not searched due to the ten-subject limit: " + thread.omittedTerms.join(", ");
     }
+    if (thread.omittedPerWork) savedMeta += " · " + thread.omittedPerWork + " additional matching chapters omitted by the two-per-work limit";
+    if (thread.omittedByDisplayCap) savedMeta += " · " + thread.omittedByDisplayCap + " additional candidate stops omitted by the sixteen-stop limit";
+    if (thread.searchIncomplete) savedMeta += " · search incomplete; some library indexes could not be loaded";
     wrap.appendChild(el("p", { class: "thread-meta", text: savedMeta }));
     var line = el("ol", { class: "thread" });
     (thread.stops || []).forEach(function (stop) {
