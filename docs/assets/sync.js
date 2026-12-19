@@ -137,9 +137,16 @@
     var cur = currentItems(), t = Date.now(), n = 0;
     state.skipped = cur.__skipped;
     var skippedKeys = cur.__skippedKeys || {};
-    var invalidTypes = cur.__invalidTypes || {};
+    var validity = cur.__invalidTypes || {};
     delete cur.__skipped; delete cur.__skippedKeys; delete cur.__invalidTypes;
-    if (invalidTypes.saved || invalidTypes.diary) {
+    /* These flags come from the storage snapshot's validity object.
+       true means the list was read safely; false means it was not.
+       Only an explicit false may block a deletion. Treating a valid
+       snapshot as unreadable both hides real removals and, on the
+       other path, turns an unreadable empty list into tombstones. */
+    var savedUnreadable = validity.saved === false;
+    var diaryUnreadable = validity.diary === false;
+    if (savedUnreadable || diaryUnreadable) {
       state.error = "Some saved or diary data could not be read safely. Account sync is preserving the server copy instead of treating it as deleted.";
     }
     if (state.skipped) {
@@ -156,8 +163,8 @@
       /* A too-large or malformed local item is not a deletion. Keep the last
          good server copy until the reader can sync a valid replacement. */
       if (k in cur || skippedKeys[k]) return;
-      if (invalidTypes.saved && k.indexOf("saved:") === 0) return;
-      if (invalidTypes.diary && k.indexOf("diary:") === 0) return;
+      if (savedUnreadable && k.indexOf("saved:") === 0) return;
+      if (diaryUnreadable && k.indexOf("diary:") === 0) return;
       if (k.indexOf("saved:") !== 0 && k.indexOf("diary:") !== 0) return; // settings and place are never deleted
       delete m.snap[k];
       m.items[k] = { t: t, d: 1 };

@@ -442,7 +442,11 @@ module.exports = async function keeping(t, ctx) {
 
   /* ---- writes made while IndexedDB startup is pending ---- */
   {
-    const seedPage = await ctx.browser.newPage();
+    /* browser.newPage() is a fresh context, so a seed written there
+       disappears when that page closes. The race only exists if both
+       pages share one origin's localStorage and IndexedDB. */
+    const context = await ctx.browser.newContext();
+    const seedPage = await context.newPage();
     await seedPage.goto(ctx.base + '#/');
     await seedPage.waitForFunction(() => !!window.TheBookStorage);
     await seedPage.evaluate(() => new Promise(resolve => window.TheBookStorage.ready(resolve)));
@@ -452,8 +456,8 @@ module.exports = async function keeping(t, ctx) {
     }));
     await seedPage.close();
 
-    const page = ctx.tally.watch(await ctx.browser.newPage(), 'slow-idb-write');
-    await page.addInitScript(slowIDBOpen());
+    const page = ctx.tally.watch(await context.newPage(), 'slow-idb-write');
+    await page.addInitScript(slowIDBOpen(1900));
     await page.goto(ctx.base + '#/');
     await page.waitForSelector('h1');
     const wrote = await page.evaluate(() => window.TheBookStorage.syncWrite({
@@ -475,11 +479,13 @@ module.exports = async function keeping(t, ctx) {
     t.check('the newer startup-time write is also the value recovered from IndexedDB',
       recovered.join() === 'race/new', recovered.join());
     await page.close();
+    await context.close();
   }
 
   /* ---- deleting a draft while IndexedDB startup is pending ---- */
   {
-    const seedPage = await ctx.browser.newPage();
+    const context = await ctx.browser.newContext();
+    const seedPage = await context.newPage();
     await seedPage.goto(ctx.base + '#/diary');
     await seedPage.waitForSelector('#diary-took');
     await seedPage.locator('#diary-took').fill('draft that must be removed');
@@ -489,8 +495,8 @@ module.exports = async function keeping(t, ctx) {
     await seedPage.evaluate(() => new Promise(resolve => window.TheBookStorage.ready(resolve)));
     await seedPage.close();
 
-    const page = ctx.tally.watch(await ctx.browser.newPage(), 'slow-idb-delete');
-    await page.addInitScript(slowIDBOpen());
+    const page = ctx.tally.watch(await context.newPage(), 'slow-idb-delete');
+    await page.addInitScript(slowIDBOpen(2500));
     await page.goto(ctx.base + '#/diary');
     await page.waitForSelector('#diary-took');
     t.check('the seeded draft is present before the user clears it',
@@ -507,6 +513,7 @@ module.exports = async function keeping(t, ctx) {
       (await page.locator('#diary-took').inputValue()) === '' &&
       await page.evaluate(() => localStorage.getItem('thebook:diary-draft') === null));
     await page.close();
+    await context.close();
   }
 
   /* ---- account-sync readiness must outlive the old 1.5s fallback ---- */
