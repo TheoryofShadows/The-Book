@@ -91,10 +91,14 @@
   }
 
   function currentItems() {
-    var out = {}, skipped = 0, snapshot = readerSnapshot();
+    var out = {}, skipped = 0, skippedKeys = {}, snapshot = readerSnapshot();
     function add(k, v) {
-      var s = JSON.stringify(v);
-      if (!KEY_OK.test(k) || s.length > MAX_VALUE) { skipped++; return; }
+      var s;
+      try { s = JSON.stringify(v); }
+      catch (e) { skipped++; skippedKeys[k] = 1; return; }
+      if (!KEY_OK.test(k) || s.length > MAX_VALUE) {
+        skipped++; skippedKeys[k] = 1; return;
+      }
       out[k] = s;
     }
     var saved = snapshot.saved;
@@ -114,6 +118,7 @@
       }
     });
     out.__skipped = skipped;
+    out.__skippedKeys = skippedKeys;
     return out;
   }
 
@@ -129,7 +134,12 @@
 
   function scan(m) {
     var cur = currentItems(), t = Date.now(), n = 0;
-    state.skipped = cur.__skipped; delete cur.__skipped;
+    state.skipped = cur.__skipped;
+    var skippedKeys = cur.__skippedKeys || {};
+    delete cur.__skipped; delete cur.__skippedKeys;
+    if (state.skipped) {
+      state.error = state.skipped + " item(s) could not be included in account sync and remain on this device.";
+    }
     Object.keys(cur).forEach(function (k) {
       var h = hash(cur[k]);
       if (m.snap[k] === h) return;
@@ -138,7 +148,9 @@
       m.pending[k] = 1; n++;
     });
     Object.keys(m.snap).forEach(function (k) {
-      if (k in cur) return;
+      /* A too-large or malformed local item is not a deletion. Keep the last
+         good server copy until the reader can sync a valid replacement. */
+      if (k in cur || skippedKeys[k]) return;
       if (k.indexOf("saved:") !== 0 && k.indexOf("diary:") !== 0) return; // settings and place are never deleted
       delete m.snap[k];
       m.items[k] = { t: t, d: 1 };
