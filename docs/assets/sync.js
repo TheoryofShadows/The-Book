@@ -213,7 +213,7 @@
     }
     if (!ok) {
       state.error = "This browser would not store everything that arrived. The server changes will be retried; local sync bookkeeping was not advanced.";
-      return 0;
+      return -1;
     }
     accepted.forEach(function (r) {
       m.items[r.key] = { t: r.time, d: r.deleted ? 1 : 0 };
@@ -292,13 +292,17 @@
           else if (!m2.items[k]) delete m2.pending[k];
         });
         var n = applyRemote(m2, res.json.items || []);
-        m2.cursor = res.json.now || m2.cursor;
-        m2.seeded = true;
+        /* Do not advance the server cursor if the reader could not durably apply
+           every remote change. The next sync must be able to fetch them again. */
+        if (n >= 0) {
+          m2.cursor = res.json.now || m2.cursor;
+          m2.seeded = true;
+        }
         saveMeta(m2);
         state.status = state.error ? "error" : "idle";
-        state.last = Date.now();
-        if (n) emit("thebook:synced", { changed: n });
-        else emit("thebook:synced", { changed: 0 });
+        if (n >= 0) state.last = Date.now();
+        if (n > 0) emit("thebook:synced", { changed: n });
+        else if (n === 0) emit("thebook:synced", { changed: 0 });
         if (Object.keys(m2.pending).length) again = true;
       });
     }).catch(function (err) {
