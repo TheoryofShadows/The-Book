@@ -30,6 +30,7 @@
 | P-20 | Remote account data cannot be written locally | Sync cursor must not advance; next sync must retry the same remote change | New forced-storage-failure regression in `tests/accounts.test.js` | Pending CI |
 | P-21 | localStorage refuses a write while IndexedDB is still opening | The temporary in-memory queue is flushed to IndexedDB after it becomes writable and survives reload | New combined quota + 1.9-second startup regression in `tests/keeping.test.js` | Pending CI |
 | P-22 | Saved or diary data is corrupt or unreadable locally | Account sync must preserve the last good server copy rather than sending a deletion tombstone | New invalid-snapshot regression in `tests/accounts.test.js` | Pending CI |
+| P-23 | Two devices edit the same item with an equal client timestamp | Both devices converge to the value the server accepted first | New same-millisecond conflict regression in `tests/accounts.test.js` | Pending CI |
 
 ## Proposed shared storage contract (PR #128)
 
@@ -39,7 +40,7 @@ The reader now owns a narrow `window.TheBookStorage` interface for account sync:
 - `syncWrite(values)` accepts only those storage keys and writes through the same wrapper, so remote changes refresh the IndexedDB mirror instead of bypassing it.
 - Successful writes emit a storage-owner event. This catches durable IndexedDB-only writes that do not produce a localStorage event.
 
-PR #128 adds P-10 and P-11 delayed-startup race regressions, P-13 and P-14 end-to-end sync regressions, an explicit private-Thread sync exclusion assertion, P-19 for startup longer than the former timeout, P-20 for retrying remote changes after a failed local write, P-21 for preserving queued writes when IndexedDB becomes available late, and P-22 for preventing corrupt local data from deleting the server copy. Their status remains pending until the full CI run is green; this note does not authorize merge or deployment.
+PR #128 adds P-10 and P-11 delayed-startup race regressions, P-13 and P-14 end-to-end sync regressions, an explicit private-Thread sync exclusion assertion, P-19 for startup longer than the former timeout, P-20 for retrying remote changes after a failed local write, P-21 for preserving queued writes when IndexedDB becomes available late, P-22 for preventing corrupt local data from deleting the server copy, and P-23 for deterministic equal-timestamp convergence. Their status remains pending until the full CI run is green; this note does not authorize merge or deployment.
 
 ## Confirmed account-sync mismatch
 
