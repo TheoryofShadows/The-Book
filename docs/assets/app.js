@@ -223,7 +223,21 @@
   var PFX = "thebook:";
   var memory = {};
   var DURABLE = /^(saved|diary|diary-copy|diary-draft.*|schema)$/;
-  var idb = { db: null, ok: false, loaded: false, cache: {}, waiters: [] };
+
+  // The only reader records an account may copy to another device. Keep this
+  // allowlist beside the storage owner, not in a second localStorage reader.
+  var SYNC_SETTINGS = ["theme", "verse-per-line", "reader-size", "listen-rate",
+    "listen-pace", "listen-continue", "contents-mode", "timeline-mode", "mark-canon"];
+  function notifySyncStorageWrite(key) {
+    if (key !== "saved" && key !== "diary" && key !== "last" &&
+        SYNC_SETTINGS.indexOf(key) === -1) return;
+    try {
+      window.dispatchEvent(new CustomEvent("thebook:storage-write", {
+        detail: { key: key }
+      }));
+    } catch (e) { /* the next explicit sync still takes a complete snapshot */ }
+  }
+  var idb = { db: null, ok: false, loaded: false, hydrated: false, failed: false, cache: {}, waiters: [], syncWaiters: [], mutations: {}, dropped: {} };
 
   function lsGet(k) {
     try { return localStorage.getItem(PFX + k); } catch (e) { return null; }
@@ -238,6 +252,8 @@
     idbPut("corrupt:" + k, raw, false);
   }
   function idbPut(k, v, override) {
+    idb.mutations[k] = (idb.mutations[k] || 0) + 1;
+    delete idb.dropped[k];
     idb.cache[k] = { v: v, o: !!override, t: Date.now() };
     if (!idb.db) return;
     try {
@@ -251,10 +267,12 @@
     } catch (e) { idb.ok = false; }
   }
   function idbDrop(k) {
+    idb.mutations[k] = (idb.mutations[k] || 0) + 1;
+    idb.dropped[k] = true;
     delete idb.cache[k];
     if (!idb.db) return;
     try { idb.db.transaction("kv", "readwrite").objectStore("kv").delete(k); }
-    catch (e) { /* nothing to do */ }
+    catch (e) { /* the tombstone still prevents stale startup hydration */ }
   }
   /* Opened once. Everything it holds is read into idb.cache, so get() stays
      synchronous; values localStorage had refused are written back into it if
@@ -262,28 +280,80 @@
      so a browser with no IndexedDB never holds the page up. */
   var idbReady = new Promise(function (resolve) {
     var done = false;
+    var flushStartupMutationsToIDB = function (cacheAtHydration) {
+      return new Promise(function (resolve) {
+        if (!idb.ok || !idb.db) { resolve(false); return; }
+        var queuedMemory = {}, cacheKeys = Object.keys(cacheAtHydration || {});
+        var memoryKeys = Object.keys(memory), droppedKeys = Object.keys(idb.dropped);
+        if (!cacheKeys.length && !memoryKeys.length && !droppedKeys.length) {
+          resolve(true); return;
+        }
+        try {
+          var tx = idb.db.transaction("kv", "readwrite");
+          var os = tx.objectStore("kv");
+          cacheKeys.forEach(function (k) {
+            var rec = idb.cache[k];
+            if (rec && !idb.dropped[k]) os.put(rec, k);
+          });
+          memoryKeys.forEach(function (k) {
+            var raw = memory[k], rec = { v: JSON.parse(raw), o: true, t: Date.now() };
+            queuedMemory[k] = { raw: raw, rec: rec, mutation: idb.mutations[k] || 0 };
+            os.put(rec, k);
+          });
+          droppedKeys.forEach(function (k) { os.delete(k); });
+          tx.oncomplete = function () {
+            Object.keys(queuedMemory).forEach(function (k) {
+              var item = queuedMemory[k];
+              if ((idb.mutations[k] || 0) !== item.mutation || memory[k] !== item.raw) return;
+              idb.cache[k] = item.rec;
+              delete memory[k];
+            });
+            storageWorks = true;
+            resolve(true);
+          };
+          tx.onerror = tx.onabort = function () {
+            idb.ok = false; storageWorks = false; resolve(false);
+          };
+        } catch (e) {
+          idb.ok = false; storageWorks = false; resolve(false);
+        }
+      });
+    };
+    var notifyStorageWaiters = function () {
+      idb.waiters.forEach(function (f) { try { f(); } catch (e) {} });
+    };
     var finish = function () {
       if (done) return;
       done = true; idb.loaded = true;
-      /* Anything that had to wait in memory for IndexedDB to open goes into
-         it now, so it outlives the tab after all. */
-      if (idb.ok) Object.keys(memory).forEach(function (k) {
-        try { idbPut(k, JSON.parse(memory[k]), true); delete memory[k]; } catch (e) {}
-      });
-      idb.waiters.forEach(function (f) { try { f(); } catch (e) {} });
+      notifyStorageWaiters();
       resolve();
     };
+    /* The UI may stop waiting after 1.5s, but account sync has its own
+       stricter gate and must wait for actual hydration or a definitive error. */
     setTimeout(finish, 1500);
+    var finishSync = function (ok) {
+      idb.hydrated = !!ok;
+      idb.failed = !ok;
+      var waiters = idb.syncWaiters.slice();
+      idb.syncWaiters.length = 0;
+      waiters.forEach(function (f) { try { f(idb.hydrated); } catch (e) {} });
+    };
     try {
-      if (!window.indexedDB) { finish(); return; }
+      if (!window.indexedDB) {
+        finishSync(true); finish(); return;
+      }
       var req = indexedDB.open("thebook", 1);
       req.onupgradeneeded = function () { req.result.createObjectStore("kv"); };
-      req.onerror = finish;
-      req.onblocked = finish;
+      req.onerror = function () { finishSync(false); finish(); };
+      /* A blocked open is not a failed open. Another tab may release the
+         connection later. Keep account sync paused until the request either
+         succeeds and hydration completes, or reports a real error. */
+      req.onblocked = function () {};
       req.onsuccess = function () {
         var db = req.result;
         idb.db = db;
         try {
+          var cacheAtHydration = Object.assign({}, idb.cache);
           var tx = db.transaction("kv", "readwrite");
           var os = tx.objectStore("kv");
           os.put(Date.now(), "__probe");
@@ -292,29 +362,46 @@
             idb.ok = true;
             keys.result.forEach(function (k, i) {
               var rec = vals.result[i];
-              if (k !== "__probe" && rec && typeof rec === "object") idb.cache[k] = rec;
+              if (k === "__probe" || !rec || typeof rec !== "object") return;
+              if (idb.dropped[k]) return;
+              if (Object.prototype.hasOwnProperty.call(cacheAtHydration, k) ||
+                  Object.prototype.hasOwnProperty.call(idb.cache, k)) return;
+              idb.cache[k] = rec;
             });
-            Object.keys(idb.cache).forEach(function (k) {
-              var rec = idb.cache[k];
-              /* Private question Threads are local-first. A stale asynchronous
-                 IndexedDB mirror must never overwrite a newer synchronous
-                 localStorage write after a reload. */
-              if (k === "question-threads") { idbDrop(k); return; }
-              /* Something localStorage does not have: either it refused it,
-                 or it lost it. Either way the pages showing it redraw. */
-              if (rec.o || (DURABLE.test(k) && lsGet(k) === null)) idb.changed = true;
-              if (!rec.o) return;
-              try {
-                localStorage.setItem(PFX + k, JSON.stringify(rec.v));
-                rec.o = false; idbPut(k, rec.v, false);
-              } catch (e) { /* still full; IndexedDB keeps holding it */ }
+            /* Persist the pre-open cache, queued writes and deletion
+               tombstones together, and wait for the transaction to commit. */
+            flushStartupMutationsToIDB(cacheAtHydration).then(function (memoryFlushed) {
+              if (!memoryFlushed) {
+                finishSync(false); finish(); return;
+              }
+              var storageWarning = document.getElementById("storage-warn");
+              if (storageWarning) storageWarning.remove();
+              Object.keys(idb.cache).forEach(function (k) {
+                var rec = idb.cache[k];
+                if (k === "question-threads") { idbDrop(k); return; }
+                if (rec.o || (DURABLE.test(k) && lsGet(k) === null)) idb.changed = true;
+                if (!rec.o) return;
+                try {
+                  localStorage.setItem(PFX + k, JSON.stringify(rec.v));
+                  rec.o = false; idbPut(k, rec.v, false);
+                } catch (e) { /* still full; IndexedDB keeps holding it */ }
+              });
+              finishSync(true);
+              var alreadyFinished = done;
+              finish();
+              if (alreadyFinished) notifyStorageWaiters();
             });
-            finish();
           };
-          tx.onerror = tx.onabort = finish;
-        } catch (e) { finish(); }
+          tx.onerror = tx.onabort = function () {
+            finishSync(false); finish();
+          };
+        } catch (e) {
+          finishSync(false); finish();
+        }
       };
-    } catch (e) { finish(); }
+    } catch (e) {
+      finishSync(false); finish();
+    }
   });
 
   /* A strip at the top of every page, once, when nothing can be kept at all.
@@ -379,12 +466,14 @@
         storageWorks = true;
         if (DURABLE.test(k)) idbPut(k, v, false);
         else if (idb.cache[k]) idbDrop(k);
+        notifySyncStorageWrite(k);
         return true;
       } catch (e) {
         if (idb.ok) {
           delete memory[k];
           idbPut(k, v, true);
           storageWorks = true;
+          notifySyncStorageWrite(k);
           return true;
         }
         memory[k] = json;
@@ -396,13 +485,86 @@
     remove: function (k) {
       delete memory[k];
       try { localStorage.removeItem(PFX + k); } catch (e) {}
-      if (idb.cache[k] || k === "question-threads") idbDrop(k);
+      if (DURABLE.test(k) || idb.cache[k] || k === "question-threads") idbDrop(k);
+      notifySyncStorageWrite(k);
     },
+    /* A deliberately narrow contract: account sync can see only the explicit
+       sync allowlist, and all reads go through this storage wrapper so an
+       IndexedDB-only durable record is not invisible to another device. */
+    syncSnapshot: function () {
+      function readSyncValue(key, fallback, valid) {
+        var value = store.get(key, fallback);
+        var raw = lsGet(key);
+        var hasMemory = Object.prototype.hasOwnProperty.call(memory, key);
+        var rec = idb.cache[key];
+        if (hasMemory) return { value: value, valid: valid(value) };
+        if (rec && rec.o) {
+          if (rec.d) return { value: fallback, valid: true };
+          return valid(rec.v) ? { value: rec.v, valid: true } : { value: fallback, valid: false };
+        }
+        if (raw !== null) {
+          try {
+            var parsed = JSON.parse(raw);
+            if (valid(parsed)) return { value: parsed, valid: true };
+          } catch (e) { /* use a valid IndexedDB mirror below, if present */ }
+          if (rec && rec.d) return { value: fallback, valid: true };
+          if (rec && valid(rec.v)) return { value: rec.v, valid: true };
+          return { value: fallback, valid: false };
+        }
+        if (rec) {
+          if (rec.d) return { value: fallback, valid: true };
+          return valid(rec.v) ? { value: rec.v, valid: true } : { value: fallback, valid: false };
+        }
+        return valid(value) ? { value: value, valid: true } : { value: fallback, valid: false };
+      }
+      var settings = {};
+      SYNC_SETTINGS.forEach(function (name) {
+        var value = store.get(name, undefined);
+        if (value !== undefined) settings[name] = value;
+      });
+      var savedRead = readSyncValue("saved", [], Array.isArray);
+      var diaryRead = readSyncValue("diary", null, function (value) {
+        return value === null || Array.isArray(value);
+      });
+      if (!Array.isArray(diaryRead.value)) {
+        var copyRead = readSyncValue("diary-copy", [], Array.isArray);
+        if (copyRead.valid) diaryRead = copyRead;
+        else diaryRead = { value: [], valid: false };
+      }
+      var lastRead = readSyncValue("last", null, function (value) {
+        return value === null || (!!value && typeof value === "object" && !Array.isArray(value));
+      });
+      return {
+        saved: Array.isArray(savedRead.value) ? savedRead.value : [],
+        diary: Array.isArray(diaryRead.value) ? diaryRead.value : [],
+        last: lastRead.value,
+        settings: settings,
+        validity: { saved: savedRead.valid, diary: diaryRead.valid, last: lastRead.valid }
+      };
+    },
+    /* Remote sync writes return through the same owner as local reader writes.
+       Unknown keys (including private Threads) are rejected, not persisted. */
+    syncWrite: function (values) {
+      if (!values || typeof values !== "object" || Array.isArray(values)) return false;
+      var allowed = { saved: 1, diary: 1, "diary-copy": 1, last: 1 };
+      SYNC_SETTINGS.forEach(function (name) { allowed[name] = 1; });
+      var ok = true;
+      Object.keys(values).forEach(function (key) {
+        if (!allowed[key] || !store.set(key, values[key])) ok = false;
+      });
+      return ok;
+    },
+    syncReady: function (f) { if (idb.hydrated || idb.failed) f(idb.hydrated); else idb.syncWaiters.push(f); },
     /* False once a write has been refused. Read it after set(), not before:
        a quota is only ever discovered by trying. */
     works: function () { return storageWorks; },
     /* Runs f once IndexedDB has been read (at once if it already has). */
     ready: function (f) { if (idb.loaded) f(); else idb.waiters.push(f); }
+  };
+  window.TheBookStorage = {
+    syncSnapshot: function () { return store.syncSnapshot(); },
+    syncWrite: function (values) { return store.syncWrite(values); },
+    ready: function (f) { return store.syncReady(f); }
   };
 
   /* The schema the stored data is in. Version 2 is the diary with its second
@@ -949,39 +1111,19 @@
       }
     });
 
-    // The chronological order is the only thing here no other Bible site can
-    // copy. Left as a filing decision it is invisible; this is where a
-    // visitor is shown what it actually reveals.
-    getJSON("threads.json").then(function (threads) {
-      var box = el("section", { class: "threads-hero" });
-      box.appendChild(el("h2", { text: "What the order reveals" }));
-      box.appendChild(el("p", { class: "muted", text:
-        "Follow one question across eight hundred years of writing. Every " +
-        "passage is the text itself; every reference is checked when the site " +
-        "is built." }));
-      // Three is a sample. Six was a second homepage. The rest are one
-      // link away, and the count says how many there are rather than
-      // implying this is all of them.
-      var SHOWN = 3;
-      var grid = el("div", { class: "thread-cards" });
-      threads.slice(0, SHOWN).forEach(function (t) {
-        grid.appendChild(el("a", { class: "thread-card", href: "#/thread/" + t.id }, [
-          el("h3", { text: t.title }),
-          el("p", { text: t.question }),
-          el("span", { class: "thread-meta", text: t.stops.length + " passages" })
-        ]));
-      });
-      box.appendChild(grid);
-      if (threads.length > SHOWN) {
-        box.appendChild(el("p", { class: "muted" }, [
-          el("a", { href: "#/threads", text:
-            "All " + threads.length + " threads" })
-        ]));
-      }
-      // Directly under the hero. The argument comes before the statistics.
-      var anchor = wrap.querySelector(".stats");
-      if (anchor) wrap.insertBefore(box, anchor);
-    }).catch(function () {});
+    // Threads are a substantial data file. Keep it off the homepage's
+    // critical path: the reader can open the full, current collection from
+    // this link, where threads.json is loaded only when requested.
+    var threadEntry = el("section", { class: "threads-hero" });
+    threadEntry.appendChild(el("h2", { text: "What the order reveals" }));
+    threadEntry.appendChild(el("p", { class: "muted", text:
+      "Follow questions across the library, with every passage quoted from " +
+      "the source text and every reference checked when the site is built." }));
+    threadEntry.appendChild(el("p", { class: "muted" }, [
+      el("a", { href: "#/threads", text: "Explore the Scripture study Threads" })
+    ]));
+    var threadAnchor = wrap.querySelector(".stats");
+    if (threadAnchor) wrap.insertBefore(threadEntry, threadAnchor);
 
     wrap.appendChild(el("details", { class: "callout about-order" }, readingOrder() === "story" ? [
       el("summary", { text: "About this order" }),
