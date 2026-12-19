@@ -542,6 +542,8 @@ module.exports = async function keeping(t, ctx) {
     await page.locator('.reader .v .vnum').first().click();
     await page.locator('.vmenu button', { hasText: 'Save this verse' }).click();
     await page.keyboard.press('Escape');
+    await page.goto(ctx.base + '#/saved');
+    await page.waitForSelector('.saved-row');
     await page.evaluate(() => new Promise(resolve => window.TheBookStorage.ready(resolve)));
     await page.waitForTimeout(100);
     await page.reload();
