@@ -188,7 +188,16 @@
     var writes = {}, accepted = [];
     items.forEach(function (r) {
       var mine = m.items[r.k];
-      if (mine && r.t <= mine.t) return;
+      if (mine && r.t < mine.t) return;
+      if (mine && r.t === mine.t) {
+        /* Server timestamps can tie when two devices edit in the same
+           millisecond. The server keeps the first accepted value for a tie;
+           if its payload differs, the client must adopt that value rather
+           than treating an equal timestamp as proof that the values match. */
+        var sameValue = r.d ? !!mine.d :
+          (!mine.d && m.snap[r.k] === hash(r.v));
+        if (sameValue) return;
+      }
       var value = null;
       if (!r.d) { try { value = JSON.parse(r.v); } catch (e) { return; } }
       var id;
