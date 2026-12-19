@@ -280,23 +280,30 @@
      so a browser with no IndexedDB never holds the page up. */
   var idbReady = new Promise(function (resolve) {
     var done = false;
-    var flushMemoryToIDB = function () {
+    var flushStartupMutationsToIDB = function (cacheAtHydration) {
       return new Promise(function (resolve) {
         if (!idb.ok || !idb.db) { resolve(false); return; }
-        var keys = Object.keys(memory), queued = {};
-        if (!keys.length) { resolve(true); return; }
+        var queuedMemory = {}, cacheKeys = Object.keys(cacheAtHydration || {});
+        var memoryKeys = Object.keys(memory), droppedKeys = Object.keys(idb.dropped);
+        if (!cacheKeys.length && !memoryKeys.length && !droppedKeys.length) {
+          resolve(true); return;
+        }
         try {
           var tx = idb.db.transaction("kv", "readwrite");
           var os = tx.objectStore("kv");
-          keys.forEach(function (k) {
-            var value = JSON.parse(memory[k]);
-            var rec = { v: value, o: true, t: Date.now() };
-            queued[k] = { raw: memory[k], rec: rec, mutation: idb.mutations[k] || 0 };
+          cacheKeys.forEach(function (k) {
+            var rec = idb.cache[k];
+            if (rec && !idb.dropped[k]) os.put(rec, k);
+          });
+          memoryKeys.forEach(function (k) {
+            var raw = memory[k], rec = { v: JSON.parse(raw), o: true, t: Date.now() };
+            queuedMemory[k] = { raw: raw, rec: rec, mutation: idb.mutations[k] || 0 };
             os.put(rec, k);
           });
+          droppedKeys.forEach(function (k) { os.delete(k); });
           tx.oncomplete = function () {
-            Object.keys(queued).forEach(function (k) {
-              var item = queued[k];
+            Object.keys(queuedMemory).forEach(function (k) {
+              var item = queuedMemory[k];
               if ((idb.mutations[k] || 0) !== item.mutation || memory[k] !== item.raw) return;
               idb.cache[k] = item.rec;
               delete memory[k];
@@ -361,18 +368,9 @@
                   Object.prototype.hasOwnProperty.call(idb.cache, k)) return;
               idb.cache[k] = rec;
             });
-            Object.keys(cacheAtHydration).forEach(function (k) {
-              var rec = idb.cache[k];
-              if (rec) idbPut(k, rec.v, rec.o);
-            });
-            Object.keys(idb.dropped).forEach(function (k) {
-              try { db.transaction("kv", "readwrite").objectStore("kv").delete(k); }
-              catch (e) { /* cache still refuses to resurrect the value */ }
-            });
-            /* A localStorage write can fall back to memory while IndexedDB is
-               opening. Do not release account sync until that queue has been
-               committed in a real IndexedDB transaction. */
-            flushMemoryToIDB().then(function (memoryFlushed) {
+            /* Persist the pre-open cache, queued writes and deletion
+               tombstones together, and wait for the transaction to commit. */
+            flushStartupMutationsToIDB(cacheAtHydration).then(function (memoryFlushed) {
               if (!memoryFlushed) {
                 finishSync(false); finish(); return;
               }
