@@ -96,3 +96,17 @@ A feature is not ready because it returns some verses or because a workflow is g
 - Does the result renderer expose the full context around a verse, or only the selected verse?
 - How are query timeouts, partial shard failures, and stale cached data represented to readers?
 - Which exact records are eligible for account sync, and can the storage owner provide a consistent durable snapshot?
+
+
+## Candidate implementation update — 19 December 2026
+
+The combined candidate now also:
+- Reports the number of additional matching chapters excluded by the two-chapters-per-work limit.
+- Reports additional candidate stops excluded by the sixteen-stop display limit.
+- Preserves this omission information when a Thread is saved and reopened.
+- Marks a result as incomplete when one or more question index shards fail to load, rather than presenting the partial result as a complete search.
+- Gives a distinct retry message when every relevant index lookup failed.
+
+These changes improve coverage honesty; they do not add semantic reasoning, contradiction detection, entity resolution, event sequencing, translation comparison, or external-source coverage. The existing method remains bounded lexical retrieval with curated expansions.
+
+The earlier combined CI run 50520717825 passed on commit 3b4af339c9ea99b8e3107300db037a3a0964352b. The additional coverage-disclosure code and its new Playwright regressions were added afterward. Their latest commit is 7792fb183ef774aeeab72b3b0e2b05bdd4de3908; JavaScript syntax was independently checked, but a new full Playwright/CI run has not yet been observed for that exact SHA. Do not treat the earlier green run as validation of these later changes.
