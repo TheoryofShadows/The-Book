@@ -7491,13 +7491,13 @@
       happen:1, happens:1, between:1, about:1, compare:1, compares:1,
       comparison:1, similarities:1, similar:1, connected:1, connect:1,
       connects:1, connection:1, connections:1, describe:1, describes:1,
-      explain:1, explains:1, explanation:1, text:1, texts:1};
+      explain:1, explains:1, explanation:1, text:1, texts:1, writings:1};
     var seen = {};
     return tokenise(question).filter(function (term) {
       if (term.length < 3 || ignored[term] || seen[term]) return false;
       seen[term] = 1;
       return true;
-    }).slice(0, 6);
+    }).slice(0, 10);
   }
 
   /* Carefully curated search expansions help ordinary wording find older
@@ -7546,12 +7546,17 @@
       seen[term] = 1;
       result.push(term);
     }
+    // Keep every original question term ahead of helper vocabulary. A
+    // long question must not lose its final subjects because early terms
+    // happen to have more curated expansions.
+    terms.forEach(add);
     terms.forEach(function (term) {
-      add(term);
       (QUESTION_RELATED_TERMS[term] || []).forEach(add);
     });
-    return result.slice(0, 18);
+    return result.slice(0, 36);
   }
+
+  /* --8<-- question-search: end --8<-- */
 
   function viewQuestionBuilder(manifest) {
     var wrap = el("div", { class: "wrap" });
@@ -7662,12 +7667,18 @@
           });
           var workIds = Object.keys(byWork).filter(function (id) { return !!workMeta[id]; });
           workIds.sort(function (a, b) { return order[a] - order[b]; });
+          // Compile each bounded retrieval token once, not once per verse.
+          var searchPatterns = searchTerms.map(function (term) {
+            return { term: term, pattern: new RegExp("\\b" + term, "i") };
+          });
           var matches = [];
+          var allQuestionHits = {}, allRelatedHits = {};
+          function compareMatches(a, b) {
+            return b.score - a.score || a.order - b.order ||
+              a.chapter - b.chapter || a.verse - b.verse;
+          }
           function finish() {
-            matches.sort(function (a, b) {
-              return b.score - a.score || a.order - b.order ||
-                a.chapter - b.chapter || a.verse - b.verse;
-            });
+            matches.sort(compareMatches);
             var stops = [], seen = {}, perWork = {};
             matches.forEach(function (hit) {
               var key = hit.stop.work + "/" + hit.stop.chapter;
@@ -7676,20 +7687,30 @@
               perWork[hit.stop.work] = (perWork[hit.stop.work] || 0) + 1;
               stops.push(hit.stop);
             });
-            return stops;
+            return {
+              stops: stops,
+              matchedQuestionTerms: terms.filter(function (term) { return !!allQuestionHits[term]; }),
+              unmatchedTerms: terms.filter(function (term) { return !allQuestionHits[term]; }),
+              relatedTerms: searchTerms.filter(function (term) {
+                return terms.indexOf(term) === -1 && !!allRelatedHits[term];
+              })
+            };
           }
-          function next(i) {
-            if (i >= workIds.length || matches.length >= 3000) return finish();
-            var wid = workIds[i];
+          function processWork(wid) {
             return getJSON("works/" + wid + ".json").then(function (data) {
-              byWork[wid].forEach(function (pair) {
+              // The final Thread can keep at most two chapters per work.
+              // Retain only the best verse for each chapter while scanning,
+              // then only that work's best two chapters. Broad questions no
+              // longer need an unbounded verse-match array on a phone.
+              var bestByChapter = {};
+              (byWork[wid] || []).forEach(function (pair) {
                 var chapter = data.chapters[pair[1]];
                 if (!chapter || !Array.isArray(chapter.verses)) return;
                 chapter.verses.forEach(function (v) {
                   var text = fold(versePlain(v)).replace(/\\s+/g, " ");
-                  var hitTerms = searchTerms.filter(function (term) {
-                    return new RegExp("\\b" + term, "i").test(text);
-                  });
+                  var hitTerms = searchPatterns.filter(function (entry) {
+                    return entry.pattern.test(text);
+                  }).map(function (entry) { return entry.term; });
                   if (!hitTerms.length) return;
                   var directHits = hitTerms.filter(function (term) {
                     return terms.indexOf(term) !== -1;
@@ -7697,8 +7718,10 @@
                   var relatedHits = hitTerms.filter(function (term) {
                     return terms.indexOf(term) === -1;
                   });
+                  directHits.forEach(function (term) { allQuestionHits[term] = 1; });
+                  relatedHits.forEach(function (term) { allRelatedHits[term] = 1; });
                   var meta = workMeta[wid];
-                  matches.push({
+                  var hit = {
                     // Original question words outrank helper vocabulary.
                     score: directHits.length * 10 + relatedHits.length,
                     order: order[wid],
@@ -7718,24 +7741,40 @@
                       matchedRelatedTerms: relatedHits,
                       verses: [{ v: v.v, t: versePlain(v) }]
                     }
-                  });
+                  };
+                  var prior = bestByChapter[pair[1]];
+                  if (!prior || compareMatches(hit, prior) < 0) bestByChapter[pair[1]] = hit;
                 });
               });
-              return next(i + 1);
+              Object.keys(bestByChapter).map(function (key) {
+                return bestByChapter[key];
+              }).sort(compareMatches).slice(0, 2).forEach(function (hit) {
+                matches.push(hit);
+              });
+            });
+          }
+          function next(i) {
+            if (i >= workIds.length) return finish();
+            // A small bounded batch avoids a long serial waterfall while
+            // keeping the browser from opening one request per work at once.
+            var batch = workIds.slice(i, i + 4);
+            return Promise.all(batch.map(processWork)).then(function () {
+              return next(i + batch.length);
             });
           }
           return next(0);
         });
-      }).then(function (stops) {
+      }).then(function (result) {
+        var stops = result.stops;
         if (!stops.length) throw new Error("No matching passages were found for those subject words. Try a different wording or a more specific person, place or concept.");
         latest = {
           id: "q-" + Date.now().toString(36),
           question: asked,
           terms: terms,
           searchTerms: searchTerms,
-          matchedQuestionTerms: terms.filter(function (term) { return searchTerms.indexOf(term) !== -1; }),
-          unmatchedTerms: terms.filter(function (term) { return searchTerms.indexOf(term) === -1; }),
-          relatedTerms: searchTerms.filter(function (term) { return terms.indexOf(term) === -1; }),
+          matchedQuestionTerms: result.matchedQuestionTerms,
+          unmatchedTerms: result.unmatchedTerms,
+          relatedTerms: result.relatedTerms,
           createdAt: Date.now(),
           stops: stops,
           note: ""
