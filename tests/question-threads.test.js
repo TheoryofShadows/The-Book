@@ -89,5 +89,16 @@ module.exports = async function questionThreads(t, ctx) {
   t.check('broad questions retain all eight original subject terms',
     broadTerms.every(term => broadMeta.includes(term)), broadMeta);
 
+  // The retrieval budget is intentionally bounded for mobile performance.
+  // A reader must be told when the question contains more subjects than the
+  // engine searches, rather than mistaking a partial Thread for full coverage.
+  await page.locator('textarea').first().fill(
+    'How do creation, covenant, justice, sacrifice, prayer, wisdom, women, exile, resurrection, afterlife, manuscript, and genealogy develop across the writings?');
+  await page.getByText('Build my Thread', { exact: true }).click();
+  await page.waitForSelector('.question-thread-output .stop-ref', { timeout: 30000 });
+  const cappedMeta = (await page.locator('.question-thread-output .thread-meta').innerText()).toLowerCase();
+  t.check('question subjects beyond the ten-term retrieval budget are explicitly disclosed',
+    cappedMeta.includes('not searched due to the ten-subject limit: manuscript, genealogy'), cappedMeta);
+
   await page.close();
 };
