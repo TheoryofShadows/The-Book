@@ -33,7 +33,7 @@ const fullLocal = () => ({ content: 'window.__keepIDB = true;' + fullDisk().cont
 
 /* Hold IndexedDB's open callback so a real user action can happen after the
    database opens but before startup hydration applies its snapshot. */
-const slowIDBOpen = () => ({ content: `
+const slowIDBOpen = (delay = 650) => ({ content: `
   (() => {
     const descriptor = Object.getOwnPropertyDescriptor(IDBRequest.prototype, 'onsuccess');
     Object.defineProperty(IDBRequest.prototype, 'onsuccess', {
@@ -44,7 +44,7 @@ const slowIDBOpen = () => ({ content: `
         if (this instanceof IDBOpenDBRequest && typeof handler === 'function') {
           const request = this;
           descriptor.set.call(this, function (event) {
-            setTimeout(() => handler.call(request, event), 650);
+            setTimeout(() => handler.call(request, event), ${delay});
           });
         } else {
           descriptor.set.call(this, handler);
@@ -506,6 +506,29 @@ module.exports = async function keeping(t, ctx) {
     t.check('a draft deleted during delayed startup is not resurrected',
       (await page.locator('#diary-took').inputValue()) === '' &&
       await page.evaluate(() => localStorage.getItem('thebook:diary-draft') === null));
+    await page.close();
+  }
+
+  /* ---- account-sync readiness must outlive the old 1.5s fallback ---- */
+  {
+    const page = ctx.tally.watch(await ctx.browser.newPage(), 'slow-idb-over-timeout');
+    await page.addInitScript(slowIDBOpen(1900));
+    await page.goto(ctx.base + '#/');
+    await page.waitForSelector('h1');
+    await page.evaluate(() => { window.__readerStorageReady = false; });
+    const readyPromise = page.evaluate(() => new Promise(resolve => {
+      window.TheBookStorage.ready(ok => {
+        window.__readerStorageReady = true;
+        resolve(ok);
+      });
+    }));
+    await page.waitForTimeout(1600);
+    const early = await page.evaluate(() => window.__readerStorageReady);
+    t.check('account-sync storage readiness does not fire before slow IndexedDB hydration completes',
+      early === false, String(early));
+    const ready = await readyPromise;
+    t.check('storage readiness resolves successfully after the delayed IndexedDB hydration',
+      ready === true, String(ready));
     await page.close();
   }
 
