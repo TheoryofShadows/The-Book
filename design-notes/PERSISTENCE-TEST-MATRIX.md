@@ -25,7 +25,9 @@
 | P-15 | Sign out / account deletion | Local browser data remains; server-side copy is removed as requested | `tests/accounts.test.js` | Covered |
 | P-16 | Private question Threads on the clean review branch | Threads remain local-first, included in user backup, and excluded from account sync | `tests/question-threads.test.js` plus PR #128 account-sync negative test for private Threads | Pending CI |
 | P-17 | Recent searches, audio position, transient UI state | Never enter the account-sync payload | `tests/accounts.test.js` checks selected exclusions | Partial |
-| P-18 | Oversized item / collection cap | User is told what is skipped or removed; no false save confirmation | `tests/keeping.test.js` tests saved cap; adapter value cap needs explicit user-visible test | Partial |
+| P-18 | Oversized item / collection cap | User is told what is skipped or removed; no false save confirmation | `tests/keeping.test.js` and `tests/accounts.test.js` verify the visible warning and preservation of the last good server copy | Covered |
+| P-19 | IndexedDB open takes longer than the old 1.5-second UI fallback | Account sync must wait for actual hydration; UI fallback must not release a partial sync snapshot | New 1.9-second delayed-open regression in `tests/keeping.test.js` | Pending CI |
+| P-20 | Remote account data cannot be written locally | Sync cursor must not advance; next sync must retry the same remote change | New forced-storage-failure regression in `tests/accounts.test.js` | Pending CI |
 
 ## Proposed shared storage contract (PR #128)
 
@@ -35,7 +37,7 @@ The reader now owns a narrow `window.TheBookStorage` interface for account sync:
 - `syncWrite(values)` accepts only those storage keys and writes through the same wrapper, so remote changes refresh the IndexedDB mirror instead of bypassing it.
 - Successful writes emit a storage-owner event. This catches durable IndexedDB-only writes that do not produce a localStorage event.
 
-PR #128 adds P-10 and P-11 delayed-startup race regressions, P-13 and P-14 end-to-end sync regressions, and an explicit private-Thread sync exclusion assertion. Their status remains pending until the full CI run is green; this note does not authorize merge or deployment.
+PR #128 adds P-10 and P-11 delayed-startup race regressions, P-13 and P-14 end-to-end sync regressions, an explicit private-Thread sync exclusion assertion, P-19 for startup longer than the former timeout, and P-20 for retrying remote changes after a failed local write. Their status remains pending until the full CI run is green; this note does not authorize merge or deployment.
 
 ## Confirmed account-sync mismatch
 
