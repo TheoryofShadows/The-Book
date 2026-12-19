@@ -492,18 +492,39 @@
        sync allowlist, and all reads go through this storage wrapper so an
        IndexedDB-only durable record is not invisible to another device. */
     syncSnapshot: function () {
+      function readSyncValue(key, fallback, valid) {
+        var value = store.get(key, fallback);
+        if (valid(value)) return { value: value, valid: true };
+        var hasMemory = Object.prototype.hasOwnProperty.call(memory, key);
+        var hasCache = Object.prototype.hasOwnProperty.call(idb.cache, key);
+        if (lsGet(key) === null && !hasMemory && !hasCache) {
+          return { value: fallback, valid: true };
+        }
+        return { value: fallback, valid: false };
+      }
       var settings = {};
       SYNC_SETTINGS.forEach(function (name) {
         var value = store.get(name, undefined);
         if (value !== undefined) settings[name] = value;
       });
-      var diary = store.get("diary", null);
-      if (!Array.isArray(diary)) diary = store.get("diary-copy", []);
+      var savedRead = readSyncValue("saved", [], Array.isArray);
+      var diaryRead = readSyncValue("diary", null, function (value) {
+        return value === null || Array.isArray(value);
+      });
+      if (!Array.isArray(diaryRead.value)) {
+        var copyRead = readSyncValue("diary-copy", [], Array.isArray);
+        if (copyRead.valid) diaryRead = copyRead;
+        else if (!diaryRead.valid) diaryRead = { value: [], valid: false };
+      }
+      var lastRead = readSyncValue("last", null, function (value) {
+        return value === null || (!!value && typeof value === "object" && !Array.isArray(value));
+      });
       return {
-        saved: store.get("saved", []),
-        diary: Array.isArray(diary) ? diary : [],
-        last: store.get("last", null),
-        settings: settings
+        saved: Array.isArray(savedRead.value) ? savedRead.value : [],
+        diary: Array.isArray(diaryRead.value) ? diaryRead.value : [],
+        last: lastRead.value,
+        settings: settings,
+        validity: { saved: savedRead.valid, diary: diaryRead.valid, last: lastRead.valid }
       };
     },
     /* Remote sync writes return through the same owner as local reader writes.
