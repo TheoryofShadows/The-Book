@@ -443,7 +443,7 @@
     remove: function (k) {
       delete memory[k];
       try { localStorage.removeItem(PFX + k); } catch (e) {}
-      if (idb.cache[k] || k === "question-threads") idbDrop(k);
+      if (DURABLE.test(k) || idb.cache[k] || k === "question-threads") idbDrop(k);
       notifySyncStorageWrite(k);
     },
     /* A deliberately narrow contract: account sync can see only the explicit
