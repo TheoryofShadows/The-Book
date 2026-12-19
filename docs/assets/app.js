@@ -494,13 +494,28 @@
     syncSnapshot: function () {
       function readSyncValue(key, fallback, valid) {
         var value = store.get(key, fallback);
-        if (valid(value)) return { value: value, valid: true };
+        var raw = lsGet(key);
         var hasMemory = Object.prototype.hasOwnProperty.call(memory, key);
-        var hasCache = Object.prototype.hasOwnProperty.call(idb.cache, key);
-        if (lsGet(key) === null && !hasMemory && !hasCache) {
-          return { value: fallback, valid: true };
+        var rec = idb.cache[key];
+        if (hasMemory) return { value: value, valid: valid(value) };
+        if (rec && rec.o) {
+          if (rec.d) return { value: fallback, valid: true };
+          return valid(rec.v) ? { value: rec.v, valid: true } : { value: fallback, valid: false };
         }
-        return { value: fallback, valid: false };
+        if (raw !== null) {
+          try {
+            var parsed = JSON.parse(raw);
+            if (valid(parsed)) return { value: parsed, valid: true };
+          } catch (e) { /* use a valid IndexedDB mirror below, if present */ }
+          if (rec && rec.d) return { value: fallback, valid: true };
+          if (rec && valid(rec.v)) return { value: rec.v, valid: true };
+          return { value: fallback, valid: false };
+        }
+        if (rec) {
+          if (rec.d) return { value: fallback, valid: true };
+          return valid(rec.v) ? { value: rec.v, valid: true } : { value: fallback, valid: false };
+        }
+        return valid(value) ? { value: value, valid: true } : { value: fallback, valid: false };
       }
       var settings = {};
       SYNC_SETTINGS.forEach(function (name) {
@@ -514,7 +529,7 @@
       if (!Array.isArray(diaryRead.value)) {
         var copyRead = readSyncValue("diary-copy", [], Array.isArray);
         if (copyRead.valid) diaryRead = copyRead;
-        else if (!diaryRead.valid) diaryRead = { value: [], valid: false };
+        else diaryRead = { value: [], valid: false };
       }
       var lastRead = readSyncValue("last", null, function (value) {
         return value === null || (!!value && typeof value === "object" && !Array.isArray(value));
