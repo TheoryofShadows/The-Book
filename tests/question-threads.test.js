@@ -104,7 +104,7 @@ module.exports = async function questionThreads(t, ctx) {
   // A successful search can still have more evidence than the bounded display
   // can show. The saved result must disclose both per-work and global caps.
   await page.locator('textarea').first().fill(
-    'What do the writings say about love?');
+    'What do the writings say about God?');
   await page.getByText('Build my Thread', { exact: true }).click();
   await page.waitForSelector('.question-thread-output .stop-ref', { timeout: 30000 });
   const loveMeta = (await page.locator('.question-thread-output .thread-meta').innerText()).toLowerCase();
