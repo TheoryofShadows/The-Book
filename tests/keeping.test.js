@@ -532,6 +532,26 @@ module.exports = async function keeping(t, ctx) {
     await page.close();
   }
 
+  /* ---- a quota fallback queued before slow IndexedDB opens must become durable ---- */
+  {
+    const page = ctx.tally.watch(await ctx.browser.newPage(), 'late-idb-memory-flush');
+    await page.addInitScript(fullLocal());
+    await page.addInitScript(slowIDBOpen(1900));
+    await page.goto(ctx.base + '#/read/amos/2');
+    await page.waitForSelector('.reader .v');
+    await page.locator('.reader .v .vnum').first().click();
+    await page.locator('.vmenu button', { hasText: 'Save this verse' }).click();
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => new Promise(resolve => window.TheBookStorage.ready(resolve)));
+    await page.waitForTimeout(100);
+    await page.reload();
+    await page.waitForSelector('.saved-row', { timeout: 7000 });
+    t.check('a write queued in memory during slow IndexedDB startup is flushed to durable storage',
+      await page.locator('.saved-row').count() === 1,
+      String(await page.locator('.saved-row').count()));
+    await page.close();
+  }
+
   /* ---- localStorage quota with IndexedDB still available ---- */
   {
     const page = ctx.tally.watch(await ctx.browser.newPage(), 'idb-quota');
