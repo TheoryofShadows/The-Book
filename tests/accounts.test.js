@@ -138,7 +138,7 @@ module.exports = async function accounts(t, ctx) {
     ]));
   });
   t.check("the reader snapshot sees a saved item held only in IndexedDB",
-    !!indexedOnlyId && durableSnapshot.keys.sort().join() === "diary,last,saved,settings",
+    !!indexedOnlyId && durableSnapshot.keys.sort().join() === "diary,last,saved,settings,validity",
     JSON.stringify({ durableSnapshot, browserCopy }));
   await sync(A);
   const indexedOnServer = [...ctx.accountStore.items.values()].find(item =>
@@ -271,6 +271,41 @@ module.exports = async function accounts(t, ctx) {
       (window.TheBookStorage.syncSnapshot().saved || []).some(item => item.id === id), id);
     t.check('the next sync retries and applies the previously rejected remote item',
       recovered, String(recovered));
+  }
+
+  /* ---- corrupt local data must not be interpreted as a deletion ---- */
+  {
+    const id = 'corrupt-local-sync-regression';
+    await A.evaluate(id => {
+      const saved = window.TheBookStorage.syncSnapshot().saved.slice();
+      saved.push({ id, kind: 'verse', work: 'amos', chapter: 2, v: 10,
+        t: 'server copy survives corrupt local state', at: Date.now() });
+      window.TheBookStorage.syncWrite({ saved });
+    }, id);
+    await sync(A);
+    const before = [...ctx.accountStore.items.values()].find(item =>
+      item.k === 'saved:' + id && !item.d);
+    t.check('the integrity regression begins with a valid server copy',
+      !!before, before && before.k);
+    await A.evaluate(() => {
+      window.__realSnapshot = window.TheBookStorage.syncSnapshot;
+      window.TheBookStorage.syncSnapshot = function () {
+        const snapshot = window.__realSnapshot();
+        return Object.assign({}, snapshot, {
+          saved: [],
+          validity: Object.assign({}, snapshot.validity, { saved: false })
+        });
+      };
+    });
+    await sync(A);
+    const after = [...ctx.accountStore.items.values()].find(item =>
+      item.k === 'saved:' + id);
+    t.check('unreadable local saved data does not send a deletion tombstone',
+      !!after && !after.d && JSON.parse(after.v).id === id,
+      after ? JSON.stringify({ deleted: after.d, value: after.v }) : 'server item missing');
+    await A.evaluate(() => {
+      window.TheBookStorage.syncSnapshot = window.__realSnapshot;
+    });
   }
 
   /* ---- oversized account items warn and never become deletions ---- */
