@@ -233,6 +233,40 @@ module.exports = async function accounts(t, ctx) {
   t.check('searches and audio position are not sent anywhere',
           ![...ctx.accountStore.items.values()].some(i => /recent-searches|listen-at|listen-voice/.test(i.k)));
 
+  /* ---- oversized account items warn and never become deletions ---- */
+  {
+    const id = 'oversize-sync-regression';
+    await A.evaluate(id => {
+      const saved = window.TheBookStorage.syncSnapshot().saved.slice();
+      saved.push({ id, kind: 'verse', work: 'amos', chapter: 2, v: 1,
+        t: 'saved before the oversized edit', note: 'small note', at: 10 });
+      window.TheBookStorage.syncWrite({ saved });
+    }, id);
+    await sync(A);
+    const before = [...ctx.accountStore.items.values()].find(item =>
+      item.k === 'saved:' + id && !item.d);
+    t.check('a normal saved item is first present on the account',
+      !!before, before && before.k);
+
+    await A.evaluate(id => {
+      const saved = window.TheBookStorage.syncSnapshot().saved.slice();
+      const item = saved.find(value => value.id === id);
+      item.note = 'x'.repeat(34000);
+      window.TheBookStorage.syncWrite({ saved });
+    }, id);
+    await sync(A);
+    const after = [...ctx.accountStore.items.values()].find(item =>
+      item.k === 'saved:' + id);
+    const syncState = await A.evaluate(() => window.TheBookAccount.state());
+    t.check('an item too large to sync produces a visible warning',
+      syncState.status === 'error' &&
+      /could not be included in account sync/.test(syncState.error),
+      JSON.stringify(syncState));
+    t.check('an oversized edit does not delete the last good account copy',
+      !!after && !after.d && JSON.parse(after.v).note === 'small note',
+      after ? JSON.stringify({ deleted: after.d, value: after.v.slice(0, 100) }) : 'missing');
+  }
+
   /* ---- Download my data ---- */
   await A.goto(ctx.base + '#/account');
   await A.waitForSelector('text=Signed in as');
