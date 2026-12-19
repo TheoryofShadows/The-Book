@@ -509,4 +509,42 @@ module.exports = async function keeping(t, ctx) {
     await page.close();
   }
 
+  /* ---- localStorage quota with IndexedDB still available ---- */
+  {
+    const page = ctx.tally.watch(await ctx.browser.newPage(), 'idb-quota');
+    await page.addInitScript(fullLocal());
+    await page.goto(ctx.base + '#/read/amos/2');
+    await page.waitForSelector('.reader .v');
+    await page.evaluate(() => new Promise(resolve => window.TheBookStorage.ready(resolve)));
+    await page.locator('.reader .v .vnum').first().click();
+    await page.locator('.vmenu button', { hasText: 'Save this verse' }).click();
+    await page.keyboard.press('Escape');
+    await page.goto(ctx.base + '#/saved');
+    await page.waitForSelector('.saved-row');
+    t.check('a save survives when localStorage refuses writes but IndexedDB works',
+      await page.locator('.saved-row').count() === 1 &&
+      await page.evaluate(() => localStorage.getItem('thebook:saved') === null));
+    await page.reload();
+    await page.waitForSelector('.saved-row');
+    t.check('the IndexedDB-only save survives a full reload',
+      await page.locator('.saved-row').count() === 1);
+    await page.close();
+  }
+
+  /* ---- corrupt stored data is preserved for recovery ---- */
+  {
+    const page = ctx.tally.watch(await ctx.browser.newPage(), 'corrupt-storage');
+    await page.addInitScript({ content:
+      `localStorage.setItem('thebook:saved', '{not-valid-json');` });
+    await page.goto(ctx.base + '#/saved');
+    await page.waitForSelector('.empty');
+    const quarantine = await page.evaluate(() =>
+      localStorage.getItem('thebook:corrupt:saved'));
+    t.check('corrupt saved data is quarantined instead of silently overwritten',
+      quarantine === '{not-valid-json', String(quarantine));
+    t.check('the reader remains usable after encountering corrupt saved data',
+      await page.locator('.empty').count() === 1);
+    await page.close();
+  }
+
 };
