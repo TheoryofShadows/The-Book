@@ -233,6 +233,46 @@ module.exports = async function accounts(t, ctx) {
   t.check('searches and audio position are not sent anywhere',
           ![...ctx.accountStore.items.values()].some(i => /recent-searches|listen-at|listen-voice/.test(i.k)));
 
+  /* ---- failed remote persistence must not advance the server cursor ---- */
+  {
+    const id = 'remote-retry-regression';
+    await A.evaluate(id => {
+      const saved = window.TheBookStorage.syncSnapshot().saved.slice();
+      saved.push({ id, kind: 'verse', work: 'amos', chapter: 2, v: 9,
+        t: 'remote value that must be retried', at: Date.now() });
+      window.TheBookStorage.syncWrite({ saved });
+    }, id);
+    await sync(A);
+    const serverItem = [...ctx.accountStore.items.values()].find(item =>
+      item.k === 'saved:' + id && !item.d);
+    t.check('the retry fixture exists on the server before device B receives it',
+      !!serverItem, serverItem && serverItem.k);
+
+    const beforeCursor = await B.evaluate(() =>
+      (JSON.parse(localStorage.getItem('thebook:sync') || '{}')).cursor || 0);
+    await B.evaluate(() => {
+      window.__realSyncWrite = window.TheBookStorage.syncWrite;
+      window.TheBookStorage.syncWrite = function () { return false; };
+    });
+    await sync(B);
+    const failedState = await B.evaluate(id => ({
+      cursor: (JSON.parse(localStorage.getItem('thebook:sync') || '{}')).cursor || 0,
+      hasItem: (window.TheBookStorage.syncSnapshot().saved || []).some(item => item.id === id)
+    }), id);
+    t.check('a rejected remote write does not advance the sync cursor or claim the item',
+      failedState.cursor === beforeCursor && !failedState.hasItem,
+      JSON.stringify({ beforeCursor, failedState }));
+
+    await B.evaluate(() => {
+      window.TheBookStorage.syncWrite = window.__realSyncWrite;
+    });
+    await sync(B);
+    const recovered = await B.evaluate(id =>
+      (window.TheBookStorage.syncSnapshot().saved || []).some(item => item.id === id), id);
+    t.check('the next sync retries and applies the previously rejected remote item',
+      recovered, String(recovered));
+  }
+
   /* ---- oversized account items warn and never become deletions ---- */
   {
     const id = 'oversize-sync-regression';
