@@ -74,5 +74,31 @@ module.exports = async function questionThreads(t, ctx) {
   t.check('a reader can delete a private Thread',
     await page.locator('h1').innerText() === 'My saved Threads' &&
     !afterDelete.ids.includes(savedId), JSON.stringify({ savedId, afterDelete }));
+
+  // Broad questions keep every original subject term. Related vocabulary is
+  // added only after the user's own terms, so helper expansions cannot crowd
+  // later parts of the question out of the retrieval budget.
+  await page.goto(ctx.base + '#/ask');
+  await page.locator('textarea').first().fill(
+    'How do creation, covenant, justice, sacrifice, prayer, wisdom, women, and exile develop across the writings?');
+  await page.getByText('Build my Thread', { exact: true }).click();
+  await page.waitForSelector('.question-thread-output .stop-ref', { timeout: 30000 });
+  const broadMeta = (await page.locator('.question-thread-output .thread-meta').innerText()).toLowerCase();
+  const broadTerms = ['creation', 'covenant', 'justice', 'sacrifice',
+    'prayer', 'wisdom', 'women', 'exile'];
+  t.check('broad questions retain all eight original subject terms',
+    broadTerms.every(term => broadMeta.includes(term)), broadMeta);
+
+  // The retrieval budget is intentionally bounded for mobile performance.
+  // A reader must be told when the question contains more subjects than the
+  // engine searches, rather than mistaking a partial Thread for full coverage.
+  await page.locator('textarea').first().fill(
+    'How do creation, covenant, justice, sacrifice, prayer, wisdom, women, exile, resurrection, afterlife, manuscript, and genealogy develop across the writings?');
+  await page.getByText('Build my Thread', { exact: true }).click();
+  await page.waitForSelector('.question-thread-output .stop-ref', { timeout: 30000 });
+  const cappedMeta = (await page.locator('.question-thread-output .thread-meta').innerText()).toLowerCase();
+  t.check('question subjects beyond the ten-term retrieval budget are explicitly disclosed',
+    cappedMeta.includes('not searched due to the ten-subject limit: manuscript, genealogy'), cappedMeta);
+
   await page.close();
 };

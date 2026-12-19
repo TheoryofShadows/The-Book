@@ -82,29 +82,44 @@
 
   var KEY_OK = /^(?:last|saved:[^\s]{1,160}|diary:[^\s]{1,160}|set:[a-z0-9-]{1,40})$/;
 
+  function readerSnapshot() {
+    var storage = window.TheBookStorage;
+    if (!storage || typeof storage.syncSnapshot !== "function") {
+      throw new Error("Reader storage is not ready for account sync.");
+    }
+    return storage.syncSnapshot();
+  }
+
   function currentItems() {
-    var out = {}, skipped = 0;
+    var out = {}, skipped = 0, skippedKeys = {}, snapshot = readerSnapshot();
     function add(k, v) {
-      var s = JSON.stringify(v);
-      if (!KEY_OK.test(k) || s.length > MAX_VALUE) { skipped++; return; }
+      var s;
+      try { s = JSON.stringify(v); }
+      catch (e) { skipped++; skippedKeys[k] = 1; return; }
+      if (!KEY_OK.test(k) || s.length > MAX_VALUE) {
+        skipped++; skippedKeys[k] = 1; return;
+      }
       out[k] = s;
     }
-    var saved = get("saved", []);
+    var saved = snapshot.saved;
     if (Array.isArray(saved)) saved.forEach(function (s) {
       if (s && typeof s.id === "string") add("saved:" + s.id, s);
     });
-    var diary = get("diary", null);
-    if (!Array.isArray(diary)) diary = get("diary-copy", []);
+    var diary = snapshot.diary;
     if (Array.isArray(diary)) diary.forEach(function (e) {
       if (e && typeof e.id === "string") add("diary:" + e.id, e);
     });
-    var last = get("last", null);
+    var last = snapshot.last;
     if (last && typeof last === "object") add("last", last);
+    var settings = snapshot.settings || {};
     SETTINGS.forEach(function (name) {
-      var v = get(name, undefined);
-      if (v !== undefined) add("set:" + name, v);
+      if (Object.prototype.hasOwnProperty.call(settings, name)) {
+        add("set:" + name, settings[name]);
+      }
     });
     out.__skipped = skipped;
+    out.__skippedKeys = skippedKeys;
+    out.__invalidTypes = snapshot.validity || {};
     return out;
   }
 
@@ -120,7 +135,23 @@
 
   function scan(m) {
     var cur = currentItems(), t = Date.now(), n = 0;
-    state.skipped = cur.__skipped; delete cur.__skipped;
+    state.skipped = cur.__skipped;
+    var skippedKeys = cur.__skippedKeys || {};
+    var validity = cur.__invalidTypes || {};
+    delete cur.__skipped; delete cur.__skippedKeys; delete cur.__invalidTypes;
+    /* These flags come from the storage snapshot's validity object.
+       true means the list was read safely; false means it was not.
+       Only an explicit false may block a deletion. Treating a valid
+       snapshot as unreadable both hides real removals and, on the
+       other path, turns an unreadable empty list into tombstones. */
+    var savedUnreadable = validity.saved === false;
+    var diaryUnreadable = validity.diary === false;
+    if (savedUnreadable || diaryUnreadable) {
+      state.error = "Some saved or diary data could not be read safely. Account sync is preserving the server copy instead of treating it as deleted.";
+    }
+    if (state.skipped) {
+      state.error = state.skipped + " item(s) could not be included in account sync and remain on this device.";
+    }
     Object.keys(cur).forEach(function (k) {
       var h = hash(cur[k]);
       if (m.snap[k] === h) return;
@@ -129,7 +160,11 @@
       m.pending[k] = 1; n++;
     });
     Object.keys(m.snap).forEach(function (k) {
-      if (k in cur) return;
+      /* A too-large or malformed local item is not a deletion. Keep the last
+         good server copy until the reader can sync a valid replacement. */
+      if (k in cur || skippedKeys[k]) return;
+      if (savedUnreadable && k.indexOf("saved:") === 0) return;
+      if (diaryUnreadable && k.indexOf("diary:") === 0) return;
       if (k.indexOf("saved:") !== 0 && k.indexOf("diary:") !== 0) return; // settings and place are never deleted
       delete m.snap[k];
       m.items[k] = { t: t, d: 1 };
@@ -140,19 +175,36 @@
 
   /* Write what arrived from the server into the same keys the reader uses. */
   function applyRemote(m, items) {
-    var saved = null, diary = null, n = 0;
-    function savedList() { if (!saved) saved = (get("saved", []) || []).slice(); return saved; }
+    var saved = null, diary = null, n = 0, snapshot = readerSnapshot();
+    var validity = snapshot.validity || {};
+    if (items.some(function (r) {
+      return (validity.saved === false && r.k.indexOf("saved:") === 0) ||
+             (validity.diary === false && r.k.indexOf("diary:") === 0);
+    })) {
+      state.error = "Some saved or diary data could not be read safely. Remote changes are being held for retry.";
+      return -1;
+    }
+    function savedList() {
+      if (!saved) saved = (Array.isArray(snapshot.saved) ? snapshot.saved : []).slice();
+      return saved;
+    }
     function diaryList() {
-      if (!diary) {
-        var d = get("diary", null);
-        diary = (Array.isArray(d) ? d : (get("diary-copy", []) || [])).slice();
-      }
+      if (!diary) diary = (Array.isArray(snapshot.diary) ? snapshot.diary : []).slice();
       return diary;
     }
-    var writes = {};
+    var writes = {}, accepted = [];
     items.forEach(function (r) {
       var mine = m.items[r.k];
-      if (mine && r.t <= mine.t) return;
+      if (mine && r.t < mine.t) return;
+      if (mine && r.t === mine.t) {
+        /* Server timestamps can tie when two devices edit in the same
+           millisecond. The server keeps the first accepted value for a tie;
+           if its payload differs, the client must adopt that value rather
+           than treating an equal timestamp as proof that the values match. */
+        var sameValue = r.d ? !!mine.d :
+          (!mine.d && m.snap[r.k] === hash(r.v));
+        if (sameValue) return;
+      }
       var value = null;
       if (!r.d) { try { value = JSON.parse(r.v); } catch (e) { return; } }
       var id;
@@ -169,9 +221,7 @@
       } else if (r.k.indexOf("set:") === 0) {
         if (!r.d) writes[r.k.slice(4)] = value;
       } else { return; }
-      m.items[r.k] = { t: r.t, d: r.d ? 1 : 0 };
-      if (r.d) delete m.snap[r.k]; else m.snap[r.k] = hash(JSON.stringify(value));
-      delete m.pending[r.k];
+      accepted.push({ key: r.k, time: r.t, deleted: !!r.d, value: value });
       n++;
     });
     if (!n) return 0;
@@ -184,9 +234,24 @@
       writes.diary = diary.slice(0, DIARY_CAP);
       writes["diary-copy"] = writes.diary;
     }
-    var ok = true;
-    Object.keys(writes).forEach(function (k) { if (!put(k, writes[k])) ok = false; });
-    if (!ok) { state.error = "This browser would not store everything that arrived."; }
+    var storage = window.TheBookStorage, ok = false;
+    applying = true;
+    try {
+      ok = !!storage && typeof storage.syncWrite === "function" &&
+        storage.syncWrite(writes);
+    } finally {
+      applying = false;
+    }
+    if (!ok) {
+      state.error = "This browser would not store everything that arrived. The server changes will be retried; local sync bookkeeping was not advanced.";
+      return -1;
+    }
+    accepted.forEach(function (r) {
+      m.items[r.key] = { t: r.time, d: r.deleted ? 1 : 0 };
+      if (r.deleted) delete m.snap[r.key];
+      else m.snap[r.key] = hash(JSON.stringify(r.value));
+      delete m.pending[r.key];
+    });
     return n;
   }
 
@@ -216,44 +281,79 @@
     emit("thebook:account", { signedIn: false });
   }
 
+  function waitForReaderStorage() {
+    return new Promise(function (resolve, reject) {
+      var storage = window.TheBookStorage;
+      if (!storage || typeof storage.ready !== "function") {
+        reject(new Error("Reader storage is not ready for account sync."));
+        return;
+      }
+      var settled = false;
+      var timeout = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        reject(new Error("Reader storage is taking too long to hydrate; account sync is paused to avoid missing data."));
+      }, 15000);
+      storage.ready(function (ok) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        if (ok === false) reject(new Error("Durable reader storage could not be read; account sync is paused to avoid missing data."));
+        else resolve();
+      });
+    });
+  }
+
   function sync() {
     if (!active) return Promise.resolve();
     if (running) { again = true; return Promise.resolve(); }
     running = true; again = false;
     state.status = "syncing"; state.error = "";
-    var m = loadMeta();
-    scan(m); saveMeta(m);
-    var keys = Object.keys(m.pending).slice(0, BATCH);
-    var sentT = {}, cur = currentItems();
-    var changes = keys.map(function (k) {
-      var it = m.items[k] || { t: Date.now(), d: 0 };
-      sentT[k] = it.t;
-      var c = { k: k, t: it.t, d: it.d ? 1 : 0 };
-      if (!it.d) c.v = cur[k];
-      return c;
-    }).filter(function (c) { return c.d || typeof c.v === "string"; });
-    return api("POST", "/api/sync", { since: m.cursor, changes: changes }).then(function (res) {
-      if (res.status === 401) { localSignOut(); state.error = "signed_out"; emit("thebook:synced", { signedOut: true }); return; }
-      if (!res.ok) { state.status = "error"; state.error = res.json.error || ("http " + res.status); return; }
-      var m2 = loadMeta();
-      keys.forEach(function (k) {
-        if (m2.items[k] && m2.items[k].t === sentT[k]) delete m2.pending[k];
-        else if (!m2.items[k]) delete m2.pending[k];
+    // IndexedDB hydration is asynchronous. Never take an account snapshot
+    // before it has finished, or durable records can be silently skipped.
+    return waitForReaderStorage().then(function () {
+      var m = loadMeta();
+      scan(m); saveMeta(m);
+      var keys = Object.keys(m.pending).slice(0, BATCH);
+      var sentT = {}, cur = currentItems();
+      var changes = keys.map(function (k) {
+        var it = m.items[k] || { t: Date.now(), d: 0 };
+        sentT[k] = it.t;
+        var c = { k: k, t: it.t, d: it.d ? 1 : 0 };
+        if (!it.d) c.v = cur[k];
+        return c;
+      }).filter(function (c) { return c.d || typeof c.v === "string"; });
+      return api("POST", "/api/sync", { since: m.cursor, changes: changes }).then(function (res) {
+        if (res.status === 401) { localSignOut(); state.error = "signed_out"; emit("thebook:synced", { signedOut: true }); return; }
+        if (!res.ok) { state.status = "error"; state.error = res.json.error || ("http " + res.status); return; }
+        var m2 = loadMeta();
+        keys.forEach(function (k) {
+          if (m2.items[k] && m2.items[k].t === sentT[k]) delete m2.pending[k];
+          else if (!m2.items[k]) delete m2.pending[k];
+        });
+        var n = applyRemote(m2, res.json.items || []);
+        /* Do not advance the server cursor if the reader could not durably apply
+           every remote change. The next sync must be able to fetch them again. */
+        if (n >= 0) {
+          m2.cursor = res.json.now || m2.cursor;
+          m2.seeded = true;
+        }
+        saveMeta(m2);
+        state.status = state.error ? "error" : "idle";
+        if (n >= 0) state.last = Date.now();
+        if (n > 0) emit("thebook:synced", { changed: n });
+        else if (n === 0) emit("thebook:synced", { changed: 0 });
+        if (Object.keys(m2.pending).length) again = true;
       });
-      var n = applyRemote(m2, res.json.items || []);
-      m2.cursor = res.json.now || m2.cursor;
-      m2.seeded = true;
-      saveMeta(m2);
-      state.status = state.error ? "error" : "idle";
-      state.last = Date.now();
-      if (n) emit("thebook:synced", { changed: n });
-      else emit("thebook:synced", { changed: 0 });
-      if (Object.keys(m2.pending).length) again = true;
-    }).catch(function () {
-      state.status = "offline"; state.error = "offline";
+    }).catch(function (err) {
+      if (err && /^(?:Durable reader storage could not be read|Reader storage is not ready for account sync|Reader storage is taking too long)/.test(err.message || "")) {
+        state.status = "error"; state.error = err.message;
+      } else {
+        state.status = "offline"; state.error = "offline";
+      }
     }).then(function () {
       running = false;
-      if (again && state.status !== "offline") return sync();
+      if (again && state.status !== "offline" && state.status !== "error") return sync();
     });
   }
 
@@ -272,6 +372,14 @@
     }
     return r;
   };
+  // The storage owner also signals successful IndexedDB-only writes, for
+  // which the browser emits no localStorage event and setItem never succeeds.
+  window.addEventListener("thebook:storage-write", function (event) {
+    if (!active || applying) return;
+    var key = event && event.detail && event.detail.key;
+    if (key === "saved" || key === "diary" || key === "last" ||
+        SETTINGS.indexOf(key) >= 0) schedule(2500);
+  });
 
   document.addEventListener("visibilitychange", function () {
     if (!active) return;
@@ -474,7 +582,8 @@
   function prompt(h) {
     if (active || account() || get("account-prompt", null)) return null;
     var el = h.el;
-    var holds = (get("saved", []) || []).length || (get("diary", []) || []).length;
+    var snapshot = readerSnapshot();
+    var holds = (snapshot.saved || []).length || (snapshot.diary || []).length;
     if (!holds) return null;
     var box = el("aside", { class: "account-prompt", "aria-label": "Keep your place across devices" });
     box.appendChild(el("p", {}, [

@@ -31,6 +31,29 @@ const fullDisk = () => ({ content: `
 /* localStorage full, IndexedDB still working: the fallback must keep it. */
 const fullLocal = () => ({ content: 'window.__keepIDB = true;' + fullDisk().content });
 
+/* Hold IndexedDB's open callback so a real user action can happen after the
+   database opens but before startup hydration applies its snapshot. */
+const slowIDBOpen = (delay = 650) => ({ content: `
+  (() => {
+    const descriptor = Object.getOwnPropertyDescriptor(IDBRequest.prototype, 'onsuccess');
+    Object.defineProperty(IDBRequest.prototype, 'onsuccess', {
+      configurable: true,
+      enumerable: descriptor.enumerable,
+      get: descriptor.get,
+      set: function (handler) {
+        if (this instanceof IDBOpenDBRequest && typeof handler === 'function') {
+          const request = this;
+          descriptor.set.call(this, function (event) {
+            setTimeout(() => handler.call(request, event), ${delay});
+          });
+        } else {
+          descriptor.set.call(this, handler);
+        }
+      }
+    });
+  })();
+` });
+
 const seed = (page, key, value) => page.addInitScript({ content:
   `try { localStorage.setItem(${JSON.stringify('thebook:' + key)}, ` +
   `${JSON.stringify(JSON.stringify(value))}); } catch (e) {}` });
@@ -414,6 +437,165 @@ module.exports = async function keeping(t, ctx) {
     const said = (await page.locator('.sr-only[role=status]').textContent()) || '';
     t.check('the reader is told the oldest was removed',
             /oldest was removed/i.test(said), said.slice(0, 110));
+    await page.close();
+  }
+
+  /* ---- writes made while IndexedDB startup is pending ---- */
+  {
+    /* browser.newPage() is a fresh context, so a seed written there
+       disappears when that page closes. The race only exists if both
+       pages share one origin's localStorage and IndexedDB. */
+    const context = await ctx.browser.newContext();
+    const seedPage = await context.newPage();
+    await seedPage.goto(ctx.base + '#/');
+    await seedPage.waitForFunction(() => !!window.TheBookStorage);
+    await seedPage.evaluate(() => new Promise(resolve => window.TheBookStorage.ready(resolve)));
+    await seedPage.evaluate(() => window.TheBookStorage.syncWrite({
+      saved: [{ id: 'race/old', kind: 'verse', work: 'amos', chapter: 2, v: 1,
+        t: 'older durable value', at: 1 }]
+    }));
+    await seedPage.close();
+
+    const page = ctx.tally.watch(await context.newPage(), 'slow-idb-write');
+    await page.addInitScript(slowIDBOpen(1900));
+    await page.goto(ctx.base + '#/');
+    await page.waitForSelector('h1');
+    const wrote = await page.evaluate(() => window.TheBookStorage.syncWrite({
+      saved: [{ id: 'race/new', kind: 'verse', work: 'amos', chapter: 2, v: 2,
+        t: 'newer user value', at: 2 }]
+    }));
+    await page.evaluate(() => new Promise(resolve => window.TheBookStorage.ready(resolve)));
+    const current = await page.evaluate(() =>
+      window.TheBookStorage.syncSnapshot().saved.map(item => item.id));
+    t.check('a user write during delayed IndexedDB startup beats the older hydration snapshot',
+      wrote && current.join() === 'race/new', current.join());
+
+    await page.evaluate(() => localStorage.removeItem('thebook:saved'));
+    await page.reload();
+    await page.waitForSelector('h1');
+    await page.evaluate(() => new Promise(resolve => window.TheBookStorage.ready(resolve)));
+    const recovered = await page.evaluate(() =>
+      window.TheBookStorage.syncSnapshot().saved.map(item => item.id));
+    t.check('the newer startup-time write is also the value recovered from IndexedDB',
+      recovered.join() === 'race/new', recovered.join());
+    await page.close();
+    await context.close();
+  }
+
+  /* ---- deleting a draft while IndexedDB startup is pending ---- */
+  {
+    const context = await ctx.browser.newContext();
+    const seedPage = await context.newPage();
+    await seedPage.goto(ctx.base + '#/diary');
+    await seedPage.waitForSelector('#diary-took');
+    await seedPage.locator('#diary-took').fill('draft that must be removed');
+    await seedPage.locator('#diary-took').blur();
+    await seedPage.waitForFunction(() =>
+      /Draft saved on this device/.test(document.querySelector('.diary-status')?.textContent || ''));
+    await seedPage.evaluate(() => new Promise(resolve => window.TheBookStorage.ready(resolve)));
+    await seedPage.close();
+
+    const page = ctx.tally.watch(await context.newPage(), 'slow-idb-delete');
+    await page.addInitScript(slowIDBOpen(2500));
+    await page.goto(ctx.base + '#/diary');
+    await page.waitForSelector('#diary-took');
+    t.check('the seeded draft is present before the user clears it',
+      (await page.locator('#diary-took').inputValue()) === 'draft that must be removed');
+
+    await page.locator('#diary-took').fill('');
+    await page.locator('#diary-took').blur();
+    await page.waitForFunction(() =>
+      localStorage.getItem('thebook:diary-draft') === null);
+    await page.evaluate(() => new Promise(resolve => window.TheBookStorage.ready(resolve)));
+    await page.reload();
+    await page.waitForSelector('#diary-took');
+    t.check('a draft deleted during delayed startup is not resurrected',
+      (await page.locator('#diary-took').inputValue()) === '' &&
+      await page.evaluate(() => localStorage.getItem('thebook:diary-draft') === null));
+    await page.close();
+    await context.close();
+  }
+
+  /* ---- account-sync readiness must outlive the old 1.5s fallback ---- */
+  {
+    const page = ctx.tally.watch(await ctx.browser.newPage(), 'slow-idb-over-timeout');
+    await page.addInitScript(slowIDBOpen(1900));
+    await page.goto(ctx.base + '#/');
+    await page.waitForSelector('h1');
+    await page.evaluate(() => { window.__readerStorageReady = false; });
+    const readyPromise = page.evaluate(() => new Promise(resolve => {
+      window.TheBookStorage.ready(ok => {
+        window.__readerStorageReady = true;
+        resolve(ok);
+      });
+    }));
+    await page.waitForTimeout(1600);
+    const early = await page.evaluate(() => window.__readerStorageReady);
+    t.check('account-sync storage readiness does not fire before slow IndexedDB hydration completes',
+      early === false, String(early));
+    const ready = await readyPromise;
+    t.check('storage readiness resolves successfully after the delayed IndexedDB hydration',
+      ready === true, String(ready));
+    await page.close();
+  }
+
+  /* ---- a quota fallback queued before slow IndexedDB opens must become durable ---- */
+  {
+    const page = ctx.tally.watch(await ctx.browser.newPage(), 'late-idb-memory-flush');
+    await page.addInitScript(fullLocal());
+    await page.addInitScript(slowIDBOpen(1900));
+    await page.goto(ctx.base + '#/read/amos/2');
+    await page.waitForSelector('.reader .v');
+    await page.locator('.reader .v .vnum').first().click();
+    await page.locator('.vmenu button', { hasText: 'Save this verse' }).click();
+    await page.keyboard.press('Escape');
+    await page.goto(ctx.base + '#/saved');
+    await page.waitForSelector('.saved-row');
+    await page.evaluate(() => new Promise(resolve => window.TheBookStorage.ready(resolve)));
+    await page.waitForTimeout(100);
+    await page.reload();
+    await page.waitForSelector('.saved-row', { timeout: 7000 });
+    t.check('a write queued in memory during slow IndexedDB startup is flushed to durable storage',
+      await page.locator('.saved-row').count() === 1,
+      String(await page.locator('.saved-row').count()));
+    await page.close();
+  }
+
+  /* ---- localStorage quota with IndexedDB still available ---- */
+  {
+    const page = ctx.tally.watch(await ctx.browser.newPage(), 'idb-quota');
+    await page.addInitScript(fullLocal());
+    await page.goto(ctx.base + '#/read/amos/2');
+    await page.waitForSelector('.reader .v');
+    await page.evaluate(() => new Promise(resolve => window.TheBookStorage.ready(resolve)));
+    await page.locator('.reader .v .vnum').first().click();
+    await page.locator('.vmenu button', { hasText: 'Save this verse' }).click();
+    await page.keyboard.press('Escape');
+    await page.goto(ctx.base + '#/saved');
+    await page.waitForSelector('.saved-row');
+    t.check('a save survives when localStorage refuses writes but IndexedDB works',
+      await page.locator('.saved-row').count() === 1 &&
+      await page.evaluate(() => localStorage.getItem('thebook:saved') === null));
+    await page.reload();
+    await page.waitForSelector('.saved-row');
+    t.check('the IndexedDB-only save survives a full reload',
+      await page.locator('.saved-row').count() === 1);
+    await page.close();
+  }
+
+  /* ---- corrupt stored data is preserved for recovery ---- */
+  {
+    const page = ctx.tally.watch(await ctx.browser.newPage(), 'corrupt-storage');
+    await page.addInitScript({ content:
+      `localStorage.setItem('thebook:saved', '{not-valid-json');` });
+    await page.goto(ctx.base + '#/saved');
+    await page.waitForSelector('.empty');
+    const quarantine = await page.evaluate(() =>
+      localStorage.getItem('thebook:corrupt:saved'));
+    t.check('corrupt saved data is quarantined instead of silently overwritten',
+      quarantine === '{not-valid-json', String(quarantine));
+    t.check('the reader remains usable after encountering corrupt saved data',
+      await page.locator('.empty').count() === 1);
     await page.close();
   }
 
