@@ -280,13 +280,24 @@
      so a browser with no IndexedDB never holds the page up. */
   var idbReady = new Promise(function (resolve) {
     var done = false;
+    var flushMemoryToIDB = function () {
+      if (!idb.ok) return;
+      Object.keys(memory).forEach(function (k) {
+        try {
+          idbPut(k, JSON.parse(memory[k]), true);
+          delete memory[k];
+          storageWorks = true;
+        } catch (e) {}
+      });
+    };
+    var notifyStorageWaiters = function () {
+      idb.waiters.forEach(function (f) { try { f(); } catch (e) {} });
+    };
     var finish = function () {
       if (done) return;
       done = true; idb.loaded = true;
-      if (idb.ok) Object.keys(memory).forEach(function (k) {
-        try { idbPut(k, JSON.parse(memory[k]), true); delete memory[k]; } catch (e) {}
-      });
-      idb.waiters.forEach(function (f) { try { f(); } catch (e) {} });
+      flushMemoryToIDB();
+      notifyStorageWaiters();
       resolve();
     };
     /* The UI may stop waiting after 1.5s, but account sync has its own
@@ -337,6 +348,13 @@
               try { db.transaction("kv", "readwrite").objectStore("kv").delete(k); }
               catch (e) { /* cache still refuses to resurrect the value */ }
             });
+            /* A localStorage write can fall back to the in-memory queue while
+               IndexedDB is still opening. If the UI's 1.5s fallback already
+               fired, finish() cannot flush that queue a second time. Flush it
+               explicitly now that the database is proven writable. */
+            flushMemoryToIDB();
+            var storageWarning = document.getElementById("storage-warn");
+            if (storageWarning) storageWarning.remove();
             Object.keys(idb.cache).forEach(function (k) {
               var rec = idb.cache[k];
               if (k === "question-threads") { idbDrop(k); return; }
@@ -348,7 +366,11 @@
               } catch (e) { /* still full; IndexedDB keeps holding it */ }
             });
             finishSync(true);
+            var alreadyFinished = done;
             finish();
+            /* If the UI fallback had already released its waiters, run them
+               again so restored IndexedDB data is reflected in the page. */
+            if (alreadyFinished) notifyStorageWaiters();
           };
           tx.onerror = tx.onabort = function () {
             finishSync(false); finish();
