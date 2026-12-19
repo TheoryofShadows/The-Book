@@ -321,6 +321,13 @@
                   Object.prototype.hasOwnProperty.call(idb.cache, k)) return;
               idb.cache[k] = rec;
             });
+            /* Writes made before the database connection existed updated
+               the in-memory mirror but could not reach IndexedDB. Persist
+               those newer values after the startup read transaction closes. */
+            Object.keys(cacheAtHydration).forEach(function (k) {
+              var rec = idb.cache[k];
+              if (rec) idbPut(k, rec.v, rec.o);
+            });
             /* A delete made before the database connection existed could not
                reach IndexedDB at the time. Apply those tombstones now. */
             Object.keys(idb.dropped).forEach(function (k) {
