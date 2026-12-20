@@ -936,35 +936,18 @@
     var timelineSlot = el("div");
     wrap.appendChild(timelineSlot);
 
-    /* Stage 1 discovery (placed after the library and before the
-       threads, which are inserted just before the stats): Places, Podcast and Support used to be reachable
-       only from the footer, thousands of pixels down. One compact row of
-       real pages, after the library and before the threads, so exploring
-       comes first and support is an optional next step. Not in the offline
-       copy, which has no server to open these pages from. */
     if (location.protocol !== "file:") {
-      var ways = el("section", { class: "home-ways", "aria-labelledby": "home-ways-title" });
-      ways.appendChild(el("h2", { id: "home-ways-title",
-        text: "Explore the stories. Follow the evidence. Discover the connections." }));
-      var waysList = el("ul", { class: "home-ways-list" });
-      [["/places/", "Places of the Bible", "Where each place is today, on a map."],
-       ["/threads/", "Threads", "Follow one question across the centuries."],
-       ["/timeline/", "Timeline", "Every work drawn on one axis."],
-       ["/podcast/", "Podcast", "Listen to the library, chapter by chapter."],
-       ["/stories/", "Stories", "The narratives, told in order."]
-      ].forEach(function (w) {
-        waysList.appendChild(el("li", {}, [
-          el("a", { href: w[0] }, [el("b", { text: w[1] }), el("span", { text: w[2] })])
-        ]));
-      });
-      ways.appendChild(waysList);
-      ways.appendChild(el("p", { class: "home-ways-support muted" }, [
-        "The library is free for everyone, forever. If it helps you and you would like to, ",
-        el("a", { href: "/support/", text: "you can help keep it going" }),
-        ", or see the ",
-        el("a", { href: "/guide/", text: "Bible map guide" }),
-        "."
-      ]));
+      var ways = el("section", { class: "home-ways" }, [
+        el("h2", { text: "Explore the stories. Follow the evidence. Discover the connections." }),
+        el("p", { class: "chips" }, [["/places/", "Places of the Bible"],
+          ["/threads/", "Threads"], ["/timeline/", "Timeline"], ["/podcast/", "Podcast"],
+          ["/stories/", "Stories"]].map(function (w) {
+          return el("a", { class: "chip", href: w[0], text: w[1] });
+        })),
+        el("p", { class: "muted", html: 'Free for everyone, forever. If it helps you, ' +
+          '<a href="/support/">you can help keep it going</a> or see the ' +
+          '<a href="/guide/">Bible map guide</a>.' })
+      ]);
       wrap.appendChild(ways);
     }
 
