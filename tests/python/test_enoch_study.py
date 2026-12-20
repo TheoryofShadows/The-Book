@@ -56,6 +56,25 @@ class TheStudyPagesQuoteOnlyWhatIsPrinted(unittest.TestCase):
         self.assertIn('href="../quoted-in-the-bible/"', self.page("watchers"))
         self.assertNotIn("[[[[", html)
 
+    def test_quoted_page_and_pauls_journeys_end_with_the_optional_weekly_email_form(self):
+        quoted = self.page("quoted-in-the-bible")
+        self.assertEqual(quoted.count('<form class="signup" method="post" action="/api/subscribe">'), 1)
+        self.assertIn('<input type="hidden" name="from" value="/enoch/quoted-in-the-bible/">', quoted)
+        self.assertLess(quoted.index("Everything in the online library stays free forever."),
+                        quoted.index('<form class="signup"'))
+        for slug in ("watchers", "parables", "and-genesis-6"):
+            self.assertNotIn('<form class="signup"', self.page(slug), slug)
+        tmp = tempfile.mkdtemp()
+        build_pages.load_context(DATA)
+        build_pages.place_pages(self.manifest, {}, tmp)
+        build_pages.pauls_journeys_page(tmp)
+        with open(os.path.join(tmp, "journeys", "paul", "index.html"), encoding="utf-8") as fh:
+            paul = fh.read()
+        self.assertEqual(paul.count('<form class="signup" method="post" action="/api/subscribe">'), 1)
+        self.assertIn('<input type="hidden" name="from" value="/journeys/paul/">', paul)
+        self.assertLess(paul.index("This page and the whole library stay free."),
+                        paul.index('<form class="signup"'))
+
     def test_genesis_6_is_the_librarys_own_words(self):
         html = self.page("and-genesis-6")
         self.assertIn("When men began to multiply on the surface of the ground", html)

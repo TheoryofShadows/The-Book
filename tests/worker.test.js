@@ -506,6 +506,14 @@ async function main() {
     await post('/api/subscribe', { email: 'two@example.com', from: '/enoch-reading-plan/' });
     check('each new weekly-email signup adds one anonymous count for its page; a repeat adds none',
           tot('email_signup', 'home') === 1 && tot('email_signup', 'enoch-reading-plan') === 1 && st.subscribers.size === 2);
+    for (const [from, src] of [['/places/', 'places'], ['/places/athens/', 'places-athens'],
+                               ['/enoch/quoted-in-the-bible/', 'enoch-quoted-in-the-bible'],
+                               ['/journeys/paul/', 'journeys-paul']]) {
+      await post('/api/subscribe', 'email=' + encodeURIComponent(src + '@example.com') + '&from=' + encodeURIComponent(from) + '&website=');
+    }
+    check('signups from the places, quoted-Enoch and Paul pages are counted under their own page',
+          ['places', 'places-athens', 'enoch-quoted-in-the-bible', 'journeys-paul'].every(src => tot('email_signup', src) === 1) &&
+          st.subscribers.size === 6);
 
     const wenv = { WEEKLY_SECRET: 'sekrit' };
     const get = (q, auth) => h(new Request('https://thebookandme.test/api/events' + q,
@@ -517,7 +525,7 @@ async function main() {
     r = await get('?days=7', 'Bearer sekrit');
     const j = await r.json();
     check('with the secret it returns daily totals only',
-          r.status === 200 && j.totals.home_chip === 3 && j.totals.email_signup === 2 &&
+          r.status === 200 && j.totals.home_chip === 3 && j.totals.email_signup === 6 &&
           j.rows.every(x => Object.keys(x).sort().join() === 'day,n,name,src') &&
           !JSON.stringify(j).includes('@') && !JSON.stringify(j).includes('203.0.113.9'), JSON.stringify(j));
     r = await h(new Request('https://thebookandme.test/api/events'), { WEEKLY_SECRET: '' });

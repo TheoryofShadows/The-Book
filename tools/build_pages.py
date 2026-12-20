@@ -1897,6 +1897,7 @@ def place_pages(manifest, slugs_by_work, out_dir):
                     'Bible Geocoding (CC BY 4.0), parts derived from OpenStreetMap '
                     '(ODbL). Which chapters name a place comes from that dataset’s '
                     'own verse lists, not a text search. The text is public domain.</p>')
+        body.append(signup_form("/places/%s/" % slug))
         body.append("</div>")
 
         schema = [{
@@ -1930,7 +1931,9 @@ def place_pages(manifest, slugs_by_work, out_dir):
     for name, slug, n, modern in sorted(hub_items):
         body.append('<li><a href="%s/">%s</a> <span class="muted">%d chapters%s</span></li>'
                     % (slug, e(name), n, (" · " + e(modern)) if modern else ""))
-    body.append("</ul></div>")
+    body.append("</ul>")
+    body.append(signup_form("/places/"))
+    body.append("</div>")
     page = "\n".join([
         head("Places of the Bible: where they are and every chapter that names them — " + SITE,
              description, url, 1, ld(breadcrumb_ld([(SITE, BASE + "/"), ("Places", url)]))),
@@ -2031,6 +2034,7 @@ def pauls_journeys_page(out_dir):
             "<p>Acts does not give calendar dates for these journeys, and scholars place them at different points in the middle of the first century. Where a place has its own page here, that page says how sure the identification of the site is. Stops without a page are named as Acts names them.</p>",
             '<p>See also: <a href="../../places/">all places of the Bible</a> · <a href="../../read/acts/">read Acts</a> · <a href="../../timeline/">the timeline</a> · <a href="../../guide/">the Bible Geography Map Guide</a>, which includes a map of Paul’s journeys.</p>',
             '<p class="muted">Optional: the <a href="../../guide/">Places of the Bible Map Guide</a> ($7 PDF) has a printable map of Paul’s journeys. This page and the whole library stay free.</p>',
+            signup_form("/journeys/paul/"),
             "</div>"]
     schema = [{"@context": "https://schema.org", "@type": "Article", "headline": "Paul’s journeys in Acts",
                "url": url, "description": description},
@@ -3622,6 +3626,7 @@ def enoch_pages(manifest, out_dir, data=None):
             '<a class="chip" href="../watchers/">The Book of the Watchers</a> '
             '<a class="chip" href="../">Enoch in this library</a></p>',
             ENOCH_COMPANION_NOTE % "../../",
+            signup_form("/enoch/quoted-in-the-bible/"),
         ])
         schema = {"@context": "https://schema.org", "@type": "Article",
                   "headline": title, "url": url, "description": description,
