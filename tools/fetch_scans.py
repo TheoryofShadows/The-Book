@@ -116,7 +116,7 @@ SOURCES = {
                 "the versos repeat and the rectos name their own page, so "
                 "the printed page number is what takes them off.",
     },
-    "clement": {
+    "apocalypse-of-peter": {
         "item": "JAMESApocryphalNewTestament1924",
         "frm": 531, "to": 546, "margin": 0,
         "head": r"APOCALYPSE\s+OF\s+PETER",

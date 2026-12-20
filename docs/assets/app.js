@@ -993,15 +993,22 @@
 
     if (location.protocol !== "file:") {
       var ways = el("section", { class: "home-ways" }, [
-        el("h2", { text: "Explore the stories. Follow the evidence. Discover the connections." }),
-        el("p", { class: "chips" }, [["/places/", "Places of the Bible"],
-          ["/threads/", "Threads"], ["/timeline/", "Timeline"], ["/podcast/", "Podcast"],
-          ["/stories/", "Stories"]].map(function (w) {
+        el("h2", { text: "Explore the free library" }),
+        el("p", { class: "muted", text:
+          "The Bible, 1 Enoch and 174 ancient works, free for everyone, " +
+          "forever: no ads, no paywalls, no account needed." }),
+        el("p", { class: "chips" }, [["/enoch/", "1 Enoch"],
+          ["/journeys/paul/", "Paul's Journeys"], ["/places/", "Places of the Bible"],
+          ["/timeline/", "Timeline"], ["/threads/", "Threads"],
+          ["/podcast/", "Podcast"], ["/stories/", "Stories"]].map(function (w) {
           return el("a", { class: "chip", href: w[0], text: w[1] });
         })),
-        el("p", { class: "muted", html: 'Free for everyone, forever. If it helps you, ' +
-          '<a href="/support/">you can help keep it going</a> or see the ' +
-          '<a href="/guide/">Bible map guide</a>.' })
+        el("p", { class: "muted", html: 'If the library helps you, there are two quiet ways ' +
+          'to help keep it free and ad-free: ' +
+          '<a href="/support/">become a monthly or one-time supporter</a>, or pick up an ' +
+          'optional $7 PDF study guide, the <a href="/guide/">Bible Geography Map Guide</a> ' +
+          'or the <a href="/guide/#enoch-companion">Book of Enoch Companion</a>. ' +
+          'Everything in the online library stays free forever.' })
       ]);
       wrap.appendChild(ways);
     }

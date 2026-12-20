@@ -3236,6 +3236,11 @@ preserve its growing library, and make these texts available to future
 readers.</p>
 <p>Everything here stays free to read and to listen to, with or without a
 contribution. Nothing is locked behind it.</p>
+<p>It is an independent project with no ads and no paywall. If you would
+rather help another way, the optional $7 study guides, the
+<a href="../guide/">Bible Geography Map Guide</a> and the
+<a href="../guide/#enoch-companion">Book of Enoch Study &amp; Timeline
+Companion</a>, also support the work.</p>
 
 <h2>Why independent research matters</h2>
 <p>The Book and Me reads the texts closely and says plainly where scholars
