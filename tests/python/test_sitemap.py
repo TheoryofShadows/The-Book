@@ -301,3 +301,24 @@ class ASitemapBuiltOnItsOwn(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TheSupportPage(unittest.TestCase):
+    """/support/ is linked from every page's footer and is indexable while
+    contributions are open, so both sitemaps must list it exactly once. The
+    noindex thank-you and checkout-hop pages must stay out."""
+
+    def test_support_is_listed_once_in_both_sitemaps(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as out:
+            os.symlink(os.path.join(ROOT, "docs", "data"),
+                       os.path.join(out, "data"))
+            build_pages.build(out)
+            for name in ("sitemap.xml", "sitemap-priority.xml"):
+                with open(os.path.join(out, name), encoding="utf-8") as fh:
+                    xml = fh.read()
+                self.assertEqual(
+                    xml.count("<loc>https://thebookandme.com/support/</loc>"), 1,
+                    name)
+                self.assertNotIn("thebookandme.com/support/thanks/", xml, name)
+                self.assertNotIn("thebookandme.com/support/go/", xml, name)

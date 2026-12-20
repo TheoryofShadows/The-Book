@@ -3214,8 +3214,10 @@ def _give_link(key, links, label, text):
 
 def support_pages(out_dir, links=None):
     """/support/, /support/thanks/ and one /support/go/<choice>/ hop per
-    configured link. Returns the support page's URL. None of them is put in
-    the sitemap: they are about the project, not part of the library."""
+    configured link. Returns the support page's URL when the page is open
+    for contributions, so it can go in the sitemap, and None while it is
+    closed and carries noindex. /support/thanks/ and the /support/go/
+    hops are never listed: they are noindex."""
     _OUT[0] = out_dir
     links = support_links() if links is None else links
     is_open = any(links.values())
@@ -3350,7 +3352,7 @@ chapter at a time. A free weekly chapter by email is offered on that page.</p>
         _simple_page("support/go/" + key, "Checkout — " + ORG,
                      "Opening Stripe checkout.", hop, 3, noindex=True,
                      extra=SUPPORT_STYLE)
-    return url
+    return url if is_open else None
 
 
 # ---------------------------------------------------------------- Enoch plan
@@ -4524,7 +4526,9 @@ def build(out_dir):
     urls.append(plan_url)
     urls.extend(enoch_pages(manifest, out_dir))
     urls.append(BASE + "/shorts/")
-    support_pages(out_dir)
+    support_url = support_pages(out_dir)
+    if support_url:
+        urls.append(support_url)
     stories_url = fill_stories_page(out_dir)
     if stories_url:
         urls.append(stories_url)
