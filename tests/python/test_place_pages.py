@@ -149,6 +149,24 @@ class PlacePages(unittest.TestCase):
             else:
                 self.assertNotIn("track.js", html)
 
+    def test_every_place_page_ends_with_the_optional_weekly_email_form(self):
+        """The same plain form as the Enoch reading plan, tagged with its own page."""
+        hub_path = os.path.join(self.out, "places", "index.html")
+        with open(hub_path, encoding="utf-8") as fh:
+            hub = fh.read()
+        pages = dict(self.pages)
+        pages[""] = hub
+        for slug, html in pages.items():
+            self.assertEqual(html.count('<form class="signup" method="post" action="/api/subscribe">'), 1, slug)
+            self.assertIn('<input type="hidden" name="from" value="/places/%s">'
+                          % ((slug + "/") if slug else ""), html, slug)
+            self.assertEqual(html.count('id="signup-email"'), 1, slug)
+            # After the main content: the form follows the credit line / the list.
+            form_at = html.index('<form class="signup"')
+            marker = 'class="tiny"' if slug else "</ul>"
+            self.assertLess(html.rindex(marker), form_at, slug)
+            self.assertNotIn("<script", html.split('<form class="signup"')[1].split("</form>")[0], slug)
+
     def test_places_lastmod_is_launch_day(self):
         self.assertEqual(build_pages.page_lastmod("https://thebookandme.com/places/jerusalem/", {}, {}),
                          build_pages.PLACES_DATE)
