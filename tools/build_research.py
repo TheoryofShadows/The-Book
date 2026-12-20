@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""Build The Book and Me's source-first ancient-world research register.
+
+The source registry lives in source/research/records.json. This script creates
+a static, crawlable Discover page and a public JSON copy. It is deliberately
+not a translation engine and does not label collection-level leads as
+untranslated artifacts.
+"""
+from __future__ import annotations
+
+import html
+import json
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "source" / "research" / "records.json"
+BASE = "https://thebookandme.com"
+NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
+
+
+def load_and_validate(path: Path = SOURCE) -> dict:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("schema_version") != 1 or not isinstance(data.get("records"), list):
+        raise ValueError("research registry must have schema_version 1 and a records list")
+    seen = set()
+    required = ("id", "title", "kind", "institution", "catalogue_url",
+                "lead", "opportunity", "translation_status", "research_status",
+                "rights_note", "source_checked")
+    for record in data["records"]:
+        missing = [key for key in required if not record.get(key)]
+        if missing:
+            raise ValueError("%s: missing %s" % (record.get("id", "<unknown>"), ", ".join(missing)))
+        rid = record["id"]
+        if rid in seen:
+            raise ValueError("duplicate research record id: " + rid)
+        seen.add(rid)
+        for key in ("catalogue_url", "institution_url", "project_url"):
+            url = record.get(key, "")
+            if url and not url.startswith("https://"):
+                raise ValueError("%s: %s must use HTTPS" % (rid, key))
+        if record.get("translation_status", "").lower() in ("untranslated", "never translated"):
+            raise ValueError("%s: do not assert translation status without item-level audit" % rid)
+        if not record.get("next_steps"):
+            raise ValueError(rid + ": next_steps must be explicit")
+    return data
+
+
+def e(value) -> str:
+    return html.escape(str(value or ""), quote=True)
+
+
+def render(data: dict) -> str:
+    cards = []
+    for i, r in enumerate(data["records"], 1):
+        languages = ", ".join(r.get("languages", []))
+        materials = ", ".join(r.get("materials", []))
+        steps = "".join("<li>%s</li>" % e(s) for s in r["next_steps"])
+        cards.append(f"""
+<article class="research-card" id="{e(r['id'])}" data-search="{e(' '.join([r['title'], r['kind'], r['institution'], languages, materials, r['lead'], r['opportunity']]).lower())}">
+  <div class="card-topline"><span>RESEARCH LEAD {i:02d}</span><span class="status">{e(r['research_status'])}</span></div>
+  <h2>{e(r['title'])}</h2>
+  <p class="card-kind">{e(r['kind'])} · {e(r['period'])}</p>
+  <p class="scale">{e(r['scale'])}</p>
+  <h3>Why it matters</h3><p>{e(r['lead'])}</p>
+  <h3>What we investigate</h3><p>{e(r['opportunity'])}</p>
+  <h3>Connection to the library</h3><p>{e(r['connection'])}</p>
+  <details><summary>Research plan and source conditions</summary>
+    <ul>{steps}</ul>
+    <p><strong>Languages:</strong> {e(languages or "Not specified")}</p>
+    <p><strong>Materials:</strong> {e(materials or "Not specified")}</p>
+    <p><strong>Translation status:</strong> {e(r['translation_status'])}</p>
+    <p><strong>Rights:</strong> {e(r['rights_note'])}</p>
+    <p><strong>Evidence class:</strong> {e(r['evidence_class'])}</p>
+    <p><strong>Checked:</strong> {e(r['source_checked'])}</p>
+  </details>
+  <div class="source-links"><a href="{e(r['catalogue_url'])}" rel="noopener noreferrer" target="_blank">Open catalogue</a>
+    · <a href="{e(r['institution_url'])}" rel="noopener noreferrer" target="_blank">Institution</a>
+    · <a href="{e(r['project_url'])}" rel="noopener noreferrer" target="_blank">Project / documentation</a></div>
+</article>""")
+    policy = "".join("<li>%s</li>" % e(x) for x in data["editorial_policy"])
+    return f"""<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discover the Ancient World | The Book and Me</title>
+<meta name="description" content="Explore ancient manuscripts, papyri, inscriptions and documentary archives through a source-first research register connected to The Book and Me's chronological library.">
+<link rel="canonical" href="{BASE}/discover/">
+<link rel="stylesheet" href="../assets/app.css">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#eee7d9">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Book and Me">
+<meta property="og:title" content="Discover the Ancient World | The Book and Me">
+<meta property="og:description" content="Read the texts. Discover the history. Follow the evidence.">
+<meta property="og:url" content="{BASE}/discover/">
+<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"CollectionPage","name":"The Ancient World Research Register","description":data["description"],"url":BASE+"/discover/","isPartOf":{"@type":"WebSite","name":"The Book and Me","url":BASE+"/"},"dateModified":data["updated"],"numberOfItems":len(data["records"])}, ensure_ascii=False)}</script>
+<style>
+.discover-wrap{{max-width:58rem;margin:0 auto;padding:1.5rem 1rem 4rem}}
+.discover-crumb{{font:600 .72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);margin:.5rem 0 1.1rem}}
+.discover-hero{{padding:1.5rem 0 1.6rem;border-bottom:1px solid var(--rule)}}
+.discover-eyebrow{{font:600 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--rubric)}}
+.discover-hero h1{{font:600 clamp(2rem,6vw,3.4rem)/1.06 var(--serif);max-width:16ch;margin:.55rem 0 .8rem;color:var(--ink)}}
+.discover-deck{{max-width:44rem;font-size:1.08rem;line-height:1.65;color:var(--ink-soft)}}
+.discover-hero-note{{margin-top:1rem;padding:.85rem 1rem;border-left:3px solid var(--gilt);background:var(--raised);font-size:.9rem;line-height:1.55}}
+.discover-actions{{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem}}
+.discover-actions a{{display:inline-block;padding:.55rem .85rem;border:1px solid var(--rule);border-radius:var(--radius);color:var(--ink);text-decoration:none;font-size:.9rem}}
+.discover-actions a:first-child{{background:var(--accent);border-color:var(--accent);color:var(--raised)}}
+.discover-section{{margin:2rem 0}}
+.discover-section h2{{font:600 1.55rem/1.2 var(--serif);margin:0 0 .45rem}}
+.discover-section>p{{color:var(--ink-soft);line-height:1.6}}
+.research-tools{{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:1rem 0}}
+.research-tools input{{flex:1 1 16rem;min-width:0;padding:.7rem .8rem;border:1px solid var(--rule);border-radius:var(--radius);background:var(--raised);color:var(--ink);font:inherit}}
+.research-count{{font: .78rem var(--mono);color:var(--ink-faint)}}
+.research-grid{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}}
+.research-card{{min-width:0;padding:1.1rem 1.15rem;background:var(--raised);border:1px solid var(--rule-soft);border-radius:var(--radius);box-shadow:var(--shadow)}}
+.card-topline{{display:flex;justify-content:space-between;gap:.5rem;align-items:start;font:.68rem var(--mono);letter-spacing:.05em;color:var(--ink-faint);text-transform:uppercase}}
+.status{{color:var(--good);text-align:right}}
+.research-card h2{{font:600 1.35rem/1.2 var(--serif);margin:.65rem 0 .3rem}}
+.card-kind{{font-size:.82rem;color:var(--ink-faint);margin:.2rem 0 .8rem}}
+.scale{{padding:.75rem .85rem;background:var(--paper-2);border-radius:7px;font-size:.88rem;line-height:1.5}}
+.research-card h3{{font:600 .76rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--rubric);margin:1rem 0 .3rem}}
+.research-card p{{font-size:.91rem;line-height:1.58;color:var(--ink-soft)}}
+.research-card details{{margin-top:.9rem;padding-top:.8rem;border-top:1px solid var(--rule-soft)}}
+.research-card summary{{cursor:pointer;font-weight:600;font-size:.9rem}}
+.research-card li{{font-size:.87rem;line-height:1.5;margin:.35rem 0}}
+.source-links{{margin-top:1rem;font-size:.86rem;line-height:1.7}}
+.source-links a{{color:var(--accent);text-underline-offset:.15em}}
+.method-panel{{padding:1rem 1.1rem;background:var(--raised);border:1px solid var(--rule-soft);border-radius:var(--radius)}}
+.method-panel li{{margin:.4rem 0;line-height:1.5;font-size:.9rem}}
+.next-steps{{padding:1.1rem;border:1px solid var(--rule);border-radius:var(--radius)}}
+.next-steps a{{color:var(--accent)}}
+@media(max-width:720px){{.research-grid{{grid-template-columns:1fr}}.discover-wrap{{padding:1rem .9rem 3rem}}.card-topline{{font-size:.62rem}}}}
+@media(prefers-reduced-motion:reduce){{*,*::before,*::after{{scroll-behavior:auto!important;transition:none!important}}}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="/" aria-label="The Book and Me home"><span class="brand-text"><span class="brand-name">The Book</span><span class="brand-sub">written order, or as a story</span></span></a>
+  <nav class="nav" aria-label="Main">
+    <a href="/">Home</a><a href="/contents/">Contents</a><a href="/timeline/">Timeline</a><a href="/threads/">Threads</a><a href="/places/">Places</a><a href="/discover/" aria-current="page">Discover</a>
+  </nav>
+</header>
+<main id="main" class="discover-wrap">
+  <p class="discover-crumb"><a href="/">The Book and Me</a> / Discover</p>
+  <section class="discover-hero">
+    <div class="discover-eyebrow">The ancient world research register · Updated {e(data['updated'])}</div>
+    <h1>Read the texts. Discover the history. Follow the evidence.</h1>
+    <p class="discover-deck">The Book and Me already brings ancient writings together in chronological order. This research layer follows the surviving record outward: manuscripts, letters, receipts, inscriptions, fragments, languages, people and places that help us understand the world around the texts.</p>
+    <p class="discover-hero-note"><strong>Research, not mythology:</strong> Every entry begins with a real institution or scholarly platform. These are collection-level research leads, not claims that we have discovered an unknown manuscript or that an item is untranslated. We verify each artifact before making a claim about it.</p>
+    <div class="discover-actions"><a href="#research-register">Explore research leads</a><a href="/contents/">Read the library</a><a href="/timeline/">Explore the timeline</a><a href="/places/">Explore places</a></div>
+  </section>
+  <section class="discover-section" id="research-register">
+    <h2>Where the evidence is waiting</h2>
+    <p>Start with collections that preserve everyday documents as well as literary and religious texts. Search by institution, language, material or subject. The next stage is to audit individual catalogue records and publication histories.</p>
+    <div class="research-tools"><label class="sr-only" for="research-search">Search research leads</label><input id="research-search" type="search" placeholder="Search collections, languages, subjects…" autocomplete="off"><span class="research-count" id="research-count" aria-live="polite">{len(data['records'])} research leads</span></div>
+    <div class="research-grid" id="research-grid">{''.join(cards)}</div>
+    <p id="research-empty" hidden>No research leads match that search. Try a language, institution or document type.</p>
+  </section>
+  <section class="discover-section">
+    <h2>How we decide what is actually new</h2>
+    <div class="method-panel"><ol>{policy}</ol></div>
+  </section>
+  <section class="discover-section next-steps">
+    <h2>Continue the investigation inside The Book and Me</h2>
+    <p>Use the existing library as the starting point, then follow the historical evidence without confusing a contextual parallel with proof.</p>
+    <p><a href="/contents/">Read the chronological library</a> · <a href="/threads/">Follow a question through the texts</a> · <a href="/timeline/">Compare chronology</a> · <a href="/places/">Explore biblical places</a> · <a href="/accuracy/">See the accuracy record</a></p>
+  </section>
+  <footer class="foot"><p><a href="/">Return to The Book and Me</a> · <a href="/about/">About the project</a> · <a href="/contact/">Contact</a></p><p>Source data checked {e(data['updated'])}. Catalogue descriptions are attributed to their holding institutions. Translation and image rights are assessed separately.</p></footer>
+</main>
+<script>
+(function() {{
+  var input = document.getElementById("research-search");
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".research-card"));
+  var count = document.getElementById("research-count");
+  var empty = document.getElementById("research-empty");
+  if (!input) return;
+  input.addEventListener("input", function() {{
+    var q = input.value.trim().toLowerCase();
+    var shown = 0;
+    cards.forEach(function(card) {{
+      var match = !q || (card.getAttribute("data-search") || "").indexOf(q) !== -1;
+      card.hidden = !match;
+      if (match) shown += 1;
+    }});
+    count.textContent = shown + " of " + cards.length + " research leads";
+    empty.hidden = shown !== 0;
+  }});
+}}());
+</script>
+</body>
+</html>
+"""
+
+
+def add_sitemap_entry(docs: Path, updated: str) -> None:
+    path = docs / "sitemap.xml"
+    if not path.exists():
+        return
+    tree = ET.parse(path)
+    root = tree.getroot()
+    loc = BASE + "/discover/"
+    existing = {node.text for node in root.findall(".//{%s}loc" % NS)}
+    if loc not in existing:
+        url = ET.SubElement(root, "{%s}url" % NS)
+        ET.SubElement(url, "{%s}loc" % NS).text = loc
+        ET.SubElement(url, "{%s}lastmod" % NS).text = updated
+    tree.write(path, encoding="utf-8", xml_declaration=True)
+
+
+def build(source: Path = SOURCE, docs: Path = ROOT / "docs") -> None:
+    data = load_and_validate(source)
+    (docs / "discover").mkdir(parents=True, exist_ok=True)
+    (docs / "data" / "research").mkdir(parents=True, exist_ok=True)
+    (docs / "discover" / "index.html").write_text(render(data), encoding="utf-8")
+    (docs / "data" / "research" / "records.json").write_text(
+        json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n",
+        encoding="utf-8")
+    add_sitemap_entry(docs, data["updated"])
+    print("  research leads : %d" % len(data["records"]))
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--source", type=Path, default=SOURCE)
+    parser.add_argument("--docs", type=Path, default=ROOT / "docs")
+    args = parser.parse_args()
+    build(args.source, args.docs)
