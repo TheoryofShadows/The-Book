@@ -2951,6 +2951,8 @@ you, you can <a href="../support/">keep it going</a>.</p>
 # this repository; tools/deploy_cloudflare.py stages it at deploy time.
 GUIDE = "guide"
 GUIDE_LINK = "https://buy.stripe.com/8x2eVc8rrfGEdOGexv5c40A"
+ENOCH_LINK = "https://buy.stripe.com/28EdR8cHH1PO7qi1KJ5c40B"
+ENOCH_PAGES = 8
 GUIDE_PRICE = 7
 GUIDE_PAGES = 39
 GUIDE_PARTS = [
@@ -3006,6 +3008,11 @@ def guide_pages(manifest, out_dir, link=None):
 <a class="give" href="{link}" rel="noopener" data-track="buy_click" data-src="guide-page">Buy the guide</a>
 </div>""".format(price=GUIDE_PRICE, pages=GUIDE_PAGES,
                 link=e(link + "?client_reference_id=guide-page"))
+    enoch_buy = """<div class="guide-buy">
+<div><strong>${price}</strong> <span class="muted">One-time payment. Instant PDF download, {pages} pages.</span></div>
+<a class="give" href="{link}" rel="noopener" data-track="buy_click" data-src="guide-page-enoch">Buy the companion</a>
+</div>""".format(price=GUIDE_PRICE, pages=ENOCH_PAGES,
+                   link=e(ENOCH_LINK + "?client_reference_id=guide-page-enoch"))
     body = """
 <h1>Bible Geography Map Guide</h1>
 <p class="lede">{count} places from Genesis to Revelation, then and now. A
@@ -3034,6 +3041,19 @@ read next, linked to the free text.</li>
 <li>A printable checklist to tick off each place as you read.</li>
 </ul>
 
+<h2 id="enoch-companion">The Book of Enoch Study &amp; Timeline Companion</h2>
+<p class="lede">An {enoch_pages}-page printable PDF for reading 1 Enoch alongside the
+rest of the library: its five parts, when each was written, where the New
+Testament echoes it, and a 30-day reading plan that links to the free text.</p>
+<ul class="guide-gets">
+<li>All five parts of 1 Enoch, with the chapters in each and what each part is about.</li>
+<li>Jude 14–15 set side by side with 1 Enoch 1:9, the passage it quotes.</li>
+<li>Dating notes for each part, with the words scholars hedge (“possibly”, “probably”).</li>
+<li>Mount Hermon and the Watchers, with Genesis 6, 1 Enoch 6 and Jubilees 5 side by side.</li>
+<li>A 30-day reading plan, study questions, and an instant PDF download.</li>
+</ul>
+{enoch_buy}
+
 <h2 id="places">The places</h2>
 <ul class="guide-places">
 {places}
@@ -3059,7 +3079,8 @@ card details never reach this site. See the <a href="../privacy/#guide">privacy
 page</a>.</p>
 <p class="muted">The library itself is free for everyone, forever. The guide is
 an optional extra that helps keep it going.</p>
-""".format(count=count, buy=buy, places=places)
+""".format(count=count, buy=buy, places=places,
+                      enoch_pages=ENOCH_PAGES, enoch_buy=enoch_buy)
     url = _info_page(
         GUIDE, "Bible Geography Map Guide — " + ORG,
         "A printable PDF of %d Bible places from Genesis to Revelation: satellite "
@@ -3069,8 +3090,8 @@ an optional extra that helps keep it going.</p>
 
     dl = """
 <div class="crumbs"><a href="../../">The Book</a> → <a href="../">Map guide</a> → <span>Download</span></div>
-<h1>Your map guide</h1>
-<p class="lede">Thank you for buying the Bible Geography Map Guide.</p>
+<h1 id="guide-title">Your guide</h1>
+<p class="lede" id="guide-thanks">Thank you for your purchase.</p>
 <p id="guide-status">Open this page from the link Stripe sent you back with, or
 from your email.</p>
 <p><a class="give" id="guide-download" href="#" hidden>Download the PDF</a></p>
@@ -3247,7 +3268,9 @@ readings, the 24-hour read-aloud stream, and the time spent checking texts and
 adding new works to the library. That includes the research behind the audio
 and the texts, the maps and place pages, and new study tools for readers.</p>
 <p>If a monthly or one-time contribution is not right for you, the optional
-<a href="../guide/">$7 Bible Geography Map Guide</a> is another way to help, and
+$7 guides, the <a href="../guide/">Bible Geography Map Guide</a> and
+the <a href="../guide/#enoch-companion">Book of Enoch Study &amp; Timeline
+Companion</a>, are another way to help, and
 sharing a page you found useful costs nothing.</p>
 
 <h2>Questions</h2>

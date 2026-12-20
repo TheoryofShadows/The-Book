@@ -47,7 +47,15 @@ class GuidePage(unittest.TestCase):
 
     def test_the_only_payment_link_is_the_guide_link(self):
         links = set(re.findall(r'href="(https://buy\.stripe\.com/[^"]+)"', self.html))
-        self.assertEqual(links, {build_pages.GUIDE_LINK + "?client_reference_id=guide-page"})
+        self.assertEqual(links, {build_pages.GUIDE_LINK + "?client_reference_id=guide-page",
+                                 build_pages.ENOCH_LINK + "?client_reference_id=guide-page-enoch"})
+
+    def test_the_enoch_companion_is_listed_with_what_is_inside(self):
+        self.assertIn('id="enoch-companion"', self.html)
+        self.assertIn("The Book of Enoch Study &amp; Timeline Companion", self.html)
+        for bit in ("All five parts of 1 Enoch", "Jude 14", "Dating notes", "Mount Hermon",
+                    "instant PDF download"):
+            self.assertIn(bit, self.html, bit)
         self.assertIn("$7", self.html)
 
     def test_it_lists_every_place_and_the_count_matches(self):
