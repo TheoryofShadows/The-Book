@@ -2030,6 +2030,7 @@ def pauls_journeys_page(out_dir):
             "<h2>A note on dates and places</h2>",
             "<p>Acts does not give calendar dates for these journeys, and scholars place them at different points in the middle of the first century. Where a place has its own page here, that page says how sure the identification of the site is. Stops without a page are named as Acts names them.</p>",
             '<p>See also: <a href="../../places/">all places of the Bible</a> · <a href="../../read/acts/">read Acts</a> · <a href="../../timeline/">the timeline</a> · <a href="../../guide/">the Bible Geography Map Guide</a>, which includes a map of Paul’s journeys.</p>',
+            '<p class="muted">Optional: the <a href="../../guide/">Places of the Bible Map Guide</a> ($7 PDF) has a printable map of Paul’s journeys. This page and the whole library stay free.</p>',
             "</div>"]
     schema = [{"@context": "https://schema.org", "@type": "Article", "headline": "Paul’s journeys in Acts",
                "url": url, "description": description},
@@ -3041,6 +3042,7 @@ read next, linked to the free text.</li>
 <li>A printable checklist to tick off each place as you read.</li>
 </ul>
 
+<span id="enoch"></span>
 <h2 id="enoch-companion">The Book of Enoch Study &amp; Timeline Companion</h2>
 <p class="lede">An {enoch_pages}-page printable PDF for reading 1 Enoch alongside the
 rest of the library: its five parts, when each was written, where the New
@@ -3453,6 +3455,9 @@ def enoch_pages(manifest, out_dir, data=None):
             '<p><a class="chip" href="../">Enoch in this library</a> '
             '<a class="chip" href="../../enoch-reading-plan/">Reading plan</a> '
             '<a class="chip" href="../../read/%s/">The whole work</a></p>' % e(wid),
+        ] + (['<p><a class="chip" href="../quoted-in-the-bible/">Where 1 Enoch is quoted in the Bible</a></p>']
+             if slug == "watchers" else []) + [
+            ENOCH_COMPANION_NOTE % "../../",
         ])
         schema = {"@context": "https://schema.org", "@type": "Article",
                   "headline": title, "url": url, "description": description,
@@ -3511,6 +3516,7 @@ def enoch_pages(manifest, out_dir, data=None):
             "<p>Jude names Enoch. 2 Peter names the angels who sinned and does not "
             "name Enoch. Neither verse is a date for 1 Enoch.</p>",
             '<p><a class="chip" href="../watchers/">The Book of the Watchers</a> '
+            '<a class="chip" href="../quoted-in-the-bible/">Where 1 Enoch is quoted in the Bible</a> '
             '<a class="chip" href="../../enoch-reading-plan/">Reading plan</a></p>',
         ])
         schema = {"@context": "https://schema.org", "@type": "Article",
@@ -3530,8 +3536,98 @@ def enoch_pages(manifest, out_dir, data=None):
         write(os.path.join(out_dir, "enoch", "and-genesis-6", "index.html"), page)
         return url
 
+
+    def quoted_page():
+        def load(wid, n, a, b):
+            chapter, slug = _chapter_n(_work_chapters(data, wid), slugs_of(wid), n)
+            return plain_span(chapter, a, b), slug
+        W = "1-enoch-the-book-of-the-watchers-chapters-1-36"
+        jude, jude_slug = load("jude", 1, 14, 15)
+        eno19, eno_slug = load(W, 1, 9, 9)
+        jude6, _ = load("jude", 1, 6, 6)
+        pet, pet_slug = load("2-peter", 2, 4, 4)
+        eno10a, eno10_slug = load(W, 10, 4, 6)
+        eno10b, _ = load(W, 10, 11, 13)
+        gen, gen_slug = load("genesis", 6, 1, 4)
+        if not all([jude, eno19, jude6, pet, eno10a, eno10b, gen]):
+            raise SystemExit("enoch quoted: a quoted passage had no text")
+        url = BASE + "/enoch/quoted-in-the-bible/"
+        title = "Where Is 1 Enoch Quoted in the Bible?"
+        description = ("Jude 14-15 quotes 1 Enoch 1:9 by name. Jude 6 and 2 Peter 2:4 "
+                       "echo the bound angels of 1 Enoch 10. The texts, side by side.")
+        eno_href = "../../read/%s/" % W
+        body = "\n".join([
+            "<h1>%s</h1>" % e(title),
+            "<p>One New Testament passage names Enoch and quotes him. Other passages "
+            "tell of angels kept in chains and darkness in words that many readers and "
+            "scholars set beside 1 Enoch, though those passages do not name the book. "
+            "Below, each is set beside the text it is compared with, in the words this "
+            "library prints: Jude, 2 Peter and Genesis from the World English Bible, "
+            "and 1 Enoch from R. H. Charles, 1917.</p>",
+
+            "<h2>A direct quotation: Jude 14–15 and 1 Enoch 1:9</h2>",
+            "<p>Jude introduces these words as a prophecy of “Enoch, the seventh from "
+            "Adam”. This is the clearest case of the New Testament quoting 1 Enoch.</p>",
+            quote_block("Jude 14–15", jude, "../../read/jude/%s/" % jude_slug, "Read Jude"),
+            quote_block("1 Enoch 1:9", eno19, eno_href + "%s/" % eno_slug, "Read 1 Enoch 1"),
+            "<p>The two passages share the Lord coming with ten thousands of his holy "
+            "ones to execute judgment and to convict the ungodly of the hard things "
+            "ungodly sinners have spoken. The wording is not identical, and the "
+            "translations are different: Charles renders Enoch in older English.</p>",
+
+            "<h2>Widely noted parallels: angels kept in chains and darkness</h2>",
+            "<p>These are parallels, not word-for-word quotations. Neither Jude 6 nor "
+            "2 Peter 2:4 names Enoch. Many scholars see in them the story of the "
+            "Watchers as 1 Enoch tells it, while others discuss how far the New "
+            "Testament writers drew on 1 Enoch directly and how far on traditions "
+            "they shared.</p>",
+            quote_block("Jude 6", jude6, "../../read/jude/%s/" % jude_slug, "Read Jude"),
+            quote_block("2 Peter 2:4", pet, "../../read/2-peter/%s/" % pet_slug, "Read 2 Peter 2"),
+            quote_block("1 Enoch 10:4–6", eno10a, eno_href + "%s/" % eno10_slug, "Read 1 Enoch 10"),
+            quote_block("1 Enoch 10:11–13", eno10b, eno_href + "%s/" % eno10_slug, "Read 1 Enoch 10"),
+            "<p>In 1 Enoch the angels are bound, cast into darkness and kept for the "
+            "judgment. Jude speaks of everlasting bonds under darkness for the judgment "
+            "of the great day, and 2 Peter of angels cast down to Tartarus and kept for "
+            "judgment.</p>",
+
+            "<h2>The story behind it: Genesis 6:1–4</h2>",
+            quote_block("Genesis 6:1–4", gen, "../../read/genesis/%s/" % gen_slug, "Read Genesis 6"),
+            "<p>Genesis tells briefly of God’s sons and men’s daughters. 1 Enoch 6–16 "
+            "tells the story of the Watchers at length. "
+            '<a href="../and-genesis-6/">Genesis 6 and the Watchers</a> sets Genesis 6, '
+            "1 Enoch 6 and Jubilees 5 side by side.</p>",
+
+            "<h2>Follow the thread</h2>",
+            "<p>The interactive thread <a href=\"../../threads/quoting-enoch/\">The New "
+            "Testament quotes a book most Bibles leave out</a> walks through these "
+            "passages one stop at a time. For the book itself, start with "
+            '<a href="../watchers/">The Book of the Watchers</a>.</p>',
+            '<p><a class="chip" href="../../threads/quoting-enoch/">The quoting-Enoch thread</a> '
+            '<a class="chip" href="../watchers/">The Book of the Watchers</a> '
+            '<a class="chip" href="../">Enoch in this library</a></p>',
+            ENOCH_COMPANION_NOTE % "../../",
+        ])
+        schema = {"@context": "https://schema.org", "@type": "Article",
+                  "headline": title, "url": url, "description": description,
+                  "inLanguage": "en",
+                  "isPartOf": {"@type": "WebPage", "name": "Enoch in this library",
+                               "url": BASE + "/enoch/"}}
+        page = "\n".join([
+            head(title + " — " + BRAND, description, url, 2, ld(schema)),
+            "<body>", topbar(2),
+            '<main id="main"><div class="wrap">',
+            '<div class="crumbs"><a href="../../">The Book</a> → '
+            '<a href="../">Enoch</a> → <span>Quoted in the Bible</span></div>',
+            body,
+            "</div></main>",
+            footer(2, "where the New Testament quotes and echoes 1 Enoch"),
+        ])
+        write(os.path.join(out_dir, "enoch", "quoted-in-the-bible", "index.html"), page)
+        return url
+
     section_urls = [section_page(slug, title, i) for slug, title, i in ENOCH_STUDY]
     genesis_url = genesis_page()
+    quoted_url = quoted_page()
     url = BASE + "/enoch/"
     description = ("1, 2 and 3 Enoch as this library prints them: Charles 1917, "
                    "Morfill, and Odeberg. What is not here is said.")
@@ -3541,6 +3637,7 @@ def enoch_pages(manifest, out_dir, data=None):
     items.append('<li><a href="../read/2-enoch-the-book-of-the-secrets-of-enoch/">2 Enoch</a></li>')
     items.append('<li><a href="../read/3-enoch-the-hebrew-book-of-enoch/">3 Enoch</a></li>')
     items.append('<li><a href="and-genesis-6/">Genesis 6 and the Watchers</a></li>')
+    items.append('<li><a href="quoted-in-the-bible/">Where 1 Enoch is quoted in the Bible</a></li>')
     items.append('<li><a href="../enoch-reading-plan/">The reading plan, every chapter</a></li>')
     body = "\n".join([
         "<h1>Enoch in this library</h1>",
@@ -3548,6 +3645,7 @@ def enoch_pages(manifest, out_dir, data=None):
         "the library's order is the order of the writing, not the order of the "
         "chapters. The reading plan follows the chapter numbers instead.</p>",
         "<ul>%s</ul>" % "".join(items),
+        ENOCH_COMPANION_NOTE % "../",
         "<h2>What is printed</h2>",
         "<p>1 Enoch is R. H. Charles, 1917. 2 Enoch is W. R. Morfill's translation "
         "of the Slavonic, 1896. 3 Enoch is Hugo Odeberg, 1928. Jubilees, which "
@@ -3573,7 +3671,14 @@ def enoch_pages(manifest, out_dir, data=None):
         footer(1, "the Enoch texts this library prints, and those it does not"),
     ])
     write(os.path.join(out_dir, "enoch", "index.html"), page)
-    return [url] + section_urls + [genesis_url]
+    return [url] + section_urls + [genesis_url, quoted_url]
+
+
+
+ENOCH_COMPANION_NOTE = (
+    '<p class="muted">Optional: <a href="%sguide/#enoch">The Book of Enoch Study '
+    '&amp; Timeline Companion</a> ($7 PDF) sets these texts side by side for study. '
+    'Everything in the online library stays free forever.</p>')
 
 
 def signup_form(from_path):
