@@ -129,6 +129,7 @@ def stage(repo, out):
         shutil.copyfile(src, out / "docs" / "_worker.js")
         (out / "docs" / "_routes.json").write_text(ROUTES)
         stage_guide(out / "docs")
+        stage_enoch(out / "docs")
     return out / "docs"
 
 
@@ -156,6 +157,29 @@ def stage_guide(site):
         raise SystemExit("guide: the worker has no __GUIDE_ASSET_PATH__ placeholder")
     worker.write_text(code.replace("__GUIDE_ASSET_PATH__", rel, 1), encoding="utf-8")
     print("guide: staged %d bytes" % dest.stat().st_size)
+
+
+# The Enoch companion is staged the same way, under its own random path.
+ENOCH_DEFAULT = "/workspace/thebook-stream/products/guide-private/enoch-companion.pdf"
+
+
+def stage_enoch(site):
+    import secrets
+    pdf = Path(os.environ.get("ENOCH_PDF") or ENOCH_DEFAULT)
+    worker = site / "_worker.js"
+    if not pdf.is_file():
+        print("enoch: no PDF at %s; the Enoch download will answer guide_not_configured" % pdf,
+              file=sys.stderr)
+        return
+    rel = "/g/%s/%s" % (secrets.token_hex(16), "The-Book-of-Enoch-Study-and-Timeline-Companion.pdf")
+    dest = site / rel.lstrip("/")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(pdf, dest)
+    code = worker.read_text(encoding="utf-8")
+    if "__ENOCH_ASSET_PATH__" not in code:
+        raise SystemExit("enoch: the worker has no __ENOCH_ASSET_PATH__ placeholder")
+    worker.write_text(code.replace("__ENOCH_ASSET_PATH__", rel, 1), encoding="utf-8")
+    print("enoch: staged %d bytes" % dest.stat().st_size)
 
 def manifest(site):
     from blake3 import blake3

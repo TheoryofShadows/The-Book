@@ -428,6 +428,20 @@ async function suite(label, W, makeStore) {
       g = await call('GET', '/api/guide/download?session_id=cs_test_guide1');
       check('download without a staged PDF says it is not configured', g.status === 503 && g.json.error === 'guide_not_configured');
       check('the guide email names the guide', W.guideMessage('cs_x').subject === 'Your Bible Geography Map Guide');
+      const enoch = ev('evt_e1', 'checkout.session.completed', {
+        id: 'cs_test_enoch1', amount_total: 700, currency: 'usd', mode: 'payment', payment_status: 'paid',
+        customer_details: { email: 'enoch@example.com' },
+        metadata: { project: 'thebookandme-guide', choice: 'guide-enoch' }
+      });
+      g = await post(enoch, sign(enoch, stamp), genv);
+      check('a paid Enoch companion checkout is stored and emailed', g.status === 200 && !g.json.ignored && sent.length === 2 &&
+            sent[1].body.subject === 'Your The Book of Enoch Study & Timeline Companion', JSON.stringify(sent.map(x => x.body.subject)));
+      g = await call('GET', '/api/guide/status?session_id=cs_test_enoch1');
+      check('Enoch status is paid and names the product', g.json.paid === true && g.json.product === 'enoch', JSON.stringify(g.json));
+      g = await call('GET', '/api/guide/status?session_id=cs_test_guide1');
+      check('map guide status still names the map guide', g.json.paid === true && g.json.product === 'map', JSON.stringify(g.json));
+      g = await call('GET', '/api/guide/download?session_id=cs_test_enoch1');
+      check('Enoch download without a staged PDF says it is not configured', g.status === 503 && g.json.error === 'guide_not_configured');
       global.fetch = realFetch2;
     }
     const h = await call('GET', '/api/health', { e: senv });

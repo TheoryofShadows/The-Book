@@ -16,7 +16,15 @@
     fetch("/api/guide/status?session_id=" + encodeURIComponent(id), { credentials: "same-origin" })
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        if (j && j.paid) ready();
+        if (j && j.paid) {
+          if (j.product === "enoch") {
+            var t = document.getElementById("guide-title"), l = document.getElementById("guide-thanks");
+            if (t) t.textContent = "Your Enoch companion";
+            if (l) l.textContent = "Thank you for buying The Book of Enoch Study & Timeline Companion.";
+            document.title = document.title.replace("map guide", "Enoch companion");
+          }
+          ready();
+        }
         else if (n < 20) setTimeout(function () { check(n + 1); }, 2000);
         else say("We have not seen this payment yet. If you just paid, wait a minute and refresh this page, or use the link in your email.");
       })
