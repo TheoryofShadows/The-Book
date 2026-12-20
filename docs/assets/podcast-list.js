@@ -49,9 +49,12 @@
     var w = m ? m[1] : "";
     return PARTS[w] || w;
   }
-  // "Genesis 12" -> "Genesis"; "1 Enoch Chapter 4" -> "1 Enoch"
+  // "Genesis 12" -> "Genesis"; "1 Enoch Chapter 4" -> "1 Enoch";
+  // keep "1 Chronicles 1" -> "1 Chronicles" (uppercase Roman numerals only).
   function bookName(title) {
-    return title.replace(/\s+(Chapter|Section|Paragraph|Fragment)?\s*[0-9IVXLC]+.*$/i, "")
+    return title
+      .replace(/\s+(?:Chapter|Section|Paragraph|Fragment)\s+[0-9IVXLC]+.*$/i, "")
+      .replace(/\s+(?:[0-9]+|[IVXLC]+(?:\b|$)).*$/, "")
       .replace(/\s+(Prologue|The whole|I\. opening)$/i, "").trim() || title;
   }
 

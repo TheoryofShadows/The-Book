@@ -3678,6 +3678,7 @@ def enoch_pages(manifest, out_dir, data=None):
         "or the Qumran Aramaic manuscripts. This library does not mark chapters "
         "with sigla such as 4Q201, and it does not set Charles beside a text it "
         "does not print.</p>",
+        signup_form("/enoch/"),
     ])
     schema = {"@context": "https://schema.org", "@type": "CollectionPage",
               "name": "Enoch in this library", "url": url, "description": description,
