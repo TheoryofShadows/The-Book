@@ -94,10 +94,15 @@ async function main() {
 
   for (const name of suites) {
     console.log('\n' + name);
+    const suiteStarted = Date.now();
     try {
       await require('./' + name + '.test.js')(tally, ctx);
     } catch (e) {
-      tally.check(name + ': suite ran to the end', false, String(e.message).split('\n')[0]);
+      const detail = String(e.message).split('\n')[0];
+      tally.check(name + ': suite ran to the end', false, detail);
+      if (e.stack) console.error(e.stack);
+    } finally {
+      console.log('  timing  ' + name + ': ' + ((Date.now() - suiteStarted) / 1000).toFixed(1) + 's');
     }
   }
 
