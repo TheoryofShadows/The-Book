@@ -60,7 +60,13 @@ function settled(page) {
   return page.waitForFunction(() => {
     const s = document.querySelector('.results');
     const status = document.querySelector('.wrap .muted');
+    const bar = document.querySelector('.progress i');
     if (!s || !status) return false;
+    if (bar && bar.style.width === '100%' &&
+        document.querySelector('.jump-box.is-reference') &&
+        status.textContent === '') {
+      return true;
+    }
     // "No verse matched." and "No verse matched in that book." are both
     // ends of a run; matching the shared opening keeps this helper from
     // having to be edited every time the sentence gains a clause.
@@ -253,6 +259,12 @@ module.exports = async function search(t, ctx) {
   t.check('and a verse reference to the verse',
           (await jumpsFor('Job 38:4')).join() === '#/read/job/37/v4',
           (await jumpsFor('Job 38:4')).join() || '(nothing offered)');
+
+  const j316 = await jumpsFor('John 3:16');
+  const j316Status = (await page.textContent('.wrap .muted')) || '';
+  t.check('a verse reference hit does not print No verse matched below it',
+          j316.includes('#/read/john/2/v16') && !/No verse/i.test(j316Status),
+          j316.join(',') + ' | status=' + JSON.stringify(j316Status));
 
   /* The one this edition makes hard, and the one it most needs. Isaiah is
      three works here because it was written across three periods, and the

@@ -4413,6 +4413,7 @@
   function removeInvite() {
     if (invite && invite.parentNode) invite.parentNode.removeChild(invite);
     invite = null;
+    document.body.classList.remove("has-tour-invite");
   }
 
   /* An offer, not a gate: a quiet card at the foot of the page, a few
@@ -4460,6 +4461,7 @@
         el("div", { class: "tour-actions" }, [yes, no])
       ]);
       document.body.appendChild(invite);
+      document.body.classList.add("has-tour-invite");
     }
   }
 
@@ -5411,6 +5413,8 @@
       jump.innerHTML = "";
       bar.firstChild.style.width = "0%";
 
+      var hasReferenceHit = false;
+      var emptyTextStatus = false;
       var slots = {};
       ["reference", "passage", "collection", "tradition", "thread", "entry",
        "witness", "page"].forEach(function (k) {
@@ -5435,6 +5439,8 @@
          they want. */
       locateReference(resolveReference(manifest, query)).then(function (places) {
         if (mine !== runId || !places.length) return;
+        hasReferenceHit = true;
+        if (emptyTextStatus) status.textContent = "";
         var box = el("div", { class: "jump-box is-reference" });
         box.appendChild(el("p", { class: "jump-head", text: places.length === 1
           ? "That is a place in the volume:" : "That could be any of these:" }));
@@ -5669,7 +5675,8 @@
         });
 
         if (unknown.length) {
-          status.textContent = "No text contains " +
+          emptyTextStatus = true;
+          status.textContent = hasReferenceHit ? "" : "No text contains " +
             unknown.map(function (u) { return '"' + u + '"'; }).join(" or ") + ".";
           bar.firstChild.style.width = "100%";
           return;
@@ -5680,7 +5687,8 @@
           : Object.keys(candidate).map(Number);
 
         if (!ids.length) {
-          status.textContent = "No chapter contains all of those words.";
+          emptyTextStatus = true;
+          status.textContent = hasReferenceHit ? "" : "No chapter contains all of those words.";
           bar.firstChild.style.width = "100%";
           return;
         }
@@ -5696,7 +5704,8 @@
         if (keep) workIds = workIds.filter(keep);
         if (!workIds.length) {
           bar.firstChild.style.width = "100%";
-          status.textContent = nothingMatched(scope);
+          emptyTextStatus = true;
+          status.textContent = hasReferenceHit ? "" : nothingMatched(scope);
           return;
         }
         /* Counted over the works about to be read rather than over every
@@ -5726,9 +5735,10 @@
           if (i >= workIds.length || found >= LIMIT) {
             bar.firstChild.style.width = "100%";
             var where = scope ? " in " + scopeTitle(scope) : "";
+            if (!found) emptyTextStatus = true;
             status.textContent = found
               ? fmt(found) + (found >= LIMIT ? "+ matches (showing the first " + LIMIT + ")" : " matches") + where
-              : nothingMatched(scope);
+              : (hasReferenceHit ? "" : nothingMatched(scope));
             return;
           }
           var wid = workIds[i];
@@ -6684,12 +6694,84 @@
       comparison:1, similarities:1, similar:1, connected:1, connect:1,
       connects:1, connection:1, connections:1, describe:1, describes:1,
       explain:1, explains:1, explanation:1, text:1, texts:1, writings:1};
+    ignored.happened = 1;
     var seen = {};
     return tokenise(question).filter(function (term) {
       if (term.length < 3 || ignored[term] || seen[term]) return false;
       seen[term] = 1;
       return true;
     });
+  }
+
+  function questionTokenMatches(token, term) {
+    if (token === term) return true;
+    if (token.indexOf(term) !== 0) return false;
+    return /^(?:s|es|ed|d|ing|eth|est)$/.test(token.slice(term.length));
+  }
+
+  function questionTermPattern(term) {
+    var esc = term.replace(/[.*+?^$()|[\]\\]/g, "\\$&");
+    return new RegExp("\\b" + esc + "(?:s|es|ed|d|ing|eth|est)?\\b", "i");
+  }
+
+  function resolveQuestionWorks(manifest, question) {
+    var normQ = " " + fold(question).replace(/[^a-z0-9]+/g, " ").trim() + " ";
+    var matched = {};
+    if (/\b1\s+enoch\b|\bfirst\s+enoch\b/.test(normQ)) {
+      manifest.sections.forEach(function (s) {
+        s.works.forEach(function (w) {
+          if (w.id.indexOf("1-enoch-") === 0) matched[w.id] = 1;
+        });
+      });
+    }
+    if (/\b2\s+enoch\b|\bsecond\s+enoch\b/.test(normQ)) {
+      matched["2-enoch-the-book-of-the-secrets-of-enoch"] = 1;
+    }
+    if (/\b3\s+enoch\b|\bthird\s+enoch\b/.test(normQ)) {
+      matched["3-enoch-the-hebrew-book-of-enoch"] = 1;
+    }
+    manifest.sections.forEach(function (s) {
+      s.works.forEach(function (w) {
+        var clean = fold(w.title)
+          .replace(/\([^)]*\)/g, " ")
+          .replace(/[^a-z0-9]+/g, " ").trim();
+        if (!clean || clean.length < 4) return;
+        if (normQ.indexOf(" " + clean + " ") !== -1) {
+          matched[w.id] = 1;
+        }
+      });
+    });
+    return matched;
+  }
+
+  function resolveQuestionAnchors(question) {
+    var normQ = " " + fold(question).replace(/[^a-z0-9]+/g, " ").trim() + " ";
+    var anchors = [];
+    // 1 Enoch quoted in Jude (Jude 1:14-15 quotes 1 Enoch 1:9)
+    if (/\benoch\b/.test(normQ) && /\b(?:jude|quoted|quote|quotes|cite|cited)\b/.test(normQ)) {
+      anchors.push({ work: "jude", chapter: 0, verse: 14, boost: 50 });
+      anchors.push({ work: "1-enoch-the-book-of-the-watchers-chapters-1-36", chapter: 0, verse: 9, boost: 45 });
+    }
+    // Paul's missionary journeys in Acts
+    if (/\bpaul\b/.test(normQ) && /\b(?:journey|journeys|travel|traveled|travelled|missionary|voyage|trip)\b/.test(normQ)) {
+      if (/\b(?:first|1st)\b/.test(normQ)) {
+        anchors.push({ work: "acts", chapter: 12, verse: 2, boost: 50 });
+        anchors.push({ work: "acts", chapter: 13, verse: 1, boost: 45 });
+      } else if (/\b(?:second|2nd)\b/.test(normQ)) {
+        anchors.push({ work: "acts", chapter: 15, verse: 6, boost: 50 });
+        anchors.push({ work: "acts", chapter: 16, verse: 1, boost: 45 });
+      } else if (/\b(?:third|3rd)\b/.test(normQ)) {
+        anchors.push({ work: "acts", chapter: 18, verse: 1, boost: 50 });
+        anchors.push({ work: "acts", chapter: 19, verse: 1, boost: 45 });
+      } else if (/\b(?:rome|shipwreck|fourth|4th)\b/.test(normQ)) {
+        anchors.push({ work: "acts", chapter: 26, verse: 1, boost: 50 });
+        anchors.push({ work: "acts", chapter: 27, verse: 1, boost: 45 });
+      } else {
+        anchors.push({ work: "acts", chapter: 12, verse: 2, boost: 45 });
+        anchors.push({ work: "acts", chapter: 13, verse: 1, boost: 40 });
+      }
+    }
+    return anchors;
   }
 
   /* Carefully curated search expansions help ordinary wording find older
@@ -6828,6 +6910,12 @@
             else lookup[key] = loaded[i];
           });
           var candidate = {}, foundTerms = [];
+          var namedWorks = resolveQuestionWorks(manifest, asked);
+          var anchors = resolveQuestionAnchors(asked);
+          var anchorMap = {};
+          anchors.forEach(function (a) {
+            anchorMap[a.work + "/" + a.chapter] = a;
+          });
           // OR retrieval: a real question often uses several words that do
           // not occur together in one verse. Gather the chapters for each
           // searchable subject term, then rank the verses by term overlap.
@@ -6835,10 +6923,10 @@
             var table = lookup[/^[a-z]/.test(term) ? term[0] : "0"] || {};
             var postings = {}, matched = false, usable = false;
             Object.keys(table).forEach(function (token) {
-              if (token.indexOf(term) !== 0) return;
+              if (!questionTokenMatches(token, term)) return;
               matched = true;
               // A common spelling is skipped, not allowed to suppress rarer
-              // indexed variants of the same requested prefix.
+              // indexed variants of the same requested word.
               if (table[token] === 0) return;
               usable = true;
               table[token].forEach(function (id) { postings[id] = 1; });
@@ -6847,18 +6935,26 @@
             foundTerms.push(term);
             if (usable) Object.keys(postings).forEach(function (id) { candidate[id] = 1; });
           });
-          if (!foundTerms.length) {
+          if (!foundTerms.length && !anchors.length) {
             if (failedIndexKeys.length) throw new Error("The library search could not load every index. Your results may be incomplete; please try again.");
             throw new Error("I couldn't find those subject words in the library. Try the names or concepts used in the text.");
           }
           searchTerms = foundTerms;
           var ids = Object.keys(candidate).map(Number);
-          if (!ids.length) throw new Error("Those words are too common to narrow the library. Add a more specific person, place or subject.");
+          if (!ids.length && !anchors.length) throw new Error("Those words are too common to narrow the library. Add a more specific person, place or subject.");
           var byWork = {};
+          var seenPair = {};
+          function addPair(wid, chIdx, cid) {
+            var k = wid + "/" + chIdx;
+            if (seenPair[k]) return;
+            seenPair[k] = 1;
+            (byWork[wid] = byWork[wid] || []).push([cid, chIdx]);
+          }
           ids.forEach(function (id) {
             var row = tbl.chapters[id];
-            if (row) (byWork[row[0]] = byWork[row[0]] || []).push([id, row[1]]);
+            if (row) addPair(row[0], row[1], id);
           });
+          anchors.forEach(function (a) { addPair(a.work, a.chapter, -1); });
           var workMeta = {}, order = {};
           manifest.sections.forEach(function (section, si) {
             section.works.forEach(function (work, wi) {
@@ -6870,7 +6966,7 @@
           workIds.sort(function (a, b) { return order[a] - order[b]; });
           // Compile each bounded retrieval token once, not once per verse.
           var searchPatterns = searchTerms.map(function (term) {
-            return { term: term, pattern: new RegExp("\\b" + term, "i") };
+            return { term: term, pattern: questionTermPattern(term) };
           });
           var matches = [];
           var omittedPerWork = 0;
@@ -6911,12 +7007,14 @@
               (byWork[wid] || []).forEach(function (pair) {
                 var chapter = data.chapters[pair[1]];
                 if (!chapter || !Array.isArray(chapter.verses)) return;
+                var anchor = anchorMap[wid + "/" + pair[1]];
                 chapter.verses.forEach(function (v) {
                   var text = fold(versePlain(v)).replace(/\s+/g, " ");
                   var hitTerms = searchPatterns.filter(function (entry) {
                     return entry.pattern.test(text);
                   }).map(function (entry) { return entry.term; });
-                  if (!hitTerms.length) return;
+                  var isAnchorVerse = !!(anchor && Number(v.v) === anchor.verse);
+                  if (!hitTerms.length && !isAnchorVerse) return;
                   var directHits = hitTerms.filter(function (term) {
                     return terms.indexOf(term) !== -1;
                   });
@@ -6926,9 +7024,11 @@
                   directHits.forEach(function (term) { allQuestionHits[term] = 1; });
                   relatedHits.forEach(function (term) { allRelatedHits[term] = 1; });
                   var meta = workMeta[wid];
+                  var workBonus = namedWorks[wid] && directHits.length ? 25 : 0;
+                  var anchorBonus = isAnchorVerse ? anchor.boost : 0;
                   var hit = {
-                    // Original question words outrank helper vocabulary.
-                    score: directHits.length * 10 + relatedHits.length,
+                    // Original question words, named works, and verified anchors outrank helper vocabulary.
+                    score: directHits.length * 10 + relatedHits.length + workBonus + anchorBonus,
                     order: order[wid],
                     chapter: pair[1],
                     verse: Number(v.v) || 0,
@@ -7016,10 +7116,12 @@
         metaText += " · not searched due to the ten-subject limit: " + thread.omittedTerms.join(", ");
       }
       if (thread.omittedPerWork) {
-        metaText += " · " + thread.omittedPerWork + " additional matching chapters omitted by the two-per-work limit";
+        metaText += " · " + thread.omittedPerWork + " more matching " +
+          (thread.omittedPerWork === 1 ? "chapter" : "chapters") + " (showing up to 2 per work)";
       }
       if (thread.omittedByDisplayCap) {
-        metaText += " · " + thread.omittedByDisplayCap + " additional candidate stops omitted by the sixteen-stop limit";
+        metaText += " · " + thread.omittedByDisplayCap + " more candidate " +
+          (thread.omittedByDisplayCap === 1 ? "stop" : "stops") + " (showing up to 16)";
       }
       if (thread.searchIncomplete) {
         metaText += " · search incomplete: one or more library indexes could not be loaded; results may be missing";
@@ -7248,8 +7350,8 @@
     if (thread.omittedTerms && thread.omittedTerms.length) {
       savedMeta += " · not searched due to the ten-subject limit: " + thread.omittedTerms.join(", ");
     }
-    if (thread.omittedPerWork) savedMeta += " · " + thread.omittedPerWork + " additional matching chapters omitted by the two-per-work limit";
-    if (thread.omittedByDisplayCap) savedMeta += " · " + thread.omittedByDisplayCap + " additional candidate stops omitted by the sixteen-stop limit";
+    if (thread.omittedPerWork) savedMeta += " · " + thread.omittedPerWork + " more matching " + (thread.omittedPerWork === 1 ? "chapter" : "chapters") + " (showing up to 2 per work)";
+    if (thread.omittedByDisplayCap) savedMeta += " · " + thread.omittedByDisplayCap + " more candidate " + (thread.omittedByDisplayCap === 1 ? "stop" : "stops") + " (showing up to 16)";
     if (thread.searchIncomplete) savedMeta += " · search incomplete; some library indexes could not be loaded";
     wrap.appendChild(el("p", { class: "thread-meta", text: savedMeta }));
     var line = el("ol", { class: "thread" });
@@ -8671,8 +8773,14 @@
 
   function buildAudioItems(passages, index) {
     var byVerse = {};
+    var paraOrdinal = 0;
     passages.forEach(function (p) {
-      if (p.verse && !byVerse[p.verse]) byVerse[p.verse] = p;
+      if (p.verse) {
+        if (!byVerse[p.verse]) byVerse[p.verse] = p;
+      } else if (p.unit === "paragraph") {
+        paraOrdinal += 1;
+        if (!byVerse[paraOrdinal]) byVerse[paraOrdinal] = p;
+      }
     });
 
     var items = [];

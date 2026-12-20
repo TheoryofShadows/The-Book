@@ -129,8 +129,37 @@ module.exports = async function questionThreads(t, ctx) {
   await page.waitForSelector('.question-thread-output .stop-ref', { timeout: 30000 });
   const loveMeta = (await page.locator('.question-thread-output .thread-meta').innerText()).toLowerCase();
   t.check('large result sets disclose evidence omitted by the per-work or sixteen-stop caps',
-    loveMeta.includes('additional matching chapters omitted') ||
-    loveMeta.includes('additional candidate stops omitted'), loveMeta);
+    loveMeta.includes('more matching chapter') ||
+    loveMeta.includes('more candidate stop'), loveMeta);
+
+  // Word-boundary matching: "Cana" must find John 2 and not match "Canaan".
+  await page.locator('textarea').first().fill('What happened at Cana?');
+  await page.getByText('Build my Thread', { exact: true }).click();
+  await waitForQuestion(page, 'Cana word-boundary question');
+  const canaRefs = await page.locator('.question-thread-output .stop-ref').allInnerTexts();
+  t.check('Cana matches John 2 without matching Canaan in Genesis',
+    canaRefs.some(r => /John.*Chapter 2\b/i.test(r)) && !canaRefs.some(r => /Genesis/i.test(r)),
+    canaRefs.join(' | '));
+
+  // Cross-reference & named-work matching: 1 Enoch quoted in Jude.
+  await page.locator('textarea').first().fill('Is 1 Enoch quoted in Jude?');
+  await page.getByText('Build my Thread', { exact: true }).click();
+  await waitForQuestion(page, 'Enoch in Jude question');
+  const judeRefs = await page.locator('.question-thread-output .stop-ref').allInnerTexts();
+  t.check('1 Enoch quoted in Jude surfaces Jude 1 and 1 Enoch 1',
+    judeRefs.slice(0, 3).some(r => /Jude/i.test(r)) &&
+    judeRefs.slice(0, 3).some(r => /1 Enoch/i.test(r)),
+    judeRefs.slice(0, 4).join(' | '));
+
+  // Journey matching: Paul's first journey surfaces Acts 13 and 14.
+  await page.locator('textarea').first().fill('Where did Paul travel on his first journey?');
+  await page.getByText('Build my Thread', { exact: true }).click();
+  await waitForQuestion(page, 'Paul first journey question');
+  const paulRefs = await page.locator('.question-thread-output .stop-ref').allInnerTexts();
+  t.check('Paul first journey surfaces Acts 13 and Acts 14 first',
+    paulRefs.slice(0, 2).some(r => /Acts.*Chapter 13\b/i.test(r)) &&
+    paulRefs.slice(0, 2).some(r => /Acts.*Chapter 14\b/i.test(r)),
+    paulRefs.slice(0, 4).join(' | '));
 
   // A failed index shard must not silently look like a complete search.
   const partial = await ctx.browser.newPage({ serviceWorkers: 'block' });

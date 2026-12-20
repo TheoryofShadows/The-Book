@@ -93,6 +93,11 @@ class TheStudyPagesQuoteOnlyWhatIsPrinted(unittest.TestCase):
         self.assertIn("Charles, 1917", hub)
         self.assertNotIn("Laurence, 1821, translates", hub)
 
+    def test_enoch_hub_carries_weekly_signup_form(self):
+        hub = self.page("")
+        self.assertIn('action="/api/subscribe"', hub)
+        self.assertIn('name="from" value="/enoch/"', hub)
+
 
 if __name__ == "__main__":
     unittest.main()

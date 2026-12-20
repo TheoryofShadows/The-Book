@@ -1,4 +1,5 @@
 """The podcast feed lists only recordings we actually host, book by book, each book in chapter order."""
+import json
 import os
 import tempfile
 import unittest
@@ -158,6 +159,33 @@ class TheFeed(unittest.TestCase):
         v3 = [i.findtext("title") for i in items
               if "/read/vision-3/" in i.find("guid").text]
         self.assertEqual(v3, sorted(v3, key=lambda t: int(t.rsplit(" ", 1)[1])))
+
+    def test_podcast_list_book_names_not_truncated(self):
+        import shutil, subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not available")
+        js = open(os.path.join(ROOT, "docs", "assets", "podcast-list.js"), encoding="utf-8").read()
+        script = (
+            "const src = " + json.dumps(js) + ";\n"
+            + r"const m = src.match(/function bookName\(title\) \{[\s\S]*?\n  \}/);" + "\n"
+            + "if (!m) throw new Error('bookName not found');\n"
+            + "const fn = new Function(m[0] + '; return bookName;')();\n"
+            + "const cases = ["
+            + "  ['1 Chronicles 1', '1 Chronicles'],"
+            + "  ['1 Corinthians 16', '1 Corinthians'],"
+            + "  ['2 Chronicles 36', '2 Chronicles'],"
+            + "  ['2 Corinthians 13', '2 Corinthians'],"
+            + "  ['Genesis 12', 'Genesis'],"
+            + "  ['1 Enoch Chapter 4', '1 Enoch']"
+            + "];\n"
+            + "for (const [inp, exp] of cases) {"
+            + "  const got = fn(inp);"
+            + "  if (got !== exp) throw new Error(inp + ' -> ' + got + ' != ' + exp);"
+            + "}"
+        )
+        res = subprocess.run([node, "-e", script], capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, res.stderr)
 
 
 if __name__ == "__main__":
