@@ -1,5 +1,25 @@
 'use strict';
 
+const waitForQuestion = async (page, label) => {
+  // A failed retrieval is a completed UI state too. Wait for either evidence
+  // or an enabled Build button plus a visible status message, so a genuine
+  // app error fails immediately instead of burning the full 30-second timeout.
+  await page.waitForFunction(() => {
+    const output = document.querySelector('.question-thread-output');
+    const build = Array.from(document.querySelectorAll('button'))
+      .find(button => button.textContent.trim() === 'Build my Thread');
+    const status = output && output.parentElement
+      ? Array.from(output.parentElement.querySelectorAll('p[aria-live="polite"]'))[0]
+      : null;
+    return !!(output && output.querySelector('.stop-ref')) ||
+      !!(build && !build.disabled && status && status.textContent.trim());
+  }, null, { timeout: 30000 });
+  const count = await page.locator('.question-thread-output .stop-ref').count();
+  if (!count) {
+    const status = await page.locator('p[aria-live="polite"]').first().innerText().catch(() => 'No status message');
+    throw new Error(label + ' produced no evidence stops: ' + status);
+  }
+};
 module.exports = async function questionThreads(t, ctx) {
   const page = ctx.tally.watch(await ctx.browser.newPage(), 'question Threads');
   await page.goto(ctx.base + '#/threads');
@@ -8,7 +28,7 @@ module.exports = async function questionThreads(t, ctx) {
   await page.waitForSelector('textarea');
   await page.locator('textarea').first().fill('How do resurrection and covenant relate?');
   await page.getByText('Build my Thread', { exact: true }).click();
-  await page.waitForSelector('.question-thread-output .stop-ref', { timeout: 30000 });
+  await waitForQuestion(page, 'Question search');
   const refs = await page.locator('.question-thread-output .stop-ref').count();
   const quotations = await page.locator('.question-thread-output blockquote').count();
   t.check('a free-form question creates evidence stops', refs > 0, 'stops=' + refs);
@@ -20,7 +40,7 @@ module.exports = async function questionThreads(t, ctx) {
     meta.toLowerCase().includes('related source vocabulary expanded'), meta);
   t.check('the method labels exact question-word matches separately from related vocabulary',
     (await page.locator('.question-thread-output').innerText()).toLowerCase().includes('direct question-word matches'));
-  await page.waitForSelector('.question-thread-output .evidence-context', { timeout: 30000 });
+  await page.waitForFunction(() => document.querySelector('.question-thread-output .evidence-context'), null, { timeout: 10000 });
   t.check('each generated passage can open its structured evidence context',
     (await page.locator('.question-thread-output .evidence-context').count()) > 0);
   await page.locator('.question-thread-output .evidence-context').evaluateAll(nodes => {
@@ -74,5 +94,87 @@ module.exports = async function questionThreads(t, ctx) {
   t.check('a reader can delete a private Thread',
     await page.locator('h1').innerText() === 'My saved Threads' &&
     !afterDelete.ids.includes(savedId), JSON.stringify({ savedId, afterDelete }));
+
+  // Broad questions keep every original subject term. Related vocabulary is
+  // added only after the user's own terms, so helper expansions cannot crowd
+  // later parts of the question out of the retrieval budget.
+  await page.goto(ctx.base + '#/ask');
+  await page.locator('textarea').first().fill(
+    'How do creation, covenant, justice, sacrifice, prayer, wisdom, women, and exile develop across the writings?');
+  await page.getByText('Build my Thread', { exact: true }).click();
+  await page.waitForSelector('.question-thread-output .stop-ref', { timeout: 30000 });
+  const broadMeta = (await page.locator('.question-thread-output .thread-meta').innerText()).toLowerCase();
+  const broadTerms = ['creation', 'covenant', 'justice', 'sacrifice',
+    'prayer', 'wisdom', 'women', 'exile'];
+  t.check('broad questions retain all eight original subject terms',
+    broadTerms.every(term => broadMeta.includes(term)), broadMeta);
+
+  // The retrieval budget is intentionally bounded for mobile performance.
+  // A reader must be told when the question contains more subjects than the
+  // engine searches, rather than mistaking a partial Thread for full coverage.
+  await page.locator('textarea').first().fill(
+    'How do creation, covenant, justice, sacrifice, prayer, wisdom, women, exile, resurrection, afterlife, manuscript, and genealogy develop across the writings?');
+  await page.getByText('Build my Thread', { exact: true }).click();
+  await page.waitForSelector('.question-thread-output .stop-ref', { timeout: 30000 });
+  const cappedMeta = (await page.locator('.question-thread-output .thread-meta').innerText()).toLowerCase();
+  t.check('question subjects beyond the ten-term retrieval budget are explicitly disclosed',
+    cappedMeta.includes('not searched due to the ten-subject limit: manuscript, genealogy'), cappedMeta);
+
+
+  // A successful search can still have more evidence than the bounded display
+  // can show. The saved result must disclose both per-work and global caps.
+  await page.locator('textarea').first().fill(
+    'What do the writings say about God?');
+  await page.getByText('Build my Thread', { exact: true }).click();
+  await page.waitForSelector('.question-thread-output .stop-ref', { timeout: 30000 });
+  const loveMeta = (await page.locator('.question-thread-output .thread-meta').innerText()).toLowerCase();
+  t.check('large result sets disclose evidence omitted by the per-work or sixteen-stop caps',
+    loveMeta.includes('additional matching chapters omitted') ||
+    loveMeta.includes('additional candidate stops omitted'), loveMeta);
+
+  // A failed index shard must not silently look like a complete search.
+  const partial = await ctx.browser.newPage({ serviceWorkers: 'block' });
+  let expected503Console = false;
+  let partial503Count = 0;
+  partial.on('pageerror', error =>
+    t.check('question partial index: no uncaught error', false, error.message));
+  partial.on('response', response => {
+    if (response.status() === 503 &&
+        new URL(response.url()).pathname.endsWith('/index/l.json')) {
+      partial503Count++;
+      expected503Console = true;
+    }
+  });
+  partial.on('console', message => {
+    if (message.type() !== 'error') return;
+    // Chromium logs an HTTP 503 as a console error even though this test
+    // deliberately injects it to exercise the reader's partial-index path.
+    // Consume exactly that one expected log; all other console errors fail.
+    if (expected503Console &&
+        /server responded with a status of 503/i.test(message.text())) {
+      expected503Console = false;
+      return;
+    }
+    t.check('question partial index: no console error', false, message.text());
+  });
+  await partial.route('**/index/l.json*', route => route.fulfill({
+    status: 503,
+    contentType: 'application/json',
+    body: '{}'
+  }));
+  await partial.goto(ctx.base + '#/ask');
+  await partial.locator('textarea').first().fill(
+    'How do love and justice appear across the writings?');
+  await partial.getByText('Build my Thread', { exact: true }).click();
+  await waitForQuestion(partial, 'Partial-index question search');
+  const partialMeta = (await partial.locator('.question-thread-output .thread-meta').innerText()).toLowerCase();
+  t.check('partial index failure is disclosed instead of presenting results as complete',
+    partialMeta.includes('search incomplete') && partialMeta.includes('results may be missing'),
+    partialMeta);
+  t.check('partial index test injected exactly one expected 503 response',
+    partial503Count === 1 && !expected503Console,
+    '503 responses: ' + partial503Count + '; expected console message consumed: ' + !expected503Console);
+  await partial.close();
+
   await page.close();
 };

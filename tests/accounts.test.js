@@ -111,7 +111,74 @@ module.exports = async function accounts(t, ctx) {
   await sync(A);
   t.check("and device A got B's: signing in merged, nothing was overwritten", (await savedIds(A)).join() === merged.join());
 
+  /* ---- durable IndexedDB records must be visible to sync, without widening privacy ---- */
+  await A.evaluate(() => new Promise(resolve => window.TheBookStorage.ready(resolve)));
+  await A.evaluate(() => {
+    window.__storageSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "thebook:saved") throw new DOMException("simulated quota", "QuotaExceededError");
+      return window.__storageSetItem.call(this, key, value);
+    };
+  });
+  await VERSE(A, ctx.base, "#/read/genesis/1");
+  const durableSnapshot = await A.evaluate(() => {
+    const snapshot = window.TheBookStorage.syncSnapshot();
+    return {
+      ids: (snapshot.saved || []).map(item => item.id),
+      keys: Object.keys(snapshot)
+    };
+  });
+  const browserCopy = await A.evaluate(() =>
+    JSON.parse(localStorage.getItem("thebook:saved") || "[]").map(item => item.id));
+  const indexedOnlyId = durableSnapshot.ids.find(id => !browserCopy.includes(id));
+  await A.evaluate(() => {
+    Storage.prototype.setItem = window.__storageSetItem;
+    localStorage.setItem("thebook:question-threads", JSON.stringify([
+      { id: "private-only", question: "private reflection", note: "must not sync", stops: [] }
+    ]));
+  });
+  t.check("the reader snapshot sees a saved item held only in IndexedDB",
+    !!indexedOnlyId && durableSnapshot.keys.sort().join() === "diary,last,saved,settings,validity",
+    JSON.stringify({ durableSnapshot, browserCopy }));
+  await sync(A);
+  const indexedOnServer = [...ctx.accountStore.items.values()].find(item =>
+    item.k === "saved:" + indexedOnlyId && !item.d);
+  t.check("an IndexedDB-only saved item is uploaded to the account",
+    !!indexedOnServer, indexedOnlyId || "no IndexedDB-only saved item was created");
+  t.check("private question Threads are absent from the sync snapshot and server",
+    !durableSnapshot.keys.includes("questionThreads") &&
+    ![...ctx.accountStore.items.values()].some(item =>
+      /question-threads|private-only/.test(item.k + " " + (item.v || ""))),
+    durableSnapshot.keys.join(", "));
+  await A.evaluate(() => {
+    [
+      ["diary-draft", "unfinished private writing"],
+      ["recent-searches", ["private search"]],
+      ["listen-at", { position: 12 }],
+      ["listen-voice", "local voice"],
+      ["reading-order", "story"],
+      ["era:creation", true],
+      ["corrupt:saved", "{raw private data"]
+    ].forEach(([key, value]) => localStorage.setItem(
+      "thebook:" + key, JSON.stringify(value)));
+  });
+  await sync(A);
+  t.check("drafts, searches, playback, UI state and corrupt quarantine never reach account sync",
+    ![...ctx.accountStore.items.values()].some(item =>
+      /diary-draft|recent-searches|listen-at|listen-voice|reading-order|era:|corrupt:/.test(item.k)),
+    [...ctx.accountStore.items.keys()].join(", "));
+
   /* ---- 3. convergence ---- */
+  // Device B will also receive a remote update while its localStorage copy is
+  // unavailable. The reader's storage wrapper must update its IndexedDB copy.
+  await B.evaluate(() => new Promise(resolve => window.TheBookStorage.ready(resolve)));
+  await B.evaluate(() => {
+    window.__storageSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "thebook:saved") throw new DOMException("simulated quota", "QuotaExceededError");
+      return window.__storageSetItem.call(this, key, value);
+    };
+  });
   await A.goto(ctx.base + '#/saved');
   await A.waitForSelector('.saved-row');
   await A.locator('.saved-row').first().locator('.saved-note').fill('note written on A');
@@ -123,14 +190,26 @@ module.exports = async function accounts(t, ctx) {
           onServer && JSON.parse(onServer.v).note === 'note written on A');
 
   await sync(B);
-  const noteOnB = await B.evaluate(id => (JSON.parse(localStorage.getItem('thebook:saved')).find(s => s.id === id) || {}).note, firstId);
-  t.check('device B receives it', noteOnB === 'note written on A', String(noteOnB));
+  const remoteCopy = await B.evaluate(id => {
+    const snapshot = window.TheBookStorage.syncSnapshot();
+    const stored = (snapshot.saved || []).find(item => item.id === id);
+    const local = JSON.parse(localStorage.getItem('thebook:saved') || '[]')
+      .find(item => item.id === id);
+    return { snapshotNote: stored && stored.note, localNote: local && local.note };
+  }, firstId);
+  t.check('remote account updates refresh the IndexedDB-backed reader value',
+    remoteCopy.snapshotNote === 'note written on A' &&
+    remoteCopy.localNote !== 'note written on A', JSON.stringify(remoteCopy));
+  await B.evaluate(() => {
+    Storage.prototype.setItem = window.__storageSetItem;
+  });
 
   await B.waitForTimeout(30);
   await B.evaluate(id => {
-    const list = JSON.parse(localStorage.getItem('thebook:saved'));
+    const snapshot = window.TheBookStorage.syncSnapshot();
+    const list = snapshot.saved.slice();
     list.forEach(s => { if (s.id === id) s.note = 'newer edit on B'; });
-    localStorage.setItem('thebook:saved', JSON.stringify(list));
+    window.TheBookStorage.syncWrite({ saved: list });
   }, firstId);
   await sync(B); await sync(A);
   const noteOnA = await A.evaluate(id => JSON.parse(localStorage.getItem('thebook:saved')).find(s => s.id === id).note, firstId);
@@ -153,6 +232,146 @@ module.exports = async function accounts(t, ctx) {
 
   t.check('searches and audio position are not sent anywhere',
           ![...ctx.accountStore.items.values()].some(i => /recent-searches|listen-at|listen-voice/.test(i.k)));
+
+  /* ---- failed remote persistence must not advance the server cursor ---- */
+  {
+    const id = 'remote-retry-regression';
+    await A.evaluate(id => {
+      const saved = window.TheBookStorage.syncSnapshot().saved.slice();
+      saved.push({ id, kind: 'verse', work: 'amos', chapter: 2, v: 9,
+        t: 'remote value that must be retried', at: Date.now() });
+      window.TheBookStorage.syncWrite({ saved });
+    }, id);
+    await sync(A);
+    const serverItem = [...ctx.accountStore.items.values()].find(item =>
+      item.k === 'saved:' + id && !item.d);
+    t.check('the retry fixture exists on the server before device B receives it',
+      !!serverItem, serverItem && serverItem.k);
+
+    const beforeCursor = await B.evaluate(() =>
+      (JSON.parse(localStorage.getItem('thebook:sync') || '{}')).cursor || 0);
+    await B.evaluate(() => {
+      window.__realSyncWrite = window.TheBookStorage.syncWrite;
+      window.TheBookStorage.syncWrite = function () { return false; };
+    });
+    await sync(B);
+    const failedState = await B.evaluate(id => ({
+      cursor: (JSON.parse(localStorage.getItem('thebook:sync') || '{}')).cursor || 0,
+      hasItem: (window.TheBookStorage.syncSnapshot().saved || []).some(item => item.id === id)
+    }), id);
+    t.check('a rejected remote write does not advance the sync cursor or claim the item',
+      failedState.cursor === beforeCursor && !failedState.hasItem,
+      JSON.stringify({ beforeCursor, failedState }));
+
+    await B.evaluate(() => {
+      window.TheBookStorage.syncWrite = window.__realSyncWrite;
+    });
+    await sync(B);
+    const recovered = await B.evaluate(id =>
+      (window.TheBookStorage.syncSnapshot().saved || []).some(item => item.id === id), id);
+    t.check('the next sync retries and applies the previously rejected remote item',
+      recovered, String(recovered));
+  }
+
+  /* ---- equal client timestamps still converge to the server's accepted value ---- */
+  {
+    const id = 'equal-timestamp-sync-regression';
+    const stamp = Date.now();
+    await A.evaluate(({ id, stamp }) => {
+      window.__realDateNow = Date.now;
+      Date.now = () => stamp;
+      const saved = window.TheBookStorage.syncSnapshot().saved.slice();
+      saved.push({ id, kind: 'verse', work: 'amos', chapter: 2, v: 11,
+        note: 'first value accepted by server', at: stamp });
+      window.TheBookStorage.syncWrite({ saved });
+    }, { id, stamp });
+    await sync(A);
+    await B.evaluate(({ id, stamp }) => {
+      window.__realDateNow = Date.now;
+      Date.now = () => stamp;
+      const saved = window.TheBookStorage.syncSnapshot().saved.slice();
+      saved.push({ id, kind: 'verse', work: 'amos', chapter: 2, v: 11,
+        note: 'competing value from second device', at: stamp });
+      window.TheBookStorage.syncWrite({ saved });
+    }, { id, stamp });
+    await sync(B);
+    const noteB = await B.evaluate(id =>
+      window.TheBookStorage.syncSnapshot().saved.find(item => item.id === id)?.note, id);
+    t.check('a same-millisecond conflict adopts the server-accepted value instead of diverging',
+      noteB === 'first value accepted by server', String(noteB));
+    await A.evaluate(() => { Date.now = window.__realDateNow; });
+    await B.evaluate(() => { Date.now = window.__realDateNow; });
+  }
+
+  /* ---- corrupt local data must not be interpreted as a deletion ---- */
+  {
+    const id = 'corrupt-local-sync-regression';
+    await A.evaluate(id => {
+      const saved = window.TheBookStorage.syncSnapshot().saved.slice();
+      saved.push({ id, kind: 'verse', work: 'amos', chapter: 2, v: 10,
+        t: 'server copy survives corrupt local state', at: Date.now() });
+      window.TheBookStorage.syncWrite({ saved });
+    }, id);
+    await sync(A);
+    const before = [...ctx.accountStore.items.values()].find(item =>
+      item.k === 'saved:' + id && !item.d);
+    t.check('the integrity regression begins with a valid server copy',
+      !!before, before && before.k);
+    await A.evaluate(() => {
+      window.__realSnapshot = window.TheBookStorage.syncSnapshot;
+      window.TheBookStorage.syncSnapshot = function () {
+        const snapshot = window.__realSnapshot();
+        return Object.assign({}, snapshot, {
+          saved: [],
+          validity: Object.assign({}, snapshot.validity, { saved: false })
+        });
+      };
+    });
+    await sync(A);
+    const after = [...ctx.accountStore.items.values()].find(item =>
+      item.k === 'saved:' + id);
+    t.check('unreadable local saved data does not send a deletion tombstone',
+      !!after && !after.d && JSON.parse(after.v).id === id,
+      after ? JSON.stringify({ deleted: after.d, value: after.v }) : 'server item missing');
+    await A.evaluate(() => {
+      window.TheBookStorage.syncSnapshot = window.__realSnapshot;
+    });
+  }
+
+  /* ---- oversized account items warn and never become deletions ---- */
+  {
+    const id = 'oversize-sync-regression';
+    await A.evaluate(id => {
+      const saved = window.TheBookStorage.syncSnapshot().saved.slice();
+      saved.push({ id, kind: 'verse', work: 'amos', chapter: 2, v: 1,
+        t: 'saved before the oversized edit', note: 'small note', at: 10 });
+      window.TheBookStorage.syncWrite({ saved });
+    }, id);
+    await sync(A);
+    const before = [...ctx.accountStore.items.values()].find(item =>
+      item.k === 'saved:' + id && !item.d);
+    t.check('a normal saved item is first present on the account',
+      !!before, before && before.k);
+
+    await A.evaluate(id => {
+      const saved = window.TheBookStorage.syncSnapshot().saved.slice();
+      const item = saved.find(value => value.id === id);
+      item.note = 'x'.repeat(34000);
+      window.TheBookStorage.syncWrite({ saved });
+    }, id);
+    await sync(A);
+    const after = [...ctx.accountStore.items.values()].find(item =>
+      item.k === 'saved:' + id);
+    await A.goto(ctx.base + '#/account');
+    await A.waitForSelector('#acct-status');
+    const visibleWarning = (await A.locator('#acct-status').textContent()) || '';
+    t.check('an item too large to sync produces a visible warning on the Account page',
+      /Sync problem: .*could not be included in account sync/.test(visibleWarning),
+      visibleWarning);
+    t.check('an oversized edit does not delete the last good account copy',
+      !!after && !after.d && JSON.parse(after.v).note === 'small note',
+      after ? JSON.stringify({ deleted: after.d, value: after.v.slice(0, 100) }) : 'missing');
+  }
 
   /* ---- Download my data ---- */
   await A.goto(ctx.base + '#/account');

@@ -99,8 +99,11 @@ def minify_asset(source: str, loader: str) -> str:
 def main() -> int:
     css = open(os.path.join(DOCS, "assets", "app.css"), encoding="utf-8").read()
     js = open(os.path.join(DOCS, "assets", "app.js"), encoding="utf-8").read()
+    guard = open(os.path.join(DOCS, "assets", "startup-guard.js"),
+                 encoding="utf-8").read()
     css = minify_asset(css, "css")
     js = minify_asset(js, "js")
+    guard = minify_asset(guard, "js")
     html = open(os.path.join(DOCS, "index.html"), encoding="utf-8").read()
     icon = open(os.path.join(DOCS, "assets", "favicon.svg"),
                 encoding="utf-8").read()
@@ -112,6 +115,10 @@ def main() -> int:
 
     body = html.split("<body>", 1)[1].split("</body>", 1)[0]
     body = body.replace('<script src="assets/app.js"></script>', "")
+    # The startup guard is a separate file online; offline there is nothing
+    # to fetch it from, so it is inlined ahead of the reader instead.
+    body = body.replace('<script src="assets/startup-guard.js"></script>',
+                        "<script>\n" + guard + "\n</script>")
     body = strip_online_only(body)
 
     # Only the body survives the split above, so the tab icon has to be put

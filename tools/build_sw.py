@@ -40,6 +40,7 @@ HASHED = (
     "site.webmanifest",
     "assets/app.js",
     "assets/sync.js",
+    "assets/startup-guard.js",
     "assets/app.css",
     "assets/sw-register.js",
     "data",
@@ -76,6 +77,7 @@ var PRECACHE = [
   "./assets/app.css",
   "./assets/app.js",
   "./assets/sync.js",
+  "./assets/startup-guard.js",
   "./assets/favicon.svg",
   "./site.webmanifest"
 ];
