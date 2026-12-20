@@ -133,7 +133,30 @@ module.exports = async function questionThreads(t, ctx) {
     loveMeta.includes('additional candidate stops omitted'), loveMeta);
 
   // A failed index shard must not silently look like a complete search.
-  const partial = ctx.tally.watch(await ctx.browser.newPage({ serviceWorkers: 'block' }), 'question partial index');
+  const partial = await ctx.browser.newPage({ serviceWorkers: 'block' });
+  let expected503Console = false;
+  let partial503Count = 0;
+  partial.on('pageerror', error =>
+    t.check('question partial index: no uncaught error', false, error.message));
+  partial.on('response', response => {
+    if (response.status() === 503 &&
+        new URL(response.url()).pathname.endsWith('/index/l.json')) {
+      partial503Count++;
+      expected503Console = true;
+    }
+  });
+  partial.on('console', message => {
+    if (message.type() !== 'error') return;
+    // Chromium logs an HTTP 503 as a console error even though this test
+    // deliberately injects it to exercise the reader's partial-index path.
+    // Consume exactly that one expected log; all other console errors fail.
+    if (expected503Console &&
+        /server responded with a status of 503/i.test(message.text())) {
+      expected503Console = false;
+      return;
+    }
+    t.check('question partial index: no console error', false, message.text());
+  });
   await partial.route('**/index/l.json*', route => route.fulfill({
     status: 503,
     contentType: 'application/json',
@@ -148,6 +171,9 @@ module.exports = async function questionThreads(t, ctx) {
   t.check('partial index failure is disclosed instead of presenting results as complete',
     partialMeta.includes('search incomplete') && partialMeta.includes('results may be missing'),
     partialMeta);
+  t.check('partial index test injected exactly one expected 503 response',
+    partial503Count === 1 && !expected503Console,
+    '503 responses: ' + partial503Count + '; expected console message consumed: ' + !expected503Console);
   await partial.close();
 
   await page.close();
