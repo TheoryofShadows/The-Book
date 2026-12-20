@@ -118,6 +118,9 @@ def stage(repo, out):
                 ["tools/build_standalone.py", "docs", "docs/the-book.html"],
                 # Before the worker, so its stamp covers the bytes actually served.
                 ["tools/minify_assets.py", "docs"],
+                # After minifying, so the stamp is of the bytes served; before
+                # the worker, so its stamp covers the stamped pages.
+                ["tools/stamp_assets.py", "docs"],
                 ["tools/build_sw.py", "docs"]):
         subprocess.run([sys.executable] + cmd, cwd=out, check=True, stdout=subprocess.DEVNULL)
     (out / "docs" / "_headers").write_text(HEADERS)
