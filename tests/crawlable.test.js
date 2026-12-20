@@ -239,8 +239,10 @@ module.exports = async function crawlable(t, ctx) {
     ? fs.readdirSync(placesDir).filter(d =>
         fs.existsSync(path.join(placesDir, d, 'index.html')))
     : [];
-  // Plus the podcast episode list page at /podcast/.
-  const extras = 2 + 2 + 4 + 1 + 1 + 7 + 1 + 1 + 1 + 1 + 1 + threads.length +
+  // Plus the podcast episode list page at /podcast/, and Paul's journeys at
+  // /journeys/paul/.
+  const journeys = fs.existsSync(path.join(docs, 'journeys', 'paul', 'index.html')) ? 1 : 0;
+  const extras = 2 + 2 + 4 + 1 + 1 + 7 + 1 + 1 + 1 + 1 + 1 + journeys + threads.length +
     (places.length ? 1 + places.length : 0);
   t.check('the sitemap lists the root, the hubs, the threads and every page',
           locs.length === expected + extras,

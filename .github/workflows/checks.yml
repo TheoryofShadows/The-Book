@@ -212,7 +212,8 @@ jobs:
           assert '/the-book' in headers and '/embed' in headers
           root = ET.parse(site / 'sitemap.xml').getroot()
           locs = [n.text for n in root.findall('.//{*}loc')]
-          assert len(locs) == 2983, f'expected 2,983 sitemap URLs, got {len(locs)}'
+          # 2,984 since /journeys/paul/ (Stage 2).
+          assert len(locs) == 2984, f'expected 2,984 sitemap URLs, got {len(locs)}'
           assert all(u and u.startswith('https://thebookandme.com/') for u in locs)
           print(f'Cloudflare staging verified: {len(locs)} sitemap URLs; {len(work_ids)} study shards; API-only Worker route; preview noindex scoped; {len(required)} required artifacts present.')
           PY

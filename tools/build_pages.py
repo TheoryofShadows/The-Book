@@ -1367,9 +1367,11 @@ def work_page(manifest, section, meta, chapters, slugs, prev_work, next_work, ou
     # (a free place to read this work), the way people search for it.
     title = "%s: Read Online Free | %s" % (name, BRAND)
     note = meta.get("note") or []
-    # named_work_description() is ready, but switching the work-page meta to it
-    # changes ~90 descriptions; held until the Dec 19 search measurement ends.
     description = describe(note[0]) if note else ""
+    if description:
+        bare = re.sub(r"[^a-z0-9]", "", name.lower())
+        if bare and bare not in re.sub(r"[^a-z0-9]", "", description.lower()):
+            description = named_work_description(name, description)
     if not description or description.endswith("…"):
         if meta.get("chapters"):
             description = describe(
@@ -1921,7 +1923,10 @@ def place_pages(manifest, slugs_by_work, out_dir):
                            "sure anyone is of the spot, and every chapter that "
                            "names it, linked to the free text." % len(hub_items))
     body = ['<div class="wrap">', crumbs(1, None), "<h1>Places of the Bible</h1>",
-            '<p class="lede">%s</p>' % e(description), '<ul class="thread-list">']
+            '<p class="lede">%s</p>' % e(description),
+            '<p class="places-journeys"><a href="../journeys/paul/">Paul’s journeys in Acts</a>: '
+            'the three missionary journeys and the voyage to Rome, stop by stop.</p>',
+            '<ul class="thread-list">']
     for name, slug, n, modern in sorted(hub_items):
         body.append('<li><a href="%s/">%s</a> <span class="muted">%d chapters%s</span></li>'
                     % (slug, e(name), n, (" · " + e(modern)) if modern else ""))
@@ -1934,6 +1939,109 @@ def place_pages(manifest, slugs_by_work, out_dir):
     ])
     write(os.path.join(out_dir, "places", "index.html"), page)
     return [url] + urls
+
+
+
+PAUL_JOURNEYS_STYLE = """<style>
+  .journeys { max-width: 42rem; }
+  .journeys h2 { font-family: var(--serif); color: var(--rubric); margin: 1.8rem 0 .4rem; }
+  .journeys h3 { font-family: var(--serif); font-size: 1.05rem; margin: 1.1rem 0 .3rem; }
+  .journeys .stops { padding-left: 1.3rem; }
+  .journeys .stops li { margin: .35rem 0; }
+  .journeys .reads { font-size: .95rem; }
+</style>"""
+
+
+def _acts(chapters):
+    return ", ".join('<a href="../../read/acts/%d/">Acts %d</a>' % (c, c) for c in chapters)
+
+
+def _pl(slug, name):
+    return '<a href="../../places/%s/">%s</a>' % (slug, name) if slug in set(PLACE_SLUGS.values()) else name
+
+
+def pauls_journeys_page(out_dir):
+    """/journeys/paul/: Paul's three missionary journeys and the voyage
+    to Rome, stop by stop, from the Acts chapters, linked to the place pages
+    and the free text. Static HTML. Returns its URL."""
+    url = "%s/journeys/paul/" % BASE
+    P = _pl
+    title = "Paul’s journeys in Acts: the three missionary journeys and the voyage to Rome — " + SITE
+    description = ("Paul’s three missionary journeys and his voyage to Rome, stop by stop, "
+                   "from Acts 13–28, with links to each place and the free text of Acts.")
+    body = ['<div class="wrap journeys">',
+            '<div class="crumbs"><a href="../../">%s</a> → <a href="../../places/">Places</a> → <span>Paul’s journeys</span></div>' % e(SITE),
+            "<h1>Paul’s journeys in Acts</h1>",
+            '<p class="lede">The Book of Acts tells of three journeys Paul made to carry his message '
+            'through Cyprus, Asia Minor, Macedonia and Greece, and of the voyage that took him as a '
+            'prisoner to Rome. This page follows each one stop by stop, in the order Acts gives, and '
+            'links every stop that has its own page here to that page and to the chapter to read.</p>',
+            '<p class="reads">Before the journeys: Paul, then called Saul, meets the risen Jesus on the '
+            'road to %s (%s), and is later brought from %s to %s, where the followers of Jesus were '
+            'first called Christians (%s).</p>' % (P("damascus", "Damascus"), _acts([9]),
+                                                  P("tarsus", "Tarsus"), P("antioch", "Antioch"), _acts([11])),
+
+            "<h2>The first journey: Acts 13–14</h2>",
+            '<p class="reads">Read %s.</p>' % _acts([13, 14]),
+            '<ol class="stops">',
+            "<li>The church at %s in Syria sends out Barnabas and Saul (%s).</li>" % (P("antioch", "Antioch"), _acts([13])),
+            "<li>%s: they preach at Salamis, then cross to Paphos, where the proconsul Sergius Paulus believes. From here Acts calls Saul by the name Paul (%s).</li>" % (P("cyprus", "Cyprus"), _acts([13])),
+            "<li>Perga in Pamphylia, where John Mark leaves them, then Pisidian Antioch, where Paul preaches in the synagogue (%s). Pisidian Antioch is a different city from Antioch in Syria.</li>" % _acts([13]),
+            "<li>%s, then Lystra and Derbe in Lycaonia. At Lystra Paul is stoned, dragged out of the city and left for dead (%s).</li>" % (P("iconium", "Iconium"), _acts([14])),
+            "<li>They return through Lystra, Iconium and Pisidian Antioch, sail from Attalia, and report back to %s (%s).</li>" % (P("antioch", "Antioch"), _acts([14])),
+            "</ol>",
+
+            "<h2>Between the journeys: the meeting at Jerusalem, Acts 15</h2>",
+            "<p>Paul and Barnabas go up to %s, where the apostles and elders agree that Gentile believers need not be circumcised. Afterward they separate: Barnabas sails to %s with Mark, and Paul chooses Silas (%s).</p>" % (P("jerusalem", "Jerusalem"), P("cyprus", "Cyprus"), _acts([15])),
+
+            "<h2>The second journey: Acts 15:36–18:22</h2>",
+            '<p class="reads">Read %s.</p>' % _acts([15, 16, 17, 18]),
+            '<ol class="stops">',
+            "<li>Paul and Silas go through Syria and Cilicia, then Derbe and Lystra, where Timothy joins them (%s).</li>" % _acts([16]),
+            "<li>At Troas Paul sees a vision of a man of %s asking for help. They sail by Samothrace to Neapolis and reach %s, “a city of Macedonia” (%s).</li>" % (P("macedonia", "Macedonia"), P("philippi", "Philippi"), _acts([16])),
+            "<li>Through Amphipolis and Apollonia to %s, then Berea, whose hearers were “examining the Scriptures daily” (%s).</li>" % (P("thessalonica", "Thessalonica"), _acts([17])),
+            "<li>%s, where Paul speaks at the Areopagus (%s).</li>" % (P("athens", "Athens"), _acts([17])),
+            "<li>%s, where Paul stays a year and six months with Aquila and Priscilla (%s).</li>" % (P("corinth", "Corinth"), _acts([18])),
+            "<li>By way of %s he lands at %s, goes up and greets the church, and returns to %s (%s). Acts does not name the church he greets; it is usually read as Jerusalem.</li>" % (P("ephesus", "Ephesus"), P("caesarea", "Caesarea"), P("antioch", "Antioch"), _acts([18])),
+            "</ol>",
+
+            "<h2>The third journey: Acts 18:23–21:17</h2>",
+            '<p class="reads">Read %s.</p>' % _acts([18, 19, 20, 21]),
+            '<ol class="stops">',
+            "<li>Paul goes through the Galatian region and Phrygia, strengthening the disciples (%s).</li>" % _acts([18]),
+            "<li>%s, where he teaches for two years, so that “all those who lived in Asia heard the word of the Lord”, and where the silversmiths riot (%s).</li>" % (P("ephesus", "Ephesus"), _acts([19])),
+            "<li>%s and Greece, then back through Macedonia to Troas (%s).</li>" % (P("macedonia", "Macedonia"), _acts([20])),
+            "<li>By Assos, Mitylene, Chios and Samos to Miletus, where he meets the elders of Ephesus (%s).</li>" % _acts([20]),
+            "<li>By Cos, Rhodes and Patara to Tyre, then Ptolemais and %s, where the prophet Agabus warns him (%s).</li>" % (P("caesarea", "Caesarea"), _acts([21])),
+            "<li>%s, where Paul is arrested in the temple (%s).</li>" % (P("jerusalem", "Jerusalem"), _acts([21])),
+            "</ol>",
+            "<p>Paul is then held at %s for two years under the governors Felix and Festus, and appeals to Caesar (%s).</p>" % (P("caesarea", "Caesarea"), _acts([23, 24, 25, 26])),
+
+            "<h2>The voyage to Rome: Acts 27–28</h2>",
+            '<p class="reads">Read %s.</p>' % _acts([27, 28]),
+            '<ol class="stops">',
+            "<li>From %s by Sidon and under the lee of %s to Myra, where they board a ship from Alexandria bound for Italy (%s).</li>" % (P("caesarea", "Caesarea"), P("cyprus", "Cyprus"), _acts([27])),
+            "<li>Past Cnidus to Crete, by Salmone to Fair Havens, then a storm drives the ship for fourteen days (%s).</li>" % _acts([27]),
+            "<li>The ship runs aground and breaks up, and everyone reaches the island safely. Acts calls the island Melita, usually identified with Malta (%s).</li>" % _acts([28]),
+            "<li>After three months, by Syracuse and Rhegium to Puteoli, then on foot by the Forum of Appius and Three Taverns to %s (%s).</li>" % (P("rome", "Rome"), _acts([28])),
+            "<li>Acts ends with Paul in %s for two whole years, “preaching God’s Kingdom and teaching the things concerning the Lord Jesus Christ with all boldness, without hindrance” (%s).</li>" % (P("rome", "Rome"), _acts([28])),
+            "</ol>",
+
+            "<h2>A note on dates and places</h2>",
+            "<p>Acts does not give calendar dates for these journeys, and scholars place them at different points in the middle of the first century. Where a place has its own page here, that page says how sure the identification of the site is. Stops without a page are named as Acts names them.</p>",
+            '<p>See also: <a href="../../places/">all places of the Bible</a> · <a href="../../read/acts/">read Acts</a> · <a href="../../timeline/">the timeline</a> · <a href="../../guide/">the Bible Geography Map Guide</a>, which includes a map of Paul’s journeys.</p>',
+            "</div>"]
+    schema = [{"@context": "https://schema.org", "@type": "Article", "headline": "Paul’s journeys in Acts",
+               "url": url, "description": description},
+              breadcrumb_ld([(SITE, BASE + "/"), ("Places", BASE + "/places/"),
+                             ("Paul’s journeys", url)])]
+    page = "\n".join([
+        head(title, description, url, 2, PAUL_JOURNEYS_STYLE + "".join(ld(s) for s in schema)),
+        "<body>", topbar(2), '<main id="main">', "\n".join(body), "</main>",
+        footer(2, "Paul’s journeys, as a plain page"),
+    ])
+    write(os.path.join(out_dir, "journeys", "paul", "index.html"), page)
+    return url
 
 
 def thread_hub_page(threads, out_dir):
@@ -2843,6 +2951,8 @@ you, you can <a href="../support/">keep it going</a>.</p>
 # this repository; tools/deploy_cloudflare.py stages it at deploy time.
 GUIDE = "guide"
 GUIDE_LINK = "https://buy.stripe.com/8x2eVc8rrfGEdOGexv5c40A"
+ENOCH_LINK = "https://buy.stripe.com/28EdR8cHH1PO7qi1KJ5c40B"
+ENOCH_PAGES = 8
 GUIDE_PRICE = 7
 GUIDE_PAGES = 39
 GUIDE_PARTS = [
@@ -2898,11 +3008,22 @@ def guide_pages(manifest, out_dir, link=None):
 <a class="give" href="{link}" rel="noopener" data-track="buy_click" data-src="guide-page">Buy the guide</a>
 </div>""".format(price=GUIDE_PRICE, pages=GUIDE_PAGES,
                 link=e(link + "?client_reference_id=guide-page"))
+    enoch_buy = """<div class="guide-buy">
+<div><strong>${price}</strong> <span class="muted">One-time payment. Instant PDF download, {pages} pages.</span></div>
+<a class="give" href="{link}" rel="noopener" data-track="buy_click" data-src="guide-page-enoch">Buy the companion</a>
+</div>""".format(price=GUIDE_PRICE, pages=ENOCH_PAGES,
+                   link=e(ENOCH_LINK + "?client_reference_id=guide-page-enoch"))
     body = """
 <h1>Bible Geography Map Guide</h1>
 <p class="lede">{count} places from Genesis to Revelation, then and now. A
 printable PDF with a real satellite map of every place, the verses that name
 it, and a link to read the whole chapter free on The Book and Me.</p>
+<ul class="guide-gets">
+<li>Real satellite imagery of each place, nothing drawn in.</li>
+<li>Ancient and modern names side by side: each place page says where it is today.</li>
+<li>Places from the Old Testament, the Gospels and Paul’s journeys in Acts.</li>
+<li>An instant PDF download after checkout, yours to keep and print.</li>
+</ul>
 {buy}
 <div class="guide-shots">
 <figure><img src="../assets/guide/cover.jpg" width="760" height="984" alt="The guide's cover: the Sea of Galilee from space" fetchpriority="high"><figcaption>The cover</figcaption></figure>
@@ -2919,6 +3040,19 @@ read next, linked to the free text.</li>
 <li>A map of Paul’s three missionary journeys and his voyage to Rome.</li>
 <li>A printable checklist to tick off each place as you read.</li>
 </ul>
+
+<h2 id="enoch-companion">The Book of Enoch Study &amp; Timeline Companion</h2>
+<p class="lede">An {enoch_pages}-page printable PDF for reading 1 Enoch alongside the
+rest of the library: its five parts, when each was written, where the New
+Testament echoes it, and a 30-day reading plan that links to the free text.</p>
+<ul class="guide-gets">
+<li>All five parts of 1 Enoch, with the chapters in each and what each part is about.</li>
+<li>Jude 14–15 set side by side with 1 Enoch 1:9, the passage it quotes.</li>
+<li>Dating notes for each part, with the words scholars hedge (“possibly”, “probably”).</li>
+<li>Mount Hermon and the Watchers, with Genesis 6, 1 Enoch 6 and Jubilees 5 side by side.</li>
+<li>A 30-day reading plan, study questions, and an instant PDF download.</li>
+</ul>
+{enoch_buy}
 
 <h2 id="places">The places</h2>
 <ul class="guide-places">
@@ -2945,7 +3079,8 @@ card details never reach this site. See the <a href="../privacy/#guide">privacy
 page</a>.</p>
 <p class="muted">The library itself is free for everyone, forever. The guide is
 an optional extra that helps keep it going.</p>
-""".format(count=count, buy=buy, places=places)
+""".format(count=count, buy=buy, places=places,
+                      enoch_pages=ENOCH_PAGES, enoch_buy=enoch_buy)
     url = _info_page(
         GUIDE, "Bible Geography Map Guide — " + ORG,
         "A printable PDF of %d Bible places from Genesis to Revelation: satellite "
@@ -2955,8 +3090,8 @@ an optional extra that helps keep it going.</p>
 
     dl = """
 <div class="crumbs"><a href="../../">The Book</a> → <a href="../">Map guide</a> → <span>Download</span></div>
-<h1>Your map guide</h1>
-<p class="lede">Thank you for buying the Bible Geography Map Guide.</p>
+<h1 id="guide-title">Your guide</h1>
+<p class="lede" id="guide-thanks">Thank you for your purchase.</p>
 <p id="guide-status">Open this page from the link Stripe sent you back with, or
 from your email.</p>
 <p><a class="give" id="guide-download" href="#" hidden>Download the PDF</a></p>
@@ -3099,6 +3234,17 @@ preserve its growing library, and make these texts available to future
 readers.</p>
 <p>Everything here stays free to read and to listen to, with or without a
 contribution. Nothing is locked behind it.</p>
+
+<h2>Why independent research matters</h2>
+<p>The Book and Me reads the texts closely and says plainly where scholars
+disagree, where a site is disputed, and where a date is uncertain. Staying
+independent keeps that work answerable to the evidence and to readers, not to
+advertisers.</p>
+
+<h2>Why free forever takes resources</h2>
+<p>Every page, recording and map is free to open, with no ads and no paywall.
+Keeping them that way still costs money: servers, storage, the domain, and the
+time it takes to check texts carefully.</p>
 {status}
 <h2>Monthly support</h2>
 <ul class="tiers">
@@ -3119,7 +3265,13 @@ site never sees or stores your card details.</p>
 <p>Contributions support the ongoing operation and development of The Book and
 Me: the web hosting and the domain, the storage and delivery of the recorded
 readings, the 24-hour read-aloud stream, and the time spent checking texts and
-adding new works to the library.</p>
+adding new works to the library. That includes the research behind the audio
+and the texts, the maps and place pages, and new study tools for readers.</p>
+<p>If a monthly or one-time contribution is not right for you, the optional
+$7 guides, the <a href="../guide/">Bible Geography Map Guide</a> and
+the <a href="../guide/#enoch-companion">Book of Enoch Study &amp; Timeline
+Companion</a>, are another way to help, and
+sharing a page you found useful costs nothing.</p>
 
 <h2>Questions</h2>
 <dl>
@@ -4260,6 +4412,7 @@ def build(out_dir):
     for t in threads:
         urls.append(thread_page(manifest, slugs_by_work, t, out_dir))
     urls.extend(place_pages(manifest, slugs_by_work, out_dir))
+    urls.append(pauls_journeys_page(out_dir))
     SLUGS_BY_WORK.clear()
     SLUGS_BY_WORK.update(slugs_by_work)
     build_place_index(ordered, slugs_by_work)

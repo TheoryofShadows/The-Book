@@ -3051,3 +3051,5 @@ body.listening { padding-bottom: calc(var(--player-h, 7.5rem) + 1rem); }
 }
 .evidence-context-body p { margin: .25rem 0; }
 .evidence-context-body a { text-decoration: underline; text-underline-offset: .15em; }
+
+.home-ways { margin: 1.6rem 0 .6rem; }

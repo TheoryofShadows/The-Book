@@ -37,12 +37,6 @@
     return t;
   }
 
-  /* A table too wide for the screen is put in a box that scrolls sideways.
-     A box that scrolls and cannot be focused is a box a keyboard cannot
-     scroll -- axe calls it scrollable-region-focusable and it is right: on
-     the accuracy report the only way to reach the right-hand columns was a
-     pointer. Focusable, named, and announced as a region it is a thing you
-     can tab to and then use the arrow keys in. */
   function scroller(inner, label) {
     return el("div", {
       class: "scroller", tabindex: "0", role: "region",
@@ -65,39 +59,12 @@
       function (m) { return m.toUpperCase(); });
   }
 
-  /* Where you are, in the one place a browser puts it.
-
-     A single page that never changes its title gives all 2,655 chapters the
-     same name: a bookmark list where every entry reads the same, a history
-     that cannot be searched, a row of tabs that cannot be told apart, and a
-     screen reader that announces nothing on arrival, because the title is
-     what it announces and the title did not move.
-
-     The full title stays on the front page, where it is the description of
-     the whole library rather than a label repeated 2,655 times. */
   var BASE_TITLE = document.title;
 
   function setTitle(what) {
     document.title = what ? what + " — The Book" : BASE_TITLE;
   }
 
-  /* "Genesis 1", not "Genesis Chapter 1", and not "Jubilees Jubilees -
-     Prologue".
-
-     Most labels are "Chapter 7" and want the work's name in front of them.
-     Some two hundred and fifty -- Jubilees, the Enoch volumes, the Testaments
-     -- already carry it, and putting the name in front of those says it
-     twice. So a leading run of words the work's own title already contains is
-     dropped, but only when the run really is the name being repeated: a
-     leading "The" is not, and the last word is never eaten, or a label that
-     is nothing but the repeat would leave the chapter with no number.
-
-     chapter_heading() in tools/build_pages.py is the same rule, because the
-     prerendered page
-     for a chapter is the copy a search engine indexes and this is the copy
-     a reader sees in their tab. Two rules would be two titles for one
-     thing. (Not chapterTitle: viewRead already has a local of that name
-     for the chapter's own <h2>, and a var shadows a function.) */
   /* The lowercase word sequence of a string, punctuation dropped, so that
      "SIMILITUDE 1" and "Similitude 1" are the same thing said twice. */
   function bareWords(s) {
@@ -193,33 +160,8 @@
 
   /* ---------------- persistent settings ---------------- */
 
-  /* Saving can fail for reasons the reader has no way to see: Safari's
-     private browsing gives every site a storage quota of zero, and a browser
-     that has been reading for a long time can simply run out. Swallowing that
-     silently is the worst of the options -- the verse is announced as saved,
-     the reader moves on, and it is gone. set() reports whether it actually
-     wrote, and the callers that promise the reader something say the true
-     thing instead. */
   var storageWorks = true;
 
-  /* Three places a value can live, tried in order, so that no single way a
-     browser refuses to keep things loses what somebody wrote:
-
-       1. localStorage -- the real store, synchronous, what every page reads.
-       2. IndexedDB -- a second, much larger store. The diary and the saved
-          list are always mirrored into it, and any value localStorage
-          refuses (a full quota is the usual reason) is kept there instead and
-          put back on the next visit. Its writes are asynchronous; it is
-          opened and tested once at start-up, and only counted on if that
-          test write landed.
-       3. memory -- for this tab only, so a draft typed while the browser is
-          storing nothing at all still follows the reader around the site
-          until the tab is closed. Never reported as kept: set() returns false
-          and the page says so.
-
-     A value that will not parse is never thrown away: the raw text is copied
-     under "corrupt:<key>" (and into IndexedDB) before anything is written
-     over it, so a damaged diary can still be recovered by hand. */
   var PFX = "thebook:";
   var memory = {};
   var DURABLE = /^(saved|diary|diary-copy|diary-draft.*|schema)$/;
@@ -638,23 +580,6 @@
      HOME — the chronological timeline
      ================================================================ */
 
-  /* ---------------- the day's passage ----------------
-
-     Asked for as "daily affirmations based off the user's recent searches".
-     What is here instead is a passage: a real verse from this volume, chosen
-     by what the reader has been looking for, with its reference and a link
-     to the chapter it sits in.
-
-     The difference is the whole project. tools/positions.py states the rule
-     this site is built on -- "an interpretive layer that merely asserts
-     things, in the same visual frame as audited text, would be the weakest
-     link in the whole project" -- and a machine-written affirmation beside
-     forty thousand audited verses is exactly that: the one sentence on the
-     page with nothing behind it. A verse has a citation by construction.
-
-     The searches never leave the page. They are five strings in
-     localStorage under the reader's own key, they are used to pick a verse
-     out of data already fetched, and they can be cleared from the card. */
 
   var SEARCH_MEMORY = 5;
 
@@ -976,12 +901,6 @@
     ]));
     /* --8<-- hero: end --8<-- */
 
-    /* The sentence that sells this edition used to be the sixth line of a
-       paragraph, unread. It is a door now: the first work that carries text,
-       which is the Song of the Sea, not Genesis. Taken from the manifest
-       rather than typed, so a first work that moved would move the door
-       with it. Compact on purpose -- a verse here would push the jump box
-       off a phone, and the chapter is one tap away. */
     var opening = null;
     manifest.sections.some(function (s) {
       if (!s.roman) return false;
@@ -1040,13 +959,6 @@
       el("button", { type: "button", class: "chip", "data-tour": "1", text: "Show me, 30 seconds" })
     ]));
 
-    /* "A new chapter every week" -- the same plain form the Enoch pages carry,
-       posting to /api/subscribe and answered by the worker with a page of its
-       own (worker/worker.js; the weekly send is /api/weekly/run). Not in the
-       offline copy, where there is no server to post to. It goes in under
-       the jump box and the filter, not above them: on a phone the box you
-       type a reference into has to be on the first screen (layout.test.js),
-       and the form above it pushed it off. */
     var signupForm = location.protocol === "file:" ? null :
       el("form", { class: "signup signup-home", method: "post", action: "/api/subscribe" }, [
         el("h2", { text: "One chapter by email, each week" }),
@@ -1064,12 +976,6 @@
         ])
       ]);
 
-    /* Counted, not typed. Every other figure in this row comes from the
-       manifest and moves when the library moves; this one was the literal
-       10, which is right today and is the only number on the front page
-       nothing checks. The eras are the sections that carry a numeral --
-       I to X -- as against the collections after them, which are grouped by
-       author or book rather than by date. */
     var eras = manifest.sections.filter(function (s) { return !!s.roman; }).length;
 
     var stats = el("div", { class: "stats" });
@@ -1080,23 +986,25 @@
           el("b", { text: fmt(p[0]) }), el("span", { text: p[1] })
         ]));
       });
-    /* What a visitor can do, before what the site has to say about itself.
-
-       Measured on an iPhone SE, the front page opened on a 72px headline and
-       a 356px paragraph and nothing else: 729px of prose, then six thread
-       cards, then the colophon, and the box you type a reference into at
-       3,589px with the library itself below that. Six screens of scrolling
-       to reach a book, on the page whose whole job is to hand you one.
-
-       So the order is: what this is, how to get into it, the library, and
-       then the argument for reading it this way. The essay has not been cut
-       -- it is what distinguishes this edition and a reader who wants it
-       will scroll -- but it no longer stands between the visitor and the
-       texts. */
     var findSlot = el("div");
     wrap.appendChild(findSlot);
     var timelineSlot = el("div");
     wrap.appendChild(timelineSlot);
+
+    if (location.protocol !== "file:") {
+      var ways = el("section", { class: "home-ways" }, [
+        el("h2", { text: "Explore the stories. Follow the evidence. Discover the connections." }),
+        el("p", { class: "chips" }, [["/places/", "Places of the Bible"],
+          ["/threads/", "Threads"], ["/timeline/", "Timeline"], ["/podcast/", "Podcast"],
+          ["/stories/", "Stories"]].map(function (w) {
+          return el("a", { class: "chip", href: w[0], text: w[1] });
+        })),
+        el("p", { class: "muted", html: 'Free for everyone, forever. If it helps you, ' +
+          '<a href="/support/">you can help keep it going</a> or see the ' +
+          '<a href="/guide/">Bible map guide</a>.' })
+      ]);
+      wrap.appendChild(ways);
+    }
 
     wrap.appendChild(stats);
 
@@ -1158,36 +1066,6 @@
         "you can watch the order change." })
     ]));
 
-    /* ---- the way in for somebody who already knows where they are going ----
-
-       The front page opened onto ten collapsed eras and a paragraph about
-       dating. That is the right first page for a visitor who has never seen
-       the argument, and the wrong one for the reader this library is actually
-       for -- somebody who knows what the Deuterocanon is, has an opinion
-       about Second Isaiah, and wants 1 Enoch 6 rather than an introduction.
-       For them the front page was a table of contents to be scrolled past.
-
-       Two controls, above the eras, because they answer the two questions
-       that reader arrives with:
-
-       - I know the reference. The box takes it -- "1 En 6", "Isa 40",
-         "Sir 24:1", "Barnabas" -- through the same resolveReference() the
-         search page uses, so the abbreviations, the split books and the
-         "that could be any of these" answer all come for free. Enter goes to
-         the text; it is not a search box that happens to accept references.
-
-       - I know the corpus. The canons and the divisions are what a printed
-         Bible is organised by and what a specialist narrows to out of habit:
-         the five canons this edition compares, and under them Torah, The
-         Twelve, Deuterocanon, the Pauline epistles, and the rest. Choosing
-         one filters the eras below to the works in it, in place, so the
-         chronological order -- the thing that is actually unusual here --
-         stays visible while it is narrowed. That is the point: a scholar who
-         filters to the Deuterocanon should see it spread across four
-         centuries rather than gathered into a heading.
-
-       Both are progressive. The filter needs canon.json and appears when it
-       arrives; the jump box needs nothing and is there immediately. */
     var jumpBox = el("input", {
       type: "search", class: "home-jump-input",
       "aria-label": "Go to a book, chapter or verse",
@@ -1255,17 +1133,6 @@
 
     var filterSays = el("p", { class: "home-filter-says", role: "status" });
 
-    /* Opening and shutting an era is a thing the reader did, and filtering
-       must not quietly spend it. Narrowed, the eras holding a match are
-       opened -- a shut era is a row saying nothing when only a handful of
-       works are left. Cleared, every era goes back to the state the reader
-       left it in, which is the one on the button and in storage, not the one
-       the filter forced. Without this, using the filter once flattened the
-       page permanently open.
-
-       setOpen rather than classList.add, because the class is only half of
-       it: era-head carries aria-expanded, and moving one without the other
-       tells a screen reader the opposite of what the page is showing. */
     function setOpen(era, on) {
       era.classList.toggle("open", on);
       var head = era.querySelector(".era-head");
@@ -1378,25 +1245,6 @@
 
     timelineSlot.appendChild(line);
 
-    /* The filter is built here but its data is not fetched here.
-
-       canon.json is 33 KB, and fetching it to draw this select put it on the
-       first paint of the front page -- a seventh request, and 737 KB against
-       a 700 KB budget. That budget exists to stop exactly this: a data file
-       wandering onto the critical path because some control on the page
-       happened to want it. The eras, the dating and the jump box are what
-       the page is for, and none of them need canon.json.
-
-       So the select is drawn immediately, with its real label and its real
-       "whole library" option, and the canons are filled in the first time a
-       reader reaches for it -- focus, pointer, or keyboard. That keeps the
-       control honest in the way the old comment cared about: it is present,
-       it says what it does, and it is never a menu that opens empty. The
-       fill is idempotent and getJSON caches by path, so reaching for it
-       twice costs one fetch, and a reader who never touches it pays nothing.
-
-       If the fetch fails the select is removed rather than left as a control
-       that cannot answer. */
     var sel = el("select", {
       class: "home-filter-select", "aria-label": "Show only one canon or division",
       onchange: function (e) {
@@ -1422,12 +1270,6 @@
         built = buildCollections(manifest, canon);
         if (!built || !built.order.length) throw new Error("no collections");
 
-        /* Grouped the way the reader thinks about them rather than the way
-           buildCollections happens to key them: the five canons first,
-           because "which Bible" is the coarsest question and the one most
-           readers start from, then the divisions inside them. Sections are
-           left out -- the eras below already are the sections, and offering
-           them here would be a filter that hides nothing. */
         var groups = [
           ["Canons", ["canon", "testament"]],
           ["Divisions", ["division"]]
@@ -1797,17 +1639,6 @@
         if (aboutWork) workNotes.appendChild(aboutWork);
       }
 
-      /* Clamping is right -- #/read/amos/9999 should show Amos 9 rather than
-         an error -- but leaving the address saying 9999 afterwards is not.
-         That URL gets bookmarked, copied, and put in the history as though
-         it were a real place, and every out-of-range number becomes another
-         address serving the same chapter.
-
-         replaceState rather than an assignment, because this is a correction
-         to where you already are and not a move: assigning to the hash would
-         leave the false address sitting in the history for Back to walk into,
-         which is the same bug with an extra step. Changing the hash this way
-         raises no hashchange, so the route does not run again. */
       if (idx !== asked) {
         history.replaceState(null, "", "#/read/" + workId + "/" + idx +
                              (anchor ? "/" + anchor : ""));
@@ -1864,13 +1695,6 @@
         });
         chapterNav.appendChild(strip);
 
-        /* The strip scrolls once it is past two rows, and it used to open at
-           the top of itself whatever chapter you were in: Psalm 119 showed
-           you the first sixty numbers and left you to hunt for the one you
-           were reading. Put the current chapter in view instead -- after the
-           strip is in the document, because until then it has no height to
-           scroll. Not scrollIntoView, which would take the whole page with
-           it and move the chapter you are reading off the screen. */
         if (hereLink) {
           setTimeout(function () {
             if (!strip.isConnected) return;
@@ -2000,18 +1824,6 @@
           // The verse number is the one control per verse: it opens the
           // actions rather than adding a second tab stop to every verse.
           // Psalm 119 would otherwise contribute 176 extra of them.
-          /* While it is reading, the number is a place to start.
-
-             Asked for as "being able to start at the beginning of a verse by
-             clicking on the number", and it was already possible -- two taps
-             down, inside a menu. Reading along and wanting to hear a line
-             again is the commonest thing there is to want here, and it should
-             not cost a menu.
-
-             Only while the reading is on. With the player down the number is
-             the verse's one control and the menu is what it is for; making it
-             start the audio then would take saving and citing a verse away
-             from every reader who was not listening. */
           var vbtn = el("button", {
             class: "vnum",
             text: String(v.v),
@@ -2191,33 +2003,6 @@
       }
       body.appendChild(pager);
 
-      /* ---------------- the apparatus, on a phone ----------------
-
-         Measured before it was changed: the first verse of Genesis sat 743px
-         down a 568px iPhone SE, and the reason was not any one block but the
-         sum of a header, a breadcrumb, a title, a chapter box, fifty chapter
-         numbers, a work note, a dating panel and five buttons. Tightening the
-         spacing of all of it bought 43px. This is the rest, and it is a
-         reordering rather than a removal: on a narrow screen the chapter
-         picker and the work's notes go after the chapter instead of before
-         it, so what is on screen when the page opens is scripture.
-
-         It reads as the better order on a phone anyway. The picker is what
-         you want when you have finished a chapter, not before you have begun
-         one, and it lands beside the pager that does the same job for the
-         next chapter along. Nothing is hidden, collapsed or dropped: the
-         wall of numbers is still a wall of numbers, which is how you see how
-         long a book is, and every link that was on screen is still on screen.
-
-         Moved in the DOM rather than with CSS order. Visual order and focus
-         order have to agree -- a keyboard tabbing through a page that reads
-         one way and tabs another is the accessibility fault that reordering
-         in CSS quietly introduces.
-
-         Re-run on the media query rather than once, because a phone turned on
-         its side crosses this boundary: a 14 Pro is 393px upright and 852
-         across. Rebuilding the route would have been simpler and would throw
-         away the scroll position and stop the voice mid-verse. */
       arrangeApparatus(body, chapterNav, workNotes);
 
       if (anchor) {
@@ -2247,18 +2032,6 @@
     wide:   "sharply divided"
   };
 
-  /* ---------------- the date card ----------------
-
-     The two positions are prose, which is the right form for the claim and
-     the wrong form for seeing how far apart they are. tools/dates.py reads a
-     numeric span out of each where the wording commits to one, and the card
-     shows the two as bars on a shared scale: on Amos they sit on top of each
-     other, on Genesis they are seven centuries apart, and the difference is
-     the thing this volume is actually about.
-
-     Where a position names a person rather than a date -- "Samuel",
-     "Moses, shortly before his death" -- there is no bar, and the card says
-     so. Drawing a plausible one would be inventing evidence. */
 
   /* --8<-- span: start --8<--
      The same two functions live in tools/dates.py as label() and describe(),
@@ -2371,38 +2144,11 @@
       return { node: node, parent: node.parentNode, next: node.nextSibling };
     });
 
-    /* The notes go below on a phone; the chapter picker does not.
-
-       Both used to, on the reasoning that a narrow screen should open on the
-       text rather than on apparatus. That is true of the notes, which are
-       read once if at all. It is not true of the picker: it is how you get to
-       another chapter, and a reader already in Isaiah 29 had to scroll past
-       the whole chapter to reach it.
-
-       The reason it was sent down there is real, though -- the strip of
-       chapter numbers is tall, and at the top of a phone it pushes the
-       scripture off the first screen, which is the fault layout.test.js
-       measures. So it stays at the top and folds: a line saying how many
-       chapters there are, opening onto the strip. One tap to reach any
-       chapter, against a scroll to the end of Isaiah 29. */
     var strip = chapterNav.querySelector(".chapter-strip");
     var jumpForm = chapterNav.querySelector(".chapter-jump");
     var fold = null;
     if (strip) {
       var count = strip.querySelectorAll("a").length;
-      /* Left the way the reader last left it.
-
-         Shut by default, because the page has to open on scripture. But a
-         reader working through one book wants the numbers, and having to tap
-         them open on every single chapter is the same complaint as having to
-         scroll to the bottom for them -- one tap instead of one scroll, paid
-         over and over. So the state is remembered, and it is remembered for
-         the reader rather than for the book: somebody who wants the picker
-         open in Isaiah wants it open in Jeremiah too.
-
-         The cost is real and is why this is not simply open: on an iPhone SE
-         the strip pushes the first verse from 536px to 666px, off the first
-         screen. That is the reader's call to make, not a default to impose. */
       var openNow = store.get("chapters-open", false);
       fold = el("details", {
         class: "chapter-fold",
@@ -2522,29 +2268,6 @@
      SAVING -- verses, not just chapters
      ================================================================ */
 
-  /* ---------------- asking not to be thrown away ----------------
-
-     Everything the reader keeps is in local storage, and local storage is
-     not permanent. Safari caps script-writable storage for a site at about
-     seven days without a first-party visit and then deletes it -- notes,
-     saved verses, reading position, all of it -- and nothing fails while it
-     happens. The store above reports a write that is refused; there is no
-     event at all for a write that succeeded and was collected later, so
-     that failure cannot be caught, only prevented or survived.
-
-     This is the prevention, and it is the whole of what a page is allowed to
-     ask for: persist() marks the origin as one the browser should not clear
-     to reclaim room. Where it is granted the seven days stop applying. It is
-     feature-detected and its answer is ignored on purpose -- browsers differ
-     on whether they grant it, on whether they ask the reader first, and on
-     whether they answer at all, and there is nothing useful to say to
-     somebody whose browser declined. What there is to say is on the saved
-     page, next to the button that writes a file: surviving it is the half of
-     this that does not depend on a browser agreeing to anything.
-
-     Asked after a save rather than on load, because that is the first moment
-     there is anything worth keeping, and because a browser weighing the
-     request looks kindly on a page the reader has just used. */
   var askedToPersist = false;
 
   function keepStorage() {
@@ -2588,16 +2311,6 @@
       item.at = Date.now();
       list.unshift(item);
     }
-    /* The 501st save used to drop the oldest one silently: slice() took the
-       first 500, the announcement said "Saved", and the verse somebody kept
-       first was gone with nothing anywhere reporting it. On a site that would
-       rather print a hole than a plausible sentence, quietly discarding a
-       reader's own list is the sharpest thing it did.
-
-       So the trim is counted and named. Still the oldest that goes -- there
-       is no better answer once the room is gone, and refusing the new one
-       would be a worse one -- but the reader is told which, and can go and
-       remove something themselves instead. */
     var dropped = Math.max(0, list.length - SAVED_CAP);
     var oldest = dropped ? list[SAVED_CAP] : null;
     if (!store.set("saved", list.slice(0, SAVED_CAP))) {
@@ -2618,16 +2331,6 @@
 
   function verseId(ref) { return ref.work + "/" + ref.chapter + "/v" + ref.v; }
 
-  /* ---------------- citing a passage ----------------
-
-     A reader who wants to quote this has to be able to say where it came
-     from, and "a website" is not a citation. What makes a reference to this
-     volume worth anything is the two things an ordinary Bible reference
-     leaves out: which public-domain edition the text is from, and where the
-     passage sits in the composition order, which is the whole reason for
-     reading it here.
-
-     Everything below is built from the manifest the page already has. */
 
   var SOURCE_CITE = {
     web: "The World English Bible with Deuterocanon (eBible.org), public domain",
@@ -2656,15 +2359,6 @@
     return found;
   }
 
-  /* The address this site is published at.
-
-     A link is copied in order to be given to somebody else, and the offline
-     single-file copy lives at a file:// path on the reader's own disk, which
-     is an address that means nothing to anybody else. So that build hands out
-     this instead of where it happens to be sitting. Held to the canonical in
-     docs/index.html by tests/python/test_site_url.py, for the same reason
-     AUDIO_BASE is read out of this file rather than copied into the checker:
-     a second copy of an address is a second thing to remember. */
   var SITE = "https://thebookandme.com/";
 
   function siteRoot() {
@@ -2675,21 +2369,6 @@
     return location.origin + location.pathname.replace(/[^/]*$/, "");
   }
 
-  /* Where a verse lives, as a page rather than as a route.
-
-     This used to return the reader's own hash -- .../#/read/amos/4/v13 --
-     which is the one URL in the site that cannot be crawled, cannot be
-     previewed by anything that unfurls a link, and counts chapters from zero,
-     so the link to Amos 5 said 4. All the while tools/build_pages.py was
-     writing a real page for that verse at /read/amos/5/, with the text in the
-     HTML, a canonical tag, an id on every verse and an entry in the sitemap.
-     The address a reader is handed is now that page.
-
-     The chapter's printed address comes from the manifest rather than from
-     arithmetic here: see tools/build_slugs.py for why the two numbers differ
-     and why neither can be derived from the other. If the manifest has not
-     loaded yet, or names a work this reader does not have, the reader's own
-     route is still a working link and is better than a broken one. */
   function permalink(ref) {
     var ctx = workContext(null, ref.work);
     var slugs = ctx && ctx.work.slugs;
@@ -3083,49 +2762,12 @@
   /* How far back to stand, by what kind of thing it is. A region needs the
      camera much higher than a village, and pretending otherwise would show a
      confident pin on a territory. */
-  /* ================================================================
-     THE MAP -- where the chapter happens
-     ------------------------------------------------------------------
-     The gazetteer has given every place its coordinates since the start,
-     and a pair of coordinates is a number the reader has to imagine. This
-     draws them.
-
-     What it draws is land and water and nothing else. A modern border laid
-     over the Iron Age Levant is an anachronism the moment it is drawn, and
-     this volume has no business asserting one. Natural Earth's land
-     outlines are public domain, which is why they can be carried offline
-     with everything else.
-
-     Which places belong to a chapter is not decided here by scanning the
-     text for names. "Dan" is a man, a tribe and a city; a regex guessing
-     between them would put pins on the map that no text supports. The
-     gazetteer's source carries a curated verse list per place, and
-     tools/build_mentions.py resolves those against this volume's own
-     parse. Every pin on this map is a reference somebody checked.
-
-     A canvas cannot be read by a screen reader, so everything the canvas
-     shows is also on the page as a list of links. That list is not a
-     fallback -- it is the same information, and it is what the keyboard
-     and the screen reader actually use.
-     ================================================================ */
 
   /* The frame the biblical material sits in: 1,209 of the 1,232 places. The
      23 outside it are Rome, Tarshish, Spain, Ophir and the rest of the
      western and eastern horizon, and they are why the world layer exists. */
   var LEVANT = { w: 20, s: 12, e: 55, n: 42 };
 
-  /* Every map ever drawn has to follow the theme and the window, and it used
-     to arrange that for itself: three listeners added when the map opened --
-     the theme button, the system colour-scheme query, the window resize --
-     and none ever taken off again. They close over the canvas, the places and
-     the redraw, so nothing on a chapter you have left can be collected, and
-     every theme toggle repaints every map you have ever opened. Reading down
-     Psalms with the map open leaves a hundred and fifty of them wired up.
-
-     So the three listeners are registered once, here, and the maps register
-     with them instead. A map whose element has left the document is dropped
-     the next time anything fires, which is the only moment the answer
-     matters. */
   /* Asked each time rather than once: a laptop with a touchscreen answers
      differently depending on what the reader last used, and the answer only
      ever costs a media query. */
@@ -3274,12 +2916,6 @@
       var x = pr.x(p.lon), y = pr.y(p.lat);
       if (x < -20 || y < -20 || x > w + 20 || y > h + 20) return;
       var r = 2.2 + Math.log(1 + (p.mentions || 1)) * 1.15;
-      /* The dot is small because the map is small. The target it answers to
-         is not the dot: seven pixels is a comfortable mouse target and a
-         quarter of a fingertip, and this map is most often read on a phone.
-         Apple asks for 44 and Android for 48; a pin cannot have that without
-         swallowing its neighbours, so 22 is the compromise -- four times the
-         area, still smaller than the gap between two nearby places. */
       state.hit.push({ x: x, y: y, r: Math.max(r, coarsePointer() ? 22 : 9),
                        place: p });
 
@@ -3351,23 +2987,6 @@
       }
     });
 
-    /* Names.
-
-       A field of unlabelled dots is a picture of how many places a chapter
-       names, and nothing else: to find out that the dot on the coast is
-       Ashdod you had to point at it, which on a phone means guessing. The
-       names are the map.
-
-       They are placed rather than laid out: each is offered the space to the
-       right of its pin and takes it only if that box is inside the canvas and
-       clear of every box already taken, so a crowded coast drops the smaller
-       names instead of stacking them into a smear. The chosen place is
-       written first and therefore never dropped; the rest are written in the
-       order the volume names them most often, which is the order in which
-       knowing the name is worth most.
-
-       Not a substitute for the list under the canvas. That list is still
-       every place, still in the DOM, and still what a screen reader reads. */
     var labels = state.places.slice().sort(function (a, b) {
       if (a === state.chosen) return -1;
       if (b === state.chosen) return 1;
@@ -3412,35 +3031,11 @@
       ctx.globalAlpha = 1;
     });
 
-    /* What the canvas actually put down, in its own words. The page claims
-       the list below is the same information as the picture above it, and a
-       claim about a canvas is otherwise unfalsifiable: pixels do not say
-       which places they are. Saying it here is what lets something check
-       that the two agree, rather than checking the list against itself.
-
-       This is what is painted *now*, so it follows the viewport: zoomed in,
-       it is a subset of the list, and that is the honest answer rather than
-       a promise the picture is not keeping. Unzoomed the two are equal, and
-       that is the claim the README makes. */
     canvas.dataset.drawn = state.hit.map(function (h) {
       return h.place.name;
     }).join("\n");
   }
 
-  /* ---------------- what the mention index already knows ----------------
-
-     Two questions can be answered from the file the map already loads, with
-     no second index and nothing new to build: where a place is first named
-     in the order this volume is arranged in, and which places keep company
-     with it. Both are arithmetic over mentions.json. Neither is a claim
-     about history, and the wording downstream is careful to say so.
-
-     What they are not is an itinerary. mentions.json records which places a
-     chapter names, not the order it names them in and not that anybody
-     travelled between them; Paul's journey and a list of nations under
-     judgement are the same shape in this data. So nothing here draws a
-     route, and nothing here counts a sequence.
-     ==================================================================== */
 
   /* Composition order costs one more file -- chapters.json, which the index
      and the search already fetch, so it is usually in the cache and always
@@ -3496,15 +3091,6 @@
     summary.appendChild(tally);
     wrap.appendChild(summary);
 
-    /* How many places, before it is opened rather than after.
-
-       The gazetteer covers the Hebrew Bible and the New Testament, so 1,718
-       of the 2,655 chapters have nothing to draw -- and Job has seven maps
-       across forty-two chapters, Psalms fifty-five across a hundred and
-       fifty. Opening the panel to be told there is nothing, over and over,
-       is what a removed feature feels like. The index this counts from is
-       60 KB and is the same file the map itself opens with, so the answer
-       costs one fetch that was going to happen anyway. */
     getJSON("mentions.json").then(function (table) {
       if (!tally.isConnected) return;
       var n = (table[workId + "/" + chapterIdx] || []).length;
@@ -3784,20 +3370,6 @@
                (ev.clientY - b.top) / b.height);
       }, { passive: false });
 
-      /* Pan, and pinch, and the difference between a tap and either.
-
-         Every tap on a touch screen travels a few pixels. The pan used to
-         begin on the first of them, and the click that followed was tested
-         against the positions the pan had just moved -- so a finger that
-         wobbled four pixels slid the map out from under itself and then
-         missed a seven-pixel target. Nothing was wrong with the choosing;
-         it was being asked where a place had been a moment ago.
-
-         So the pointer has to travel past a dead zone before anything pans,
-         and a gesture that crossed it does not also choose. A pinch is two
-         pointers, which is the only zoom a phone has: the wheel below is a
-         mouse, and until now the wheel was the only way to zoom this map at
-         all. */
       var DEAD = 5;
       var pointers = {};
       var live = function () { return Object.keys(pointers); };
@@ -4264,29 +3836,6 @@
     });
   }
 
-  /* ================================================================
-     DISCOVERY -- making the two clicks findable
-     ------------------------------------------------------------------
-     Two things in the reader were true and invisible. Any word opens its
-     definition, and any place opens on Google Maps from the same panel, and
-     nothing on the page said either. A feature nobody knows about is a
-     feature that does not exist for them, so this does three small things:
-
-       1. Names the places it knows are in a chapter with a dotted underline,
-          and (if asked) the words that have a definition.
-       2. Says so, in one line above the text.
-       3. Offers a short tour -- once, never forced, never repeated unless
-          asked for -- that shows each thing on a real chapter.
-
-     The underlines are drawn with the CSS Custom Highlight API rather than
-     by wrapping text in spans. The narrator holds references to the very
-     text nodes it reads and the word lookup finds a word by its position in
-     one; splitting those nodes to decorate them would break both. A browser
-     without the API simply shows no underline and still gets the line and
-     the tour. Nothing here sends anything anywhere: the places come from
-     the same mentions index the map uses, and the tour's "seen" flag is one
-     value in this browser's own storage.
-     ================================================================ */
 
   var CAN_HIGHLIGHT = typeof window.Highlight === "function" &&
                       typeof CSS !== "undefined" && !!CSS.highlights;
@@ -4732,23 +4281,6 @@
     });
   }
 
-  /* ================================================================
-     THE INTRO
-     ================================================================
-
-     The first time somebody opens the front page on this device, the
-     wordmark opens like a book: the cover swings back, a few pages turn, and
-     it fades into the page underneath, in under two seconds. Everything on
-     the page is already rendered beneath it -- the intro is a layer laid on
-     top by this script, never in the HTML -- so a crawler, a reader without
-     script, and the largest paint all see the page as it always was.
-
-     Never for prefers-reduced-motion, an automated browser or a crawler;
-     once per device (the "intro" flag, kept like the tour's); a tap or a
-     key opens it at once, and Skip is always on screen. Pressing the
-     wordmark while already on the front page plays it again. The tour's
-     first-visit offer waits for it to end (introDone), so the two never
-     share the screen. */
   var introDone = Promise.resolve();
   var introLayer = null;
 
@@ -4869,12 +4401,6 @@
       if (t) { e.preventDefault(); startTour(t); }
     });
     if (tourSeen() !== null || !store.set("tour-check", 1)) return;
-    /* On a phone the offer used to arrive on the very first screen and
-       cover most of it -- the first thing a new reader saw was a card in
-       front of the text they came for. There it waits until they have
-       shown they are staying: a scroll down the page, or a second page
-       (another chapter in this visit, or a later visit). Wider screens have
-       room beside the text and keep the old timing. */
     var narrow = window.matchMedia && window.matchMedia("(max-width: 700px)").matches;
     var visits = (store.get("tour-views", 0) | 0) + 1;
     if (narrow) store.set("tour-views", visits);
@@ -4913,18 +4439,6 @@
     }
   }
 
-  /* ================================================================
-     INSTALL
-     ================================================================
-
-     One quiet line in the footer, shown only when this device can actually
-     install the site and has not already. Nothing pops up and nothing is
-     remembered: there is no "dismissed" flag because there is nothing to
-     nag with. Chrome, Edge and Android offer an install through
-     beforeinstallprompt, held until the reader presses the chip. Safari on
-     iOS has no such event and no API at all, so the chip opens a small
-     panel that says which two buttons to press. Already installed (running
-     standalone, or appinstalled fires): the line is gone. */
   function initInstall() {
     var box = document.getElementById("foot-install");
     var btn = document.getElementById("install-app");
@@ -5008,27 +4522,6 @@
      SEARCH
      ================================================================ */
 
-  /* ---------------- folding text into keys ------------------------------
-
-     Search tokens, lexicon headwords and place names are all keys. They are
-     built here, and built again by tools/textnorm.py when the data files are
-     made. The two copies have to agree exactly, or the key a reader arrives
-     at is not the key the entry was filed under -- and that failure is
-     silent. The search answers that no text contains a word that is on the
-     page; the definition of a word the volume does have an entry for does
-     not open.
-
-     They did part company, twice. Accented letters were being deleted rather
-     than folded, so "Mastêmâ" went into the index as "mast" and "m" and
-     "Cæsar" as "c" and "sar" -- 163 word-forms that no spelling could reach.
-     And this file derived its lexicon key by deleting anything outside
-     [a-z0-9 ] while the builder decomposed first, so the same word gave
-     "mastm" here and "mastema" there.
-
-     The region between the markers below is lifted out and run against the
-     Python one by tests/python/test_tokeniser_agreement.py. Keep the two in
-     step; the step order is part of the rule.
-     ------------------------------------------------------------------- */
   /* --8<-- fold: start --8<-- */
   var TOKEN = /[a-z0-9]+/g;
 
@@ -5067,12 +4560,6 @@
   }
   /* --8<-- fold: end --8<-- */
 
-  /* One word that is mostly grammar is not a question about the volume's
-     arrangement, and answering it as though it were fills the page with
-     boxes nobody asked for: "the" is the opening word of four collection
-     titles and of half the threads. A phrase is different -- somebody who
-     typed several words meant them -- so this only ever silences a query
-     that is a single common word. */
   var STOP_ANSWERS = {
     the: 1, and: 1, but: 1, for: 1, not: 1, all: 1, any: 1, are: 1, was: 1,
     were: 1, that: 1, this: 1, with: 1, from: 1, into: 1, unto: 1, they: 1,
@@ -5081,12 +4568,6 @@
     has: 1, had: 1, out: 1, one: 1, two: 1, said: 1, say: 1, saith: 1
   };
 
-  /* Asked of the table itself and not of everything it inherits. A plain
-     object answers to "constructor" with a function, so `TABLE[key]` is
-     truthy for a word nobody put in the table -- which silenced a search
-     for "constructor" here, and two tables down would have handed
-     `(ALIASES[key] || []).forEach` a Function and thrown. Neither is a bug
-     anybody would meet on purpose, and both are one call to avoid. */
   function own(table, key) {
     return Object.prototype.hasOwnProperty.call(table, key) ? table[key] : null;
   }
@@ -5095,26 +4576,6 @@
     return key.indexOf(" ") === -1 && !!own(STOP_ANSWERS, key);
   }
 
-  /* ---------------- a reference is not a word ----------------
-
-     Typing "Psalm 23" used to return nothing at all, and "Job 38" nothing,
-     and plain "Job" returned Joshua first -- Jobab king of Madon, because
-     the term test is a prefix and "Job" prefixes "Jobab". Someone who does
-     not already know where a passage sits cannot get to it by searching,
-     which is precisely the reader this arrangement is hardest on: the order
-     is by composition, so there is no shelf to run a finger along.
-
-     A reference is a coordinate rather than a word, so it is answered
-     separately and offered above the word matches rather than instead of
-     them. Both questions are real -- "Job" is a book and also a man who is
-     named in several others -- and only the reader knows which was meant.
-
-     Two properties of this edition do most of the work. Isaiah is three
-     works here and 1 Enoch is four, because they were written at different
-     times, and a reader asking for Isaiah 40 should not have to know that.
-     And every chapter keeps its printed number in its label, so the right
-     work is the one that has a "Chapter 40" in it -- asked for, rather than
-     computed from an offset that the splits would break anyway. */
 
   /* Forms a prefix of the title cannot reach. A convenience list rather
      than a claim about anything: the resolver works without it and simply
@@ -5218,43 +4679,6 @@
     });
   }
 
-  /* ---------------- a collection is not a word either ----------------
-
-     Searching for "new testament" answered with two verses: a line in the
-     Apostolic Canons listing which books a church receives, and one in the
-     Testament of Our Lord. Both contain the words. Neither is what anybody
-     typing them is looking for, and from that search there was no way at all
-     into the twenty-seven books -- which are all here, and were reachable
-     only by knowing one of their names first.
-
-     The same hole swallowed "torah", "the gospels", "minor prophets",
-     "deuterocanon", "epistles of paul", "apostolic fathers" and "shepherd of
-     hermas". A search that indexes every word of the text and nothing about
-     the text's own arrangement cannot answer a question about the
-     arrangement, and readers ask those constantly: a collection is the unit
-     people actually hold in their heads, and this edition -- which reorders
-     the whole library by date of composition -- scatters every one of them.
-     That is exactly the reader this arrangement is hardest on, and it is the
-     same reader the reference resolver was written for.
-
-     So collections are resolved the way references are, and offered above
-     the word matches rather than instead of them. Like references they are
-     read off data the volume already keeps rather than asserted here:
-
-       - every section of this edition, which is its own chronological
-         argument: SECTION IX, the Apostolic Fathers, Hermas, the Testaments
-         of the Twelve Patriarchs;
-       - every division named in canon.json, which is how the printed Bibles
-         divide themselves: Torah, The Twelve, Gospels, Pauline epistles,
-         Deuterocanon;
-       - and the two nobody would think to look up by a division's name, the
-         Old and New Testaments, which are those divisions added up and are
-         nothing else.
-
-     What is asserted here is the alias table: the words people type for
-     these things. That is a convenience list rather than a claim, in exactly
-     the sense REF_ALIASES is one. Everything works without it and simply
-     answers fewer of the ways a reader phrases the question. */
 
   function slugify(s) {
     return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-")
@@ -5319,13 +4743,6 @@
       });
     });
 
-    /* A count that does not match the name is a count that has to explain
-       itself. "The Twelve" lists thirteen works here and the Latter Prophets
-       five, because this edition prints Isaiah in three parts and Zechariah
-       in two, each under the date its part was written. That is the whole
-       argument of the volume, and a reader meeting it for the first time on
-       a page headed "The Twelve" deserves the sentence rather than the
-       discrepancy. */
     function splitNote(books, works) {
       if (works <= books) return "As the canons divide themselves";
       return books + " books, printed here as " + works + ": this edition " +
@@ -5373,16 +4790,6 @@
     return { table: table, order: order };
   }
 
-  /* The words people type. Each maps to one or more collection slugs, and
-     more than one is not a failure to decide: "new testament" is genuinely
-     both the twenty-seven books and this edition's section of writings from
-     those years, which is a slightly different set, and only the reader
-     knows which they meant. The reference resolver has said "that could be
-     any of these" since Isaiah was split in three; this is the same
-     sentence about a different kind of thing.
-
-     Keys are normTerm()'d on the way in, so they are lowercase, unpunctuated
-     and single-spaced here for the same reason the lexicon's headwords are. */
   var COLLECTION_ALIASES = {
     "new testament": ["new-testament", "section-ix-new-testament-writings"],
     "nt": ["new-testament"],
@@ -5478,22 +4885,6 @@
     return out.slice(0, 4);
   }
 
-  /* ---------------- everything else a reader might type ----------------
-
-     The volume is not only its verses. It carries a dictionary of 3,900
-     entries, a gazetteer with coordinates, eleven threads that run an
-     argument across books, seven manuscript witnesses, and eight pages of
-     its own about how any of it was decided. Every one of those was
-     reachable only by already being on the page that holds it: the
-     dictionary by tapping a word while reading, the witnesses by opening a
-     work they attest, the threads from the front page or not at all.
-
-     A reader who types "abaddon" wants the entry. One who types "codex
-     sinaiticus" wants the witness. One who types "where do the dead go" has
-     typed the exact title of a thread and got fourteen verses with "dead" in
-     them. None of those queries is a word search, and all of them arrive
-     through the search box, because a search box is where a reader puts a
-     thing they are looking for. */
 
   /* The pages this site has, and the words that should reach them. Titles
      are the ones the pages carry; the extra words are the ones a reader
@@ -5593,29 +4984,6 @@
     return out.slice(0, 3);
   }
 
-  /* ---------------- and the name a reader actually uses ----------------
-
-     The Canons page compares five canons. Nobody has one. They have a
-     church, or a synagogue, or neither, and the word for it is "Baptist" or
-     "Pentecostal" or "Reform" -- none of which is one of the five, and none
-     of which found anything at all.
-
-     The obvious fix is the wrong one. Baptist, Pentecostal, Methodist,
-     Presbyterian and thirty more as filters would be a list where most
-     entries return identical results, because those churches disagree about
-     a great deal and not about which books are in the Bible. A control that
-     offers a distinction the data cannot make tells the reader their
-     tradition has its own canon, which for most of them is false.
-
-     So this is a way in by the name, not a filter, and it says where the
-     name lands -- including, and especially, when it lands where a dozen
-     others do. Three traditions land nowhere on purpose: the Church of the
-     East reads a New Testament of twenty-two books, the Samaritan Torah is
-     a different recension of the text, and the Qur'an is not in this
-     volume. Each says so instead of being pointed at the nearest column.
-     See tools/traditions.py, which carries a source for every claim, and
-     tools/build_traditions.py, which will not build one that names a canon
-     canon.json does not have. */
 
   function resolveTraditions(table, query) {
     var key = normTerm(query);
@@ -5646,14 +5014,6 @@
 
   /* What the answer says, which is a different sentence depending on
      whether the tradition has a canon here at all. */
-  /* How many other traditions in the table read the same canon.
-
-     This is the sentence the whole design rests on. A reader who types
-     "Baptist" is asking whether their Bible is in here, and the true and
-     useful answer is that it is, and that it is the same one twelve other
-     names in this list are asking about. Counted from the file rather than
-     written into twelve notes, so it cannot fall out of step with the
-     table it describes. */
   function sharedWith(table, t) {
     if (!t.canon || !table) return 0;
     var n = 0;
@@ -5685,19 +5045,6 @@
     return lead + (t.note ? " " + t.note : "");
   }
 
-  /* Passages known by a name the text itself never uses.
-
-     "The sermon on the mount" appears nowhere in Matthew, "the beatitudes"
-     nowhere at all, and "the lord's prayer" is a title the prayer does not
-     carry. Every one of them is a thing a reader types, and every one of
-     them found nothing, because the only names the search knew were the
-     ones printed on the page.
-
-     A convenience list, like REF_ALIASES, and a short one on purpose: each
-     entry is a passage whose common English name is not seriously disputed
-     and whose location here was checked against this volume's own parse.
-     Anything argued over does not belong in a list that answers with the
-     confidence of a coordinate. */
   var NAMED_PASSAGES = [
     { name: "The Sermon on the Mount", work: "matthew", ch: 5, to: 7 },
     { name: "The Beatitudes", work: "matthew", ch: 5, v: 3 },
@@ -5774,30 +5121,6 @@
       value: initialQuery || "", autocomplete: "off", spellcheck: "false"
     });
 
-    /* Searching less than the whole library.
-
-       The whole library is 1.25 million words and the results are capped at
-       three hundred, so a common word answers with three hundred verses from
-       everywhere and the one you wanted is somewhere inside them. Narrowing
-       to a book is the difference between a concordance and a search: it is
-       also the only way to ask "where does Job say this", which is a
-       question about a book rather than about the collection.
-
-       One book was the only narrowing on offer, and it is the wrong size for
-       the commonest way of reading here. A reader who keeps one canon is not
-       asking about Job; they are asking about their Bible, and this edition
-       prints five of them interleaved with books that belong to none. Asking
-       that question one entry at a time is forty-two searches for the Tanakh
-       and sixty-nine for the Protestant canon -- the works this select
-       lists, Isaiah's three among them -- so the canons are scopes as well:
-       the same five the Canons page compares, each holding exactly the books
-       that page marks as theirs.
-
-       And the sixth entry, which is the question asked the other way round.
-       Reading every book is how somebody finds out what their Bible leaves
-       out, and the answer was there to be read off the results a work at a
-       time, if you already knew which titles those were. It is a scope
-       instead: everything no canon holds. */
     var scopeSel = el("select", { "aria-label": "Which books to search" });
     scopeSel.appendChild(el("option", { value: "", text: "Every book" }));
     /* Grouped by era, because a flat list of a hundred and sixty-three is a
@@ -5846,20 +5169,6 @@
       return isCanonScope(s) || isGroupScope(s);
     }
 
-    /* Whose Bible the results are measured against.
-
-       The mark on a result says a work is outside a canon, and until now the
-       canon was all five at once: outside every one of them. That is the only
-       thing the data can say about a reader it knows nothing about, and it is
-       not what most readers are asking. Somebody who keeps the Protestant
-       canon is not helped by 1 Enoch going unmarked because the Ethiopian
-       church receives it -- for them that is exactly a book their Bible does
-       not have.
-
-       So they can say which one is theirs, and it is remembered, because a
-       question about your own Bible has the same answer tomorrow. Empty is
-       the honest default for a reader who has not said: mark what no canon
-       holds. */
     var markCanon = store.get("mark-canon", "");
 
     /* The scope, held here rather than read off the select, because for a
@@ -5893,20 +5202,6 @@
         });
       });
 
-      /* And the other side of the same question, which is the one somebody
-         reading every book is usually asking: which of these did no canon
-         take? Everything the volume prints, less everything any canon holds.
-
-         Less one more thing. Five works here are a chapter of a canonical
-         book printed a second time beside the excavated object or the early
-         poem it belongs with -- the Decalogue, the Shema, the priestly
-         blessing, the Song of the Sea, the Song of Deborah. No canon lists
-         them because the whole book is elsewhere in the volume and that is
-         where they are counted, so by subtraction alone they would arrive
-         here as books left out of every Bible, which is the opposite of true
-         and the exact error this scope exists to prevent. canon.json names
-         them; tools/build_canon.py refuses to build if a sixth appears
-         without being classed. */
       excerptWorks = canon.excerpts || {};
       canonWorks[CANON_NONE] = {};
       manifest.sections.forEach(function (section) {
@@ -5980,25 +5275,6 @@
       collections = null;
     });
 
-    /* What the scope means, and what the results have to say for themselves
-       under it. Both come out of canon.json, so both are answered together
-       and after it has landed.
-
-       keep: a test on a work id. A book is itself, a canon is every work it
-       receives, null is no narrowing -- including when the canon list failed
-       to arrive, which run() notices and stops claiming a scope for.
-
-       mark: whether a work is outside the canon the reader measures by. With
-       no canon of their own that is all five at once, and the answer is the
-       set built above. With one, it is that canon's own books, and every
-       work it does not receive is outside it -- Enoch and Jubilees included,
-       which is the whole reason for asking.
-
-       Either way the five chapters printed twice are never marked. They are
-       Deuteronomy and Numbers and Exodus, in every canon there is, and no
-       canon's book list names the second printing because the whole book is
-       elsewhere in the volume. A mark on the Decalogue would be this feature
-       telling a reader the Ten Commandments are not in their Bible. */
     function scopeReady(want) {
       return canonReady.then(function () {
         var keep = null;
@@ -6111,16 +5387,6 @@
       jump.innerHTML = "";
       bar.firstChild.style.width = "0%";
 
-      /* Everything above the word matches, and never instead of them. "Job"
-         is a book and also a man named in several others; "Enoch" is three
-         works, a person with a dictionary entry, and a word in ninety
-         verses. Only the reader knows which was meant, so all of it is
-         offered and none of it is chosen for them.
-
-         The answers arrive from files that land in whatever order the
-         network gives them, so the boxes are made now, in the order they
-         should read, and filled as each resolves. Appending on arrival
-         would shuffle the page under a reader already looking at it. */
       var slots = {};
       ["reference", "passage", "collection", "tradition", "thread", "entry",
        "witness", "page"].forEach(function (k) {
@@ -6420,14 +5686,6 @@
                              fmt(workIds.length) +
                              (workIds.length === 1 ? " work…" : " works…");
 
-        /* The mark earns its place only where it divides the results. Under
-           every book it does. Inside one book, inside the reader's own
-           canon, or under the books left out, it would land on all of the
-           rows or on none of them -- which is the scope's own sentence,
-           printed again on every line. Asked of the works this run will
-           actually read rather than of the scope, because that is the same
-           question with fewer special cases: a canon scope wider than the
-           reader's own canon does divide, and does get marked. */
         var flags = {}, flagged = 0;
         workIds.forEach(function (w) { if (mark(w)) { flags[w] = 1; flagged++; } });
         if (!flagged || flagged === workIds.length) flags = {};
@@ -6494,16 +5752,6 @@
       var href = "#/read/" + wid + "/" + chIdx + (unit.ref ? "/v" + unit.ref : "");
       var label = titleCase(row[3]) + " · " + row[2] + (unit.ref ? ":" + unit.ref : "");
 
-      /* Cut the verse down before it is marked up, never after.
-
-         This used to escape, mark, and then slice 420 characters off the
-         finished HTML, which counts "&amp;" as five characters and "<mark>"
-         as six and will cut through the middle of either. Nothing in the
-         library is currently long enough to make it happen, so this is
-         hardening rather than a repair -- but the window is a fact about the
-         verse, not about its markup, and taken on the verse it also stops
-         cutting words in half at both edges and stops promising a "..." when
-         the window has in fact reached the end of the verse. */
       var quote = function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
       var finder = phrase
         ? new RegExp(quote(phrase), "i")
@@ -6542,13 +5790,6 @@
       var ref = el("div", { class: "result-ref" }, [
         el("a", { href: href, text: label })
       ]);
-      /* Which of these is in my Bible is the question somebody searching the
-         whole library is usually holding in their head, and until now it was
-         answered by recognising the title -- which works for Psalms and not
-         for Barnabas, and so works least well for the reader who most needs
-         it. The mark is on the verses outside the canon being measured by,
-         and on nothing else: a page where every row carries a badge says
-         nothing at all. */
       if (uncanonical) {
         ref.appendChild(el("span", { class: "result-outside", text: markLabel() }));
       }
@@ -6609,13 +5850,6 @@
     orthodox: "Eastern Orthodox", ethiopian: "Ethiopian"
   };
 
-  /* The sixth entry in the search's list of canons, which is not a canon: the
-     works this volume prints that none of the five receive -- the Apostolic
-     Fathers, the New Testament apocrypha, the Testaments of the Twelve
-     Patriarchs, Hermas, Ignatius. Keyed like a canon so that one prefix, one
-     set of work ids and one URL segment carry both, and named "none" because
-     canon.json's own keys are the five traditions and cannot collide with
-     it. */
   var CANON_NONE = "none";
   var CANON_NONE_TITLE = "the books left out of every canon";
 
@@ -6753,19 +5987,6 @@
      ACCURACY
      ================================================================ */
 
-  /* ================================================================
-     A COLLECTION
-     ------------------------------------------------------------------
-     Somewhere for a collection answer to go. The Contents page lists all
-     163 works and marks each with the era it belongs to, which answers
-     "where does Amos sit" and cannot answer "what is in the New Testament"
-     -- for that you read the whole table and keep score.
-
-     This is that table with one question already asked. It is also the only
-     page in the volume where the deuterocanon, or the Twelve, or the
-     Pauline epistles exist as a thing rather than as a property of
-     scattered rows.
-     ================================================================ */
 
   function viewCollection(manifest, canon, id) {
     var wrap = el("div", { class: "wrap" });
@@ -6837,15 +6058,6 @@
     var byOwn = 0;
     works.forEach(function (id) {
       var m = byId[id];
-      /* The work's own critical position where it has one, and the era's
-         range only where it does not. Four Gospels all reading
-         "c. 50-110 CE" is the section talking; Mark at c. 65-75 and Matthew
-         at c. 80-90 is why Mark is the row above, and is the argument this
-         page exists to show. Same field, same formatter and same fallback
-         as the timeline -- and marked the same way, fainter and named in a
-         title, because placing a book by the era it is filed under is a
-         looser claim than placing it by its own record and the page should
-         not print the two in the same voice. */
       var own = m.w.positions && m.w.positions.span && m.w.positions.span.crit;
       var when;
       if (own) {
@@ -7002,25 +6214,6 @@
      THREADS -- one question, traced across the collection
      ================================================================ */
 
-  /* ================================================================
-     TIMELINE -- the whole library on one axis, under either dating
-     ------------------------------------------------------------------
-     The home page is the arrangement as a reader walks it: era by era, in
-     order. This is the same library seen side-on, every work a bar on a
-     shared scale, and it exists to make two things visible that a list
-     cannot.
-
-     The first is how much of the library is a guess about a range rather
-     than a date. A bar that runs three centuries is not a book we know less
-     about than its neighbour; it is a book whose position says three
-     centuries, and reading that as a point is the mistake this view is meant
-     to stop.
-
-     The second is what happens when you switch the dating. Under the
-     traditional column the Torah moves eight hundred years and lands on top
-     of everything else. That is the disagreement this volume is about, and
-     it is worth being able to see rather than read.
-     ================================================================ */
 
   /* Where a bar comes from, in the reader's terms. A work with a position
      record of its own is placed by it; the rest are placed by the era they
@@ -7039,16 +6232,6 @@
         rows.push({
           id: w.id, title: w.title, section: s, span: sp,
           placed: own ? "own" : (s.span ? "section" : null),
-          /* What this work's own critical position says is not one date:
-             "Composite" for the Torah books, "perhaps two letters joined"
-             for Polycarp, "chapters 24-27" for the Isaiah apocalypse sitting
-             inside the eighth-century oracles. A solid bar across a book like
-             that is a lie of resolution -- it draws the confidence of a single
-             range over an object the volume itself says is layered. The phrase
-             is a quotation from the position record rather than a new claim,
-             so the citation under the work covers it: see tools/positions.py
-             and tests/python/test_composite.py, which holds every one of them
-             to being a verbatim piece of the sentence it comes from. */
           composite: (w.positions && w.positions.composite) || null,
           words: w.words
         });
@@ -7167,13 +6350,6 @@
         "under, which is a looser claim, and are drawn fainter. " +
         "<a href=\"#/method\">How the dating was decided</a>." }));
 
-      /* A composite book drawn as one solid bar is the most confident thing
-         on this page and the least true. The volume does not split Genesis
-         into its sources or Isaiah 1-39 into its apocalypse, and says so on
-         the method page -- but the drawing said nothing, so the reader saw
-         the same shape for Amos, whose bar is ten years, and for the Psalms,
-         which the same records call a collection spanning centuries. These
-         are hatched instead, and counted here rather than left to be noticed. */
       var layered = dated.filter(function (r) { return r.composite; });
       if (layered.length) {
         var note = el("details", { class: "tl-layered" });
@@ -7384,14 +6560,6 @@
       grid.appendChild(el("a", { class: "thread-card", href: "#/thread/" + t.id }, [
         el("h2", { text: t.title }),
         el("p", { text: t.question }),
-        /* The eras the thread reaches, not the eras its first and last stop
-           happen to sit in. "Where do the dead go?" takes its third stop in
-           the Isaiah apocalypse, which this volume files back in Section II
-           with the rest of Isaiah 1-39, so reading the ends of the list gave
-           "IV to IX" for a thread that runs II to IX -- understating the one
-           thread that travels furthest, on the card whose only job is to say
-           how far it travels. tools/build_threads.py works it out where the
-           section order is actually known. */
         el("span", { class: "thread-meta", text:
           t.stops.length + " passages · " + threadSpan(t) })
       ]));
@@ -8169,36 +7337,6 @@
     }, null, 2);
   }
 
-  /* ---------------- the diary ----------------
-
-     The first thing on this site that holds a reader's own words rather than
-     the text, which changes what the storage rules have to be.
-
-     A verse can be saved again in a second. A paragraph somebody wrote about
-     their own life cannot be written again, and they will not find out it is
-     gone until the day they come back for it. The browser gives no warning:
-     Safari's seven-day cap, a cleared site, a new phone, a reinstall. The
-     comment above the backup pair says this already and it is the reason
-     that pair exists.
-
-     So this page does three things the saved list does not, and they are the
-     whole design:
-
-     It asks for persistent storage the moment an entry is written rather
-     than waiting -- persist() is the strongest promise a browser makes, and
-     it is worth asking for before there is something to lose rather than
-     after.
-
-     It keeps a second copy under its own key, written first. A diary is
-     small enough that two copies cost nothing, and the failure this guards
-     is the one that actually happens: a half-written array from a tab closed
-     mid-write, or a quota that struck between reading and writing. The copy
-     is only released when the main write is known to have landed.
-
-     And it says, on the page, where the entries live and when they were last
-     exported, because the honest sentence is the whole point of this site.
-     A diary that implied permanence it does not have would be exactly the
-     plausible sentence this project would rather print a hole than write. */
 
   var DIARY_KEY = "diary";
   var DIARY_SHADOW = "diary-copy";
@@ -8395,15 +7533,6 @@
     var save = el("button", { type: "submit", class: "primary", text: "Keep this entry" });
     form.appendChild(el("div", { class: "diary-actions" }, [save, status]));
 
-    /* A half-written entry is the other way this page can lose somebody's
-       words, and it is the likelier one: the browser is not at fault, the
-       reader simply follows a link, or the phone decides the tab has been
-       open long enough. The draft is kept as it is typed and put back when
-       the form is next opened, then cleared once the entry is really saved.
-
-       Kept under its own key rather than in the diary, because a draft is
-       not an entry: it does not belong in the list, in the count, or in the
-       file a reader keeps. */
     var draftKey = "diary-draft" + (ref ? ":" + ref.work + "/" + ref.chapter : "");
     var draft = store.get(draftKey, null);
     if (draft) {
@@ -8511,12 +7640,6 @@
     return form;
   }
 
-  /* The optional account lives in docs/assets/sync.js and is fetched only when
-     something needs it: the reader is already signed in, or opens the Account
-     page, or is on Saved or Diary with something kept and has not said no. A
-     reader who does none of those never downloads it, so the first paint and
-     the request count are what they were before accounts existed. Absent in
-     the offline single-file copy, where there is nothing to sign in to. */
   var accountScript = null;
   function withAccount(cb) {
     if (window.TheBookAccount) { cb(window.TheBookAccount); return; }
@@ -8641,20 +7764,7 @@
 
     var list = diaryEntries();
 
-    /* The honest sentence, and the reason this page can be trusted with
-       anything. The entries are in this browser. That is not a detail to
-       find in a settings screen after losing them -- a reader deciding
-       whether to write something real here is owed it before they do.
-
-       It also says when a copy was last taken, because "keep a copy" with no
-       date beside it is advice nobody acts on. */
     var since = store.get("diary-exported", null);
-    /* How much writing is not in a file anywhere. The date alone was advice
-       nobody acts on: "you last kept a copy in March" is a fact about the
-       past, and what a reader needs to know is what is at stake right now.
-       So it is counted, and the page says the number of entries written
-       since -- which is the thing that would actually be lost. Stated
-       plainly, once, without a badge or a nag on every page. */
     var unsaved = since
       ? list.filter(function (e) { return e.day > since; }).length
       : list.length;
@@ -8690,16 +7800,6 @@
          "nothing is lost when that happens."]));
     }
 
-    /* Beside the sentence rather than at the bottom of the page. A reader
-       who has just been told their entries live in one browser should not
-       have to go looking for the thing that fixes it.
-
-       Two files because they are for two different futures. The JSON goes
-       back into this site on another device; the text is for keeping,
-       printing, or pasting into whatever they use instead of this -- and it
-       stays readable long after this site and its format are gone, which is
-       the only honest form of "cannot be erased" a page like this can
-       offer. */
     if (list.length) {
       wrap.appendChild(el("div", { class: "diary-keep" }, [
         el("button", {
@@ -8847,25 +7947,6 @@
          "the oldest to make room. A copy kept now loses nothing."]));
     }
 
-    /* ---------------- a copy that can be read back ----------------
-
-       The three below are for putting a passage somewhere else: a document,
-       a bibliography, a citation. All three are prose, all three go to the
-       clipboard, and none of them can be turned back into saved verses --
-       which is fine for what they are for and no use at all for the thing
-       this pair is for.
-
-       A browser can drop everything here without warning. Safari's seven-day
-       cap is the common way, a cleared site, a new phone or a reinstall are
-       the others, and the reader is not told by any of them. keepStorage()
-       asks the browser not to; this is what to do when it does anyway, and
-       it is the half that works whatever the browser decides.
-
-       The file is the stored array as it stands, so a restore is exact
-       rather than a reconstruction: every note, every reference, in the
-       shape the reader wrote them. It is also the only way to carry saved
-       verses between Safari and the same site installed to the home screen,
-       which do not share storage with each other. */
 
     /* Version 3 carries saved verses, diary entries and private question Threads.
        Version 1 files still restore without a diary; version 2 files restore
@@ -9015,13 +8096,6 @@
         "Save at the top of a chapter to keep the whole thing. Everything is " +
         "stored in this browser only — nothing is sent anywhere, and nobody " +
         "else can see it." }));
-      /* Restoring has to be offered here above all. An empty list is not
-         only the state before anybody has saved anything -- it is also
-         exactly what a reader sees after a browser has cleared its storage,
-         which is the one moment a backup is for. Returning before this was
-         built put the file picker on every screen except the one where it
-         was needed, and nothing said so: the button was simply not there,
-         on a page whose emptiness was the reason to look for it. */
       wrap.appendChild(el("div", { class: "toolbar" }, [
         el("button", {
           class: "chip", text: "Restore from a file",
@@ -9169,47 +8243,10 @@
     return wrap;
   }
 
-  /* ================================================================
-     LISTEN — the text read aloud
-     ------------------------------------------------------------------
-     Every modern browser ships a speech engine, so the chapter is narrated
-     by the voices already installed on the machine. Nothing is downloaded,
-     nothing is sent anywhere, and it works offline.
-
-     This comment used to justify that by saying an audiobook of a library
-     this size cannot be recorded and that no recording of these translations
-     exists in the public domain. Neither is true: LibriVox has read the
-     World English Bible through -- 99 hours, Public Domain Mark -- and has
-     done Charles's Enoch and Jubilees as well. The device voice is still the
-     right default, because it is the one that needs no network and works in
-     the single-file copy. It is not the only thing there is.
-
-     The narration is verse-granular on purpose: it is the unit the reader
-     already navigates by, it is what gets highlighted as the voice moves,
-     and it is what the position is remembered as, so listening picks up
-     mid-chapter the way reading does.
-     ================================================================ */
 
   var speech = window.speechSynthesis;
   var SPEECH_OK = !!(speech && typeof window.SpeechSynthesisUtterance === "function");
 
-  /* Chrome cuts off a single utterance at around fifteen seconds and simply
-     stops. The usual workaround is a pause/resume heartbeat, which clips
-     words; instead every passage is cut into pieces short enough that no
-     one utterance ever reaches the limit. Verses are already about this
-     length, so only the long paragraph works are really affected.
-
-     Fifteen seconds is a duration, not a length, so the limit has to be read
-     in characters through the reading speed. Engines land near fifteen
-     characters a second at rate 1, and the budget below is thirteen seconds
-     of that with the rest left as margin — 195 characters at rate 1, 136 at
-     0.7, 390 at 2. A fixed 220 was over the cut-off at both of the slow
-     speeds this player offers, which is the one place the truncation it
-     exists to prevent was still happening, and the place a reader is most
-     likely to be when a passage stops mid-sentence: liturgical pace and a
-     slow voice is how you read the Psalms. Capped, because a very long
-     utterance also coarsens the transport and delays the first word
-     highlight. */
   var SECONDS = 13, PER_SECOND = 15, CAP = 400, FLOOR = 110;
 
   function maxChars(rate) {
@@ -9217,50 +8254,9 @@
     return Math.max(FLOOR, Math.min(CAP, n));
   }
 
-  /* The Charles editions print their apparatus in the running text: daggers
-     round a corrupt reading, angle brackets round a restoration, plus signs
-     round an emendation, square brackets round a later hand. The eye steps
-     over them without noticing. An engine does not — it reads them out,
-     "dagger", "less than", "plus" — and a paragraph of that is half of why
-     a voice sounds deranged. They are blanked before speaking and left
-     standing on the page, where they belong.
-
-     Blanked rather than deleted: each mark becomes a space, so the text
-     handed to the engine is the same length as the text on the page, and the
-     word highlight — which is drawn from character offsets into it — still
-     lands on the right word. Everything below obeys that rule, which is why
-     none of it is a rewrite of the text: it is the page's own characters
-     with the ones that are not words taken out of the voice's way.
-
-     The nineteenth-century printings recovered from scans bring a second set
-     of marks, and a larger one: their footnote references. Cooper and
-     Maclean, Horner and Issaverdens all set them as superscript symbols, and
-     the scanning engine read those as whatever glyph they most resembled —
-     ® 270 times, then », °, §, •, ¢, £, ¥, ™, © and the rest. On the page
-     they are what the printing has and they stay. Spoken, they were
-     "registered trademark" and "degrees" and "section" scattered through the
-     Testament of our Lord about once every other sentence.
-
-     The set is not a guess at what a scan might contain: it is every
-     character in this volume that is neither a letter, a digit, nor ordinary
-     punctuation, and tests/python/test_narration.py fails if the volume ever
-     grows one that is not listed here. */
   /* --8<-- speakable: start --8<-- */
   var EDITORIAL = /[†‡+<>[\]{}®©™°§¶•¢£¥€$#%*«»^¬■|\\_&]/g;
 
-  /* Charles numbers his chapters in the running text, so Enoch, Jubilees,
-     the Apostolic Canons and the Didascalia carry two hundred roman numerals
-     inside the prose. An engine does not read those as numbers. It reads
-     LXXXIX as five or six letters, and the reader hears the alphabet in the
-     middle of a sentence about Noah.
-
-     Converted rather than blanked, because the number is not apparatus — it
-     is what the sentence says. The full stop after it is required, which is
-     what keeps an ordinary capitalised word made only of numeral letters out
-     of this, and the arabic form is padded back out to the length of the
-     roman one so the character offsets the highlight runs on do not move. A
-     numeral that would grow — CD is 400 — is left alone rather than padded
-     negatively. */
   var ROMAN = /\b(?=[MDCLXVI]{2,}\b)M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})\b\./g;
   var ROMAN_VALUE = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
   var PAD = "          ";
@@ -9275,12 +8271,6 @@
     return total;
   }
 
-  /* The Ante-Nicene Fathers set their dashes as a pair of hyphens, and the
-     source kept them: 162 of them, most in Hermas. Engines disagree about
-     what to do with "--" and several read it as nothing at all, so the
-     sentence runs through the break without one. A comma and a space is two
-     characters, the same as the pair it replaces, and it is what the dash
-     was there to ask for. */
   var DOUBLE_DASH = /--/g;
 
   function speakable(text) {
@@ -9319,15 +8309,6 @@
     return out;
   }
 
-  /* A sentence longer than the limit on its own — Hebrews and 4 Maccabees
-     both manage it — has to be broken somewhere, and where matters more than
-     it looks. An engine drops its pitch and takes a breath at the end of
-     every utterance, so a break in the middle of a clause is heard as a full
-     stop that is not there: the commonest way a long verse comes out sounding
-     chopped up by a machine. The break is taken at the last comma, semicolon,
-     colon or dash that still leaves a piece worth speaking, and only falls
-     back to the nearest word boundary when a clause runs past the limit by
-     itself. */
   var CLAUSE_END = /[,;:—–)]["'’”]?\s*$/;
 
   /* A piece has to be worth the pause it ends on. Kept proportional to the
@@ -9379,28 +8360,6 @@
     return out.length ? out : [{ start: 0, text: text }];
   }
 
-  /* ---------------- voices ----------------
-
-     A device does not offer a voice, it offers a drawer of them, and the
-     drawer is not sorted by how they sound. macOS files two dozen novelties
-     — Zarvox, Bubbles, Deranged, Trinoids — beside its good ones, and the
-     MacinTalk voices of the early nineties beside those. Linux answers with
-     eSpeak. Windows still ships the old SAPI "Desktop" voices alongside its
-     neural ones. Taking the first voice in the list, or the one the system
-     happens to flag as default, is how a library of scripture ends up read
-     by a joke robot — which is exactly what it used to do here.
-
-     So the drawer is scored. What is known to be good — Apple's enhanced and
-     premium downloads, Microsoft's natural voices, Google's, anything the
-     browser synthesises on a server rather than on the device — is preferred
-     and offered first. What is known to be a toy or a relic is put at the
-     bottom and labelled, rather than hidden: a device may have nothing else,
-     and the choice stays the reader's.
-
-     The scoring goes on names, which is unlovely, but names are all there is:
-     the API has no field for quality, and no way to ask. So this is a list of
-     what the platforms are known to ship, and it will age. It is only ever a
-     default — one selection in the player overrides the lot of it. */
 
   var GOOD    = /(natural|neural|premium|enhanced|siri|wavenet|studio|journey|online)/i;
   var GOOGLE  = /^google\b/i;
@@ -9413,19 +8372,6 @@
   /* Apple's standard English voices, which carry no marker in their names. */
   var MODERN  = /^(alex|allison|ava|aaron|daniel|evan|fiona|joelle|karen|moira|nathan|nicky|noelle|rishi|samantha|serena|susan|tessa|tom|zoe)\b/i;
 
-  /* Everything above reads the name, because on Windows, Android and Linux
-     the name is where the quality is written. Apple does the opposite: the
-     name is bare and the quality is in the identifier. The same Samantha is
-
-       com.apple.voice.compact.en-US.Samantha     nothing downloaded
-       com.apple.voice.enhanced.en-US.Samantha    the free download
-       com.apple.voice.premium.en-US.Samantha     the larger free download
-
-     and an iPhone out of the box has only the compact set — the thin,
-     clipped reading this whole change is about. Reading only the name filed
-     that under "best on this device" and said nothing, which was worse than
-     useless: it is the one case where the reader has to be told, because the
-     fix is a download in Settings and no web page can do it for them. */
   var APPLE_BETTER  = /\b(premium|enhanced)\b/i;
   var APPLE_COMPACT = /\bcompact\b/i;
 
@@ -9508,31 +8454,6 @@
     return found || voices[0] || null;
   }
 
-  /* ---------------- the recorded voice ----------------
-
-     Everything above is the device's own engine, and the ceiling of it is
-     that the audio belongs to the operating system: on a phone out of the
-     box that is the compact set, and no amount of work on this page changes
-     how it sounds.
-
-     A neural voice good enough to read these texts cannot run here. Kokoro
-     measures 0.43x realtime in Chromium on one thread — thirty-one seconds
-     of arithmetic for thirteen seconds of speech — because WebAssembly gets
-     no threads on a site that cannot send COOP/COEP headers, and the model
-     is transformer-heavy. So the arithmetic is done once by
-     tools/render_audio.py and the result is served: one Opus file per
-     chapter, with a JSON of per-verse offsets beside it.
-
-     What that buys, beyond the voice: speed is playbackRate, which browsers
-     time-stretch without shifting pitch; seeking to a verse is one
-     assignment to currentTime; and the verse marks are exact rather than
-     estimated, because each verse was synthesised on its own and its offset
-     recorded as it accumulated.
-
-     What it costs: it needs a network, and there are no word boundaries in
-     an audio file, so the word highlight is off here and the verse mark
-     carries the reading. The device engine stays the default and the
-     offline path, and everything falls back to it. */
 
   /* The one line to change when the audio moves. It is an Internet Archive
      item because the texts are public domain and so is their reading, and
@@ -9543,92 +8464,11 @@
      the audio, so the bytes cannot be retyped from there. This host does. */
   var AUDIO_CORS = "https://cors.archive.org/cors/the-book-read-aloud/";
 
-  /* Whether that item exists at all, which is a different question from
-     whether a given chapter has a reading, and needs a different answer.
-
-     The metadata endpoint returns {} for an item that is not there -- the
-     Internet Archive's way of saying no such thing -- and sends
-     Access-Control-Allow-Origin: *, so the page can ask. Without asking, a
-     missing collection is indistinguishable from a chapter that was never
-     rendered: the drawer goes on offering a reading nobody can hear, and
-     every chapter opened fires another doomed cross-origin request at it.
-     Reading through Psalms did that a hundred and fifty times. */
-  /* The /metadata/ sub-path, not the whole record.
-
-     Plain /metadata/<item> answers with the item's full file listing, and
-     this item has 3,118 files in it: 671 KB, every time it is asked. That
-     was tolerable while only a reader who had chosen the recording ever
-     asked. It is not now the recording is what a reader gets without
-     choosing, because the ask happens on every chapter opened -- it put a
-     206 KB compressed download in front of the first paint of every reading
-     page and pushed it through its weight budget.
-
-     Adding /metadata returns the descriptive block alone: 743 bytes, the
-     same Access-Control-Allow-Origin, and the same two answers to the only
-     question being asked. A present item has a result, and a missing one
-     answers {"error": "Couldn't locate item ..."} rather than the {} the
-     bare path gives -- which is why present is read below as the shape of
-     an answer rather than as any particular key. */
   var AUDIO_META = "https://archive.org/metadata/the-book-read-aloud/metadata";
 
-  /* Not in the single-file copy. That build's whole claim is that it opens
-     from a file:// URL with the network off and everything in it works, and
-     a voice that has to be fetched from an archive is the one thing it
-     cannot honour. The footer link is cut from that build for the same
-     reason -- see strip_online_only() in tools/build_standalone.py -- and
-     this is the same rule applied to the one feature the markers in
-     index.html cannot reach, because the drawer is built here rather than
-     written in the page. */
-  /* Whether the reading has actually been rendered and uploaded.
-     The files are on the Internet Archive item the-book-read-aloud.
-     data-audio="published" on <html> is the deploy switch: present, Listen
-     plays the recording and falls back to the device voice when a chapter
-     has no file or this browser cannot play it. Absent, the drawer shows
-     only the device. tools/check_audio.py holds the attribute and the item
-     to each other, so one without the other fails the build. */
   var AUDIO_PUBLISHED =
         document.documentElement.getAttribute("data-audio") === "published";
 
-  /* Can this browser decode what is being served?
-  
-     The recording is Opus in an Ogg container, which is the right choice for
-     the size -- 34 kbps for something listenable -- and is the one common
-     format Apple was last to take. Desktop Safari still reports only partial
-     support, and an iPhone older than 18.4 cannot play it at all.
-  
-     There is already an error handler that catches this and falls back to the
-     device voice with a sentence saying so, which is the honest behaviour and
-     is why this is not a bug. But it fires after the reader has chosen the
-     recording and waited for it to fail, and the drawer goes on offering a
-     voice that will never work on that machine. canPlayType answers the same
-     question before either happens.
-  
-     "" means no, "maybe" and "probably" both mean try -- and "maybe" is what
-     several browsers say about formats they play perfectly, so only the empty
-     string is treated as a refusal. */
-  /* Which of the two encodings this browser should be sent.
-
-     The reading exists twice on the item: Opus in an Ogg container, which is
-     the right choice for the size, and AAC in an mp4, which is the one every
-     iPhone has played since there were iPhones. Same audio, same length to
-     within five milliseconds, so the verse offsets are true of both.
-
-     Two separate things were wrong on Safari, and one format answers both.
-     Safari either cannot decode Ogg/Opus or says "maybe" and then fails; and
-     archive.org does not know the ".opus" extension, so it serves the file as
-     application/octet-stream. Chrome sniffs the bytes and plays it regardless.
-     Safari is stricter about the declared type and refuses. ".m4a" it knows,
-     and serves as audio/mp4.
-
-     Asked in preference order rather than by sniffing the browser: a "maybe"
-     from Safari about Ogg has been wrong before, so m4a is offered to anyone
-     who says they can take it, and Opus is kept ahead of it only where it is
-     answered with the confidence Chrome and Firefox give it. Firefox's
-     confidence is real about the codec and wrong about the file: the archive
-     labels that Opus application/octet-stream, and Firefox will not sniff
-     it. needsTypedAudio() below is what handles that, not a change of
-     format -- Opus stays the smaller file, and it is handed over as a blob
-     whose type says audio/ogg. */
   function audioFormat() {
     try {
       var probe = document.createElement("audio");
@@ -9647,35 +8487,11 @@
 
   var AUDIO_FORMAT = audioFormat();
 
-  /* Let go of a "device" that nobody chose.
-
-     Until this release a recording that failed to play wrote "device" into
-     the reader's saved voice, permanently and silently. On an iPhone -- where
-     it failed every time, because the file was Ogg/Opus served as
-     application/octet-stream -- that happened on the first chapter anyone
-     opened, and from then on the phone read everything in its own voice and
-     never asked for the recording again. Shipping the m4a would not have
-     reached a single one of those readers: the code would be fixed and the
-     stored answer would still be no.
-
-     So the flag that was written by the failure is spent once, here. It is
-     not a general reset -- a voice the reader picked out of the drawer by
-     hand is left exactly where it is -- and it runs once ever, because the
-     stamp is written whether or not anything was cleared.
-
-     Keyed to the release rather than a plain boolean, so that if this ever
-     has to be done again the key changes and it happens again. */
   (function releaseTheStuckVoice() {
     var KEY = "listen-voice-reset";
     var THIS_TIME = "m4a-2026-09";
     try {
       if (store.get(KEY, null) === THIS_TIME) return;
-      /* "device" was the value the failure wrote, and also the value a
-         reader can choose. It cannot be told which this was, so the tie is
-         broken in favour of the reading: it is what the site is for, it is
-         what an unset value now means anyway, and a reader who wanted the
-         device voice says so again in one tap. Anything more specific -- a
-         voice name or a voiceURI -- was unambiguously chosen, and is kept. */
       if (store.get("listen-voice", null) === "device") {
         store.set("listen-voice", null);
       }
@@ -9778,34 +8594,6 @@
        or a voice name -- and is as much a choice as "device" is. Only the
        absence of one falls through to the default below. */
     if (want !== null) return false;
-    /* No saved choice means the recording, now that there is one.
-
-       This is the reading the site is for: one voice, the same on every
-       machine, against a device engine whose ceiling is whatever the
-       operating system shipped -- on a phone out of the box, the compact
-       set. Defaulting to the worse of the two meant almost every reader
-       heard the worse of the two, because the drawer that offers the
-       recording lives inside a player that does not open until something
-       is already being read.
-
-       It also repairs the readers who tried the recording before it
-       existed. While the item was missing, the probe below cleared their
-       saved "recorded" back to null -- correct then, and permanent: nothing
-       ever set it back, so a reader who asked for the reading earliest was
-       the one left on the device voice after it went up. null now means the
-       recording, so they get it without knowing any of this happened.
-
-       Choosing a device voice writes "device" rather than null, so a reader
-       who wants their own engine keeps it, and AUDIO_OK is already false
-       when the browser cannot decode Opus or the page is being built.
-
-       The default is only taken while the item might be there. A saved
-       "recorded" is a choice and stands until the probe clears it, but null
-       is this code guessing, and guessing the recording after the probe has
-       said "absent" is how the drawer comes to say "Recorded reading" while
-       the device engine is the thing actually speaking -- which also puts
-       resumeListening() down the recorded branch for a queue the device
-       engine built, so play after pause does nothing at all. */
     return audioItem.state !== "absent";
   }
 
@@ -9857,14 +8645,6 @@
     } catch (e) { done(null); }
   }
 
-  /* One item per verse, in the order the offsets give, pointing at the same
-     nodes the device engine would have marked.
-
-     Built to the same shape buildItems() produces, so mark(), itemLabel(),
-     jump(), updatePlayer() and the saved position all work on it unchanged.
-     The only additions are the two numbers that say where in the file this
-     verse is. A verse in the index with nothing matching it on the page is
-     dropped rather than guessed at. */
   function buildAudioItems(passages, index) {
     var byVerse = {};
     passages.forEach(function (p) {
@@ -9907,31 +8687,8 @@
     return nar.engine === "recorded";
   }
 
-  /* The pace controls are the reader's, not the recording's.
-
-     render_audio.py bakes a 350 ms rest between verses, which is the natural
-     pace and the one that has to sound continuous. The slower paces ask for
-     more than that, so the difference is taken here by holding the transport
-     — which is also why a psalm can still be read the way a psalm is read.
-     Nothing is added at natural pace, so the common case never pauses. */
   var BAKED_REST = 350;
 
-  /* Seeking to a verse lands a little before it, not on it.
-
-     render_audio.py writes each verse's start as the exact sample the speech
-     begins at (render_audio.py:197), with the 350 ms rest sitting in front of
-     it. Asking an Ogg Opus stream for exactly that time does not reliably put
-     the playhead there: the decoder resumes at a page boundary and browsers
-     round forward, so the first syllable of the verse is what gets eaten --
-     which is the whole of what a reader notices, because it is the start of
-     every verse.
-
-     The rest in front of the verse is the room to fix it in. Backing the seek
-     up into that silence costs nothing audible -- it is silence -- and gives
-     the decoder somewhere to land that is still before the first word. Held
-     well under BAKED_REST so it cannot reach back into the previous verse's
-     last syllable, and clamped at zero for the first verse of a file, which
-     has no rest in front of it. */
   var SEEK_LEAD = 0.12;
 
   function seekTarget(item) {
@@ -9981,22 +8738,6 @@
     // lands SEEK_LEAD before it, and a verse whose own start is still ahead
     // of the playhead has not been read yet, so it has no rest owing after
     // it -- t >= item.b is only past the end when it is also past the start.
-    /* The extra rest a slower pace asks for, taken once at the end of the
-       verse it follows.
-
-       "Once" is the whole of it. The condition below is true for every tick
-       from the end of a verse until the playhead reaches the next one, and
-       the rest is 350 ms of real silence, so the transport went on pausing
-       inside it: paused at the end of verse two, resumed, and paused again a
-       quarter of a second later -- by which time the playhead had crossed
-       into verse three and the second pause fell on its first word. Held down
-       through a verse or two that reads as the first word being swallowed,
-       the second lost and the third arriving late, which is exactly how it
-       was reported.
-
-       So the verse the rest was taken for is remembered, and it is taken for
-       that verse once. Cleared by anything that moves the playhead somewhere
-       it was not: a seek, a jump, a new chapter. */
     var item = items[nar.at];
     if (item && nar.at + 1 < items.length && t >= item.a && t >= item.b &&
         aud.rested !== nar.at) {
@@ -10020,22 +8761,6 @@
     followReading();
   }
 
-  /* The line being read stays a third of the way down the screen, and it
-     moves there on the recording's own clock rather than jumping when a
-     verse happens to leave the window.
-
-     That is the whole of what a stream needs from the page. The playhead
-     says how far through this verse the voice is, the next verse says
-     where the line is going, and the window is walked toward that spot a
-     little on every tick. A long verse crawls. A short one steps. Nobody
-     has to scroll it.
-
-     A reader who takes the wheel is left alone for a few seconds. The
-     alternative is a page that argues with the person holding it, which
-     is worse than a stream that needs one click at the start. Reduced
-     motion, and any gap bigger than a screen, goes in one step: easing
-     across a chapter would be the delay the motion setting exists to
-     refuse. */
   function followReading() {
     if (aud.userHold && Date.now() < aud.userHold) return;
     var item = nar.items[nar.at];
@@ -10079,19 +8804,6 @@
         e.key === "Home" || e.key === "End" || e.key === " ") holdFollow();
   });
 
-  /* Firefox will not play a file whose Content-Type does not name the
-     container. The archive serves the Opus as application/octet-stream,
-     because it does not know ".opus", and the AAC as audio/mpeg, because
-     it calls an .m4a an mp3. Chrome sniffs the bytes and plays either.
-     Safari is sent the m4a and plays that. Firefox reports Opus as
-     "probably", is sent the octet-stream, and refuses it -- so the
-     reading never starts, on a file that is there and a codec it has.
-
-     The CORS gateway returns those same bytes with a header this page
-     can read. A blob typed audio/ogg or audio/mp4 is a file Firefox
-     will decode. Decided before the first chapter rather than after it
-     fails, because the failure would otherwise be the start of every
-     visit. */
   function needsTypedAudio() {
     return /Firefox\//.test(navigator.userAgent);
   }
@@ -10203,20 +8915,6 @@
     if (aud.el) aud.el.pause();
     aud.waiting = 0;
     nar.engine = "device";
-    /* This session falls back; the next one asks again.
-
-       Writing "device" here was a permanent answer to what is usually a
-       passing problem -- a dropped connection, a chapter still uploading, a
-       format this browser could not take. Once written it looked exactly
-       like a device voice the reader had chosen by hand, so audioWanted()
-       honoured it and the recording was never tried again on that phone, on
-       any chapter, however long it had been fixed. That is what left an
-       iPhone on the robot voice with no way back short of clearing the site's
-       data.
-
-       So the fallback stays in nar.engine, where it lasts as long as the
-       page, and the saved choice is left alone. A reader who really does
-       want the device voice still says so in the drawer, which writes it. */
     aud.failedHere = true;
 
     if (!SPEECH_OK) { stopListening(message); return; }
@@ -10337,12 +9035,6 @@
     return items;
   }
 
-  /* Changing the speed changes how many characters fit in an utterance, so
-     the queue has to be cut again. Where the reader had got to is a place in
-     the chapter, not an index into a list that no longer exists, so it is
-     carried across as the passage and the character offset inside it and
-     looked up again in the new queue. Without that, slowing down in the
-     middle of Jeremiah would put you somewhere else in Jeremiah. */
   function rebuildQueue() {
     if (!nar.passages || !nar.passages.length) return;
     var here = nar.items[nar.at];
@@ -10358,16 +9050,6 @@
     nar.at = best;
   }
 
-  /* Engines land near 165 words a minute at rate 1 — about fifteen characters
-     a second. This is not a duration, it is the difference between a psalm
-     you can hear now and a chapter of Jeremiah you cannot.
-
-     The silences count too, and at the slow paces they are most of the
-     difference. Psalm 119 is 176 verses; at liturgical pace the pause after
-     each of them is just over a second, so a reading the arithmetic below
-     used to call ten minutes is thirteen. A time left that is wrong by three
-     minutes on the longest chapter in the volume is worse than no time left
-     at all, because it is believed. */
   function minutesLeft() {
     // The recording knows exactly how long it is, so there is nothing to
     // estimate: the arithmetic below exists only because an engine speaking
@@ -10401,26 +9083,6 @@
     return titleCase(item.unit || "paragraph") + " " + item.ordinal;
   }
 
-  /* Engines run one utterance straight into the next, so a chapter arrives
-     as an unbroken wall of words — on its own the thing that most makes a
-     reading sound mechanical, whatever voice is doing it. A verse gets the
-     beat a person reading aloud would take, the chapter heading a longer
-     one, and a sentence that was cut only because it was too long gets none
-     at all: that seam is the one place a pause would be a lie. */
-  /* How long the silences are.
-
-     The default is speech: the pauses a reader would leave, and no more. That
-     is wrong for the half of this library that is verse. A psalm read at
-     conversational pacing is a list of sentences; the line is the unit, and
-     the silence after it is part of the line.
-
-     This is a control rather than something the volume decides, because the
-     volume does not classify its books by genre and has no business
-     pretending to. Job is verse inside a prose frame, the prophets move
-     between the two mid-chapter, and Ecclesiastes is argued about. A reader
-     can hear which one they are in; a hand-written list of "the poetry books"
-     would be an editorial claim with no citation behind it, which is the one
-     thing the rest of this volume refuses to do. */
   var PACE = {
     natural:    { rest: 1,   line: 1,   label: "Pace: natural" },
     measured:   { rest: 1.8, line: 2.2, label: "Measured" },
@@ -10732,17 +9394,6 @@
     sizePlayer();
   }
 
-  /* Drawn rather than typed.
-
-     The transport was Unicode glyphs -- ⏮ ⏸ ⏭ ✕ ↻ -- and a glyph is
-     whichever font on the device happens to carry it: on iOS the media
-     characters come out of the emoji font as flat blue-and-white tiles that
-     ignore the button's colour, which is the boxed look in the screenshot.
-     These are the same shapes as paths, so they take currentColor, line up
-     on the pixel grid at any size, and are the same drawing on every device.
-
-     currentColor throughout, no fill of their own, and aria-hidden because
-     every button carries its own aria-label. */
   function icon(body) {
     return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" ' +
            'focusable="false">' + body + '</svg>';
@@ -11039,24 +9690,6 @@
       }
     });
 
-    /* One row, and a drawer for the rest.
-
-       Everything used to be on the face of it: transport, position, repeat,
-       close, then five selects underneath. On a phone that is two crowded
-       rows of controls with the labels clipped mid-word -- "Recorded readir"
-       -- and the thing a listener actually reaches for, which is pause and
-       where am I, is the same size as the sleep timer.
-
-       So the bar carries what is touched while listening, and the four
-       settings that are set once and left alone go behind one toggle. The
-       drawer is a plain region rather than a dialog: it pushes the bar up
-       instead of covering the reading, and the page's padding is measured
-       from the whole player, so opening it never hides the verse being read.
-
-       Scrubbing lives on the progress line, which is the one control the old
-       bar did not have at all: the position was a 2px hairline with nothing
-       to grab. It is a real slider now -- keyboard, screen reader, and drag
-       all land on the same jump() the arrows use. */
     optsEl = el("div", {
       class: "player-drawer", id: "player-drawer", hidden: true
     }, [
@@ -11083,18 +9716,6 @@
       }
     });
 
-    /* Folded away, without stopping.
-
-       The bar is fixed to the bottom and the page reserves its height, which
-       is right while you are listening and wrong the moment you want to read
-       along: on a phone it covers the lines you are reading and the only way
-       out was to stop the reading. So it folds to a strip -- play, where you
-       are, and the way back up -- and the page gives back the rest of the
-       inch. Nothing about the playback changes; this is the bar getting out
-       of the way, not a transport control.
-
-       Remembered, because a reader who wants the text uncovered wants it
-       uncovered on the next chapter too. */
     foldBtn = el("button", {
       class: "player-btn player-fold",
       "aria-label": "Hide the player controls",
@@ -11398,13 +10019,6 @@
     });
   }
 
-  /* ---------------- the bar gets out of the way ----------------
-     On a phone the bar carries the wordmark, the tools and two rows of
-     links: a sixth of the screen, held there permanently by position:
-     sticky, in front of a page whose entire purpose is the text below it.
-     So it leaves as you read down and returns as soon as you turn back up
-     -- one gesture, no button, and it is always there at the top of a page.
-     Wide screens have the room and keep it in place. */
 
   /* Soft live banner: session-dismissible, inside the topbar so phone
      tuck still clears the whole chrome when reading. */
@@ -11544,12 +10158,6 @@
       }
       if (view === "search") {
         setNav("search");
-        /* Split again without dropping the empty segments, because a scope
-           with no query is a real address -- "every verse in the Gospels,
-           tell me which word" is what the collection page's own search link
-           means -- and it is written "#/search//in:gospels". The filter
-           above would hand that back as the query "in:gospels", which is a
-           word search for a string that is in no text. */
         var raw = hash.split("/");
         var q = raw[1] ? decodeURIComponent(raw[1]) : "";
         var scope = raw[2] ? decodeURIComponent(raw[2]) : "";
