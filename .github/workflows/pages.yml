@@ -113,6 +113,8 @@ jobs:
       # Stamped with a hash of what it serves, so it is built after the pages
       # above and shipped inside the same artifact. Without this step the
       # live site has a registration pointing at a worker that is not there.
+      - name: Stamp the reader's files with a content hash
+        run: python3 tools/stamp_assets.py docs
       - name: Build the service worker
         run: python3 tools/build_sw.py docs
       # Pages must already be enabled for the repository, under

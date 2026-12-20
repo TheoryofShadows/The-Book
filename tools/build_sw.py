@@ -163,6 +163,12 @@ self.addEventListener("fetch", function (e) {
     }).catch(function () {
       return caches.match(req).then(function (hit) {
         if (hit) return hit;
+        /* The reader asks for assets/app.js?v=<hash>. The precache holds the
+           plain address, and an older visit may have kept an earlier stamp,
+           so a miss is looked up again ignoring the query. */
+        return caches.match(req, { ignoreSearch: true });
+      }).then(function (hit) {
+        if (hit) return hit;
         /* A navigation to a page never visited: the reader itself is
            cached, and it can route from the address once it is running. */
         if (req.mode === "navigate") {
