@@ -3051,3 +3051,20 @@ body.listening { padding-bottom: calc(var(--player-h, 7.5rem) + 1rem); }
 }
 .evidence-context-body p { margin: .25rem 0; }
 .evidence-context-body a { text-decoration: underline; text-underline-offset: .15em; }
+
+/* Front page: ways to explore, and an optional way to support. */
+.home-ways { margin: 1.6rem 0 .6rem; }
+.home-ways h2 { font: 600 1.15rem/1.35 var(--serif); margin: 0 0 .7rem; }
+.home-ways-list {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .55rem;
+}
+.home-ways-list a {
+  display: flex; flex-direction: column; gap: .15rem; min-height: 44px;
+  padding: .6rem .75rem; border: 1px solid var(--rule); border-radius: 6px;
+  color: var(--ink); text-decoration: none;
+}
+.home-ways-list a:hover, .home-ways-list a:focus-visible { border-color: var(--accent); }
+.home-ways-list b { color: var(--accent); }
+.home-ways-list span { font-size: .85rem; color: var(--ink-soft); }
+.home-ways-support { margin: .8rem 0 0; font-size: .92rem; }

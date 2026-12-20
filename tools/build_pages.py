@@ -1367,9 +1367,15 @@ def work_page(manifest, section, meta, chapters, slugs, prev_work, next_work, ou
     # (a free place to read this work), the way people search for it.
     title = "%s: Read Online Free | %s" % (name, BRAND)
     note = meta.get("note") or []
-    # named_work_description() is ready, but switching the work-page meta to it
-    # changes ~90 descriptions; held until the Dec 19 search measurement ends.
+    # 2026-12-19: the search measurement hold ended. A work page whose note
+    # never names the work now starts its description with the work's name,
+    # so the description says which book the page is and two works that share
+    # a note (Similitude 1 and 10) no longer share a description.
     description = describe(note[0]) if note else ""
+    if description:
+        bare = re.sub(r"[^a-z0-9]", "", name.lower())
+        if bare and bare not in re.sub(r"[^a-z0-9]", "", description.lower()):
+            description = named_work_description(name, description)
     if not description or description.endswith("…"):
         if meta.get("chapters"):
             description = describe(
