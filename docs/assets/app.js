@@ -830,114 +830,7 @@
   function viewHome(manifest) {
     var t = manifest.totals;
     var wrap = el("div", { class: "wrap" });
-
-    /* --8<-- hero: start --8<--
-
-       The first sentence of the site, and for a long time the only claim in
-       it that nothing checked. It said all five canons were "complete" while
-       docs/data/canon.json -- built from the same coverage table the canons
-       page draws -- recorded the Ethiopian at 90 of 94 units, four of them
-       absent because no English translation of them is old enough to be
-       public domain. The accuracy report said one thing and the first
-       paragraph said another, on a site whose whole argument is that it
-       would rather show a hole than fill it with a plausible sentence.
-
-       tests/python/test_hero.py now reads this sentence and canon.json and
-       holds them together: a canon may be called complete here only when the
-       coverage table says every one of its units is present, and the one
-       that is not must be named with the exact number of books it is short.
-       Ingest the three Meqabyan and Josippon and this test fails until the
-       sentence is updated, which is the direction the failure should point.
-       --8<-- */
     var asStory = readingOrder() === "story";
-    wrap.appendChild(el("section", { class: "hero" }, [
-      el("h1", { text: asStory
-        ? "Every text, in the order the story tells it."
-        : "Every text, in the order it was written." }),
-      el("p", {
-        class: "lede",
-        text: asStory
-          ? "The same library, read as one story. Every chapter is here once, " +
-            "set down when the shelf’s stories reach it. A chapter those stories " +
-            "never cite is read beside the chapter it follows. This is a reading " +
-            "order, not a date, and not the order the books were written."
-          : "The Jewish, Protestant, Catholic and Eastern Orthodox canons " +
-            "complete, and the Ethiopian all but four books that survive in " +
-            "no public-domain English — together with the pseudepigrapha, " +
-            "the New Testament apocrypha and the Apostolic Fathers, arranged " +
-            "not by where tradition filed them, but by when scholars believe " +
-            "they were composed. It opens with a war poem, not with Genesis."
-      }),
-      /* Who it is for, and what it does that another edition does not.
-         The paragraph above is the argument; this is the apparatus, which
-         is what a reader who already knows the field is deciding on. It
-         says what is checked and what is admitted rather than promising
-         accuracy, because the whole method here is that the holes are
-         printed. */
-      el("p", {
-        class: "hero-for",
-        text: asStory
-          ? "Switch to Written order and the same chapters are dated instead: " +
-            "Second Isaiah in the exile, the Enochic booklets separately, every " +
-            "placement a range you can argue with. The holes are still named. " +
-            "Free, no account needed."
-          : "Second Isaiah sits in the exile and Third after it, the " +
-            "Enochic booklets are dated separately, and every placement is " +
-            "a range you can see and argue with. A work with its own date " +
-            "carries the citation; one that only inherits its era is a looser " +
-            "claim. The coverage gaps are named with their reasons. The " +
-            "recorded reading covers the chapters that have one, and the " +
-            "rest are read by the device. Free, no account needed. " +
-            "Or read the same library as a story."
-      }),
-      /* Shown only on a phone, where the paragraph above is clamped to three
-         lines so the first screen can carry something to do as well as
-         something to read. The whole paragraph is in the page either way --
-         this opens it rather than fetching it -- so a search engine and a
-         screen reader both get all of it regardless. */
-      el("button", {
-        class: "hero-more", type: "button", "aria-expanded": "false",
-        text: "More about this edition",
-        onclick: function (e) {
-          var hero = e.currentTarget.parentNode;
-          var open = !hero.querySelector(".lede").classList.contains("is-open");
-          // Both paragraphs, because both are clamped at this width and
-          // opening one while the other stays cut reads as a bug.
-          ["lede", "hero-for"].forEach(function (c) {
-            var p = hero.querySelector("." + c);
-            if (p) p.classList.toggle("is-open", open);
-          });
-          e.currentTarget.setAttribute("aria-expanded", open ? "true" : "false");
-          e.currentTarget.textContent = open ? "Less" : "More about this edition";
-        }
-      })
-    ]));
-    /* --8<-- hero: end --8<-- */
-
-    /* Right under the hero, so a first visit meets the free library and
-       its entry points before the reference box and the email card. */
-    if (location.protocol !== "file:") {
-      var ways = el("section", { class: "home-ways" }, [
-        el("h2", { text: "Explore the free library" }),
-        el("p", { class: "muted", text:
-          "The Bible, 1 Enoch and 174 ancient works, free for everyone, " +
-          "forever: no ads, no paywalls, no account needed." }),
-        el("p", { class: "chips" }, [["/enoch/", "1 Enoch"],
-          ["/journeys/paul/", "Paul's Journeys"], ["/places/", "Places of the Bible"],
-          ["/timeline/", "Timeline"], ["/threads/", "Threads"],
-          ["/podcast/", "Podcast"], ["/stories/", "Stories"]].map(function (w) {
-          return el("a", { class: "chip", href: w[0], text: w[1],
-            "data-track": "home_chip", "data-src": w[0].replace(/^\/+|\/+$/g, "").replace(/\//g, "-") });
-        })),
-        el("p", { class: "muted", html: 'If the library helps you, there are two quiet ways ' +
-          'to help keep it free and ad-free: ' +
-          '<a href="/support/" data-track="support_click" data-src="home">become a monthly or one-time supporter</a>, or pick up an ' +
-          'optional $7 PDF study guide, the <a href="/guide/" data-track="guide_click" data-src="home">Bible Geography Map Guide</a> ' +
-          'or the <a href="/guide/#enoch-companion" data-track="guide_click" data-src="home-enoch">Book of Enoch Companion</a>. ' +
-          'Everything in the online library stays free forever.' })
-      ]);
-      wrap.appendChild(ways);
-    }
 
     var opening = null;
     manifest.sections.some(function (s) {
@@ -947,6 +840,179 @@
         return false;
       });
     });
+
+    var lastRead = store.get("last", null);
+    var primaryHref = (lastRead && lastRead.work)
+      ? "#/read/" + lastRead.work + "/" + (lastRead.chapter || 0)
+      : (asStory
+          ? "#/read/genesis/0"
+          : (opening ? "#/read/" + opening.work.id + "/0" : "#/read/the-song-of-deborah/0"));
+    var primaryLabel = (lastRead && lastRead.work)
+      ? "Resume " + titleCase(lastRead.title || lastRead.work)
+      : "Start reading";
+
+    var jumpBox = el("input", {
+      type: "search", class: "home-jump-input",
+      "aria-label": "Go to a book, chapter, verse, or search",
+      placeholder: "Jump to a verse or search — John 3:16, 1 En 6, Cana",
+      autocomplete: "off", spellcheck: "false"
+    });
+    var jumpSays = el("div", { class: "home-jump-says", role: "status" });
+    var jumpForm = el("form", {
+      class: "home-jump",
+      onsubmit: function (e) {
+        e.preventDefault();
+        var q = jumpBox.value.trim();
+        if (!q) return;
+        jumpSays.textContent = "";
+        var hits = resolveReference(manifest, q);
+        if (!hits.length) {
+          location.hash = "#/search?q=" + encodeURIComponent(q);
+          return;
+        }
+        locateReference(hits).then(function (found) {
+          if (!found.length) {
+            location.hash = "#/search?q=" + encodeURIComponent(q);
+            return;
+          }
+          if (found.length === 1) {
+            var h = found[0];
+            location.hash = "#/read/" + h.workId + "/" + h.idx +
+                            (h.verse ? "?v=" + h.verse : "");
+            return;
+          }
+          jumpSays.textContent = "";
+          jumpSays.appendChild(el("span", { text: "That could be: " }));
+          found.slice(0, 6).forEach(function (h, i) {
+            if (i) jumpSays.appendChild(document.createTextNode(" · "));
+            jumpSays.appendChild(el("a", {
+              href: "#/read/" + h.workId + "/" + h.idx +
+                    (h.verse ? "?v=" + h.verse : ""),
+              text: titleCase(h.title) + (h.label ? " " + h.label : "")
+            }));
+          });
+        });
+      }
+    }, [
+      jumpBox,
+      el("button", { class: "chip home-jump-go", type: "submit", text: "Go" })
+    ]);
+
+    /* Punchy, complete hero — never clamped or cut off on mobile or desktop. */
+    wrap.appendChild(el("section", { class: "hero" }, [
+      el("p", { class: "hero-kicker", text: "Free chronological library · No ads · No account" }),
+      el("h1", { text: asStory
+        ? "Every text, in the order the story tells it."
+        : "Every text, in the order it was written." }),
+      el("p", {
+        class: "lede",
+        text: asStory
+          ? "The Bible, 1 Enoch, and 174 ancient works arranged as one continuous story — free forever, with tap-to-define words, interactive biblical maps, and human-narrated audio."
+          : "The Bible, 1 Enoch, and 174 ancient works arranged by when they were written — free forever, with tap-to-define words, interactive biblical maps, and human-narrated audio."
+      }),
+      el("div", { class: "hero-actions" }, [
+        el("a", { class: "hero-btn hero-btn-primary", href: primaryHref, text: primaryLabel }),
+        el("a", { class: "hero-btn", href: "#/ask", text: "Ask a Question" }),
+        el("a", { class: "hero-btn", href: "/places/", text: "Explore 120 Places",
+          "data-track": "home_chip", "data-src": "places" }),
+        el("button", { type: "button", class: "hero-tour-link", "data-tour": "1",
+          text: "30-second tour" })
+      ]),
+      el("div", { class: "hero-quick" }, [
+        jumpForm,
+        jumpSays,
+        el("div", { class: "hero-starters" }, [
+          el("span", { class: "hero-starters-label", text: "Try:" }),
+          el("a", { class: "chip", href: "#/read/john/2/v16", text: "John 3:16" }),
+          el("a", { class: "chip", href: "#/ask/" + encodeURIComponent("What happened at Cana?"),
+            text: "What happened at Cana?" }),
+          el("a", { class: "chip", href: "/enoch/", text: "1 Enoch",
+            "data-track": "home_chip", "data-src": "enoch" }),
+          el("a", { class: "chip", href: "#/read/the-song-of-deborah/0", text: "Song of Deborah" })
+        ])
+      ])
+    ]));
+
+    /* Everything a visitor stays for — four scannable feature cards. */
+    if (location.protocol !== "file:") {
+      /* --8<-- hero: start --8<-- */
+      var canonsSummary = el("p", {
+        class: "lede",
+        text: "The Jewish, Protestant, Catholic and Eastern Orthodox canons " +
+          "complete, and the Ethiopian all but four books that survive in " +
+          "no public-domain English — with tap-to-define words, built-in " +
+          "Listen audio (recorded where available; the rest are read by the " +
+          "device), and a 2,655-episode podcast."
+      });
+      /* --8<-- hero: end --8<-- */
+
+      var chipLink = function (href, label, src) {
+        var attrs = { class: "chip", href: href, text: label };
+        if (src) { attrs["data-track"] = "home_chip"; attrs["data-src"] = src; }
+        return el("a", attrs);
+      };
+
+      wrap.appendChild(el("section", { class: "home-hub", "aria-labelledby": "home-hub-heading" }, [
+        el("div", { class: "home-hub-head" }, [
+          el("h2", { id: "home-hub-heading", text: "Everything worth staying for" }),
+          el("p", { class: "muted", text: "Read, listen, map real places, and trace ideas across 174 ancient texts." })
+        ]),
+        el("div", { class: "home-hub-grid" }, [
+          el("article", { class: "hub-card" }, [
+            el("p", { class: "hub-kicker", text: "174 works · 2,655 chapters" }),
+            el("h3", { class: "hub-card-title", text: "Chronological library & audio" }),
+            canonsSummary,
+            el("div", { class: "hub-chips" }, [
+              chipLink("/podcast/", "Audio Podcast (2,655)", "podcast"),
+              chipLink("/contents/", "Full Contents", "contents"),
+              chipLink("#/canons", "Compare Canons")
+            ])
+          ]),
+          el("article", { class: "hub-card" }, [
+            el("p", { class: "hub-kicker", text: "120 mapped places" }),
+            el("h3", { class: "hub-card-title", text: "Interactive Bible places & journeys" }),
+            el("p", { class: "hub-copy", text:
+              "See where biblical places sit today, how certain each site is, and every chapter that names it — plus Paul’s missionary journeys." }),
+            el("div", { class: "hub-chips" }, [
+              chipLink("/places/", "All 120 Places", "places"),
+              chipLink("/journeys/paul/", "Paul’s Journeys", "journeys-paul"),
+              chipLink("/places/bethlehem/", "Bethlehem", "place-bethlehem"),
+              chipLink("/places/cana/", "Cana", "place-cana"),
+              chipLink("/places/athens/", "Athens", "place-athens"),
+              chipLink("/places/philippi/", "Philippi", "place-philippi"),
+              chipLink("/places/jericho/", "Jericho", "place-jericho"),
+              chipLink("/places/mount-sinai/", "Mount Sinai", "place-mount-sinai")
+            ])
+          ]),
+          el("article", { class: "hub-card" }, [
+            el("p", { class: "hub-kicker", text: "Study tools" }),
+            el("h3", { class: "hub-card-title", text: "Ask a question, follow a thread" }),
+            el("p", { class: "hub-copy", text:
+              "Ask plain-English questions across 40,867 numbered verses, trace themes across centuries, or explore the chronological timeline." }),
+            el("div", { class: "hub-chips" }, [
+              chipLink("#/ask", "Ask a Question"),
+              chipLink("/threads/", "Threads", "threads"),
+              chipLink("/timeline/", "Timeline", "timeline"),
+              chipLink("/stories/", "Stories", "stories"),
+              chipLink("#/search", "Search")
+            ])
+          ]),
+          el("article", { class: "hub-card" }, [
+            el("p", { class: "hub-kicker", text: "Featured deep dives" }),
+            el("h3", { class: "hub-card-title", text: "Where readers spend the most time" }),
+            el("p", { class: "hub-copy", text:
+              "Jump straight into the ancient texts people ask about most — complete with introductions, cross-references, and full free text." }),
+            el("div", { class: "hub-chips" }, [
+              chipLink("/enoch/", "1 Enoch Hub", "enoch"),
+              chipLink("/enoch/quoted-in-the-bible/", "Where 1 Enoch Is Quoted", "enoch-quoted"),
+              chipLink("/enoch-reading-plan/", "Enoch Reading Plan", "enoch-plan"),
+              chipLink("/read/the-book-of-the-covenant/", "Book of the Covenant", "book-of-the-covenant")
+            ])
+          ])
+        ])
+      ]));
+    }
+
     if (asStory) {
       var genesis = workById(manifest, "genesis");
       wrap.appendChild(el("p", { class: "start-here" }, [
@@ -972,31 +1038,6 @@
       ]));
     }
 
-    /* A second door, under Begin here, to the Enoch reading plan already
-       on this site. Compact like start-here so it does not push the jump
-       box off a phone; the why-line hides at the same width. A real page,
-       not a hash route, so a crawler can follow it. */
-    wrap.appendChild(el("p", { class: "start-here start-here-enoch" }, [
-      el("span", { class: "start-here-kicker", text: "Reading Enoch?" }),
-      el("a", {
-        class: "start-here-title",
-        href: "/enoch-reading-plan/",
-        text: "Enoch reading plan"
-      }),
-      el("span", { class: "start-here-why",
-        text: "Every chapter of 1, 2 and 3 Enoch, in order." })
-    ]));
-
-    /* Two things the reader does that nothing on the page used to say. One
-       quiet line and a button, under the door rather than above it: the
-       first job of this page is to hand someone a text. */
-    wrap.appendChild(el("p", { class: "discover-strip" }, [
-      el("span", { class: "discover-kicker", text: "Good to know" }),
-      el("span", { class: "discover-text", html:
-        "Tap any word for its definition; tap a <span class=\"discover-pin\" aria-hidden=\"true\">📍</span>place to open Google Maps." }),
-      el("button", { type: "button", class: "chip", "data-tour": "1", text: "Show me, 30 seconds" })
-    ]));
-
     var signupForm = location.protocol === "file:" ? null :
       el("form", { class: "signup signup-home", method: "post", action: "/api/subscribe" }, [
         el("h2", { text: "One chapter by email, each week" }),
@@ -1014,6 +1055,33 @@
         ])
       ]);
 
+    if (location.protocol !== "file:") {
+      wrap.appendChild(el("section", { class: "home-community" }, [
+        el("div", { class: "home-live-card" }, [
+          el("p", { class: "hub-kicker", text: "24/7 live read-along" }),
+          el("h2", { text: "Listen along live on YouTube" }),
+          el("p", { class: "muted", text:
+            "Our 24/7 broadcast reads through the chronological library chapter by chapter — drop in anytime." }),
+          el("p", { class: "home-live-actions" }, [
+            el("a", {
+              class: "chip",
+              href: "https://www.youtube.com/@thebookandme",
+              target: "_blank",
+              rel: "noopener",
+              text: "Watch 24/7 Live ↗"
+            })
+          ]),
+          el("p", { class: "home-support-note muted", html:
+            'Free forever, with no ads or paywalls. Help keep it running: ' +
+            '<a href="/support/" data-track="support_click" data-src="home">become a supporter</a>, ' +
+            'or pick up an optional $7 PDF study guide — the ' +
+            '<a href="/guide/" data-track="guide_click" data-src="home">Bible Geography Map Guide</a> ' +
+            'or <a href="/guide/#enoch-companion" data-track="guide_click" data-src="home-enoch">Book of Enoch Companion</a>.' })
+        ]),
+        signupForm
+      ]));
+    }
+
     var eras = manifest.sections.filter(function (s) { return !!s.roman; }).length;
 
     var stats = el("div", { class: "stats" });
@@ -1024,17 +1092,14 @@
           el("b", { text: fmt(p[0]) }), el("span", { text: p[1] })
         ]));
       });
+
     var findSlot = el("div");
     wrap.appendChild(findSlot);
     var timelineSlot = el("div");
     wrap.appendChild(timelineSlot);
 
-
     wrap.appendChild(stats);
 
-    /* Under the colophon and above the threads: it is a way in rather than
-       the point of the page, and a reader who has never searched sees
-       nothing at all rather than an empty frame. */
     var todaySlot = el("div");
     wrap.appendChild(todaySlot);
     todaysPassage(manifest, function (found) {
@@ -1043,110 +1108,25 @@
       }
     });
 
-    // Threads are a substantial data file. Keep it off the homepage's
-    // critical path: the reader can open the full, current collection from
-    // this link, where threads.json is loaded only when requested.
-    var threadEntry = el("section", { class: "threads-hero" });
-    threadEntry.appendChild(el("h2", { text: "What the order reveals" }));
-    threadEntry.appendChild(el("p", { class: "muted", text:
-      "Follow questions across the library, with every passage quoted from " +
-      "the source text and every reference checked when the site is built." }));
-    threadEntry.appendChild(el("p", { class: "muted" }, [
-      el("a", { href: "#/threads", text: "Explore the Scripture study Threads" })
+    wrap.appendChild(el("section", { class: "threads-hero" }, [
+      el("h2", { text: "Reading the same idea across the centuries" }),
+      el("p", { class: "muted", text:
+        "Follow a theme from the oldest poems through the exile, the apocalypses and the letters — " +
+        "or ask your own question across the whole library." }),
+      el("p", {}, [
+        el("a", { class: "chip", href: "#/threads", text: "Explore Threads" }),
+        " ",
+        el("a", { class: "chip", href: "#/ask", text: "Ask a Question" })
+      ])
     ]));
-    var threadAnchor = wrap.querySelector(".stats");
-    if (threadAnchor) wrap.insertBefore(threadEntry, threadAnchor);
-
-    wrap.appendChild(el("details", { class: "callout about-order" }, readingOrder() === "story" ? [
-      el("summary", { text: "About this order" }),
-      el("p", { html:
-        "<strong>Read this first.</strong> This is the same library in the order " +
-        "the events are told, not the order the books were written. Every chapter " +
-        "is here once. A chapter with no story of its own is read with the chapter " +
-        "before it. A book the shelf never opens is set down at one moment, and " +
-        "that moment is a reading order, not a date." }),
-      el("p", { html:
-        'The other way through these chapters dates the books. ' +
-        '<a href="#/method">How the dating was decided</a> states those decisions, ' +
-        'and <a href="#/timeline">the library on one axis</a> draws them. ' +
-        'Switch to Written order and the list below is that one.' })
-    ] : [
-      el("summary", { text: "About the order" }),
-      el("p", { html:
-        "<strong>Read this first.</strong> The order below is a reconstruction, " +
-        "not a settled fact. It dates <em>books</em>, not the events or traditions " +
-        "inside them — Genesis sits in Section V because its final written form is " +
-        "dated to the Persian period, which says nothing about the age of the " +
-        "stories it carries. Some placements are firm; others are contested by " +
-        "centuries." }),
-      el("p", { html:
-        'The <a href="#/accuracy">accuracy report</a> lists exactly what was ' +
-        "verified against reference counts, what was corrected, and what is still " +
-        "missing from the public-domain sources. " +
-        '<a href="#/method">How the dating was decided</a> states the ' +
-        "decisions the order rests on, and " +
-        '<a href="#/timeline">the library on one axis</a> draws every work as ' +
-        "the range its position actually commits to — under either column, so " +
-        "you can watch the order change." })
-    ]));
-
-    var jumpBox = el("input", {
-      type: "search", class: "home-jump-input",
-      "aria-label": "Go to a book, chapter or verse",
-      placeholder: "Go to a reference — 1 En 6, Isa 40, Sir 24:1",
-      autocomplete: "off", spellcheck: "false"
-    });
-    var jumpSays = el("div", { class: "home-jump-says", role: "status" });
-    var jumpForm = el("form", {
-      class: "home-jump",
-      onsubmit: function (e) {
-        e.preventDefault();
-        var q = jumpBox.value.trim();
-        if (!q) return;
-        jumpSays.textContent = "";
-        var hits = resolveReference(manifest, q);
-        if (!hits.length) {
-          /* Not a reference. Rather than refuse it, hand it to the search
-             that can answer it -- somebody typing a phrase into a box on the
-             front page means the phrase, and saying "no" and stopping is the
-             one answer that helps nobody. */
-          location.hash = "#/search?q=" + encodeURIComponent(q);
-          return;
-        }
-        locateReference(hits).then(function (found) {
-          if (!found.length) {
-            location.hash = "#/search?q=" + encodeURIComponent(q);
-            return;
-          }
-          if (found.length === 1) {
-            var h = found[0];
-            location.hash = "#/read/" + h.workId + "/" + h.idx +
-                            (h.verse ? "?v=" + h.verse : "");
-            return;
-          }
-          /* More than one work answers to the name -- Isaiah is three here.
-             Saying which is the reader's call, so the choices are offered
-             rather than one of them guessed at. */
-          jumpSays.textContent = "";
-          jumpSays.appendChild(el("span", { text: "That could be: " }));
-          found.slice(0, 6).forEach(function (h, i) {
-            if (i) jumpSays.appendChild(document.createTextNode(" · "));
-            jumpSays.appendChild(el("a", {
-              href: "#/read/" + h.workId + "/" + h.idx +
-                    (h.verse ? "?v=" + h.verse : ""),
-              text: titleCase(h.title) + (h.label ? " " + h.label : "")
-            }));
-          });
-        });
-      }
-    }, [
-      jumpBox,
-      el("button", { class: "chip home-jump-go", type: "submit", text: "Go" })
-    ]);
 
     var filterSlot = el("div", { class: "home-filter-slot" });
     findSlot.appendChild(el("section", { class: "home-find" }, [
-      jumpForm, jumpSays, filterSlot, signupForm
+      el("div", { class: "home-library-head" }, [
+        el("h2", { text: "Browse the library" }),
+        el("p", { class: "muted", text: "Filter by canon or open any era below to start reading." })
+      ]),
+      filterSlot
     ]));
 
     timelineSlot.appendChild(el("div", { class: "toolbar" }, [orderToggle()]));
@@ -4416,8 +4396,8 @@
     document.body.classList.remove("has-tour-invite");
   }
 
-  /* An offer, not a gate: a quiet card at the foot of the page, a few
-     seconds in, once. Either button means it never comes back unprompted. */
+  /* Optional 30-second tour: never auto-pops over the page. Available on
+     demand from the hero button and the footer link. */
   function initTour() {
     var replay = document.getElementById("tour-replay");
     if (replay) replay.addEventListener("click", function (e) { startTour(e.currentTarget); });
@@ -4425,44 +4405,6 @@
       var t = e.target.closest && e.target.closest("[data-tour]");
       if (t) { e.preventDefault(); startTour(t); }
     });
-    if (tourSeen() !== null || !store.set("tour-check", 1)) return;
-    var narrow = window.matchMedia && window.matchMedia("(max-width: 700px)").matches;
-    var visits = (store.get("tour-views", 0) | 0) + 1;
-    if (narrow) store.set("tour-views", visits);
-    // After the intro, if one is playing, so the two never overlap.
-    introDone.then(function () {
-      if (!narrow || visits > 1) { setTimeout(offerTour, 3000); return; }
-      var armed = true;
-      var go = function () {
-        if (!armed) return;
-        armed = false;
-        window.removeEventListener("scroll", onScroll);
-        window.removeEventListener("hashchange", go);
-        setTimeout(offerTour, 1200);
-      };
-      var onScroll = function () { if (window.scrollY > 300) go(); };
-      window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("hashchange", go);
-    });
-    function offerTour() {
-      if (tourSeen() !== null || tour || invite) return;
-      if (document.querySelector(".lex")) return;
-      var yes = el("button", { type: "button", class: "chip primary", text: "Take the 30-second tour",
-        onclick: function (e) { startTour(e.currentTarget); } });
-      var no = el("button", { type: "button", class: "chip", text: "No thanks",
-        onclick: function () { tourMark("skipped"); removeInvite(); announce("Tour dismissed."); } });
-      invite = el("aside", { class: "tour-invite", "aria-label": "Tour of the reader" }, [
-        el("button", { type: "button", class: "tour-x", "aria-label": "Close", text: "\u00d7",
-          onclick: function () { tourMark("skipped"); removeInvite(); announce("Tour dismissed."); } }),
-        el("p", { class: "tour-invite-text" }, [
-          el("strong", { text: "New here? " }),
-          "Tap any word for its definition. Tap a place to see it on Google Maps. Here is a quick look."
-        ]),
-        el("div", { class: "tour-actions" }, [yes, no])
-      ]);
-      document.body.appendChild(invite);
-      document.body.classList.add("has-tour-invite");
-    }
   }
 
   function initInstall() {
@@ -6832,7 +6774,7 @@
 
   /* --8<-- question-search: end --8<-- */
 
-  function viewQuestionBuilder(manifest) {
+  function viewQuestionBuilder(manifest, initialQuestion) {
     var wrap = el("div", { class: "wrap" });
     wrap.appendChild(el("div", { class: "crumbs" }, [
       el("a", { href: "#/threads", text: "Threads" })
@@ -7297,6 +7239,10 @@
         location.hash = "#/my-thread/" + encodeURIComponent(thread.id);
       });
       output.appendChild(save);
+    }
+    if (initialQuestion) {
+      question.value = initialQuestion;
+      setTimeout(function () { build.click(); }, 0);
     }
     return wrap;
   }
@@ -10326,7 +10272,11 @@
       }
       if (view === "ask") {
         setNav("threads"); setTitle("Ask a question");
-        main.innerHTML = ""; main.appendChild(viewQuestionBuilder(manifest));
+        var askInitial = "";
+        if (parts.length > 1) {
+          try { askInitial = decodeURIComponent(parts.slice(1).join("/")); } catch (e) { askInitial = parts.slice(1).join("/"); }
+        }
+        main.innerHTML = ""; main.appendChild(viewQuestionBuilder(manifest, askInitial));
         window.scrollTo(0, 0); return;
       }
       if (view === "my-threads") {

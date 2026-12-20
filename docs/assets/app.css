@@ -455,35 +455,134 @@ h3 { font-size: 1.12rem; margin: var(--gap-wide) 0 var(--gap-hair); }
 
 /* A title page. The rule above the title is the one a printer sets there,
    and the mark on it is the same five rectangles as the tab icon. */
-.hero { padding: 1.6rem 0 .5rem; position: relative; }
+.hero { padding: 1.4rem 0 .6rem; position: relative; }
 .hero::before {
   content: "";
-  display: block; width: 3.2rem; height: 2px; margin: 0 0 1.3rem;
-  background: var(--rubric); opacity: .8;
+  display: block; width: 3.2rem; height: 2px; margin: 0 0 1rem;
+  background: var(--rubric); opacity: .85;
 }
-.hero h1 { max-width: 18ch; }
-.hero .lede { margin-top: 1rem; }
-/* The apparatus under the argument: what is checked and what is admitted.
-   Set smaller and softer than the lede, because a reader who wants it is
-   already reading down, and one who does not should meet the eras sooner. */
-.hero-for {
-  margin-top: .9rem; max-width: 42rem;
-  font-size: .95rem; line-height: 1.6; color: var(--ink-faint);
-  text-wrap: pretty;
+.hero-kicker {
+  margin: 0 0 .55rem;
+  font-family: var(--mono); font-size: .72rem; font-weight: 600;
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--rubric);
+}
+.hero h1 { max-width: 20ch; margin: 0; }
+.hero .lede {
+  margin-top: .85rem; max-width: 44rem;
+  font-size: 1.06rem; line-height: 1.58; color: var(--ink-soft);
 }
 
-/* Hidden by default and shown only at phone width, where the paragraphs are
-   clamped. Declared before the media query so the query wins: the other way
-   round this rule overrides it and the button is never shown at all, which
-   leaves the clamped text with no way to open. */
-.hero-more {
-  display: none; margin-top: .35rem;
-  background: none; border: 0; padding: 0;
-  font: inherit; font-size: .78rem; font-family: var(--mono);
-  letter-spacing: .04em; text-transform: uppercase;
-  color: var(--ink-faint); cursor: pointer;
+.hero-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .55rem;
+  margin-top: 1.15rem;
 }
-.hero-more:hover { color: var(--accent); }
+.hero-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: .56rem 1.05rem; border-radius: var(--radius);
+  border: 1px solid var(--rule); background: var(--raised);
+  color: var(--ink); font-family: var(--sans); font-size: .9rem; font-weight: 600;
+  text-decoration: none; line-height: 1.2;
+  transition: border-color .15s, background .15s, color .15s;
+}
+.hero-btn:hover { border-color: var(--accent); color: var(--accent); }
+.hero-btn-primary {
+  background: var(--accent); border-color: var(--accent); color: var(--raised);
+}
+.hero-btn-primary:hover {
+  background: var(--accent-2); border-color: var(--accent-2); color: var(--raised);
+}
+.hero-tour-link {
+  background: none; border: 0; padding: .45rem .35rem;
+  font-family: var(--sans); font-size: .88rem; font-weight: 500;
+  color: var(--ink-faint); text-decoration: underline; text-underline-offset: .18em;
+  cursor: pointer;
+}
+.hero-tour-link:hover { color: var(--accent); }
+
+.hero-quick {
+  margin-top: 1.1rem; padding-top: .95rem;
+  border-top: 1px solid var(--rule-soft);
+  max-width: 46rem;
+}
+.hero-starters {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .45rem;
+  margin-top: .65rem;
+}
+.hero-starters-label {
+  font-family: var(--mono); font-size: .7rem; font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint);
+  margin-right: .15rem;
+}
+
+/* ---------- homepage feature hub ("Everything worth staying for") ---------- */
+.home-hub { margin: 1.75rem 0 1.2rem; }
+.home-hub-head { margin-bottom: .95rem; }
+.home-hub-head h2 { margin: 0 0 .25rem; font-size: 1.38rem; }
+.home-hub-head .muted { margin: 0; font-size: .94rem; }
+
+.home-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .9rem;
+}
+.hub-card {
+  display: flex; flex-direction: column; min-width: 0; overflow-wrap: break-word;
+  padding: 1.05rem 1.15rem 1.1rem;
+  background: var(--raised);
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--radius);
+}
+.hub-kicker {
+  margin: 0 0 .35rem;
+  font-family: var(--mono); font-size: .69rem; font-weight: 600;
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--rubric);
+}
+.hub-card-title {
+  margin: 0 0 .45rem;
+  font-family: var(--serif); font-size: 1.14rem; font-weight: 600;
+  line-height: 1.25; color: var(--ink);
+}
+.hub-copy, .hub-card .lede {
+  margin: 0 0 .85rem; max-width: none;
+  font-size: .91rem; line-height: 1.54; color: var(--ink-soft);
+}
+.hub-chips {
+  display: flex; flex-wrap: wrap; gap: .38rem;
+  margin-top: auto;
+}
+.hub-chips .chip { font-size: .82rem; padding: .28rem .66rem; }
+
+/* ---------- live read-along, support & weekly dispatch strip ---------- */
+.home-community {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .9rem;
+  margin: 1.4rem 0 0;
+  align-items: stretch;
+}
+.home-live-card {
+  display: flex; flex-direction: column; min-width: 0; overflow-wrap: break-word;
+  padding: 1.1rem 1.15rem;
+  background: var(--raised);
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--radius);
+}
+.home-live-card h2 { margin: 0 0 .4rem; font-size: 1.18rem; }
+.home-live-card .muted { margin: 0; font-size: .9rem; line-height: 1.52; }
+.home-live-actions { margin: .75rem 0 0; }
+.home-support-note {
+  margin-top: auto !important; padding-top: .8rem;
+  border-top: 1px solid var(--rule-soft);
+  font-size: .85rem !important;
+}
+.home-support-note a { color: var(--accent); text-decoration: underline; text-underline-offset: .15em; }
+.home-community .signup-home { margin: 0; height: 100%; min-width: 0; box-sizing: border-box; }
+
+.home-library-head { margin: 0 0 .65rem; }
+.home-library-head h2 { margin: 0 0 .2rem; font-size: 1.32rem; }
+.home-library-head .muted { margin: 0; font-size: .92rem; }
 
 /* The door the front page used to bury in a paragraph. One line: a kicker,
    the first work, and the sentence that sells the edition. Not a card and
@@ -542,26 +641,17 @@ h3 { font-size: 1.12rem; margin: var(--gap-wide) 0 var(--gap-hair); }
    The second paragraph goes behind a line at this width. It is written for
    a reader who already knows the field and is deciding on the apparatus --
    a real reader, and not the one who needs the first screen. */
+@media (max-width: 720px) {
+  .home-hub-grid, .home-community { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 620px) {
-  .hero { padding-top: 1rem; }
-  .hero h1 { font-size: 1.55rem; max-width: 22ch; }
-  /* Both paragraphs fold on a phone, and the first one is the reason this
-     is here: six lines of dense prose at 264px, above everything a visitor
-     can act on. Three lines say what this is; the rest is there for whoever
-     wants it, one tap away and fully in the page for a crawler either way.
-     "It opens with a war poem, not with Genesis" is the sentence that sells
-     this edition and it was the sixth line down, unread. */
-  .hero .lede {
-    font-size: 1rem; line-height: 1.5; margin-top: .7rem;
-    max-height: 4.5em; overflow: hidden;
-  }
-  .hero .lede.is-open { max-height: none; }
-  .hero-for {
-    margin-top: .6rem; font-size: .88rem; line-height: 1.5;
-    max-height: 3em; overflow: hidden;
-  }
-  .hero-for.is-open { max-height: none; }
-  .hero-more { display: inline-block; }
+  .hero { padding-top: .85rem; }
+  .hero h1 { font-size: 1.62rem; line-height: 1.18; max-width: 22ch; }
+  .hero .lede { font-size: .98rem; line-height: 1.54; margin-top: .65rem; }
+  .hero-actions { gap: .45rem; margin-top: .95rem; }
+  .hero-btn { padding: .52rem .88rem; font-size: .86rem; }
+  .hub-card, .home-live-card { padding: .95rem 1rem; }
 }
 
 
@@ -3105,4 +3195,3 @@ body.has-tour-invite { padding-bottom: 8.5rem; }
 .evidence-context-body p { margin: .25rem 0; }
 .evidence-context-body a { text-decoration: underline; text-underline-offset: .15em; }
 
-.home-ways { margin: 1.6rem 0 .6rem; }

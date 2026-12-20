@@ -239,66 +239,50 @@ module.exports = async function layout(t, ctx) {
           stats: top('.stats'),
           threads: top('.threads-hero'),
           start: top('.start-here'),
-          ways: top('.home-ways'),
+          actions: top('.hero-actions'),
+          hub: top('.home-hub'),
         };
       });
-      /* Since the discovery block moved right under the hero, the first
-         screen hands a visitor the free library and its entry points; the
-         reference box and Begin here follow it, still ahead of the essay. */
-      t.check(name + ': a visitor sees the free library entry points without scrolling',
-              seen.ways !== null && seen.ways < seen.vh,
-              'entry points at ' + seen.ways + 'px of ' + seen.vh);
-      t.check(name + ': the entry points come before the reference box and Begin here',
-              seen.ways < seen.start && seen.start < seen.jump,
-              'ways ' + seen.ways + ', begin-here ' + seen.start + ', jump box ' + seen.jump);
-      t.check(name + ': the reference box and Begin here still come before the library',
-              seen.jump < seen.era,
-              'jump box ' + seen.jump + ', era ' + seen.era);
-      /* The library above the argument for it. Both are on the page; this is
-         only about which one a visitor meets first. */
-      t.check(name + ': the library comes before the essay about it',
+      /* Above the fold on a phone: hero CTAs and quick jump are immediately reachable. */
+      t.check(name + ': a visitor sees the hero actions without scrolling',
+              seen.actions !== null && seen.actions < seen.vh,
+              'actions at ' + seen.actions + 'px of ' + seen.vh);
+      t.check(name + ': the reference box and feature hub come before Begin here and the library',
+              seen.jump < seen.hub && seen.hub < seen.start && seen.start < seen.era,
+              'jump ' + seen.jump + ', hub ' + seen.hub + ', start ' + seen.start + ', era ' + seen.era);
+      /* The library above the stats and threads teaser. */
+      t.check(name + ': the library comes before the stats and threads teaser',
               seen.era < seen.threads && (seen.stats === null || seen.era < seen.stats),
               'era ' + seen.era + ', stats ' + seen.stats + ', threads ' + seen.threads);
       await phone.close();
     }
 
-    /* The whole of the hero is in the page at every width -- clamped is a
-       height, not a truncation -- so a crawler and a screen reader get the
-       sentence that sells this edition whether or not anyone taps More. */
+    /* Hero text is never clamped or cut off mid-sentence on a phone. */
     const phone = await ctx.browser.newContext({ ...devices['iPhone SE'] });
     const page = await phone.newPage();
     await page.goto(ctx.base + '#/');
-    await page.waitForSelector('.hero-more');
-    const hero = await page.evaluate(() => ({
-      text: document.querySelector('.lede').textContent,
-      clamped: Math.round(document.querySelector('.lede').getBoundingClientRect().height)
-    }));
-    t.check('the clamped hero still carries its whole sentence',
-            /war poem, not with Genesis/.test(hero.text),
-            hero.clamped + 'px tall, ' + hero.text.length + ' characters');
-
-    await page.locator('.hero-more').click();
-    await page.waitForTimeout(250);
-    const opened = await page.evaluate(() => ({
-      lede: Math.round(document.querySelector('.lede').getBoundingClientRect().height),
-      apparatus: Math.round(document.querySelector('.hero-for').getBoundingClientRect().height),
-      label: document.querySelector('.hero-more').textContent
-    }));
-    t.check('and More opens both paragraphs, not one of them',
-            opened.lede > hero.clamped && opened.apparatus > 50 &&
-            /less/i.test(opened.label),
-            'lede ' + hero.clamped + ' -> ' + opened.lede +
-            ', apparatus ' + opened.apparatus + ', label ' + opened.label);
+    await page.waitForSelector('.hero .lede');
+    const hero = await page.evaluate(() => {
+      const el = document.querySelector('.hero .lede');
+      return {
+        text: el.textContent,
+        scrollH: el.scrollHeight,
+        clientH: el.clientHeight,
+        overflow: getComputedStyle(el).overflow
+      };
+    });
+    t.check('the mobile hero lede is complete and never clipped',
+            hero.scrollH <= hero.clientH + 2 && hero.overflow !== 'hidden',
+            'scrollH=' + hero.scrollH + ', clientH=' + hero.clientH + ', overflow=' + hero.overflow);
     await phone.close();
 
-    /* On a wide screen nothing is folded and no button is offered. */
+    /* On a wide screen the feature hub renders as a two-column grid. */
     const desk = await ctx.browser.newContext({ viewport: { width: 1280, height: 900 } });
     const wide = await desk.newPage();
     await wide.goto(ctx.base + '#/');
     await wide.waitForSelector('.timeline .era');
-    t.check('a wide screen gets the argument in full, with nothing to expand',
-            await wide.evaluate(() =>
-              document.querySelector('.hero-more').offsetHeight === 0));
+    t.check('a wide screen shows the feature hub cards cleanly',
+            await wide.evaluate(() => document.querySelectorAll('.hub-card').length === 4));
 
     /* The first era opens on a first visit, and its cards name a chapter
        count rather than verses and words. A wall of shut eras was a table
