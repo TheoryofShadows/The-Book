@@ -478,6 +478,60 @@ async function main() {
     check('a malformed source is refused', r.status === 400);
   }
 
+  {
+    const st = new W.MemoryStore();
+    const h = W.createHandler({ store: () => st, now: () => Date.now() });
+    const mk = (b) => new Request('https://thebookandme.test/api/event',
+      { method: 'POST', body: b, headers: { 'content-type': 'text/plain', 'cf-connecting-ip': '203.0.113.9' } });
+    for (const [e, src] of [['home_chip', 'enoch'], ['home_chip', 'enoch'], ['home_chip', 'journeys-paul'],
+                            ['support_click', 'home'], ['guide_click', 'home'], ['checkout_click', 'friend']]) {
+      await h(mk(JSON.stringify({ e, s: src })), {});
+    }
+    const tot = (name, src) => [...(st.events || new Map())].filter(([k]) => k.endsWith('|' + name + '|' + src)).reduce((a, [, n]) => a + n, 0);
+    check('journey clicks are counted by event and choice',
+          tot('home_chip', 'enoch') === 2 && tot('home_chip', 'journeys-paul') === 1 &&
+          tot('support_click', 'home') === 1 && tot('checkout_click', 'friend') === 1);
+    let r = await h(mk(JSON.stringify({ e: 'email_signup', s: 'home' })), {});
+    check('a page cannot report a signup itself (the worker counts those)', r.status === 400);
+    r = await h(mk(JSON.stringify({ e: 'home_chip', s: 'reader@example.com' })), {});
+    check('a source that looks like an address or anything but a short slug is refused', r.status === 400);
+    const kept = JSON.stringify([...(st.events || new Map()).keys(), ...(st.rate || new Map()).keys()]);
+    check('nothing about the person is stored: no IP, no address', !kept.includes('203.0.113.9') && !kept.includes('@'));
+
+    const post = (p, body, origin = 'https://thebookandme.test') => h(new Request('https://thebookandme.test' + p,
+      { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body),
+        headers: { origin, 'content-type': typeof body === 'string' ? 'application/x-www-form-urlencoded' : 'application/json' } }), {});
+    await post('/api/subscribe', 'email=one%40example.com&from=home&website=', );
+    await post('/api/subscribe', 'email=one%40example.com&from=home');
+    await post('/api/subscribe', { email: 'two@example.com', from: '/enoch-reading-plan/' });
+    check('each new weekly-email signup adds one anonymous count for its page; a repeat adds none',
+          tot('email_signup', 'home') === 1 && tot('email_signup', 'enoch-reading-plan') === 1 && st.subscribers.size === 2);
+
+    const wenv = { WEEKLY_SECRET: 'sekrit' };
+    const get = (q, auth) => h(new Request('https://thebookandme.test/api/events' + q,
+      { headers: auth ? { authorization: auth } : {} }), wenv);
+    r = await get('?days=7');
+    check('the event summary refuses a request with no secret', r.status === 401);
+    r = await get('?days=7', 'Bearer nope');
+    check('the event summary refuses a wrong secret', r.status === 401);
+    r = await get('?days=7', 'Bearer sekrit');
+    const j = await r.json();
+    check('with the secret it returns daily totals only',
+          r.status === 200 && j.totals.home_chip === 3 && j.totals.email_signup === 2 &&
+          j.rows.every(x => Object.keys(x).sort().join() === 'day,n,name,src') &&
+          !JSON.stringify(j).includes('@') && !JSON.stringify(j).includes('203.0.113.9'), JSON.stringify(j));
+    r = await h(new Request('https://thebookandme.test/api/events'), { WEEKLY_SECRET: '' });
+    check('with no secret configured the summary stays closed', r.status === 401);
+
+    const broken = { countEvent: async () => { throw new Error('d1 down'); }, hit: async () => 1 };
+    const hb = W.createHandler({ store: () => broken, now: () => Date.now() });
+    r = await hb(mk(JSON.stringify({ e: 'home_chip', s: 'enoch' })), {});
+    check('a storage failure is swallowed: the click still gets 204', r.status === 204);
+    const hn = W.createHandler({ store: () => null, now: () => Date.now() });
+    r = await hn(mk(JSON.stringify({ e: 'checkout_click', s: 'friend' })), {});
+    check('with no database a click is ignored quietly', r.status === 204);
+  }
+
 
   let sqlite = null;
   try { sqlite = require('node:sqlite'); } catch (e) { /* older Node */ }

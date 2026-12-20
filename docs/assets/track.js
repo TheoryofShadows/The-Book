@@ -1,5 +1,6 @@
-/* Counts two clicks, and nothing about the person: a link to the map guide
-   from a place page (guide_click) and a press of a buy button (buy_click).
+/* Counts a few clicks, and nothing about the person: a link to the map guide
+   (guide_click), a press of a buy button (buy_click), and a choice of a
+   support option on /support/ (checkout_click).
    Each sends {event, source page} to this site's own /api/event, which only
    adds one to a daily total. No cookie, no storage, no identifier. A click
    is not a sale; sales are counted by Stripe. */
