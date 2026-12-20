@@ -2355,7 +2355,7 @@ CHANNELS = [
 YOUTUBE = CHANNELS[0][1]
 REPO = "https://github.com/TheoryofShadows/The-Book"
 AUDIO_ITEM = "https://archive.org/details/the-book-read-aloud"
-POLICY_DATE = "29 November 2026"
+POLICY_DATE = "20 December 2026"
 
 # Who sends the sign-in email. The privacy page names it, so it must be the
 # service the deployed worker actually uses (see ACCOUNTS.md).
@@ -2580,10 +2580,13 @@ also serves the site and, like any host, handles the technical details of a
 request (such as the IP address) to deliver pages and block abuse, under its
 <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener noreferrer">own
 privacy policy</a>.</p>
-<p>On the map guide page and the place pages it covers, this site also counts
-two kinds of click on its own server: a link to the guide and a press of a buy
-button. Each adds one to a daily total for the page it came from. Nothing about
-the person is sent or kept: no cookie, no identifier, no IP address.</p>
+<p>This site also counts a few kinds of click on its own server: a link to the
+guide, a press of a buy button, a choice on the home page’s “Explore the free
+library” list, a link to the support page, and a choice of a support option.
+Each adds one to a daily total for the page or choice it came from, and so does
+each new sign-up for the weekly chapter email (counted by the page the form was
+on). Nothing about the person is sent or kept: no cookie, no identifier, no IP
+address.</p>
 
 <h2>What stays on your device</h2>
 <p>The reader remembers your theme, reading position, saved verses, private
@@ -3100,6 +3103,9 @@ from your email.</p>
 <p class="muted">We also email you this page’s link, so you can download the
 guide again later. Trouble? Write to
 <a href="mailto:hello@thebookandme.com">hello@thebookandme.com</a>.</p>
+<p class="muted">Keep reading in <a href="../../">the free library</a>, or
+follow <a href="../../enoch-reading-plan/">the Enoch reading plan</a>, one
+chapter at a time.</p>
 <script src="../../assets/guide-download.js" defer></script>
 """
     _simple_page("guide/download", "Download your map guide — " + ORG,
@@ -3201,8 +3207,8 @@ SUPPORT_STYLE = """<style>
 
 def _give_link(key, links, label, text):
     if links.get(key):
-        return '<a class="give" href="go/%s/" aria-label="%s">%s</a>' % (
-            e(key), e(label), e(text))
+        return '<a class="give" href="go/%s/" aria-label="%s" data-track="checkout_click" data-src="%s">%s</a>' % (
+            e(key), e(label), e(key), e(text))
     return '<span class="give closed" aria-label="%s: not open yet">Not open yet</span>' % e(label)
 
 
@@ -3238,8 +3244,8 @@ readers.</p>
 contribution. Nothing is locked behind it.</p>
 <p>It is an independent project with no ads and no paywall. If you would
 rather help another way, the optional $7 study guides, the
-<a href="../guide/">Bible Geography Map Guide</a> and the
-<a href="../guide/#enoch-companion">Book of Enoch Study &amp; Timeline
+<a href="../guide/" data-track="guide_click" data-src="support">Bible Geography Map Guide</a> and the
+<a href="../guide/#enoch-companion" data-track="guide_click" data-src="support-enoch">Book of Enoch Study &amp; Timeline
 Companion</a>, also support the work.</p>
 
 <h2>Why independent research matters</h2>
@@ -3309,7 +3315,7 @@ keep it going.</dd>
         "support", "Support — " + ORG,
         "Help keep The Book and Me free: monthly support or a one-time "
         "contribution through Stripe's secure checkout.",
-        body, 1, noindex=not is_open, extra=SUPPORT_STYLE)
+        body, 1, noindex=not is_open, extra=SUPPORT_STYLE + TRACK_JS % "../")
 
     thanks = """
 <div class="crumbs"><a href="../../">The Book</a> → <a href="../">Support</a> → <span>Thank you</span></div>
@@ -3320,6 +3326,9 @@ reader.</p>
 can <a href="{manage}" rel="noopener">manage or cancel it</a> at any
 time{mail}.</p>
 <p><a class="give" href="../../">Back to The Book</a></p>
+<p class="muted">Whenever you like, you can pick up where you left off, or
+follow <a href="../../enoch-reading-plan/">the Enoch reading plan</a>, one
+chapter at a time. A free weekly chapter by email is offered on that page.</p>
 <script src="../../assets/support-thanks.js" defer></script>
 """.format(mail=mail, manage=e(SUPPORT_MANAGE_URL))
     _simple_page("support/thanks", "Thank you — " + ORG,

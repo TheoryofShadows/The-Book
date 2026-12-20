@@ -560,6 +560,19 @@
     applyTheme(next);
   });
 
+  /* Anonymous click counts for links marked data-track (see
+     docs/assets/track.js): {event, source page} to this site's own
+     /api/event, which only adds one to a daily total. No cookie, no
+     storage, no identifier. */
+  document.addEventListener("click", function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest("a[data-track]") : null;
+    if (!a || !navigator.sendBeacon || location.protocol === "file:") return;
+    try {
+      navigator.sendBeacon("/api/event", JSON.stringify({
+        e: a.getAttribute("data-track"), s: a.getAttribute("data-src") || "" }));
+    } catch (_) { /* counting must never get in the way of the link */ }
+  }, true);
+
   /* ---------------- resume reading ---------------- */
 
   var resumeBtn = document.getElementById("resume");
@@ -913,13 +926,14 @@
           ["/journeys/paul/", "Paul's Journeys"], ["/places/", "Places of the Bible"],
           ["/timeline/", "Timeline"], ["/threads/", "Threads"],
           ["/podcast/", "Podcast"], ["/stories/", "Stories"]].map(function (w) {
-          return el("a", { class: "chip", href: w[0], text: w[1] });
+          return el("a", { class: "chip", href: w[0], text: w[1],
+            "data-track": "home_chip", "data-src": w[0].replace(/^\/+|\/+$/g, "").replace(/\//g, "-") });
         })),
         el("p", { class: "muted", html: 'If the library helps you, there are two quiet ways ' +
           'to help keep it free and ad-free: ' +
-          '<a href="/support/">become a monthly or one-time supporter</a>, or pick up an ' +
-          'optional $7 PDF study guide, the <a href="/guide/">Bible Geography Map Guide</a> ' +
-          'or the <a href="/guide/#enoch-companion">Book of Enoch Companion</a>. ' +
+          '<a href="/support/" data-track="support_click" data-src="home">become a monthly or one-time supporter</a>, or pick up an ' +
+          'optional $7 PDF study guide, the <a href="/guide/" data-track="guide_click" data-src="home">Bible Geography Map Guide</a> ' +
+          'or the <a href="/guide/#enoch-companion" data-track="guide_click" data-src="home-enoch">Book of Enoch Companion</a>. ' +
           'Everything in the online library stays free forever.' })
       ]);
       wrap.appendChild(ways);

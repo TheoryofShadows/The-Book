@@ -29,7 +29,10 @@
  *   AUTH_DEV_MODE   "1" returns the link in the response -- honoured ONLY on localhost
  */
 
-export const EVENT_NAMES = new Set(["guide_click", "buy_click"]);
+/* Clicks a page may report to POST /api/event. email_signup is not here: the
+   worker counts that itself when a signup is stored. */
+export const EVENT_NAMES = new Set(["guide_click", "buy_click", "home_chip",
+  "support_click", "checkout_click"]);
 
 export const LIMITS = {
   eventsPerIpPerHour: 30,
@@ -287,11 +290,18 @@ export class D1Store {
      list works on the database production already has without a migration
      being applied by hand. Signing up twice keeps the first date. */
   async subscribe(email, now, source) {
-    await this.db.batch([
-      this.db.prepare("CREATE TABLE IF NOT EXISTS subscribers (email TEXT PRIMARY KEY, created_at INTEGER NOT NULL, source TEXT)"),
-      this.db.prepare("INSERT INTO subscribers(email,created_at,source) VALUES(?1,?2,?3) " +
-        "ON CONFLICT(email) DO NOTHING").bind(email, now, source)
-    ]);
+    await this.db.prepare("CREATE TABLE IF NOT EXISTS subscribers (email TEXT PRIMARY KEY, created_at INTEGER NOT NULL, source TEXT)").run();
+    const had = await this.db.prepare("SELECT 1 AS x FROM subscribers WHERE email = ?1").bind(email).first();
+    await this.db.prepare("INSERT INTO subscribers(email,created_at,source) VALUES(?1,?2,?3) " +
+      "ON CONFLICT(email) DO NOTHING").bind(email, now, source).run();
+    return !had;
+  }
+  /* Daily totals of the anonymous events, for the Sunday numbers
+     (GET /api/events, WEEKLY_SECRET). Aggregates only: day, name, page, count. */
+  async eventTotals(since) {
+    await this.db.prepare("CREATE TABLE IF NOT EXISTS events (day TEXT NOT NULL, name TEXT NOT NULL, src TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, name, src))").run();
+    const r = await this.db.prepare("SELECT day, name, src, n FROM events WHERE day >= ?1 ORDER BY day, name, src").bind(since).all();
+    return (r && r.results) || [];
   }
   /* Anonymous click totals (see docs/assets/track.js): one row per day,
      event and source page. Made here, IF NOT EXISTS, like subscribers. */
@@ -394,7 +404,15 @@ export class MemoryStore {
     this.events.set(k, (this.events.get(k) || 0) + 1);
   }
   async subscribe(email, now, source) {
-    if (!this.subscribers.has(email)) this.subscribers.set(email, { created_at: now, source });
+    if (this.subscribers.has(email)) return false;
+    this.subscribers.set(email, { created_at: now, source });
+    return true;
+  }
+  async eventTotals(since) {
+    return [...(this.events || new Map())].map(([k, n]) => {
+      const [day, name, src] = k.split("|");
+      return { day, name, src, n };
+    }).filter(r => r.day >= since).sort((a, b) => (a.day + a.name + a.src).localeCompare(b.day + b.name + b.src));
   }
   async unsubscribe(email) { this.subscribers.delete(email); this.progress.delete(email); }
   async weeklyDue(weekStart, limit) {
@@ -780,8 +798,28 @@ export function createHandler(deps) {
     if ((await store.hit("ev:" + await sha256("ip:" + ip), hour)) > LIMITS.eventsPerIpPerHour) {
       return new Response(null, { status: 204 });
     }
-    await store.countEvent(new Date().toISOString().slice(0, 10), name, src);
+    try {
+      await store.countEvent(new Date(now()).toISOString().slice(0, 10), name, src);
+    } catch (e) { /* counting must never get in the way */ }
     return new Response(null, { status: 204 });
+  }
+
+  /* GET /api/events?days=7, Authorization: Bearer <WEEKLY_SECRET>.
+     Anonymous daily totals: clicks by event and page, plus weekly-email
+     signups. No person, address or identifier is in it. */
+  async function eventSummary(request, env, url, store) {
+    const auth = request.headers.get("authorization") || "";
+    if (!env.WEEKLY_SECRET || !sameText(auth, "Bearer " + env.WEEKLY_SECRET)) return json(401, { error: "unauthorized" });
+    if (!store || !store.eventTotals) return json(503, { error: "accounts_not_configured" });
+    let days = parseInt(url.searchParams.get("days") || "7", 10);
+    if (!Number.isFinite(days)) days = 7;
+    days = Math.max(1, Math.min(90, days));
+    const since = new Date(now() - (days - 1) * 86400000).toISOString().slice(0, 10);
+    let rows = [];
+    try { rows = await store.eventTotals(since); } catch (e) { return json(503, { error: "events_unavailable" }); }
+    const totals = {};
+    for (const r of rows) totals[r.name] = (totals[r.name] || 0) + Number(r.n);
+    return json(200, { days, since, note: "clicks and signups, not sales; sales are in Stripe", totals, rows });
   }
 
   async function handle(request, env) {
@@ -796,6 +834,7 @@ export function createHandler(deps) {
                          stripe: !!env.STRIPE_WEBHOOK_SECRET });
     }
     if (path === "/api/event" && method === "POST") return countEvent(request, store);
+    if (path === "/api/events" && method === "GET") return eventSummary(request, env, url, store);
     if (path === "/api/stripe/webhook" && method === "POST") {
       return stripeWebhook(request, env, store);
     }
@@ -882,7 +921,18 @@ export function createHandler(deps) {
     }
     const from = typeof body.from === "string" &&
       (body.from === "home" || /^\/[a-z0-9\/-]{0,200}$/.test(body.from)) ? body.from : null;
-    if (joining) await store.subscribe(email, now(), from);
+    if (joining) {
+      const t = now();
+      const fresh = await store.subscribe(email, t, from);
+      // One anonymous daily count per NEW signup, by the page it came from.
+      if (fresh && store.countEvent) {
+        const src = from === "home" ? "home" : (from ? from.replace(/^\/+|\/+$/g, "").replace(/\//g, "-") : "unknown");
+        try {
+          await store.countEvent(new Date(t).toISOString().slice(0, 10), "email_signup",
+            /^[a-z0-9-]{1,60}$/.test(src) ? src : "other");
+        } catch (e) { /* the signup itself is what matters */ }
+      }
+    }
     else await store.unsubscribe(email);
     return answer(200, true, joining
       ? "Thank you. You're on the list for a new chapter every week."
