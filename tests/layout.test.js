@@ -238,15 +238,22 @@ module.exports = async function layout(t, ctx) {
           era: top('.timeline .era'),
           stats: top('.stats'),
           threads: top('.threads-hero'),
-          start: top('.start-here')
+          start: top('.start-here'),
+          ways: top('.home-ways'),
         };
       });
-      t.check(name + ': a visitor can type a reference without scrolling',
-              seen.jump !== null && seen.jump < seen.vh,
-              'jump box at ' + seen.jump + 'px of ' + seen.vh);
-      t.check(name + ': and can open the first work without scrolling',
-              seen.start !== null && seen.start < seen.vh,
-              'begin-here at ' + seen.start + 'px of ' + seen.vh);
+      /* Since the discovery block moved right under the hero, the first
+         screen hands a visitor the free library and its entry points; the
+         reference box and Begin here follow it, still ahead of the essay. */
+      t.check(name + ': a visitor sees the free library entry points without scrolling',
+              seen.ways !== null && seen.ways < seen.vh,
+              'entry points at ' + seen.ways + 'px of ' + seen.vh);
+      t.check(name + ': the entry points come before the reference box and Begin here',
+              seen.ways < seen.start && seen.start < seen.jump,
+              'ways ' + seen.ways + ', begin-here ' + seen.start + ', jump box ' + seen.jump);
+      t.check(name + ': the reference box and Begin here still come before the library',
+              seen.jump < seen.era,
+              'jump box ' + seen.jump + ', era ' + seen.era);
       /* The library above the argument for it. Both are on the page; this is
          only about which one a visitor meets first. */
       t.check(name + ': the library comes before the essay about it',
