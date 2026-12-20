@@ -141,11 +141,23 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      # Playwright's own Chromium, pinned by tests/package-lock.json.
+      # Cache the exact Playwright browser revision selected by the lockfile.
+      # This avoids downloading Chromium on every commit while retaining a
+      # fresh, reproducible install when Playwright changes.
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('tests/package-lock.json') }}
       - name: Install the test dependencies
         run: npm --prefix tests ci
-      - name: Install Chromium
-        run: npm --prefix tests exec -- playwright install --with-deps chromium
+      - name: Install Chromium system dependencies and browser if absent
+        run: |
+          if [ ! -d "$HOME/.cache/ms-playwright" ] || ! find "$HOME/.cache/ms-playwright" -maxdepth 1 -type d -name 'chromium-*' | grep -q .; then
+            npm --prefix tests exec -- playwright install --with-deps chromium
+          else
+            npm --prefix tests exec -- playwright install-deps chromium
+          fi
       - name: Run the browser checks
         run: node tests/run.js
 
