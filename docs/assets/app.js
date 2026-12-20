@@ -7630,6 +7630,7 @@
           return getJSON("index/" + key + ".json").catch(function () { return { __loadFailed: true }; });
         })).then(function (loaded) {
           var lookup = {};
+          var failedIndexKeys = [];
           Object.keys(keys).forEach(function (key, i) {
             if (loaded[i] && loaded[i].__loadFailed) failedIndexKeys.push(key);
             else lookup[key] = loaded[i];
@@ -7681,7 +7682,6 @@
           });
           var matches = [];
           var omittedPerWork = 0;
-          var failedIndexKeys = [];
           var allQuestionHits = {}, allRelatedHits = {};
           function compareMatches(a, b) {
             return b.score - a.score || a.order - b.order ||
