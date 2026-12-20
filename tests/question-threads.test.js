@@ -1,5 +1,25 @@
 'use strict';
 
+const waitForQuestion = async (page, label) => {
+  // A failed retrieval is a completed UI state too. Wait for either evidence
+  // or an enabled Build button plus a visible status message, so a genuine
+  // app error fails immediately instead of burning the full 30-second timeout.
+  await page.waitForFunction(() => {
+    const output = document.querySelector('.question-thread-output');
+    const build = Array.from(document.querySelectorAll('button'))
+      .find(button => button.textContent.trim() === 'Build my Thread');
+    const status = output && output.parentElement
+      ? Array.from(output.parentElement.querySelectorAll('p[aria-live="polite"]'))[0]
+      : null;
+    return !!(output && output.querySelector('.stop-ref')) ||
+      !!(build && !build.disabled && status && status.textContent.trim());
+  }, null, { timeout: 30000 });
+  const count = await page.locator('.question-thread-output .stop-ref').count();
+  if (!count) {
+    const status = await page.locator('p[aria-live="polite"]').first().innerText().catch(() => 'No status message');
+    throw new Error(label + ' produced no evidence stops: ' + status);
+  }
+};
 module.exports = async function questionThreads(t, ctx) {
   const page = ctx.tally.watch(await ctx.browser.newPage(), 'question Threads');
   await page.goto(ctx.base + '#/threads');
@@ -8,7 +28,7 @@ module.exports = async function questionThreads(t, ctx) {
   await page.waitForSelector('textarea');
   await page.locator('textarea').first().fill('How do resurrection and covenant relate?');
   await page.getByText('Build my Thread', { exact: true }).click();
-  await page.waitForSelector('.question-thread-output .stop-ref', { timeout: 30000 });
+  await waitForQuestion(page, 'Question search');
   const refs = await page.locator('.question-thread-output .stop-ref').count();
   const quotations = await page.locator('.question-thread-output blockquote').count();
   t.check('a free-form question creates evidence stops', refs > 0, 'stops=' + refs);
@@ -20,7 +40,7 @@ module.exports = async function questionThreads(t, ctx) {
     meta.toLowerCase().includes('related source vocabulary expanded'), meta);
   t.check('the method labels exact question-word matches separately from related vocabulary',
     (await page.locator('.question-thread-output').innerText()).toLowerCase().includes('direct question-word matches'));
-  await page.waitForSelector('.question-thread-output .evidence-context', { timeout: 30000 });
+  await page.waitForFunction(() => document.querySelector('.question-thread-output .evidence-context'), null, { timeout: 10000 });
   t.check('each generated passage can open its structured evidence context',
     (await page.locator('.question-thread-output .evidence-context').count()) > 0);
   await page.locator('.question-thread-output .evidence-context').evaluateAll(nodes => {
@@ -123,7 +143,7 @@ module.exports = async function questionThreads(t, ctx) {
   await partial.locator('textarea').first().fill(
     'How do love and justice appear across the writings?');
   await partial.getByText('Build my Thread', { exact: true }).click();
-  await partial.waitForSelector('.question-thread-output .stop-ref', { timeout: 30000 });
+  await waitForQuestion(partial, 'Partial-index question search');
   const partialMeta = (await partial.locator('.question-thread-output .thread-meta').innerText()).toLowerCase();
   t.check('partial index failure is disclosed instead of presenting results as complete',
     partialMeta.includes('search incomplete') && partialMeta.includes('results may be missing'),
