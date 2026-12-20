@@ -241,8 +241,10 @@ module.exports = async function crawlable(t, ctx) {
     : [];
   // Plus the podcast episode list page at /podcast/, and Paul's journeys at
   // /journeys/paul/.
+  // Plus /enoch/quoted-in-the-bible/ (Stage 3).
+  const enochQuoted = fs.existsSync(path.join(docs, 'enoch', 'quoted-in-the-bible', 'index.html')) ? 1 : 0;
   const journeys = fs.existsSync(path.join(docs, 'journeys', 'paul', 'index.html')) ? 1 : 0;
-  const extras = 2 + 2 + 4 + 1 + 1 + 7 + 1 + 1 + 1 + 1 + 1 + journeys + threads.length +
+  const extras = 2 + 2 + 4 + 1 + 1 + 7 + 1 + 1 + 1 + 1 + 1 + journeys + enochQuoted + threads.length +
     (places.length ? 1 + places.length : 0);
   t.check('the sitemap lists the root, the hubs, the threads and every page',
           locs.length === expected + extras,
@@ -257,7 +259,8 @@ module.exports = async function crawlable(t, ctx) {
   t.check('the Enoch study pages are listed',
           locs.indexOf(BASE_URL + '/enoch/') !== -1 &&
           locs.indexOf(BASE_URL + '/enoch/watchers/') !== -1 &&
-          locs.indexOf(BASE_URL + '/enoch/and-genesis-6/') !== -1);
+          locs.indexOf(BASE_URL + '/enoch/and-genesis-6/') !== -1 &&
+          locs.indexOf(BASE_URL + '/enoch/quoted-in-the-bible/') !== -1);
   t.check('the shorts briefs page is listed',
           locs.indexOf(BASE_URL + '/shorts/') !== -1);
   t.check('the podcast episode list is listed',

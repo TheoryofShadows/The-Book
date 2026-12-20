@@ -36,12 +36,25 @@ class TheStudyPagesQuoteOnlyWhatIsPrinted(unittest.TestCase):
             return fh.read()
 
     def test_seven_pages_each_with_its_own_canonical(self):
-        self.assertEqual(len(self.urls), 7)
+        self.assertEqual(len(self.urls), 8)
         hub = self.page("")
         self.assertIn('rel="canonical" href="https://thebookandme.com/enoch/"', hub)
         watchers = self.page("watchers")
         self.assertIn("https://thebookandme.com/enoch/watchers/", watchers)
         self.assertIn("../../read/1-enoch-the-book-of-the-watchers-chapters-1-36/6/", watchers)
+
+    def test_quoted_page_sets_jude_beside_enoch_and_hedges_parallels(self):
+        self.assertEqual(len(self.urls), 8)
+        self.assertIn("https://thebookandme.com/enoch/quoted-in-the-bible/", self.urls)
+        html = self.page("quoted-in-the-bible")
+        self.assertIn('rel="canonical" href="https://thebookandme.com/enoch/quoted-in-the-bible/"', html)
+        self.assertIn("About these also Enoch, the seventh from Adam, prophesied", html)
+        self.assertIn("He cometh with ten thousands of His holy ones", html)
+        self.assertIn("parallels, not word-for-word quotations", html)
+        self.assertIn("../../threads/quoting-enoch/", html)
+        self.assertIn("../../guide/#enoch", html)
+        self.assertIn('href="../quoted-in-the-bible/"', self.page("watchers"))
+        self.assertNotIn("[[[[", html)
 
     def test_genesis_6_is_the_librarys_own_words(self):
         html = self.page("and-genesis-6")
