@@ -114,7 +114,11 @@ module.exports = async function questionThreads(t, ctx) {
 
   // A failed index shard must not silently look like a complete search.
   const partial = ctx.tally.watch(await ctx.browser.newPage({ serviceWorkers: 'block' }), 'question partial index');
-  await partial.route('**/index/l.json*', route => route.abort());
+  await partial.route('**/index/l.json*', route => route.fulfill({
+    status: 503,
+    contentType: 'application/json',
+    body: '{}'
+  }));
   await partial.goto(ctx.base + '#/ask');
   await partial.locator('textarea').first().fill(
     'How do love and justice appear across the writings?');
