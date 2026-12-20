@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "title": "The Ancient World Research Register",
+  "updated": "2026-12-20",
+  "description": "A source-first register of ancient documentary collections and research platforms relevant to the biblical and wider ancient world. Entries are research leads, not claims of new discoveries.",
+  "editorial_policy": [
+    "A collection-level count is not a count of untranslated texts.",
+    "Unpublished does not necessarily mean undeciphered, untranslated, or unknown to scholarship.",
+    "Every artifact-level claim must be checked against its catalogue record and publication history.",
+    "Primary evidence, scholarly interpretation, editorial synthesis, and open questions must remain distinct.",
+    "Rights must be checked separately for metadata, transcriptions, translations, and images."
+  ],
+  "records": [
+    {
+      "id": "elephantine-texts-and-scripts",
+      "title": "Texts & Scripts from Elephantine",
+      "kind": "International documentary collection",
+      "period": "c. 3rd millennium BCE to after the Arab conquest",
+      "languages": [
+        "Hieroglyphic",
+        "Hieratic",
+        "Demotic",
+        "Aramaic",
+        "Greek",
+        "Coptic",
+        "Carian",
+        "Meroitic",
+        "Phoenician",
+        "Syriac",
+        "Latin",
+        "Arabic"
+      ],
+      "materials": [
+        "Papyrus",
+        "Ostraca",
+        "Parchment",
+        "Paper"
+      ],
+      "institution": "Ägyptisches Museum und Papyrussammlung, Staatliche Museen zu Berlin",
+      "institution_url": "https://www.smb.museum/en/museums-institutions/egyptian-museum-and-papyrus-collection/home/",
+      "catalogue_url": "https://elephantine.smb.museum/index.php",
+      "project_url": "https://elephantine.smb.museum/project/",
+      "scale": "The project describes more than 10,000 objects in its TEI-based database, with several thousand manuscripts originating from Elephantine and now held across more than 60 institutions in 24 countries.",
+      "lead": "A rare, long-duration documentary record of a multi-ethnic, multilingual island community. The project reports that 80% of the manuscripts were unpublished or unstudied before its work; that is a historical project statement, not a claim that 80% remain unpublished today.",
+      "opportunity": "Audit individual object records for documentary genre, language, transcription, translation, fragment joins, people, family relationships, religious practice, and institutional custody. Identify which records have usable images and which need specialist review.",
+      "connection": "Potential context for Jewish life in Egypt and the Persian period, alongside the site's existing Ezra, Nehemiah, Esther, Daniel, and chronological reading material. A contextual relationship is not proof of a particular biblical event.",
+      "next_steps": [
+        "Export or enumerate catalogue records and preserve each stable object identifier.",
+        "Measure transcription and translation completeness record by record.",
+        "Identify records mentioning named people, family relations, places, and dated events.",
+        "Check fragment-join and virtual-unfolding metadata before proposing new joins.",
+        "Compare candidate records with published editions and bibliographies."
+      ],
+      "translation_status": "Not audited artifact by artifact",
+      "research_status": "High-priority collection lead; catalogue exists",
+      "rights_note": "The project identifies institutional copyright for its content. Link to and cite the catalogue; do not copy images or transcriptions without checking the item-level rights and terms.",
+      "evidence_class": "Institutional project description and live catalogue",
+      "source_checked": "2026-12-20"
+    },
+    {
+      "id": "leipzig-papyri-ostraca",
+      "title": "Leipzig Papyrus and Ostraca Collection",
+      "kind": "University special collection",
+      "period": "Ancient Egypt; collection spans multiple periods and languages",
+      "languages": [
+        "Greek",
+        "Hieratic",
+        "Demotic",
+        "Coptic",
+        "Arabic",
+        "Latin"
+      ],
+      "materials": [
+        "Papyrus",
+        "Ostraca",
+        "Parchment",
+        "Paper"
+      ],
+      "institution": "Leipzig University Library",
+      "institution_url": "https://www.ub.uni-leipzig.de/en/research-library/digital-collections/papyri-and-ostraca",
+      "catalogue_url": "https://papyri.uni-leipzig.de/",
+      "project_url": "https://www.ub.uni-leipzig.de/en/research-library/projects/projects-by-date/digitization-and-indexing-of-coptic-papyri-k-tafeln-from-the-collection-of-pa-pyri-and-ostraca-at-the-leipzig-university-library-3",
+      "scale": "The library describes approximately 5,500 objects: around 4,000 papyri and 1,500 ostraca. It says the collection has been digitized and made publicly accessible through the Papyrus-Portal.",
+      "lead": "A large documentary collection focused substantially on everyday life: receipts, leases, rental agreements, adoption and divorce documents, alongside literary fragments. Its scale makes systematic record-level triage valuable.",
+      "opportunity": "Build a catalogue audit that separates documentary from literary pieces, maps publication status, identifies multilingual or bilingual records, and finds underexplained items with accessible images and reliable metadata.",
+      "connection": "Potential evidence for the social, legal, economic, and linguistic worlds in which Jewish and early Christian communities lived. Individual connections must be established from the records, not inferred from geography alone.",
+      "next_steps": [
+        "Enumerate the Papyrus-Portal records belonging specifically to Leipzig.",
+        "Join catalogue identifiers to published editions and bibliographies.",
+        "Flag records with images but missing or sparse transcription/translation metadata.",
+        "Prioritize bilingual texts, named individuals, legal records, and dated documents.",
+        "Check object-level metadata and image reuse terms before republication."
+      ],
+      "translation_status": "Varies by object; not audited record by record",
+      "research_status": "High-priority collection lead; digitized catalogue",
+      "rights_note": "The library states metadata is CC0 1.0 and images carry Public Domain Mark 1.0. Preserve attribution and confirm the individual record's rights statement.",
+      "evidence_class": "University collection description and catalogue",
+      "source_checked": "2026-12-20"
+    },
+    {
+      "id": "john-rylands-papyri",
+      "title": "John Rylands Library papyri",
+      "kind": "University special collection",
+      "period": "3rd century BCE to 9th century CE",
+      "languages": [
+        "Hieratic",
+        "Demotic",
+        "Greek",
+        "Hebrew",
+        "Coptic",
+        "Latin",
+        "Arabic"
+      ],
+      "materials": [
+        "Papyrus",
+        "Parchment"
+      ],
+      "institution": "The University of Manchester Library, John Rylands Research Institute and Library",
+      "institution_url": "https://www.library.manchester.ac.uk/rylands/special-collections/subject-areas/classics-ancient-history/",
+      "catalogue_url": "https://www.library.manchester.ac.uk/rylands/special-collections/subject-areas/classics-ancient-history/",
+      "project_url": "https://www.library.manchester.ac.uk/rylands/special-collections/a-to-z/detail/?keyword=greek+manuscripts",
+      "scale": "The library describes approximately 2,000 Egyptian papyrus fragments, around 800 published papyrus works, and approximately 1,200 additional unpublished pieces.",
+      "lead": "The collection spans literary, biblical, liturgical, medical, administrative, legal, taxation, and financial material. The library explicitly identifies unpublished pieces as further research potential.",
+      "opportunity": "Determine exactly what 'unpublished' means for each item: no edition, no transcription, no translation, partial publication, or catalogue-only description. Trace item identifiers into printed catalogues and related archives.",
+      "connection": "Potential documentary and manuscript context for ancient Jewish, Christian, Egyptian, and wider Mediterranean life. The collection includes biblical and liturgical material, but each item needs its own date, provenance, and scholarly context.",
+      "next_steps": [
+        "Obtain the collection-level inventory and stable shelfmarks.",
+        "Reconcile the approximately 1,200 unpublished pieces with published catalogues and later articles.",
+        "Identify items with images, physical descriptions, and usable access conditions.",
+        "Prioritize documentary texts and fragments whose content can be established without conjecture.",
+        "Record publication history and translation status separately."
+      ],
+      "translation_status": "Not audited item by item; collection includes published and unpublished material",
+      "research_status": "High-priority collection lead; individual inventory required",
+      "rights_note": "Institutional access to a catalogue or image does not itself grant republication rights. Check the item's rights and permissions before copying images or modern editorial text.",
+      "evidence_class": "University collection description and catalogue references",
+      "source_checked": "2026-12-20"
+    },
+    {
+      "id": "papyri-info",
+      "title": "Papyri.info: Papyrological Navigator and Editor",
+      "kind": "Scholarly aggregation and curation platform",
+      "period": "Primarily documentary and literary papyri from the ancient Mediterranean",
+      "languages": [
+        "Primarily Greek and related documentary languages represented in partner corpora"
+      ],
+      "materials": [
+        "Papyrus",
+        "Ostraca",
+        "Wooden tablets and other portable writing media"
+      ],
+      "institution": "Duke University Libraries and collaborating papyrological projects",
+      "institution_url": "https://library.duke.edu/",
+      "catalogue_url": "https://www.papyri.info/",
+      "project_url": "https://www.papyri.info/docs/dclp",
+      "scale": "The platform aggregates multiple established papyrological resources. Its Papyrological Navigator supports searching and browsing; its Editor supports version-controlled scholarly curation of texts, translations, commentary, metadata, bibliography, and images.",
+      "lead": "This is not an 'unpublished manuscripts' collection. It is a discovery and scholarly-curation layer that can help us identify what has already been edited, translated, cited, or linked across documentary and literary corpora.",
+      "opportunity": "Use it as a reconciliation layer: resolve identifiers, compare editions and translations, identify bibliographic trails, and avoid presenting already-published work as a new discovery.",
+      "connection": "Useful for checking papyri already known to scholarship before connecting a record to biblical passages, people, places, or periods.",
+      "next_steps": [
+        "Document supported identifiers and linked corpora.",
+        "Test record-level export and citation workflows.",
+        "Map each candidate artifact to its edition, translation, bibliography, and image source.",
+        "Preserve the platform's versioning and scholarly attribution.",
+        "Do not scrape or republish content outside its stated terms."
+      ],
+      "translation_status": "Record-dependent; many entries include scholarly text or translation, others have different levels of metadata",
+      "research_status": "Core verification platform; use to prevent duplicate claims",
+      "rights_note": "The platform aggregates material from multiple projects. Rights and reuse conditions must be checked at the source and item level.",
+      "evidence_class": "Project documentation and live scholarly platform",
+      "source_checked": "2026-12-20"
+    }
+  ]
+}
