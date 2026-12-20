@@ -941,8 +941,8 @@
         text: "The Jewish, Protestant, Catholic and Eastern Orthodox canons " +
           "complete, and the Ethiopian all but four books that survive in " +
           "no public-domain English — with tap-to-define words, built-in " +
-          "Listen audio (recorded where available; the rest are read by the " +
-          "device), and a 2,655-episode podcast."
+          "Listen audio (recorded where available; " +
+          "the rest are read by the device), and a 2,655-episode podcast."
       });
       /* --8<-- hero: end --8<-- */
 
