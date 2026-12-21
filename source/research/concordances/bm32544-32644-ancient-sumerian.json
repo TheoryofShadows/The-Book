@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "bm32544-32644-ancient-sumerian",
-  "title": "Witness concordance: BM 32544 + BM 32644 / Tablet 20 of Ancient Sumerian",
+  "title": "Witness concordance: BM 32544 + BM 32644 / Tablet 20, eme-gi₇ ul-dù-a",
   "artifact": {
     "shelfmark": "BM 32544 + BM 32644",
     "cdli_id": "P562052",
@@ -19,7 +19,7 @@
     "ebl": "https://www.ebl.lmu.de/library/BM.32544",
     "edition": "https://doi.org/10.1515/za-2024-0005"
   },
-  "scope_note": "This concordance records the preserved reverse-side text and paratext. The tablet's subscript says the complete composition has sixteen lines, but only four bilingual line-pairs survive on this fragment. Do not reconstruct the missing twelve lines as if extant.",
+  "scope_note": "Line-by-line concordance of the preserved reverse of the joined tablet, using Debourse and Gabbay 2024, pp. 31–33, and the current eBL record. The subscript says the composition had sixteen lines; only its final four bilingual line-pairs (eight physical lines) survive here. Physical lines 1′, 3′, 5′, 7′ are Sumerian; 2′, 4′, 6′, 8′ are the Akkadian version. The article's English translation is explicitly according to Akkadian, not a direct translation of Sumerian.",
   "composition_witnesses": [
     {
       "composition": "Tablet 20 text in the eme-gi₇ ul-dù-a ('Ancient Sumerian') series",
@@ -32,44 +32,184 @@
         "A new text in the Ancient Sumerian series (Debourse and Gabbay 2024)"
       ],
       "tablet_location": {
-        "surface": "reverse",
-        "column": "one column (probable)",
-        "physical_line": "reverse 1′–8′: four Sumerian/Akkadian line-pairs; reverse 9′: subscript; reverse 10′–11′: colophon/catchline sequence as edited",
-        "status": "Debourse and Gabbay identify the preserved lower part of the reverse and describe the first eight lines as bilingual pairs. eBL's current record exposes line entries 7′ and 8′ plus the colophon and following catchline."
+        "surface": "reverse (identified by catchline and secrecy formula; only lower part of one side survives)",
+        "column": "one column, probable; lines are long",
+        "physical_line": "reverse 1′–8′: four Sumerian/Akkadian pairs; reverse 9′: subscript; reverse 10′: Tablet 20 colophon and catchline to Tablet 21; reverse 11′–12′: catchphrase/secrecy formula; a further broken line may have followed",
+        "status": "Debourse and Gabbay 2024, pp. 30–33. eBL record labels the preserved face reverse and displays lines 1′–8′ and paratext. No physical line breaks have been inferred beyond the published line numbering."
       },
-      "composition_line_range": "The subscript identifies a sixteen-line composition. This tablet preserves the final four bilingual line-pairs only; the surviving text is not the complete sixteen-line composition.",
+      "composition_line_range": "Sixteen-line composition according to the subscript. Only the final four bilingual pairs (physical reverse lines 1′–8′) are preserved on this witness. The first twelve composition lines are not present in this fragment.",
       "witness_reading_status": "The joined fragments preserve the lower part of one side, identified as the reverse by the catchline and secrecy formula. First edition in 2024. The bilingual Sumerian and Akkadian lines do not correspond transparently line-by-line; the authors say the Akkadian appears to interpret the Sumerian as a whole, with only a few clear lexical correspondences.",
-      "parallel_text_status": "The colophon identifies the object as Tablet 20 of the Ancient Sumerian series. Two other texts with that series label are known as tablets 22 and 23. The 2024 authors call this a new text in the series, but the surviving quarter does not by itself prove that the underlying sixteen-line composition is otherwise unattested or independent of related ritual texts.",
+      "parallel_text_status": "The colophon identifies Tablet 20. Debourse and Gabbay 2024, section 5, state that only two other texts with this series label were then known: Tablets 22 and 23 (New Year Festival ritual texts). Other New Year Festival texts are tentatively assigned to the series based on similarities, but without preserved colophons. This is a strong series affiliation, not proof that the underlying sixteen-line composition has no parallel elsewhere.",
       "evidence": [
         {
-          "claim": "The 2024 first edition states that the first eight lines are bilingual pairs, followed by a subscript, colophon, catchphrase/catchline, and secrecy formula; the fragments are the bottom part of the reverse.",
+          "claim": "The joined fragments, dimensions, probable Babylon origin, Hellenistic paleographic dating, one-column layout, and physical reverse identification.",
           "source": "https://www.degruyterbrill.com/document/doi/10.1515/za-2024-0005/pdf",
           "locator": "Debourse and Gabbay 2024, pp. 30–31, section 3"
         },
         {
-          "claim": "The eBL record joins BM.32544 and BM.32644, exposes the transliteration of lines 7′–8′ and the colophon/catchline, and records later revisions through 23 September 2026.",
-          "source": "https://www.ebl.lmu.de/library/BM.32544",
-          "locator": "eBL BM.32544 record, Record and eBL Notes"
+          "claim": "Eight physical lines are arranged as four bilingual Sumerian/Akkadian pairs; the subscript states sixteen lines; the English translation is explicitly according to Akkadian.",
+          "source": "https://www.degruyterbrill.com/document/doi/10.1515/za-2024-0005/pdf",
+          "locator": "Debourse and Gabbay 2024, pp. 31–33, especially pp. 32–33"
         },
         {
-          "claim": "The article identifies the colophon as Tablet 20 of the Ancient Sumerian series and discusses only two other texts with surviving series labels, tablets 22 and 23.",
-          "source": "https://www.d-nb.info/1331896916/34",
+          "claim": "Line-by-line transliteration, Akkadian readings, English rendering, and philological notes on lines 3′–8′ and subscript/colophon/catchline.",
+          "source": "https://www.degruyterbrill.com/document/doi/10.1515/za-2024-0005/pdf",
+          "locator": "Debourse and Gabbay 2024, pp. 32–33"
+        },
+        {
+          "claim": "The series colophon places this text as Tablet 20; only Tablets 22 and 23 were then known with explicit surviving series labels.",
+          "source": "https://www.degruyterbrill.com/document/doi/10.1515/za-2024-0005/pdf",
           "locator": "Debourse and Gabbay 2024, p. 35, section 5"
+        },
+        {
+          "claim": "The eBL record joins BM.32544 and BM.32644, labels the preserved face reverse, provides a versioned transliteration and records its link to CDLI P562052.",
+          "source": "https://www.ebl.lmu.de/library/BM.32544",
+          "locator": "eBL BM.32544 record, Record and References; revision log through 23 September 2026"
         }
       ],
       "open_tasks": [
-        "Transcribe the full eight-line bilingual sequence from the licensed article/eBL record and assign each Sumerian and Akkadian line its own row.",
-        "Record uncertain signs, restorations, and lexical correspondences separately; do not force a one-to-one translation alignment.",
-        "Inspect the subscript and colophon at reverse 9′–11′ and collate the catchline against tablets 21–23 where available.",
-        "Search the Ancient Sumerian series and related New Year Festival ritual texts for parallel wording that could identify the missing first twelve lines or a parallel witness.",
-        "Produce a direct Sumerian translation only after specialist sign-level review; clearly separate it from the article's English rendering according to Akkadian."
+        "Inspect the full-resolution plate and map the fragment join to each preserved line; do not assume which fragment preserves each sign without reading the plate.",
+        "Compare the eBL current transliteration against the 2024 edition line by line, especially the changes recorded on 23 September 2026; document every changed sign or reading.",
+        "Collate Tablet 20's catchline (Tablet 21 incipit) against DT 15 (Tablet 22) and DT 109 (Tablet 23), as indicated by eBL and Debourse and Gabbay.",
+        "Search the complete corpus of New Year Festival ritual texts and related priestly literature for parallels to the four bilingual pairs and for evidence of the missing twelve lines.",
+        "Prepare a specialist-reviewed Sumerian-only translation draft, line by line, with lacunae and uncertainty retained; do not import Akkadian content as if it were Sumerian lexical evidence.",
+        "Verify the colophon reading and the restoration of the title eme-gi₇ ul-dù-a from the published collation drawings and compare all three extant series colophons."
+      ],
+      "line_concordance": [
+        {
+          "physical_line": "reverse 1′",
+          "pair": "1′–2′",
+          "language": "Sumerian",
+          "edition_transliteration": "[x x x x] [x¹ [ … ]",
+          "akkadian_counterpart": "reverse 2′",
+          "published_english": "Included only in the pair-level translation: “They do not come out [from](?) their city(?); enemies do not suppress […]”.",
+          "translation_basis": "Akkadian version (not a direct translation of the Sumerian line)",
+          "certainty": "Very fragmentary; no independent Sumerian translation established.",
+          "editorial_notes": "The edition prints this line as largely lost. Do not supply missing Sumerian signs from the Akkadian sense."
+        },
+        {
+          "physical_line": "reverse 2′",
+          "pair": "1′–2′",
+          "language": "Akkadian (written with logographic and syllabic signs)",
+          "edition_transliteration": "[x x] ‘URU?]-šú-nu NU È ‘KÚR’ NU ‘i-kab-ba-su’",
+          "akkadian_reading": "([... ] ališunu ul ussû nakrū lā ikabbasū [...])",
+          "published_english": "They do not come out [from](?) their city(?); enemies do not suppress […].",
+          "translation_basis": "Akkadian phonetic reading supplied by the editors.",
+          "certainty": "The city reading is explicitly uncertain; translation contains editorial question marks and lacunae.",
+          "editorial_notes": "This is not a one-to-one lexical translation of an extant Sumerian line; treat it as the Akkadian counterpart in a flexible bilingual passage."
+        },
+        {
+          "physical_line": "reverse 3′",
+          "pair": "3′–4′",
+          "language": "Sumerian",
+          "edition_transliteration": "[x (x)] [x¹-zi-da nu-gál ér nu-gíd-gíd-en [ … ]",
+          "published_english": "Pair-level translation: “[Bēl(?)] decrees for them the fate of the land; to the god and king, prayer and … […]”.",
+          "translation_basis": "Akkadian version at reverse 4′; not direct Sumerian translation.",
+          "certainty": "Opening damaged; no clear full lexical correspondence.",
+          "editorial_notes": "The authors identify only a possible correspondence between Sumerian ér (“lament, prayer”) and Akkadian ŠUD (“prayer”), perhaps read as ikribu. They note the Sumerian negation nu is not reflected in Akkadian."
+        },
+        {
+          "physical_line": "reverse 4′",
+          "pair": "3′–4′",
+          "language": "Akkadian (written with logographic and syllabic signs)",
+          "edition_transliteration": "[dE]N? NAM-šú-nu-tú NAM KUR ana DINGIR u LUGAL ŠUD u NAM [ … ]",
+          "akkadian_reading": "([dBēl] išāmsunūti šīmat māti ana ili u šarri ikribu u ... [...])",
+          "published_english": "[Bēl(?)] decrees for them the fate of the land; to the god and king, prayer and … […].",
+          "translation_basis": "Akkadian phonetic reading supplied by the editors.",
+          "certainty": "Bēl restoration uncertain; the reading of KUR versus TIN is debated; end restoration tentative.",
+          "editorial_notes": "Debourse and Gabbay note possible reading NAM TIN (“fate of life”) rather than NAM KUR (“fate of the land”); possible NAM.[ŠITA] restoration at the end."
+        },
+        {
+          "physical_line": "reverse 5′",
+          "pair": "5′–6′",
+          "language": "Sumerian",
+          "edition_transliteration": "[lugal] GIR.NÍTA GIŠ tuk-tuk-e-ne mas-su-bi mas-su-ra [ … ]",
+          "published_english": "Pair-level translation: “King and governor do not impose a foreign tribute on them; [a finger of evil(?)] is not stretched after them.”",
+          "translation_basis": "Akkadian version at reverse 6′; not direct Sumerian translation.",
+          "certainty": "Sumerian syntax and sense remain unclear; authors offer a separate tentative Sumerian-only sense.",
+          "editorial_notes": "The article says the Sumerian line, read independently, might mean: “The king and governor listen, their leader(?), to a leader(?) […].” The first two nouns are the only apparent correspondence with the Akkadian line."
+        },
+        {
+          "physical_line": "reverse 6′",
+          "pair": "5′–6′",
+          "language": "Akkadian (written with logographic and syllabic signs)",
+          "edition_transliteration": "šar-ri u GIR.NÍTA NU ÚŠ-šú-nu-ti [GÚ?] BAR?-tú NU LÁ-aṣ EGIR-šu₁₅(BI)-[un x¹ [ubān lemutti(?)]",
+          "akkadian_reading": "(šarru u šakkanakku ul immidūšunūti biltu aḫītu lā attarraš arkīšun [ubān lemutti])",
+          "published_english": "King and governor do not impose a foreign tribute on them; [a finger of evil(?)] is not stretched after them.",
+          "translation_basis": "Akkadian phonetic reading supplied by the editors.",
+          "certainty": "Several signs and restorations uncertain, including GÚ?, BAR? and the ending.",
+          "editorial_notes": "The editors identify two idioms in their reconstruction: bilta emēdu (“to impose tribute”) and ubāna tarāṣu (“to stretch out a finger”). T. Mitto suggested reading BI as -su₁₅, part of the plural possessive suffix."
+        },
+        {
+          "physical_line": "reverse 7′",
+          "pair": "7′–8′",
+          "language": "Sumerian",
+          "edition_transliteration": "[lugal]-e dumu ddu-šar-ra giš nu-gál šu-a-bi-dil-e-ne giš nu-naĝ x [ … ]",
+          "published_english": "Pair-level translation: “The king – regarding the citizens of Babylon, he establishes their prominence, he speaks their praise, he magnifies [their name](?) for[ever](?).”",
+          "translation_basis": "Akkadian version at reverse 8′; not direct Sumerian translation.",
+          "certainty": "The relation between ddu-šar-ra and Babylon is uncertain; phrase šu-a-bi-dil-e-ne is discussed comparatively.",
+          "editorial_notes": "The authors say there is no clear correspondence beyond the first few nouns. They compare šu-a ab-dil-e-ne / šu-a-bi-dil-e-ne in the bilingual Nanāya hymn, tentatively “they are one/the same”."
+        },
+        {
+          "physical_line": "reverse 8′",
+          "pair": "7′–8′",
+          "language": "Akkadian (written with logographic and syllabic signs)",
+          "edition_transliteration": "LUGAL šá DUMU.MEŠ Eki GAR-an SAG.MAŠ-su₁₅(BI)-[un] E-bi I-šu₁₃-un ú-šar-ba-a ana d[ar? zikirsun(u)](?)",
+          "akkadian_reading": "(šarru ša māre bābili išakkan ašarēdussun iqabbi tanittašun ušarbâ ana [dār zikirsun(u)](?))",
+          "published_english": "The king – regarding the citizens of Babylon, he establishes their prominence, he speaks their praise, he magnifies [their name](?) for[ever](?).",
+          "translation_basis": "Akkadian phonetic reading supplied by the editors.",
+          "certainty": "Restoration at end tentative; SAG.MAŠ interpretation tentative; some signs logographic.",
+          "editorial_notes": "The authors tentatively understand SAG.MAŠ as ašarēdu/ašarēdūtu. They discuss I as a noun related to nādu (“to praise”). The restoration at the end is uncertain."
+        }
+      ],
+      "paratext_concordance": [
+        {
+          "physical_line": "reverse 9′",
+          "type": "subscript",
+          "edition_transliteration": "(vacat) 16 MU.ŠID.BI šá UGU BÁRA NAM.'MEŠ' ša dEN [šatrū](?)",
+          "published_english": "“16 lines total which are [written](?) on the Dais of Destinies of Bēl.”",
+          "certainty": "The sign before dEN is read ša, but the editors note its form is unusual; šatrū is restored/uncertain.",
+          "importance": "The subscript supplies the sixteen-line total and cultic setting. The extant four bilingual pairs therefore represent the final quarter according to the editors."
+        },
+        {
+          "physical_line": "reverse 10′",
+          "type": "colophon and catchline introduction",
+          "edition_transliteration": "[IM.DUB] 20.KAM.MA eme-gi₇ [ul-dù]-[a] NU A[L.TI]L? I[M.DUB šá EGIR-šú](?)",
+          "published_english": "“Tablet 20 (of) ‘[Ancie]nt Sumerian’. Not com[plete]d. The ta[blet following it] […]”",
+          "certainty": "Series title and end of colophon partly restored; the article discusses reading eme-gi₇ ul-dù-a.",
+          "importance": "Explicitly identifies this as Tablet 20 of the series; the formula says it is not completed and introduces the following tablet."
+        },
+        {
+          "physical_line": "reverse 11′",
+          "type": "catchline / first line of Tablet 21",
+          "edition_transliteration": "[(DIŠ) ina itiBÁR] UR.DU¹.[KAM no. DANNA](?) GE₆ lú[ŠÈŠ-GAL ZI-ma A.MEŠ ídIDIGNA ídBURANUN.KI TU₅]",
+          "published_english": "“[In the month Nisan]nu on the first day [at N double-hours] of the night, the E[l]der Brother will rise and wash with water from the] Tigris and [Euphrates].”",
+          "certainty": "Several restorations; authors compare the catchphrase with DT 15 and other ritual texts.",
+          "importance": "The catchline is the first line of Tablet 21, not the main text of Tablet 20. It provides a series-level link for future collation."
+        },
+        {
+          "physical_line": "reverse 12′",
+          "type": "secrecy formula",
+          "edition_transliteration": "[pa-liḫ dAMAR.UTU u dzar-pa-ni-tu₄ ana šU] NU È ma-diš [ú?]-[ṣur(?) …]",
+          "published_english": "“[He who reveres Marduk and Zarpānītu] should not make it available (to others)! Gu[ard (it)](?) very much(?) […]”",
+          "certainty": "Opening restored by comparison with DT 114+; continuation does not fully match the parallel formula and remains uncertain.",
+          "importance": "Confirms the paratextual character and helps identify the preserved side as the reverse."
+        }
+      ],
+      "translation_alignment_findings": [
+        "The published English is explicitly headed “Translation (according to the Akkadian version)” (Debourse and Gabbay 2024, p. 32). It must not be represented as a direct Sumerian translation.",
+        "Only a few lexical correspondences are secure or proposed. At 3′–4′, ér may correspond to ŠUD (“prayer”), but this is tentative.",
+        "At 5′–6′, the authors say that beyond the first two nouns there is no apparent correspondence; the Sumerian may have a distinct sense if read independently.",
+        "At 7′–8′, the authors again find no clear correspondence beyond the first few nouns; ddu-šar-ra = Babylon is not independently attested to their knowledge.",
+        "The authors note that Sumerian negation nu is not reflected in the Akkadian version in lines 3′–4′ and 7′–8′.",
+        "The English translation is an interpretation of the Akkadian version, which the authors say seems to interpret the Sumerian text as a whole rather than function as a strict line-by-line gloss."
       ]
     }
   ],
   "edition_status": {
     "published_edition": "Debourse and Gabbay 2024, Zeitschrift für Assyriologie 114/1, pp. 28–42, DOI 10.1515/za-2024-0005; first published edition of the joined fragments.",
-    "translation_status": "The article explicitly labels its English rendering as according to the Akkadian version. It is not a direct independent translation of the preserved Sumerian.",
-    "novelty": "A previously unpublished joined tablet and a text called new by the editors; the composition-level novelty remains provisional because only the final four bilingual line-pairs of a sixteen-line composition survive."
+    "translation_status": "Debourse and Gabbay 2024 explicitly label the English as “Translation (according to the Akkadian version)”. Their notes show that the Sumerian/Akkadian relationship is flexible, with only a few lexical correspondences. A direct Sumerian translation is therefore not supplied by that English rendering. This concordance transcribes the published Sumerian lines and records the Akkadian interpretation separately; it does not claim an independent translation.",
+    "novelty": "The joined fragments and text were first published in 2024; the editors describe it as a new text in the Ancient Sumerian series. The sixteen-line composition is represented here only by its final four bilingual pairs. Whether it is a wholly unattested independent composition or a section/version of a known text remains open pending corpus-wide parallel search."
   },
   "sources": [
     "https://cdli.earth/artifacts/562052",
@@ -77,6 +217,6 @@
     "https://www.degruyterbrill.com/document/doi/10.1515/za-2024-0005/pdf",
     "https://www.d-nb.info/1331896916/34"
   ],
-  "updated": "2026-12-21",
-  "status": "witness_concordance_provisional_line_alignment_pending"
+  "updated": "2026-12-20",
+  "status": "line_by_line_published_edition_collated; ebl_revision_comparison_and_corpus_parallel_search_pending"
 }
