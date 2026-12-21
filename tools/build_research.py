@@ -300,7 +300,7 @@ def build(source: Path = SOURCE, docs: Path = ROOT / "docs", audits_source: Path
         json.dumps(audits, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8")
     (docs / "data" / "research" / "relationships.json").write_text(
-        json.dumps(graph, ensure_ascii=False, separators=(",", ":")) + "\\n",
+        json.dumps(graph, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8")
     add_sitemap_entry(docs, data["updated"])
     print("  research leads : %d" % len(data["records"]))
