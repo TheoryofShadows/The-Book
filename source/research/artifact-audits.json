@@ -182,19 +182,24 @@
       "language": "Sumerian",
       "catalogue_url": "https://cdli.earth/artifacts/342642",
       "external_catalogue": "https://mtc-journal.org/index.php/mtc/article/download/41/85",
-      "status": "Artifact-level lead verified; complete Matuszak–Volk edition reported forthcoming in 2024 article; publication status must be rechecked.",
-      "text_status": "Sam Mirelman reports four compositions on the collective tablet: Kesh Temple Hymn, Enki’s Journey to Nippur, Edubba C, and Dialogue 1. CDLI currently labels P342642 as a witness to Two Scribes (ETCSL 5.04.01), making text segmentation and catalogue reconciliation a concrete task.",
-      "translation_status": "Known compositions have composite ETCSL editions/translations where applicable; no independent full translation of this abbreviated physical witness has been produced here.",
+      "status": "Artifact-level record reconciled with published partial edition; complete tablet edition not yet verified.",
+      "text_status": "Matuszak 2019 identifies MS 3176/3 column viii as a manuscript of Dialogue 1; this is the same composition CDLI labels Two Scribes, so that part of the catalogue record is consistent. Mirelman 2024 reports four compositions on the collective tablet: Kesh Temple Hymn, Enki’s Journey to Nippur, Edubba C, and Two Scribes/Dialogue 1. Exact surface/column mapping for all four remains to be assembled.",
+      "translation_status": "These are known compositions with existing editions/translations. Matuszak 2019 provides a revised Dialogue 1 reconstruction and partial manuscript evidence; Mirelman 2024 reports the complete tablet edition was still in preparation. No independent full translation of the physical tablet has been produced here.",
       "rights": "CDLI photograph credits Martin Schøyen and the Schøyen Collection. Do not republish images or unpublished editorial material without permission.",
-      "novelty": "Not a verified new composition. Possible new/underrepresented manuscript witness and catalogue-to-manuscript reconciliation case.",
+      "novelty": "Not a new composition. Significant manuscript-level research target: build a complete column-by-column concordance and verify the status of the forthcoming complete edition.",
       "reviewed": "2026-12-20",
       "dossier_url": "/data/research/dossiers/schoyen-ms3176-3.json",
       "questions": [
-        "Has the Matuszak–Volk edition appeared since the 2024 article?",
-        "Can the four reported compositions be mapped to exact surfaces, columns, and lines?",
-        "Why does CDLI currently associate this artifact with Two Scribes alone?",
-        "Which lines are written, abbreviated, omitted, or restored from parallel manuscripts?",
-        "Does the witness preserve a variant recension or only an abbreviated school/practice text?"
+        "Has the complete Matuszak–Volk edition appeared since Mirelman 2024?",
+        "Map the four compositions to exact surfaces, columns, and line ranges.",
+        "Collate MS 3176/3 viii against Matuszak 2019 and the published Two Scribes editions, including line 15a.",
+        "Identify which lines are abbreviated, omitted, or restored from parallels.",
+        "Check whether any unique variant or otherwise unattested line changes the composite text."
+      ],
+      "bibliography_sources": [
+        "https://www.degruyterbrill.com/document/doi/10.1515/za-2019-0001/html",
+        "https://soas-repository.worktribe.com/OutputFile/377712",
+        "https://mtc-journal.org/index.php/mtc/article/download/41/85"
       ]
     },
     {
