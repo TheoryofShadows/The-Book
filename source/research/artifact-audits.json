@@ -231,6 +231,31 @@
         "https://iris.unito.it/bitstream/2318/1579824/1/Maurizio%20Viano%202016%20-%20The%20Reception%20of%20Sumerian%20Literature%20in%20the%20Western%20Periphery%20%28Antichistica%209%20-%20Studi%20Orientali%204%29.pdf",
         "https://www.academia.edu/13499981/The_Old_Babylonian_Hymns_to_Papulegara_Orientalia_77_2008_335_358_Tab_XXXVI_XXXVII"
       ]
+    },
+    {
+      "id": "mrah-o343-enki-journey",
+      "title": "MRAH O.0343: new manuscript of Enki’s Journey to Nibru",
+      "identifier": "MRAH O.0343; CDLI P272762; composite Q000335",
+      "institution": "Musées royaux d’Art et d’Histoire, Brussels, Belgium",
+      "date": "Old Babylonian; colophon dated to year 27 of Hammurabi in the 2026 edition",
+      "material": "Clay tablet",
+      "language": "Sumerian",
+      "catalogue_url": "https://cdli.earth/artifacts/272762",
+      "external_catalogue": "https://www.journals.uchicago.edu/doi/10.1086/741166",
+      "status": "Named artifact, CDLI record, and peer-reviewed 2026 edition verified; full article collation remains open.",
+      "text_status": "Two-column Type I tablet preserving the complete known composition in 127 lines. The colophon dates it to Hammurabi year 27; the authors argue scribal errors indicate copying from memory and use the witness to restore obscure line 68a.",
+      "translation_status": "A peer-reviewed edition exists. Whether it includes a complete English translation has not been verified from the accessible abstract; no independent translation is claimed.",
+      "rights": "CDLI photograph credited to the Musées royaux d’Art et d’Histoire. The JCS article is copyrighted by ASOR / University of Chicago Press; cite, do not reproduce editorial text or images without permission.",
+      "novelty": "New manuscript witness and new evidence for an established composition; not a newly discovered composition.",
+      "reviewed": "2026-12-20",
+      "dossier_url": "/data/research/dossiers/mrah-o343-enki-journey.json",
+      "questions": [
+        "What exact signs establish the colophon date to Hammurabi year 27?",
+        "What does the manuscript read at line 68a, and how does the restoration compare with earlier witnesses?",
+        "Which scribal errors support the memory-copy hypothesis?",
+        "Does the article provide a complete translation or only an edition and commentary?",
+        "Why does CDLI's current metadata leave period blank despite the colophon-based date?"
+      ]
     }
   ]
 }
