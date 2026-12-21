@@ -47,12 +47,38 @@ def load_and_validate(path: Path = SOURCE) -> dict:
     return data
 
 
+def load_audits(path: Path = ROOT / "source" / "research" / "artifact-audits.json") -> dict:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("schema_version") != 1 or not isinstance(data.get("targets"), list):
+        raise ValueError("artifact audit register must have schema_version 1 and a targets list")
+    seen = set()
+    required = ("id", "title", "identifier", "institution", "catalogue_url",
+                "status", "text_status", "translation_status", "rights",
+                "novelty", "reviewed")
+    for target in data["targets"]:
+        missing = [key for key in required if not target.get(key)]
+        if missing:
+            raise ValueError("%s: missing %s" % (target.get("id", "<unknown>"), ", ".join(missing)))
+        if target["id"] in seen:
+            raise ValueError("duplicate artifact audit id: " + target["id"])
+        seen.add(target["id"])
+        for key in ("catalogue_url", "external_catalogue"):
+            url = target.get(key, "")
+            if url and not url.startswith("https://"):
+                raise ValueError("%s: %s must use HTTPS" % (target["id"], key))
+        if not target.get("questions"):
+            raise ValueError(target["id"] + ": audit questions must be explicit")
+        if target.get("novelty", "").lower() in ("new discovery", "untranslated"):
+            raise ValueError(target["id"] + ": novelty requires a completed item-level review")
+    return data
+
+
 def e(value) -> str:
     return html.escape(str(value or ""), quote=True)
 
 
-def render(data: dict) -> str:
-    cards = []
+def render(data: dict, audits: dict | None = None) -> str:
+    audits = audits or {\"targets\": []}\n    cards = []
     for i, r in enumerate(data["records"], 1):
         languages = ", ".join(r.get("languages", []))
         materials = ", ".join(r.get("materials", []))
@@ -80,6 +106,33 @@ def render(data: dict) -> str:
     · <a href="{e(r['project_url'])}" rel="noopener noreferrer" target="_blank">Project / documentation</a></div>
 </article>""")
     policy = "".join("<li>%s</li>" % e(x) for x in data["editorial_policy"])
+    audit_cards = []
+    for target in audits.get("targets", []):
+        links = " · ".join('<a href="%s" rel="noopener noreferrer" target="_blank">%s</a>' %
+                           (e(target[key]), label)
+                           for key, label in (("catalogue_url", "Catalogue"), ("external_catalogue", "Related catalogue"))
+                           if target.get(key))
+        questions = "".join("<li>%s</li>" % e(q) for q in target.get("questions", []))
+        library = " · ".join('<a href="/' + e(slug) + '/">' + e(slug.replace("-", " ")) + '</a>'
+                             for slug in target.get("library_links", []))
+        audit_cards.append(f"""
+<article class="research-card artifact-card" id="audit-{e(target['id'])}">
+  <div class="card-topline"><span>ARTIFACT AUDIT</span><span class="status">{e(target['status'])}</span></div>
+  <h3>{e(target['title'])}</h3>
+  <p class="card-kind"><strong>Identifier:</strong> {e(target['identifier'])} · {e(target['date'])}</p>
+  <p><strong>Holding institution:</strong> {e(target['institution'])}</p>
+  <p><strong>Text evidence:</strong> {e(target['text_status'])}</p>
+  <p><strong>Translation:</strong> {e(target['translation_status'])}</p>
+  <details><summary>Open audit questions, library links and rights</summary>
+    <ul>{questions}</ul>
+    <p><strong>Material / language:</strong> {e(target['material'])} · {e(target['language'])}</p>
+    <p><strong>Existing library connection:</strong> {library or "Not yet mapped"}</p>
+    <p><strong>Rights:</strong> {e(target['rights'])}</p>
+    <p><strong>Novelty:</strong> {e(target['novelty'])}</p>
+    <p><strong>Reviewed:</strong> {e(target['reviewed'])}</p>
+  </details>
+  <div class="source-links">{links}</div>
+</article>""")
     return f"""<!doctype html>
 <html lang="en" data-theme="auto">
 <head>
@@ -151,7 +204,7 @@ def render(data: dict) -> str:
     <h1>Read the texts. Discover the history. Follow the evidence.</h1>
     <p class="discover-deck">The Book and Me already brings ancient writings together in chronological order. This research layer follows the surviving record outward: manuscripts, letters, receipts, inscriptions, fragments, languages, people and places that help us understand the world around the texts.</p>
     <p class="discover-hero-note"><strong>Research, not mythology:</strong> Every entry begins with a real institution or scholarly platform. These are collection-level research leads, not claims that we have discovered an unknown manuscript or that an item is untranslated. We verify each artifact before making a claim about it.</p>
-    <div class="discover-actions"><a href="#research-register">Explore research leads</a><a href="/contents/">Read the library</a><a href="/timeline/">Explore the timeline</a><a href="/places/">Explore places</a></div>
+    <div class="discover-actions"><a href="#research-register">Explore research leads</a><a href="#artifact-audits">Inspect named manuscripts</a><a href="/contents/">Read the library</a><a href="/timeline/">Explore the timeline</a><a href="/places/">Explore places</a></div>
   </section>
   <section class="discover-section" id="research-register">
     <h2>Where the evidence is waiting</h2>
@@ -159,6 +212,11 @@ def render(data: dict) -> str:
     <div class="research-tools"><label class="sr-only" for="research-search">Search research leads</label><input id="research-search" type="search" placeholder="Search collections, languages, subjects…" autocomplete="off"><span class="research-count" id="research-count" aria-live="polite">{len(data['records'])} research leads</span></div>
     <div class="research-grid" id="research-grid">{''.join(cards)}</div>
     <p id="research-empty" hidden>No research leads match that search. Try a language, institution or document type.</p>
+  </section>
+  <section class="discover-section" id="artifact-audits">
+    <h2>Named manuscripts: the artifact audit queue</h2>
+    <p>These are specific, identifiable witnesses already relevant to the library. Each is a research target, not a claim of an unpublished discovery. The queue separates physical evidence, transcription, translation, rights, and novelty review.</p>
+    <div class="research-grid">{''.join(audit_cards)}</div>
   </section>
   <section class="discover-section">
     <h2>How we decide what is actually new</h2>
@@ -211,16 +269,21 @@ def add_sitemap_entry(docs: Path, updated: str) -> None:
     tree.write(path, encoding="utf-8", xml_declaration=True)
 
 
-def build(source: Path = SOURCE, docs: Path = ROOT / "docs") -> None:
+def build(source: Path = SOURCE, docs: Path = ROOT / "docs", audits_source: Path = ROOT / "source" / "research" / "artifact-audits.json") -> None:
     data = load_and_validate(source)
+    audits = load_audits(audits_source)
     (docs / "discover").mkdir(parents=True, exist_ok=True)
     (docs / "data" / "research").mkdir(parents=True, exist_ok=True)
-    (docs / "discover" / "index.html").write_text(render(data), encoding="utf-8")
+    (docs / "discover" / "index.html").write_text(render(data, audits), encoding="utf-8")
     (docs / "data" / "research" / "records.json").write_text(
         json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8")
+    (docs / "data" / "research" / "artifact-audits.json").write_text(
+        json.dumps(audits, ensure_ascii=False, separators=(",", ":")) + "\\n",
+        encoding="utf-8")
     add_sitemap_entry(docs, data["updated"])
     print("  research leads : %d" % len(data["records"]))
+    print("  artifact audits: %d" % len(audits["targets"]))
 
 
 if __name__ == "__main__":
