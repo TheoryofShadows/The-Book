@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "id": "cbs-15203",
+  "title": "Penn Museum CBS 15203 (CDLI P269759)",
+  "status": "Artifact record reconciled across Penn Museum, CDLI, ETCSL, and eBL; witness-specific edition and bilingual layout still require collation.",
+  "novelty_status": "Not a new composition. CDLI identifies the tablet as a witness to Inanna C (ETCSL 4.07.03) and also records an unplaced fragment described as Self Praise of Shulgi; the relationship of all preserved text to these labels needs specialist review.",
+  "artifact": {
+    "stable_identifier": "CBS 15203; CDLI P269759",
+    "alternate_identifier": "CDLI Literary 000624, ex. 037; eBL CBS.15203",
+    "holding_institution": "Penn Museum, Philadelphia, Pennsylvania, USA",
+    "material": "Clay tablet",
+    "language": "Sumerian and Akkadian",
+    "date": "Middle Babylonian, ca. 1400–1100 BCE in CDLI and Penn catalogue records",
+    "provenance": "No provenience or findspot is supplied in the checked CDLI record."
+  },
+  "source_record": {
+    "penn_museum": "https://collections.penn.museum/collections/object/588180",
+    "cdli_artifact": "https://cdli.earth/artifacts/269759",
+    "cdli_composite": "https://cdli.earth/artifacts/478853",
+    "etcsl_text": "https://etcsl.orinst.ox.ac.uk/cgi-bin/etcsl.cgi?charenc=gcirc&text=c.4.07.3",
+    "ebl_record": "https://www.ebl.lmu.de/library/CBS.15203",
+    "bibliography_note": "CDLI lists Michalowski 1998: 70 n. 17 and Viano 2008–2009 dissertation, p. 128; Penn Museum's object page currently says no bibliography information. eBL lists a transliteration and revisions through 11 March 2026."
+  },
+  "textual_audit": {
+    "catalogue_assignment": "CDLI assigns the tablet as ex. 037 of the Inanna C composite (Q000624), while its genre comment also notes an unplaced fragment, Self Praise of Shulgi (Civil note: (= E?)).",
+    "composition_status": "Inanna C is a known composition with ETCSL transliteration and English translation. CDLI's artifact record links both composition-level ETCSL resources.",
+    "transliteration_status": "eBL exposes a tablet-specific transliteration record, initially entered by Peterson on 18 April 2021 and revised by Peterson and Setälä, most recently 11 March 2026. The current transcription has not been independently collated against the Penn image in this project.",
+    "translation_status": "A composite English translation of Inanna C exists in ETCSL. No separate witness-specific translation of CBS 15203, nor a translation of the Akkadian column, has been verified in the checked records.",
+    "publication_status": "CDLI's artifact record does not show a dedicated modern full edition in its references; the listed references are historical scholarly pointers. This is a bibliographic gap to investigate, not proof that no edition exists.",
+    "candidate_gap": "Determine whether the tablet's Akkadian interlinear/bilingual material is represented, translated, or discussed in the standard Inanna C composite edition, and whether the additional Self Praise of Shulgi fragment has been correctly identified."
+  },
+  "rights": {
+    "metadata": "Cite Penn Museum, CDLI, eBL, and ETCSL separately.",
+    "images": "Penn Museum / CDLI image rights are separate; do not republish without permission.",
+    "transliteration": "The eBL record is versioned; check its terms before reusing text. Preserve version and contributor attribution.",
+    "translation": "ETCSL's translation is a composition-level scholarly translation; do not copy it as a new translation or imply it is a translation of every feature of this individual witness."
+  },
+  "research_questions": [
+    "What exact lines of Inanna C are preserved on CBS 15203, and how do they align with ETCSL line numbering?",
+    "Is the Akkadian text interlinear with the Sumerian, and what is its relation to the Sumerian witness?",
+    "Does the tablet contain a second text fragment identifiable as Self Praise of Shulgi, and can that segment be located on the object?",
+    "What is the status and content of the eBL 11 March 2026 revision, and does it supply a complete witness transliteration?",
+    "Is there a dedicated edition or translation outside the limited bibliography visible in CDLI and Penn Museum?"
+  ],
+  "audit_trail": [
+    {
+      "date": "2026-12-20",
+      "action": "Penn Museum object record checked",
+      "result": "Confirmed CBS 15203, date range, clay, Sumerian and Akkadian languages, Inanna C and Self Praise of Shulgi catalogue description, and blank bibliography section."
+    },
+    {
+      "date": "2026-12-20",
+      "action": "CDLI artifact and composite records checked",
+      "result": "Confirmed P269759, Inanna C composite Q000624, ETCSL links, and listed historical references."
+    },
+    {
+      "date": "2026-12-20",
+      "action": "eBL record checked",
+      "result": "Confirmed tablet-specific transliteration history with latest listed revision 11 March 2026."
+    },
+    {
+      "date": "2026-12-20",
+      "action": "ETCSL composition record checked",
+      "result": "Confirmed an existing composite transliteration and English translation for Inanna C; therefore no claim that the composition is untranslated."
+    }
+  ],
+  "sources_checked": [
+    "https://collections.penn.museum/collections/object/588180",
+    "https://cdli.earth/artifacts/269759",
+    "https://cdli.earth/artifacts/478853",
+    "https://etcsl.orinst.ox.ac.uk/cgi-bin/etcsl.cgi?charenc=gcirc&text=c.4.07.3",
+    "https://www.ebl.lmu.de/library/CBS.15203"
+  ],
+  "updated": "2026-12-20"
+}
