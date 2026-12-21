@@ -116,7 +116,7 @@ def render(data: dict, audits: dict | None = None) -> str:
         library = " · ".join('<a href="/' + e(slug) + '/">' + e(slug.replace("-", " ")) + '</a>'
                              for slug in target.get("library_links", []))
         audit_cards.append(f"""
-<article class="research-card artifact-card" id="audit-{e(target['id'])}">
+<article class="artifact-card" id="audit-{e(target['id'])}">
   <div class="card-topline"><span>ARTIFACT AUDIT</span><span class="status">{e(target['status'])}</span></div>
   <h3>{e(target['title'])}</h3>
   <p class="card-kind"><strong>Identifier:</strong> {e(target['identifier'])} · {e(target['date'])}</p>
@@ -168,7 +168,7 @@ def render(data: dict, audits: dict | None = None) -> str:
 .research-tools input{{flex:1 1 16rem;min-width:0;padding:.7rem .8rem;border:1px solid var(--rule);border-radius:var(--radius);background:var(--raised);color:var(--ink);font:inherit}}
 .research-count{{font: .78rem var(--mono);color:var(--ink-faint)}}
 .research-grid{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}}
-.research-card{{min-width:0;padding:1.1rem 1.15rem;background:var(--raised);border:1px solid var(--rule-soft);border-radius:var(--radius);box-shadow:var(--shadow)}}
+.research-card,.artifact-card{{min-width:0;padding:1.1rem 1.15rem;background:var(--raised);border:1px solid var(--rule-soft);border-radius:var(--radius);box-shadow:var(--shadow)}}
 .card-topline{{display:flex;justify-content:space-between;gap:.5rem;align-items:start;font:.68rem var(--mono);letter-spacing:.05em;color:var(--ink-faint);text-transform:uppercase}}
 .status{{color:var(--good);text-align:right}}
 .research-card h2{{font:600 1.35rem/1.2 var(--serif);margin:.65rem 0 .3rem}}
@@ -232,7 +232,7 @@ def render(data: dict, audits: dict | None = None) -> str:
 <script>
 (function() {{
   var input = document.getElementById("research-search");
-  var cards = Array.prototype.slice.call(document.querySelectorAll(".research-card"));
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".research-card, .artifact-card"));
   var count = document.getElementById("research-count");
   var empty = document.getElementById("research-empty");
   if (!input) return;
@@ -240,11 +240,12 @@ def render(data: dict, audits: dict | None = None) -> str:
     var q = input.value.trim().toLowerCase();
     var shown = 0;
     cards.forEach(function(card) {{
-      var match = !q || (card.getAttribute("data-search") || "").indexOf(q) !== -1;
+      var haystack = (card.getAttribute("data-search") || card.textContent || "").toLowerCase();
+      var match = !q || haystack.indexOf(q) !== -1;
       card.hidden = !match;
       if (match) shown += 1;
     }});
-    count.textContent = shown + " of " + cards.length + " research leads";
+    count.textContent = shown + " of " + cards.length + " research records";
     empty.hidden = shown !== 0;
   }});
 }}());
