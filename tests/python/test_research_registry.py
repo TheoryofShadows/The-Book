@@ -9,6 +9,10 @@ SPEC = importlib.util.spec_from_file_location("build_research", ROOT / "tools" /
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
+MS_SPEC = importlib.util.spec_from_file_location("manuscripts_source", ROOT / "tools" / "manuscripts.py")
+MS_MODULE = importlib.util.module_from_spec(MS_SPEC)
+MS_SPEC.loader.exec_module(MS_MODULE)
+
 
 class ResearchRegistryTests(unittest.TestCase):
     def test_registry_has_unique_source_backed_leads(self):
