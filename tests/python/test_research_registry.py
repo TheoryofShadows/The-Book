@@ -15,7 +15,7 @@ class ResearchRegistryTests(unittest.TestCase):
         data = MODULE.load_and_validate()
         ids = [record["id"] for record in data["records"]]
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertGreaterEqual(len(ids), 4)
+        self.assertGreaterEqual(len(ids), 6)
         self.assertTrue(all(record["catalogue_url"].startswith("https://") for record in data["records"]))
         self.assertTrue(all(record["next_steps"] for record in data["records"]))
         self.assertTrue(all(record["translation_status"] != "untranslated" for record in data["records"]))
@@ -34,8 +34,37 @@ class ResearchRegistryTests(unittest.TestCase):
             self.assertIn('rel="canonical" href="https://thebookandme.com/discover/"', page)
             self.assertIn('id="research-search"', page)
             self.assertIn("untranslated", page.lower())
-            self.assertEqual(len(public_data["records"]), 4)
+            self.assertEqual(len(public_data["records"]), 6)
+            audit_data = json.loads((docs / "data" / "research" / "artifact-audits.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(audit_data["targets"]), 6)
+            self.assertIn("Great Isaiah Scroll", page)
+            self.assertIn("Papyrus Rylands 457", page)
+            self.assertIn("Codex Sinaiticus", page)
             self.assertIn("https://thebookandme.com/discover/", sitemap)
+
+    def test_artifact_audit_queue_is_identifier_based_and_cautious(self):
+        audits = MODULE.load_audits()
+        ids = [target["id"] for target in audits["targets"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertTrue(all(target["identifier"] for target in audits["targets"]))
+        self.assertTrue(all(target["questions"] for target in audits["targets"]))
+        self.assertTrue(all(target["novelty"] != "new discovery" for target in audits["targets"]))
+
+    def test_artifact_audit_rejects_duplicate_ids_and_unsupported_novelty(self):
+        audits = MODULE.load_audits()
+        audits["targets"].append(dict(audits["targets"][0]))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "bad-audits.json"
+            path.write_text(json.dumps(audits), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate"):
+                MODULE.load_audits(path)
+        audits = MODULE.load_audits()
+        audits["targets"][0]["novelty"] = "new discovery"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "bad-audits.json"
+            path.write_text(json.dumps(audits), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "novelty"):
+                MODULE.load_audits(path)
 
     def test_rejects_duplicate_ids_and_unqualified_untranslated_claim(self):
         data = MODULE.load_and_validate()
