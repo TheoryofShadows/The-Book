@@ -43,7 +43,18 @@ class ResearchRegistryTests(unittest.TestCase):
             self.assertIn("Codex Sinaiticus", page)
             self.assertEqual(len(graph_data["edges"]), 9)
             self.assertIn("artifact-audits", page)
+            dossier_index = json.loads((docs / "data" / "research" / "dossiers-index.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(dossier_index), 1)
+            p52_dossier = json.loads((docs / "data" / "research" / "dossiers" / "p52.json").read_text(encoding="utf-8"))
+            self.assertEqual(p52_dossier["artifact"]["stable_identifier"], "P. Ryl. Gr. 457")
             self.assertIn("https://thebookandme.com/discover/", sitemap)
+
+    def test_dossiers_are_versioned_and_source_backed(self):
+        dossiers = MODULE.load_dossiers()
+        self.assertEqual(len(dossiers), 1)
+        self.assertEqual(dossiers[0]["id"], "p52")
+        self.assertTrue(all(url.startswith("https://") for url in dossiers[0]["sources_checked"]))
+        self.assertIn("not a new discovery", dossiers[0]["novelty_status"].lower())
 
     def test_relationship_graph_has_only_resolved_nodes_and_cited_edges(self):
         graph = MODULE.load_graph()
