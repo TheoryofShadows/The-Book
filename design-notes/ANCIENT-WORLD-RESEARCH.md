@@ -158,3 +158,10 @@ The Discover search now spans collection leads and artifact audit cards. Generat
 - Integrate small, cited evidence summaries into existing work pages through a typed static data contract, without modifying account sync or creating a large browser bundle.
 - Reuse the existing site search where possible; do not create a competing global search engine.
 - Publish dossier corrections and review history; specialist review is required before any novelty claim.
+
+
+The P52 pilot has now also been added to the existing manuscript-witness source (`tools/manuscripts.py`) and mapped to the existing John work page. The standard manuscript builder validates the work and witness identifiers; the site can therefore present P52 in the same established manuscript panel as its other witnesses rather than introducing a competing evidence UI.
+
+The evidence graph now includes Qumran as a place node and explicit `found_at` edges for the Great Isaiah Scroll and Pesher Habakkuk. It contains 16 nodes and 11 source-cited edges.
+
+The research agenda is now a generated part of Discover, with five testable deep-investigation projects: post-ETCSL Sumerian literature, the additional Rylands papyri, the Cairo Genizah fragments, Elephantine family/document networks, and Codex Sinaiticus transcription comparison. The P52 card links directly to its versioned JSON dossier.
