@@ -113,12 +113,29 @@ def load_dossiers(directory: Path = ROOT / "source" / "research" / "dossiers") -
     return dossiers
 
 
+def load_agenda(path: Path = ROOT / "source" / "research" / "agenda.json") -> dict:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("schema_version") != 1 or not isinstance(data.get("projects"), list):
+        raise ValueError("research agenda must have schema_version 1 and a projects list")
+    seen = set()
+    for project in data["projects"]:
+        if not all(project.get(key) for key in ("id", "title", "question", "method", "deliverable", "guardrails", "sources")):
+            raise ValueError("research agenda project is missing required fields")
+        if project["id"] in seen:
+            raise ValueError("duplicate research agenda id: " + project["id"])
+        seen.add(project["id"])
+        if not all(url.startswith("https://") for url in project["sources"]):
+            raise ValueError("%s: agenda sources must use HTTPS" % project["id"])
+    return data
+
+
 def e(value) -> str:
     return html.escape(str(value or ""), quote=True)
 
 
-def render(data: dict, audits: dict | None = None) -> str:
+def render(data: dict, audits: dict | None = None, agenda: dict | None = None) -> str:
     audits = audits or {"targets": []}
+    agenda = agenda or {"projects": []}
     for i, r in enumerate(data["records"], 1):
         languages = ", ".join(r.get("languages", []))
         materials = ", ".join(r.get("materials", []))
@@ -172,6 +189,24 @@ def render(data: dict, audits: dict | None = None) -> str:
     <p><strong>Reviewed:</strong> {e(target['reviewed'])}</p>
   </details>
   <div class="source-links">{links}</div>
+</article>""")
+    agenda_cards = []
+    for project in agenda.get("projects", []):
+        methods = "".join("<li>%s</li>" % e(step) for step in project["method"])
+        guardrails = "".join("<li>%s</li>" % e(rule) for rule in project["guardrails"])
+        sources = " · ".join('<a href="%s" rel="noopener noreferrer" target="_blank">Source %d</a>' %
+                             (e(url), i + 1) for i, url in enumerate(project["sources"]))
+        agenda_cards.append(f"""
+<article class="research-card agenda-card">
+  <div class="card-topline"><span>PRIORITY {int(project['priority']):02d}</span><span class="status">{e(project['area'])}</span></div>
+  <h3>{e(project['title'])}</h3>
+  <p><strong>Research question:</strong> {e(project['question'])}</p>
+  <details><summary>Method, deliverable and safeguards</summary>
+    <ol>{methods}</ol>
+    <p><strong>Deliverable:</strong> {e(project['deliverable'])}</p>
+    <ul>{guardrails}</ul>
+  </details>
+  <div class="source-links">{sources}</div>
 </article>""")
     return f"""<!doctype html>
 <html lang="en" data-theme="auto">
@@ -258,6 +293,11 @@ def render(data: dict, audits: dict | None = None) -> str:
     <p>These are specific, identifiable witnesses already relevant to the library. Each is a research target, not a claim of an unpublished discovery. The queue separates physical evidence, transcription, translation, rights, and novelty review.</p>
     <div class="research-grid">{''.join(audit_cards)}</div>
   </section>
+  <section class="discover-section" id="research-agenda">
+    <h2>The first five deep investigations</h2>
+    <p>These projects turn the collection leads into testable research. Each has a defined question, repeatable method, deliverable, and rules against overstating novelty.</p>
+    <div class="research-grid">{''.join(agenda_cards)}</div>
+  </section>
   <section class="discover-section">
     <h2>How we decide what is actually new</h2>
     <div class="method-panel"><ol>{policy}</ol></div>
@@ -310,14 +350,15 @@ def add_sitemap_entry(docs: Path, updated: str) -> None:
     tree.write(path, encoding="utf-8", xml_declaration=True)
 
 
-def build(source: Path = SOURCE, docs: Path = ROOT / "docs", audits_source: Path = ROOT / "source" / "research" / "artifact-audits.json", graph_source: Path = ROOT / "source" / "research" / "relationships.json", dossier_dir: Path = ROOT / "source" / "research" / "dossiers") -> None:
+def build(source: Path = SOURCE, docs: Path = ROOT / "docs", audits_source: Path = ROOT / "source" / "research" / "artifact-audits.json", graph_source: Path = ROOT / "source" / "research" / "relationships.json", dossier_dir: Path = ROOT / "source" / "research" / "dossiers", agenda_source: Path = ROOT / "source" / "research" / "agenda.json") -> None:
     data = load_and_validate(source)
     audits = load_audits(audits_source)
     graph = load_graph(graph_source)
     dossiers = load_dossiers(dossier_dir)
+    agenda = load_agenda(agenda_source)
     (docs / "discover").mkdir(parents=True, exist_ok=True)
     (docs / "data" / "research").mkdir(parents=True, exist_ok=True)
-    (docs / "discover" / "index.html").write_text(render(data, audits), encoding="utf-8")
+    (docs / "discover" / "index.html").write_text(render(data, audits, agenda), encoding="utf-8")
     (docs / "data" / "research" / "records.json").write_text(
         json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8")
@@ -337,11 +378,15 @@ def build(source: Path = SOURCE, docs: Path = ROOT / "docs", audits_source: Path
                      "novelty_status": d["novelty_status"]} for d in dossiers],
                    ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8")
+    (docs / "data" / "research" / "agenda.json").write_text(
+        json.dumps(agenda, ensure_ascii=False, separators=(",", ":")) + "\\n",
+        encoding="utf-8")
     add_sitemap_entry(docs, data["updated"])
     print("  research leads : %d" % len(data["records"]))
     print("  artifact audits: %d" % len(audits["targets"]))
     print("  evidence edges : %d" % len(graph["edges"]))
     print("  dossiers       : %d" % len(dossiers))
+    print("  agenda projects: %d" % len(agenda["projects"]))
 
 
 if __name__ == "__main__":
