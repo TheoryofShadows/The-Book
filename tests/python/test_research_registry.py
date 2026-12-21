@@ -73,6 +73,7 @@ class ResearchRegistryTests(unittest.TestCase):
             self.assertIn("What entered the record after ETCSL?", page)
             dossier_index = json.loads((docs / "data" / "research" / "dossiers-index.json").read_text(encoding="utf-8"))
             self.assertEqual(len(dossier_index), 5)
+            self.assertIn("p52", [item["id"] for item in dossier_index])
             schoyen_dossier = json.loads((docs / "data" / "research" / "dossiers" / "schoyen-ms3176-3.json").read_text(encoding="utf-8"))
             cbs_dossier = json.loads((docs / "data" / "research" / "dossiers" / "cbs-15203.json").read_text(encoding="utf-8"))
             self.assertIn("P342642", schoyen_dossier["artifact"]["stable_identifier"])
@@ -111,10 +112,14 @@ class ResearchRegistryTests(unittest.TestCase):
         self.assertIn("cbs-15203", [d["id"] for d in dossiers])
         self.assertIn("schoyen-ms3176-3", [d["id"] for d in dossiers])
         concordances = MODULE.load_concordances()
-        self.assertEqual(len(concordances), 1)
-        self.assertEqual(concordances[0]["id"], "schoyen-ms3176-3")
+        self.assertEqual({item["id"] for item in concordances}, {
+            "schoyen-ms3176-3", "mrah-o343-enki-journey",
+            "bm32544-32644-ancient-sumerian"
+        })
         self.assertIn("mrah-o343-enki-journey", [d["id"] for d in dossiers])
         self.assertIn("bm32544-32644-ancient-sumerian", [d["id"] for d in dossiers])
+        dossier_ids = {d["id"] for d in dossiers}
+        self.assertIn("p52", dossier_ids)
         p52 = next(d for d in dossiers if d["id"] == "p52")
         self.assertTrue(all(url.startswith("https://") for url in p52["sources_checked"]))
         self.assertIn("not a new discovery", p52["novelty_status"].lower())
