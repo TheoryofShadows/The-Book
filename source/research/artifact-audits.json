@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "title": "Artifact-level research audit queue",
+  "description": "A controlled queue of identified manuscript witnesses and documentary artifacts already relevant to The Book and Me. Inclusion means an audit target has been identified, not that its text is unpublished or untranslated.",
+  "updated": "2026-12-20",
+  "policy": [
+    "A stable shelfmark or catalogue identifier must be preserved exactly.",
+    "A catalogue link is not the same thing as a critical edition or a translation.",
+    "Existing transcriptions and translations must be compared against the physical witness and their stated edition.",
+    "No new translation is published without source-language competence, a reproducible transcription, and appropriate review.",
+    "Image rights, transcription rights, translation rights, and metadata rights are separate.",
+    "Novelty status remains not-assessed until publication history and scholarly bibliography have been checked."
+  ],
+  "targets": [
+    {
+      "id": "great-isaiah-scroll",
+      "title": "Great Isaiah Scroll",
+      "identifier": "1QIsaᵃ (also written 1QIsaᵃ / 1QIsaa)",
+      "institution": "Israel Museum, Shrine of the Book",
+      "date": "c. 2nd century BCE; exact dating to be cited from specialist catalogues",
+      "material": "Parchment",
+      "language": "Hebrew",
+      "catalogue_url": "https://dss.collections.imj.org.il/isaiah",
+      "external_catalogue": "https://www.deadseascrolls.org.il/",
+      "status": "Existing witness in the site's manuscript register; artifact-level transcription and edition audit pending",
+      "text_status": "Contains Isaiah 1–66; compare manuscript columns and variant readings against the site's three Isaiah divisions.",
+      "translation_status": "Online translation resources exist; edition, alignment, and rights must be audited before reuse.",
+      "library_links": [
+        "isaiah-1-39-first-isaiah",
+        "isaiah-40-55-second-isaiah",
+        "isaiah-56-66-third-isaiah"
+      ],
+      "questions": [
+        "Which variants materially affect translation or interpretation?",
+        "How are corrections, damaged areas, and orthographic differences represented?",
+        "Can every cited variant be aligned to column and line?",
+        "What is the relationship between the manuscript's continuous text and modern compositional divisions?"
+      ],
+      "rights": "Israel Museum digital scroll pages identify institutional copyright; do not copy images or transcriptions without permission.",
+      "novelty": "Not assessed; this is a well-known published manuscript, not a new discovery.",
+      "reviewed": "2026-12-20"
+    },
+    {
+      "id": "habakkuk-pesher",
+      "title": "Commentary on Habakkuk (Pesher Habakkuk)",
+      "identifier": "1QpHab",
+      "institution": "Israel Museum, Shrine of the Book",
+      "date": "Late 1st century BCE (catalogue-level description; verify specialist dating)",
+      "material": "Parchment",
+      "language": "Hebrew",
+      "catalogue_url": "https://dss.collections.imj.org.il/habakkuk",
+      "external_catalogue": "https://www.deadseascrolls.org.il/",
+      "status": "Existing witness in the site's manuscript register; artifact-level transcription and edition audit pending",
+      "text_status": "A pesher commentary quoting and interpreting Habakkuk 1–2; separate biblical lemma from sectarian interpretation.",
+      "translation_status": "Translation and transcription availability must be checked by edition and passage; no completeness claim.",
+      "library_links": [
+        "habakkuk"
+      ],
+      "questions": [
+        "Can every lemma be aligned to the biblical wording?",
+        "Where do quotation boundaries and interpretive comments begin and end?",
+        "Which readings differ from later Hebrew witnesses or ancient versions?",
+        "How does the pesher's historical referent get argued by specialists?"
+      ],
+      "rights": "Israel Museum digital scroll pages identify institutional copyright; do not copy images or transcriptions without permission.",
+      "novelty": "Not assessed; this is a well-known published manuscript, not a new discovery.",
+      "reviewed": "2026-12-20"
+    },
+    {
+      "id": "rylands-p52",
+      "title": "Papyrus Rylands 457 (P52)",
+      "identifier": "P. Ryl. Gr. 457; Gregory-Aland P52",
+      "institution": "John Rylands Library, University of Manchester",
+      "date": "2nd century CE in the cited manuscript catalogue; dating range remains a scholarly question",
+      "material": "Papyrus",
+      "language": "Greek",
+      "catalogue_url": "https://manuscripts.csntm.org/manuscript/View/GA_P52",
+      "external_catalogue": "https://www.library.manchester.ac.uk/rylands/special-collections/a-to-z/detail/?mms_id=992983876726801631",
+      "status": "Stable shelfmark and fragment record identified; compare the institutional catalogue, published edition, and image witnesses.",
+      "text_status": "Fragment preserves portions of John 18:31–33 and 18:37–38; verify exact recto/verso line mapping from the edition.",
+      "translation_status": "Published transcriptions and translations exist; audit differences and dating scholarship rather than claim it is untranslated.",
+      "library_links": [
+        "john"
+      ],
+      "questions": [
+        "Which Greek readings are visible on each side of the fragment?",
+        "How do published transcriptions represent uncertain or damaged letters?",
+        "What dating range is defended by current palaeographic scholarship?",
+        "What does this fragment establish—and what does it not establish—about the Gospel's circulation?"
+      ],
+      "rights": "Use catalogue metadata and permitted scholarly citations; image rights remain with the holding institution and image provider.",
+      "novelty": "Not assessed; widely published fragment. High value as a model for manuscript-to-chapter evidence.",
+      "reviewed": "2026-12-20"
+    },
+    {
+      "id": "codex-sinaiticus",
+      "title": "Codex Sinaiticus",
+      "identifier": "Codex Sinaiticus; distributed holdings across partner institutions",
+      "institution": "Codex Sinaiticus Project partner institutions",
+      "date": "4th century CE",
+      "material": "Parchment codex",
+      "language": "Greek",
+      "catalogue_url": "https://www.codexsinaiticus.org/en/",
+      "external_catalogue": "https://www.codexsinaiticus.org/en/project/transcription_download.aspx",
+      "status": "Existing witness; project provides page images and electronic transcription, with corrections encoded.",
+      "text_status": "Transcription is downloadable as XML; project explicitly distinguishes transcription from translation.",
+      "translation_status": "English translation coverage is partial and the project's English NT aid is not a literal translation of the manuscript. Remaining content requires passage-by-passage audit.",
+      "library_links": [
+        "the-epistle-of-barnabas",
+        "vision-1",
+        "vision-2",
+        "vision-3",
+        "vision-4",
+        "vision-5"
+      ],
+      "questions": [
+        "Which portions of the site's Barnabas and Shepherd of Hermas texts can be directly compared with this codex?",
+        "How are scribal corrections represented in the XML?",
+        "Where does the codex's text differ from the public-domain edition used by the site?",
+        "Which translations are manuscript-specific and which are general critical-text translations?"
+      ],
+      "rights": "The project's XML transcription is CC BY-NC-SA 3.0; commercial use is not allowed under that licence. Images have separate rights. Do not import the XML into the commercial site without a compatible permission path.",
+      "novelty": "Not assessed; established manuscript witness.",
+      "reviewed": "2026-12-20"
+    },
+    {
+      "id": "codex-alexandrinus",
+      "title": "Codex Alexandrinus",
+      "identifier": "Codex Alexandrinus; British Library Royal MS 1 D V–VIII",
+      "institution": "British Library",
+      "date": "5th century CE",
+      "material": "Parchment codex",
+      "language": "Greek",
+      "catalogue_url": "https://www.bl.uk/collection-items/codex-alexandrinus",
+      "external_catalogue": "https://www.bl.uk/",
+      "status": "Existing witness; codex-level content and lacuna claims require direct page and edition reconciliation.",
+      "text_status": "Includes much of the Greek Bible and 1–2 Clement; 1 Clement has a substantial lacuna in this witness.",
+      "translation_status": "Published translations exist; compare only against properly cited editions.",
+      "library_links": [
+        "the-first-epistle-of-clement-to-the-corinthians",
+        "the-second-epistle-of-clement"
+      ],
+      "questions": [
+        "Precisely which folios and passages are missing in the Alexandrinus witness?",
+        "Which English text in the site is supplied from a different witness or edition?",
+        "Can each editorial supplement be traced to its source manuscript and edition?",
+        "Does the current page explain the manuscript gap without implying that the work itself was lost?"
+      ],
+      "rights": "British Library image and catalogue terms must be checked before reuse.",
+      "novelty": "Not assessed; established manuscript witness.",
+      "reviewed": "2026-12-20"
+    },
+    {
+      "id": "nash-papyrus",
+      "title": "Nash Papyrus",
+      "identifier": "Cambridge University Library MS Or. 233",
+      "institution": "Cambridge University Library",
+      "date": "2nd century BCE (verify catalogue and palaeographic source)",
+      "material": "Papyrus",
+      "language": "Hebrew",
+      "catalogue_url": "https://cudl.lib.cam.ac.uk/view/MS-OR-00233",
+      "external_catalogue": "https://www.lib.cam.ac.uk/",
+      "status": "Existing witness; exact line-by-line comparison with the site's Deuteronomy text pending.",
+      "text_status": "Contains a form of the Decalogue and the beginning of the Shema; exact sequence and textual relationships require a critical edition.",
+      "translation_status": "Published scholarly treatments exist; do not treat the witness as an untranslated text.",
+      "library_links": [
+        "deuteronomy"
+      ],
+      "questions": [
+        "How does the sequence compare with Exodus 20 and Deuteronomy 5?",
+        "Which readings align with the Septuagint or other textual traditions?",
+        "How should the Shema portion be delimited and cited?",
+        "What can the manuscript's composite form tell us about its use?"
+      ],
+      "rights": "Cambridge Digital Library image terms apply; no image republication without permission.",
+      "novelty": "Not assessed; established manuscript witness.",
+      "reviewed": "2026-12-20"
+    }
+  ]
+}
