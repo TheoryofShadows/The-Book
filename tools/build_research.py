@@ -170,7 +170,7 @@ def render(data: dict, audits: dict | None = None, agenda: dict | None = None) -
                            for key, label in (("catalogue_url", "Catalogue"), ("external_catalogue", "Related catalogue"), ("dossier_url", "Open research dossier"))
                            if target.get(key))
         questions = "".join("<li>%s</li>" % e(q) for q in target.get("questions", []))
-        library = " · ".join('<a href="/' + e(slug) + '/">' + e(slug.replace("-", " ")) + '</a>'
+        library = " · ".join('<a href="/read/' + e(slug) + '/">' + e(slug.replace("-", " ")) + '</a>'
                              for slug in target.get("library_links", []))
         audit_cards.append(f"""
 <article class="artifact-card" id="audit-{e(target['id'])}">
