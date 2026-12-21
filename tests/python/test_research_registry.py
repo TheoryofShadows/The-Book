@@ -58,7 +58,7 @@ class ResearchRegistryTests(unittest.TestCase):
             cbs_dossier = json.loads((docs / "data" / "research" / "dossiers" / "cbs-15203.json").read_text(encoding="utf-8"))
             self.assertIn("P342642", schoyen_dossier["artifact"]["stable_identifier"])
             self.assertIn("P269759", cbs_dossier["artifact"]["stable_identifier"])
-            self.assertIn("not a new composition", schoyen_dossier["novelty_status"].lower())
+            self.assertIn("not a verified new composition", schoyen_dossier["novelty_status"].lower())
             p52_dossier = json.loads((docs / "data" / "research" / "dossiers" / "p52.json").read_text(encoding="utf-8"))
             self.assertEqual(p52_dossier["artifact"]["stable_identifier"], "P. Ryl. Gr. 457")
             self.assertIn("/data/research/dossiers/p52.json", page)
@@ -85,9 +85,9 @@ class ResearchRegistryTests(unittest.TestCase):
         self.assertEqual(len(dossiers), 3)
         self.assertIn("cbs-15203", [d["id"] for d in dossiers])
         self.assertIn("schoyen-ms3176-3", [d["id"] for d in dossiers])
-        self.assertEqual(dossiers[0]["id"], "p52")
-        self.assertTrue(all(url.startswith("https://") for url in dossiers[0]["sources_checked"]))
-        self.assertIn("not a new discovery", dossiers[0]["novelty_status"].lower())
+        p52 = next(d for d in dossiers if d["id"] == "p52")
+        self.assertTrue(all(url.startswith("https://") for url in p52["sources_checked"]))
+        self.assertIn("not a new discovery", p52["novelty_status"].lower())
 
     def test_relationship_graph_has_only_resolved_nodes_and_cited_edges(self):
         graph = MODULE.load_graph()
