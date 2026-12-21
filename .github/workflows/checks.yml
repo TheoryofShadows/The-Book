@@ -11,7 +11,7 @@ on:
   # names are what the ruleset on main requires. A cancelled required check
   # counts as a failed one, so the pull request stays blocked after the
   # surviving run is green. A branch is tested when its pull request opens.
-  # pages.yml covers main.
+  # deploy-cloudflare.yml covers main.
   workflow_dispatch:
 
 permissions:

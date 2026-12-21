@@ -5,7 +5,7 @@
   python3 tools/deploy_cloudflare.py --stage-only        # just build the staging dir + manifest
 
 Needs CLOUDFLARE_API_TOKEN (Pages:Edit on the account) and CLOUDFLARE_ACCOUNT_ID in the
-environment.  --build runs the same steps as .github/workflows/pages.yml on a COPY of the
+environment.  --build runs the same steps as the deploy workflow on a COPY of the
 repo, so docs/ in the working tree is never polluted with generated files.
 Needs `pip install blake3`.  Never prints the token.
 """

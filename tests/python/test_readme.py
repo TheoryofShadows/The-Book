@@ -505,9 +505,9 @@ class TheCrawlablePageCount(unittest.TestCase):
                    self.per_work_and_chapter, ".gitignore")
 
     def test_the_deploy_workflow_counts_what_it_rebuilds(self):
-        self.check(self.read(".github", "workflows", "pages.yml"),
+        self.check(self.read(".github", "workflows", "deploy-cloudflare.yml"),
                    r"([\d,]+) files rebuilt on every text change",
-                   self.per_work_and_chapter, ".github/workflows/pages.yml")
+                   self.per_work_and_chapter, ".github/workflows/deploy-cloudflare.yml")
 
 
 if __name__ == "__main__":
