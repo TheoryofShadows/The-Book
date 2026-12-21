@@ -31,9 +31,14 @@ module.exports = async function discover(tally, ctx) {
       await page.locator('.research-card:visible').count() === 0 &&
       await page.locator('#research-empty').isVisible());
 
+    await search.fill('P52');
+    tally.check('Research search also finds a named manuscript audit',
+      await page.locator('.artifact-card:visible').count() === 1);
+
     await search.fill('');
-    tally.check('Clearing research search restores every lead',
-      await page.locator('.research-card:visible').count() === 4);
+    tally.check('Clearing research search restores every lead and artifact',
+      await page.locator('.research-card:visible').count() === 6 &&
+      await page.locator('.artifact-card:visible').count() === 6);
 
     const fits390 = await page.evaluate(() =>
       document.documentElement.scrollWidth <= document.documentElement.clientWidth);
