@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "Artifact-level research audit queue",
-  "description": "A controlled queue of identified manuscript witnesses and documentary artifacts already relevant to The Book and Me. Inclusion means an audit target has been identified, not that its text is unpublished or untranslated.",
+  "description": "A controlled queue of identified manuscript witnesses and documentary artifacts already relevant to The Book and Me. Inclusion means an audit target has been identified, not that its text is unpublished or untranslated. The current queue now includes individual CDLI records with cross-catalogue reconciliation and explicit edition/translation gap questions.",
   "updated": "2026-12-20",
   "policy": [
     "A stable shelfmark or catalogue identifier must be preserved exactly.",
@@ -171,6 +171,56 @@
       "rights": "Cambridge Digital Library image terms apply; no image republication without permission.",
       "novelty": "Not assessed; established manuscript witness.",
       "reviewed": "2026-12-20"
+    },
+    {
+      "id": "schoyen-ms3176-3",
+      "title": "Schøyen collective tablet MS 3176/3",
+      "identifier": "MS 3176/3; CDLI P342642; CDLI Literary 000767 ex. 056",
+      "institution": "Schøyen Collection, Oslo, Norway",
+      "date": "Old Babylonian, ca. 1900–1600 BCE (CDLI); provenance uncertain",
+      "material": "Clay tablet",
+      "language": "Sumerian",
+      "catalogue_url": "https://cdli.earth/artifacts/342642",
+      "external_catalogue": "https://mtc-journal.org/index.php/mtc/article/download/41/85",
+      "status": "Artifact-level lead verified; complete Matuszak–Volk edition reported forthcoming in 2024 article; publication status must be rechecked.",
+      "text_status": "Sam Mirelman reports four compositions on the collective tablet: Kesh Temple Hymn, Enki’s Journey to Nippur, Edubba C, and Dialogue 1. CDLI currently labels P342642 as a witness to Two Scribes (ETCSL 5.04.01), making text segmentation and catalogue reconciliation a concrete task.",
+      "translation_status": "Known compositions have composite ETCSL editions/translations where applicable; no independent full translation of this abbreviated physical witness has been produced here.",
+      "rights": "CDLI photograph credits Martin Schøyen and the Schøyen Collection. Do not republish images or unpublished editorial material without permission.",
+      "novelty": "Not a verified new composition. Possible new/underrepresented manuscript witness and catalogue-to-manuscript reconciliation case.",
+      "reviewed": "2026-12-20",
+      "dossier_url": "/data/research/dossiers/schoyen-ms3176-3.json",
+      "questions": [
+        "Has the Matuszak–Volk edition appeared since the 2024 article?",
+        "Can the four reported compositions be mapped to exact surfaces, columns, and lines?",
+        "Why does CDLI currently associate this artifact with Two Scribes alone?",
+        "Which lines are written, abbreviated, omitted, or restored from parallel manuscripts?",
+        "Does the witness preserve a variant recension or only an abbreviated school/practice text?"
+      ]
+    },
+    {
+      "id": "cbs-15203",
+      "title": "Penn Museum CBS 15203",
+      "identifier": "CBS 15203; CDLI P269759; eBL CBS.15203; CDLI Literary 000624 ex. 037",
+      "institution": "Penn Museum, Philadelphia, Pennsylvania, USA",
+      "date": "Middle Babylonian, ca. 1400–1100 BCE",
+      "material": "Clay tablet",
+      "language": "Sumerian and Akkadian",
+      "catalogue_url": "https://cdli.earth/artifacts/269759",
+      "external_catalogue": "https://www.ebl.lmu.de/library/CBS.15203",
+      "status": "Artifact reconciled across Penn Museum, CDLI, ETCSL and eBL; witness-specific collation and bibliographic audit remain open.",
+      "text_status": "CDLI assigns the tablet as a witness to Inanna C (ETCSL 4.07.03) and also records an unplaced fragment described as Self Praise of Shulgi. The eBL record has a tablet-specific transliteration with revisions through 11 March 2026.",
+      "translation_status": "A composite English translation of Inanna C exists in ETCSL. No separate witness-specific translation of CBS 15203 or translation of its Akkadian column was verified in the records checked.",
+      "rights": "Penn/CDLI images and eBL transliteration have separate rights and attribution conditions. Do not reproduce images or modern editorial text without checking permissions.",
+      "novelty": "Not a new composition. Strong candidate for a witness-level bilingual-text and edition/translation-gap audit; do not call it untranslated.",
+      "reviewed": "2026-12-20",
+      "dossier_url": "/data/research/dossiers/cbs-15203.json",
+      "questions": [
+        "Which exact lines of Inanna C are preserved and how do they align with ETCSL numbering?",
+        "Is the Akkadian text interlinear, and what is its relationship to the Sumerian witness?",
+        "Can the additional Self Praise of Shulgi fragment be located and identified on the object?",
+        "Does the eBL 2026 revision supply a complete witness transliteration?",
+        "Is a dedicated edition or translation available beyond the references listed in CDLI and Penn?"
+      ]
     }
   ]
 }
