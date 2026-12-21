@@ -142,6 +142,7 @@ WORKS = {
     "isaiah-56-66-third-isaiah": ["1qisa", "aleppo"],
     "habakkuk": ["1qphab", "aleppo"],
     "deuteronomy": ["nash", "aleppo"],
+    "john": ["rylands-p52"],
     "the-first-epistle-of-clement-to-the-corinthians": ["alexandrinus"],
     "the-second-epistle-of-clement": ["alexandrinus"],
     "the-epistle-of-barnabas": ["sinaiticus"],
