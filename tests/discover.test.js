@@ -20,6 +20,9 @@ module.exports = async function discover(tally, ctx) {
     tally.check('Five research projects render',
       await page.locator('.agenda-card').count() === 5);
 
+    tally.check('P52 links back to the existing John work page',
+      await page.locator('#audit-rylands-p52 a[href="/read/john/"]').count() === 1);
+
     tally.check('P52 links to its full research dossier',
       await page.locator('#audit-rylands-p52 a[href="/data/research/dossiers/p52.json"]').count() === 1);
 
