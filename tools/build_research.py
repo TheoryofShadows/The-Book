@@ -197,7 +197,7 @@ def render(data: dict, audits: dict | None = None, agenda: dict | None = None) -
         sources = " · ".join('<a href="%s" rel="noopener noreferrer" target="_blank">Source %d</a>' %
                              (e(url), i + 1) for i, url in enumerate(project["sources"]))
         agenda_cards.append(f"""
-<article class="research-card agenda-card">
+<article class="agenda-card">
   <div class="card-topline"><span>PRIORITY {int(project['priority']):02d}</span><span class="status">{e(project['area'])}</span></div>
   <h3>{e(project['title'])}</h3>
   <p><strong>Research question:</strong> {e(project['question'])}</p>
@@ -243,7 +243,7 @@ def render(data: dict, audits: dict | None = None, agenda: dict | None = None) -
 .research-tools input{{flex:1 1 16rem;min-width:0;padding:.7rem .8rem;border:1px solid var(--rule);border-radius:var(--radius);background:var(--raised);color:var(--ink);font:inherit}}
 .research-count{{font: .78rem var(--mono);color:var(--ink-faint)}}
 .research-grid{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}}
-.research-card,.artifact-card{{min-width:0;padding:1.1rem 1.15rem;background:var(--raised);border:1px solid var(--rule-soft);border-radius:var(--radius);box-shadow:var(--shadow)}}
+.research-card,.artifact-card,.agenda-card{{min-width:0;padding:1.1rem 1.15rem;background:var(--raised);border:1px solid var(--rule-soft);border-radius:var(--radius);box-shadow:var(--shadow)}}
 .card-topline{{display:flex;justify-content:space-between;gap:.5rem;align-items:start;font:.68rem var(--mono);letter-spacing:.05em;color:var(--ink-faint);text-transform:uppercase}}
 .status{{color:var(--good);text-align:right}}
 .research-card h2{{font:600 1.35rem/1.2 var(--serif);margin:.65rem 0 .3rem}}
@@ -312,7 +312,7 @@ def render(data: dict, audits: dict | None = None, agenda: dict | None = None) -
 <script>
 (function() {{
   var input = document.getElementById("research-search");
-  var cards = Array.prototype.slice.call(document.querySelectorAll(".research-card, .artifact-card"));
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".research-card, .artifact-card, .agenda-card"));
   var count = document.getElementById("research-count");
   var empty = document.getElementById("research-empty");
   if (!input) return;
@@ -379,7 +379,7 @@ def build(source: Path = SOURCE, docs: Path = ROOT / "docs", audits_source: Path
                    ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8")
     (docs / "data" / "research" / "agenda.json").write_text(
-        json.dumps(agenda, ensure_ascii=False, separators=(",", ":")) + "\\n",
+        json.dumps(agenda, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8")
     add_sitemap_entry(docs, data["updated"])
     print("  research leads : %d" % len(data["records"]))
