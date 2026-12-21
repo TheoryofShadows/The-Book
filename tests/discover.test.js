@@ -26,6 +26,9 @@ module.exports = async function discover(tally, ctx) {
     tally.check('P52 links to its full research dossier',
       await page.locator('#audit-rylands-p52 a[href="/data/research/dossiers/p52.json"]').count() === 1);
 
+    tally.check('MRAH O.0343 links to its full research dossier',
+      await page.locator('#audit-mrah-o343-enki-journey a[href="/data/research/dossiers/mrah-o343-enki-journey.json"]').count() === 1);
+
     tally.check('Nine named artifact audit targets render',
       await page.locator('.artifact-card').count() === 9);
 
@@ -43,6 +46,11 @@ module.exports = async function discover(tally, ctx) {
     await search.fill('P52');
     tally.check('Research search also finds a named manuscript audit',
       await page.locator('.artifact-card:visible').count() === 1);
+
+    await search.fill('P272762');
+    tally.check('Research search finds the new Enki manuscript witness',
+      await page.locator('.artifact-card:visible').count() === 1 &&
+      await page.locator('#audit-mrah-o343-enki-journey:visible').count() === 1);
 
     await search.fill('');
     tally.check('Clearing research search restores every lead and artifact',
