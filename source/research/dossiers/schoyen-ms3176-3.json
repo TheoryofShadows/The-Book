@@ -3,7 +3,7 @@
   "id": "schoyen-ms3176-3",
   "title": "Schøyen Collection MS 3176/3 (CDLI P342642)",
   "status": "Artifact-level record with a four-composition physical concordance; Edubba’a C and Dialogue 1 reverse-side positions mapped from Matuszak 2019; Kesh line 89 bounded but not yet assigned an exact physical line.",
-  "novelty_status": "Not a verified new composition. MS 3176/3 is a newly/previously identified manuscript witness to established compositions, including Two Scribes (Dialogue 1), plus other works on a collective tablet. It must not be marketed as an unknown literary work.",
+  "novelty_status": "Not a new composition; its status as a newly/previously identified manuscript witness is distinct from composition-level novelty. MS 3176/3 is a newly/previously identified manuscript witness to established compositions, including Two Scribes (Dialogue 1), plus other works on a collective tablet. It must not be marketed as an unknown literary work.",
   "artifact": {
     "stable_identifier": "MS 3176/3; CDLI P342642",
     "alternate_identifier": "CDLI Literary 000767, ex. 056; ETCSL 5.04.01 witness designation currently shown by CDLI",
