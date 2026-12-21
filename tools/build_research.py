@@ -296,7 +296,7 @@ def render(data: dict, audits: dict | None = None, agenda: dict | None = None, c
 <meta property="og:url" content="{BASE}/discover/">
 <script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"CollectionPage","name":"The Ancient World Research Register","description":data["description"],"url":BASE+"/discover/","isPartOf":{"@type":"WebSite","name":"The Book and Me","url":BASE+"/"},"dateModified":data["updated"],"numberOfItems":len(data["records"])}, ensure_ascii=False)}</script>
 <style>
-.discover-wrap{{max-width:58rem;margin:0 auto;padding:1.5rem 1rem 4rem}}
+.discover-wrap{{box-sizing:border-box;width:100%;min-width:0;max-width:58rem;margin:0 auto;padding:1.5rem 1rem 4rem;overflow-wrap:anywhere}}
 .discover-crumb{{font:600 .72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);margin:.5rem 0 1.1rem}}
 .discover-hero{{padding:1.5rem 0 1.6rem;border-bottom:1px solid var(--rule)}}
 .discover-eyebrow{{font:600 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--rubric)}}
@@ -315,6 +315,7 @@ def render(data: dict, audits: dict | None = None, agenda: dict | None = None, c
 .research-grid{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}}
 .research-card,.artifact-card,.agenda-card{{min-width:0;padding:1.1rem 1.15rem;background:var(--raised);border:1px solid var(--rule-soft);border-radius:var(--radius);box-shadow:var(--shadow)}}
 .card-topline{{display:flex;justify-content:space-between;gap:.5rem;align-items:start;font:.68rem var(--mono);letter-spacing:.05em;color:var(--ink-faint);text-transform:uppercase}}
+.card-topline>*{{min-width:0;overflow-wrap:anywhere}}
 .status{{color:var(--good);text-align:right}}
 .research-card h2{{font:600 1.35rem/1.2 var(--serif);margin:.65rem 0 .3rem}}
 .card-kind{{font-size:.82rem;color:var(--ink-faint);margin:.2rem 0 .8rem}}
