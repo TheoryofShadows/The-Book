@@ -36,11 +36,23 @@ class ResearchRegistryTests(unittest.TestCase):
             self.assertIn("untranslated", page.lower())
             self.assertEqual(len(public_data["records"]), 6)
             audit_data = json.loads((docs / "data" / "research" / "artifact-audits.json").read_text(encoding="utf-8"))
+            graph_data = json.loads((docs / "data" / "research" / "relationships.json").read_text(encoding="utf-8"))
             self.assertEqual(len(audit_data["targets"]), 6)
             self.assertIn("Great Isaiah Scroll", page)
             self.assertIn("Papyrus Rylands 457", page)
             self.assertIn("Codex Sinaiticus", page)
+            self.assertEqual(len(graph_data["edges"]), 9)
+            self.assertIn("artifact-audits", page)
             self.assertIn("https://thebookandme.com/discover/", sitemap)
+
+    def test_relationship_graph_has_only_resolved_nodes_and_cited_edges(self):
+        graph = MODULE.load_graph()
+        known = {node["id"] for node in graph["nodes"]}
+        self.assertGreaterEqual(len(graph["edges"]), 8)
+        for edge in graph["edges"]:
+            self.assertIn(edge["from"], known)
+            self.assertIn(edge["to"], known)
+            self.assertTrue(edge["source"].startswith("https://"))
 
     def test_artifact_audit_queue_is_identifier_based_and_cautious(self):
         audits = MODULE.load_audits()
