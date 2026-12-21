@@ -106,12 +106,7 @@
       "text_status": "Transcription is downloadable as XML; project explicitly distinguishes transcription from translation.",
       "translation_status": "English translation coverage is partial and the project's English NT aid is not a literal translation of the manuscript. Remaining content requires passage-by-passage audit.",
       "library_links": [
-        "the-epistle-of-barnabas",
-        "vision-1",
-        "vision-2",
-        "vision-3",
-        "vision-4",
-        "vision-5"
+        "the-epistle-of-barnabas"
       ],
       "questions": [
         "Which portions of the site's Barnabas and Shepherd of Hermas texts can be directly compared with this codex?",
