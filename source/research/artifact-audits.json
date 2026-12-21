@@ -204,7 +204,7 @@
     },
     {
       "id": "cbs-15203",
-      "title": "Penn Museum CBS 15203",
+      "title": "Penn Museum CBS 15203: interlinear bilingual witness",
       "identifier": "CBS 15203; CDLI P269759; eBL CBS.15203; CDLI Literary 000624 ex. 037",
       "institution": "Penn Museum, Philadelphia, Pennsylvania, USA",
       "date": "Middle Babylonian, ca. 1400–1100 BCE",
@@ -212,23 +212,24 @@
       "language": "Sumerian and Akkadian",
       "catalogue_url": "https://cdli.earth/artifacts/269759",
       "external_catalogue": "https://www.ebl.lmu.de/library/CBS.15203",
-      "status": "Artifact and current digital transliteration located; competing scholarly composition identifications require reconciliation.",
-      "text_status": "CDLI/Penn currently label CBS 15203 as an Inanna C witness and note an unplaced Self Praise of Shulgi fragment. Veldhuis 2000, citing Michalowski 1998, instead reports it as an interlinear bilingual duplicate of Ininšagura; Viano 2016 lists it under Inana C as interlinear. This is a real text-identification problem, not a simple missing-translation claim.",
-      "translation_status": "eBL has a tablet-specific transliteration revised 11 March 2026. ETCSL has a composition-level Inanna C translation, but no translation-gap claim is justified until the Inanna C/Ininšagura conflict and bilingual layout are resolved.",
+      "status": "Artifact and current digital transliteration located; witness-level edition and bilingual alignment remain to be audited.",
+      "text_status": "CDLI/Penn catalogue it as Inanna C; Veldhuis 2000 calls it an interlinear bilingual duplicate of Ininšagura; scholarly literature equates Ininšagura with Inanna C (ETCSL 4.07.3). Viano 2016 reports lines 205 ff. The title difference is not a second composition.",
+      "translation_status": "ETCSL has a composition-level Inanna C translation. eBL has a tablet-specific transliteration revised 11 March 2026. The remaining question is whether the small-script Akkadian interlinear and witness-specific readings have a separate published edition/translation.",
       "rights": "Penn/CDLI images and eBL transliteration have separate rights and attribution conditions. Do not reproduce images or modern editorial text without checking permissions.",
-      "novelty": "Not a new composition. Strong candidate for a witness-level identification, bilingual alignment, and edition-history audit; do not call it untranslated.",
+      "novelty": "Not a new composition. Research target: collate the bilingual CBS 15203 witness, align the Akkadian interlinear to Inanna C / Ininšagura, and resolve CDLI's separate Self Praise of Shulgi note.",
       "reviewed": "2026-12-20",
       "dossier_url": "/data/research/dossiers/cbs-15203.json",
       "questions": [
-        "Can the physical tablet and eBL line sequence be reconciled with Inanna C, Ininšagura, or multiple texts?",
-        "What does Michalowski 1998:70 n.17 identify, and how does Veldhuis 2000:75 n.23 describe the bilingual layout?",
-        "Why does Viano 2016 list CBS 15203 under Inana C?",
-        "Are the Sumerian and Akkadian portions both edited and translated in specialist literature?",
-        "What physical segment does CDLI's Self Praise of Shulgi note identify?"
+        "Which exact lines 205 ff. are preserved and how do they align with ETCSL numbering?",
+        "How does the small-script Akkadian interlinear align line-by-line with the Sumerian?",
+        "What is the post-2016 publication status of Viano's promised edition?",
+        "What does the eBL 11 March 2026 revision change?",
+        "What physical segment does CDLI's Self Praise of Shulgi note refer to?"
       ],
       "bibliography_sources": [
         "https://www.bu.edu/asor/pubs/jcs/52/veldhuis.pdf",
-        "https://iris.unito.it/bitstream/2318/1579824/1/Maurizio%20Viano%202016%20-%20The%20Reception%20of%20Sumerian%20Literature%20in%20the%20Western%20Periphery%20%28Antichistica%209%20-%20Studi%20Orientali%204%29.pdf"
+        "https://iris.unito.it/bitstream/2318/1579824/1/Maurizio%20Viano%202016%20-%20The%20Reception%20of%20Sumerian%20Literature%20in%20the%20Western%20Periphery%20%28Antichistica%209%20-%20Studi%20Orientali%204%29.pdf",
+        "https://www.academia.edu/13499981/The_Old_Babylonian_Hymns_to_Papulegara_Orientalia_77_2008_335_358_Tab_XXXVI_XXXVII"
       ]
     }
   ]
