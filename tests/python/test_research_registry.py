@@ -49,6 +49,13 @@ class ResearchRegistryTests(unittest.TestCase):
             self.assertEqual(p52_dossier["artifact"]["stable_identifier"], "P. Ryl. Gr. 457")
             self.assertIn("https://thebookandme.com/discover/", sitemap)
 
+    def test_p52_is_added_to_the_existing_john_manuscript_panel(self):
+        self.assertIn("rylands-p52", MS_MODULE.WITNESSES)
+        self.assertIn("rylands-p52", MS_MODULE.WORKS["john"])
+        witness = MS_MODULE.WITNESSES["rylands-p52"]
+        self.assertEqual(witness["url"], "https://manuscripts.csntm.org/manuscript/View/GA_P52")
+        self.assertIn("does not by itself establish", witness["why"])
+
     def test_dossiers_are_versioned_and_source_backed(self):
         dossiers = MODULE.load_dossiers()
         self.assertEqual(len(dossiers), 1)
