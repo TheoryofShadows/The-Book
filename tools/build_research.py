@@ -330,12 +330,12 @@ def build(source: Path = SOURCE, docs: Path = ROOT / "docs", audits_source: Path
     (docs / "data" / "research" / "dossiers").mkdir(parents=True, exist_ok=True)
     for dossier in dossiers:
         (docs / "data" / "research" / "dossiers" / (dossier["id"] + ".json")).write_text(
-            json.dumps(dossier, ensure_ascii=False, separators=(",", ":")) + "\\n",
+            json.dumps(dossier, ensure_ascii=False, separators=(",", ":")) + "\n",
             encoding="utf-8")
     (docs / "data" / "research" / "dossiers-index.json").write_text(
         json.dumps([{"id": d["id"], "title": d["title"], "status": d["status"],
                      "novelty_status": d["novelty_status"]} for d in dossiers],
-                   ensure_ascii=False, separators=(",", ":")) + "\\n",
+                   ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8")
     add_sitemap_entry(docs, data["updated"])
     print("  research leads : %d" % len(data["records"]))
