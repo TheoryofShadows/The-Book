@@ -46,10 +46,61 @@ module.exports = async function questionThreads(t, ctx) {
   await page.locator('.question-thread-output .evidence-context').evaluateAll(nodes => {
     nodes.forEach(node => { node.open = true; });
   });
+  // The panel shells render synchronously, but their catalogue data is loaded
+  // asynchronously from canon.json, manuscripts.json, mentions.json and the
+  // required place shards. Waiting only for <details> meant the full suite
+  // sometimes inspected the temporary "Loading…" state and failed depending
+  // on runner load. Wait for every panel's explicit ready marker, while
+  // treating the application's visible load-error state as a real failure.
+  await page.waitForFunction(() => {
+    const output = document.querySelector('.question-thread-output');
+    if (!output) return false;
+    const panels = Array.from(output.querySelectorAll('.evidence-context'));
+    const ready = panels.filter(panel => panel.querySelector('.evidence-ready')).length;
+    const error = output.querySelector(':scope > .evidence-loading');
+    return panels.length > 0 && (ready === panels.length ||
+      !!(error && /could not be loaded/i.test(error.textContent)));
+  }, null, { timeout: 20000 });
+  const evidenceState = await page.evaluate(() => {
+    const output = document.querySelector('.question-thread-output');
+    const panels = Array.from(output.querySelectorAll('.evidence-context'));
+    const ready = panels.filter(panel => panel.querySelector('.evidence-ready')).length;
+    const error = output.querySelector(':scope > .evidence-loading');
+    return { panels: panels.length, ready, error: error ? error.textContent.trim() : '' };
+  });
+  if (evidenceState.error || evidenceState.ready !== evidenceState.panels) {
+    throw new Error('Evidence catalogue did not finish loading: ' + JSON.stringify(evidenceState));
+  }
   const evidence = await page.locator('.question-thread-output').innerText();
   t.check('the evidence context names canon, manuscript and place records separately',
     evidence.includes('Canon context') && evidence.includes('Manuscript evidence') &&
     evidence.includes('Place records'), evidence.slice(0, 1200));
+  t.check('evidence panels expose an explicit close control',
+    await page.locator('.evidence-context .evidence-close').count() > 0);
+  const firstEvidence = page.locator('.evidence-context').first();
+  // The evidence panels were opened above. Click the close control while
+  // it is visible; clicking summary first would close the details element and
+  // make the close button unavailable to a real user.
+  await firstEvidence.locator('.evidence-close').click();
+  t.check('the close control collapses the evidence panel',
+    !(await firstEvidence.evaluate(node => node.open)));
+  // Not every passage has a manuscript witness. The first result above may
+  // legitimately have none (the catalogue says so), so inspect the first
+  // passage whose structured evidence actually links a witness. This tests
+  // the catalogue display without confusing "no linked witness" with a UI bug.
+  const witnessCard = page.locator('.evidence-context .evidence-witness').first();
+  const witnessCount = await page.locator('.evidence-context .evidence-witness').count();
+  t.check('the question results include a passage with a linked manuscript witness',
+    witnessCount > 0, 'witness cards=' + witnessCount);
+  if (witnessCount > 0) {
+    const witnessText = await witnessCard.innerText();
+    const sourceLinkCount = await witnessCard.locator('a.evidence-source-link').count();
+    t.check('manuscript records expose provenance and all catalogue fields without following the source link',
+      ['Date', 'Discovery / provenance', 'Holding location', 'What it preserves',
+        'Why it matters', 'Image / rights note'].every(label => witnessText.includes(label)) &&
+      sourceLinkCount === 1,
+      witnessText);
+  }
 
   await page.getByText('Save this Thread', { exact: true }).click();
   await page.waitForURL(url => url.hash.startsWith('#/my-thread/'));
@@ -204,6 +255,49 @@ module.exports = async function questionThreads(t, ctx) {
     partial503Count === 1 && !expected503Console,
     '503 responses: ' + partial503Count + '; expected console message consumed: ' + !expected503Console);
   await partial.close();
+
+  // A failed evidence-catalogue request must not leave the panel's own
+  // loading placeholder spinning forever. The quoted passages should remain
+  // available, while the evidence panel states plainly that its data failed.
+  const evidenceFailure = await ctx.browser.newPage({ serviceWorkers: 'block' });
+  await evidenceFailure.setViewportSize({ width: 390, height: 844 });
+  await evidenceFailure.route('**/data/manuscripts.json*', route => route.fulfill({
+    status: 503,
+    contentType: 'application/json',
+    body: '{}'
+  }));
+  await evidenceFailure.goto(ctx.base + '#/ask');
+  await evidenceFailure.locator('textarea').first().fill(
+    'How do resurrection and covenant relate?');
+  await evidenceFailure.getByText('Build my Thread', { exact: true }).click();
+  await waitForQuestion(evidenceFailure, 'Evidence-catalogue failure question');
+  const failedPanel = evidenceFailure.locator('.question-thread-output .evidence-context').first();
+  await failedPanel.locator('summary').click();
+  await evidenceFailure.waitForFunction(() => {
+    const output = document.querySelector('.question-thread-output');
+    const panel = output && output.querySelector('.evidence-context');
+    return !!(panel && panel.open && panel.querySelector('.evidence-error'));
+  }, null, { timeout: 15000 });
+  const evidenceFailureState = await evidenceFailure.evaluate(() => {
+    const output = document.querySelector('.question-thread-output');
+    const panel = output && output.querySelector('.evidence-context');
+    const body = panel && panel.querySelector('.evidence-context-body');
+    return {
+      stops: output ? output.querySelectorAll('.stop-ref').length : 0,
+      panelOpen: !!(panel && panel.open),
+      panelError: panel ? (panel.querySelector('.evidence-error') || {}).textContent || '' : '',
+      stuckLoadingPanels: output ? output.querySelectorAll('.evidence-context .evidence-loading').length : -1,
+      bodyWidth: body ? body.clientWidth : 0,
+      bodyScrollWidth: body ? body.scrollWidth : 0
+    };
+  });
+  t.check('a failed evidence catalogue request gives the open mobile panel an explicit error instead of an endless spinner',
+    evidenceFailureState.stops > 0 && evidenceFailureState.panelOpen &&
+    /catalogue could not be loaded/i.test(evidenceFailureState.panelError) &&
+    evidenceFailureState.stuckLoadingPanels === 0 &&
+    evidenceFailureState.bodyScrollWidth <= evidenceFailureState.bodyWidth + 1,
+    JSON.stringify(evidenceFailureState));
+  await evidenceFailure.close();
 
   await page.close();
 };

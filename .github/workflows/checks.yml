@@ -130,6 +130,39 @@ jobs:
       - name: The audio the reader offers is really served
         run: python3 tools/check_audio.py
 
+  # Run the changed feature's browser coverage in parallel with the complete
+  # suite. This gives an early, focused signal; it never replaces the full
+  # reader job below, which remains a required merge gate.
+  reader-fast:
+    name: Fast feature browser checks (early feedback)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('tests/package-lock.json') }}
+      - name: Install the test dependencies
+        run: npm --prefix tests ci
+      - name: Install Chromium system dependencies and browser if absent
+        run: |
+          if [ ! -d "$HOME/.cache/ms-playwright" ] || ! find "$HOME/.cache/ms-playwright" -maxdepth 1 -type d -name 'chromium-*' | grep -q .; then
+            npm --prefix tests exec -- playwright install --with-deps chromium
+          else
+            npm --prefix tests exec -- playwright install-deps chromium
+          fi
+      - name: Run focused feature browser suites
+        run: node tests/run.js layout question-threads
+
   reader:
     name: The reader works in a browser
     runs-on: ubuntu-latest

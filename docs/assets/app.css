@@ -3189,9 +3189,44 @@ body.has-tour-invite { padding-bottom: 8.5rem; }
   cursor: pointer; font-weight: 600; color: var(--ink);
 }
 .evidence-context-body { padding: .25rem 0 .5rem; }
+/* Each evidence panel is a third child of its flex .stop row, so let the
+   row wrap and give the panel its own full-width line below the passage
+   card. Without this the panel sits beside the card and squeezes it. */
+.stop:has(> .evidence-context) { flex-wrap: wrap; }
+.stop > .evidence-context {
+  flex: 0 0 100%; width: 100%; min-width: 0; max-width: 100%;
+  box-sizing: border-box; margin-top: .5rem;
+}
+.stop > .evidence-context .evidence-context-body { min-width: 0; overflow-wrap: anywhere; }
 .evidence-context-body h4 {
   margin: .8rem 0 .25rem; font: 600 1rem var(--serif); color: var(--ink);
 }
 .evidence-context-body p { margin: .25rem 0; }
 .evidence-context-body a { text-decoration: underline; text-underline-offset: .15em; }
+.evidence-context-body .evidence-close {
+  display: inline-flex; min-height: 44px; align-items: center;
+  margin: .15rem 0 .65rem; cursor: pointer;
+}
+.evidence-witness, .evidence-place {
+  margin: .65rem 0; padding: .7rem .8rem;
+  border: 1px solid var(--rule-soft); border-radius: 8px;
+  background: var(--raised);
+}
+.evidence-witness h5, .evidence-place h5 { margin: .1rem 0 .5rem; color: var(--ink); }
+.evidence-fields {
+  display: grid; grid-template-columns: minmax(7.5rem, .34fr) minmax(0, 1fr);
+  gap: .35rem .75rem; margin: .45rem 0 .65rem;
+}
+.evidence-fields dt { color: var(--ink-soft); font-size: .88rem; font-weight: 600; }
+.evidence-fields dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.evidence-source-link {
+  display: inline-flex; min-height: 44px; align-items: center;
+  font-weight: 600;
+}
+@media (max-width: 480px) {
+  .evidence-context { padding: .45rem .55rem; }
+  .evidence-context summary { min-height: 48px; padding: .25rem 0; }
+  .evidence-fields { grid-template-columns: 1fr; gap: .1rem; }
+  .evidence-fields dd { margin: 0 0 .45rem; }
+}
 
