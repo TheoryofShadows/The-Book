@@ -256,6 +256,31 @@
         "Does the article provide a complete translation or only an edition and commentary?",
         "Why does CDLI's current metadata leave period blank despite the colophon-based date?"
       ]
+    },
+    {
+      "id": "bm32544-32644-ancient-sumerian",
+      "title": "BM 32544 + BM 32644: Tablet 20 of 'Ancient Sumerian'",
+      "identifier": "BM 32544 + BM 32644; CDLI P562052; eBL BM.32544",
+      "institution": "The British Museum, London, United Kingdom",
+      "date": "Hellenistic / Seleucid period, approximately 4th–2nd centuries BCE",
+      "material": "Joined clay tablet fragments",
+      "language": "Sumerian and Akkadian (bilingual)",
+      "catalogue_url": "https://cdli.earth/artifacts/562052",
+      "external_catalogue": "https://www.ebl.lmu.de/library/BM.32544",
+      "status": "First edition of the joined fragments published in 2024; exact Sumerian/Akkadian relationship remains a live philological question.",
+      "text_status": "The joined fragments preserve four bilingual lines from a sixteen-line composition, followed by subscript, colophon, catchline, and secrecy formula. The colophon identifies it as Tablet 20 of the 'Ancient Sumerian' series. The article places it in the Esagil ritual corpus.",
+      "translation_status": "Debourse and Gabbay's English rendering is explicitly 'according to the Akkadian version'. The authors state that the Akkadian seems to interpret the Sumerian text as a whole and has only a few clear lexical correspondences. A direct Sumerian translation remains a distinct research task.",
+      "rights": "The 2024 article is CC BY 4.0. British Museum/CDLI images and eBL transliteration have separate terms; check before reuse.",
+      "novelty": "Previously unpublished joined tablet, first edited in 2024; not a verified new composition.",
+      "reviewed": "2026-12-20",
+      "dossier_url": "/data/research/dossiers/bm32544-32644-ancient-sumerian.json",
+      "questions": [
+        "Can the preserved Sumerian lines be translated independently of the Akkadian interpretation?",
+        "Which Sumerian/Akkadian correspondences are secure versus conjectural?",
+        "What is the best reading of uncertain signs and restorations in lines 2′, 4′, 6′, and 8′?",
+        "How does the four-line fragment relate to the subscript's sixteen-line composition?",
+        "How do the colophon and catchline connect this tablet to the other 'Ancient Sumerian' series tablets?"
+      ]
     }
   ]
 }
