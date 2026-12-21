@@ -39,7 +39,7 @@
       },
       "composition_line_range": "Sixteen-line composition according to the subscript. Only the final four bilingual pairs (physical reverse lines 1′–8′) are preserved on this witness. The first twelve composition lines are not present in this fragment.",
       "witness_reading_status": "The joined fragments preserve the lower part of one side, identified as the reverse by the catchline and secrecy formula. First edition in 2024. The bilingual Sumerian and Akkadian lines do not correspond transparently line-by-line; the authors say the Akkadian appears to interpret the Sumerian as a whole, with only a few clear lexical correspondences.",
-      "parallel_text_status": "The colophon identifies Tablet 20. Debourse and Gabbay 2024, section 5, state that only two other texts with this series label were then known: Tablets 22 and 23 (New Year Festival ritual texts). Other New Year Festival texts are tentatively assigned to the series based on similarities, but without preserved colophons. This is a strong series affiliation, not proof that the underlying sixteen-line composition has no parallel elsewhere.",
+      "parallel_text_status": "The colophon identifies Tablet 20. Debourse and Gabbay 2024, section 5, state that only two other texts with explicit surviving series labels were then known: Tablets 22 (DT 15) and 23 (DT 114+). The Tablet 21 catchline may point to the text published by Çağırgan 1976, but the authors say this cannot be confirmed because that tablet's colophon is lost. The 2024 article also reports direct connectors: the “king and governor” wording recurs in DT 15 v 179 and BM 32655 ii 14′, 16′; line 8′ resembles a recurring NYF phrase; catchphrase and paratexts are shared. BM 32631 and BM 41190 are noted as possible further series members, not confirmed joins or duplicates. The authors state that none of the series texts have known precursors and most are known from single Hellenistic manuscripts. This supports a strong candidate for a previously unattested textual unit, but our composition-level claim remains provisional pending a wider catalogue and parallel-text audit.",
       "evidence": [
         {
           "claim": "The joined fragments, dimensions, probable Babylon origin, Hellenistic paleographic dating, one-column layout, and physical reverse identification.",
@@ -65,14 +65,31 @@
           "claim": "The eBL record joins BM.32544 and BM.32644, labels the preserved face reverse, provides a versioned transliteration and records its link to CDLI P562052.",
           "source": "https://www.ebl.lmu.de/library/BM.32544",
           "locator": "eBL BM.32544 record, Record and References; revision log through 23 September 2026"
+        },
+        {
+          "claim": "The authors identify the direct textual connectors: line 8′ resembles a recurring NYF phrase; 'king and governor' recurs at DT 15 v 179 and BM 32655 ii 14′ and 16′; the catchphrase and paratexts are shared.",
+          "source": "https://www.degruyterbrill.com/document/doi/10.1515/za-2024-0005/pdf",
+          "locator": "Debourse and Gabbay 2024, p. 34, section 4 and footnote 18"
+        },
+        {
+          "claim": "The article maps Tablet 20 to Tablet 22 (DT 15) and Tablet 23 (DT 114+); the lost Tablet 21 may be the Çağırgan text but this is unconfirmed; BM 32631 and BM 41190 are possible further series members.",
+          "source": "https://www.degruyterbrill.com/document/doi/10.1515/za-2024-0005/pdf",
+          "locator": "Debourse and Gabbay 2024, pp. 35–36, section 5 and footnotes 25–28"
+        },
+        {
+          "claim": "The authors state that none of the texts in the Ancient Sumerian series have known precursors and most are known from single Hellenistic manuscripts.",
+          "source": "https://www.degruyterbrill.com/document/doi/10.1515/za-2024-0005/pdf",
+          "locator": "Debourse and Gabbay 2024, p. 37, section 5"
         }
       ],
       "open_tasks": [
         "Inspect the full-resolution plate and map the fragment join to each preserved line; do not assume which fragment preserves each sign without reading the plate.",
         "Compare the eBL current transliteration against the 2024 edition line by line, especially the changes recorded on 23 September 2026; document every changed sign or reading.",
-        "Collate Tablet 20's catchline (Tablet 21 incipit) against DT 15 (Tablet 22) and DT 109 (Tablet 23), as indicated by eBL and Debourse and Gabbay.",
-        "Search the complete corpus of New Year Festival ritual texts and related priestly literature for parallels to the four bilingual pairs and for evidence of the missing twelve lines.",
-        "Prepare a specialist-reviewed Sumerian-only translation draft, line by line, with lacunae and uncertainty retained; do not import Akkadian content as if it were Sumerian lexical evidence.",
+        "Collate the “king and governor” phrase at reverse 5′ against DT 15 v 179 and BM 32655 ii 14′, 16′; compare the line 8′ formula with its cited New Year Festival parallels.",
+        "Test the reverse 11′ catchline against the Çağırgan 1976 first-day text; record that identification as unresolved unless a colophon or distinctive shared passage confirms it.",
+        "Search DT 15 (Tablet 22), DT 114+ (Tablet 23), BM 41577, BM 32655 // BM 32374, BM 32631, and BM 41190 for shared passages, duplicate lines, and series membership.",
+        "Search the wider CDLI/eBL literary and ritual corpus for the four bilingual pairs and any parallel to the missing first twelve lines.",
+        "Prepare a specialist-reviewed Sumerian-only translation draft, with lacunae and uncertainty retained; keep the Akkadian interpretation in a separate column.",
         "Verify the colophon reading and the restoration of the title eme-gi₇ ul-dù-a from the published collation drawings and compare all three extant series colophons."
       ],
       "line_concordance": [
