@@ -7116,8 +7116,24 @@
          particular verse, and a place named in a chapter is not proof of a
          journey or a precise archaeological identification. */
       var contextLoading = el("p", { class: "tiny evidence-loading",
-        text: "Adding canon, manuscript and place context…" });
+        text: "Loading canon, manuscript and place records…" });
       output.appendChild(contextLoading);
+      var evidenceBodies = thread.stops.map(function (stop, index) {
+        var details = el("details", { class: "evidence-context" });
+        var summary = el("summary", { text: "Explore the evidence behind this passage" });
+        details.appendChild(summary);
+        var body = el("div", { class: "evidence-context-body" });
+        body.appendChild(el("p", { class: "tiny evidence-loading",
+          text: "Loading the evidence catalogue for this passage…" }));
+        var close = el("button", { class: "evidence-close chip", type: "button",
+          text: "Close evidence" });
+        close.setAttribute("aria-label", "Close evidence for " + stop.label);
+        close.addEventListener("click", function () { details.open = false; });
+        body.appendChild(close);
+        details.appendChild(body);
+        stopNodes[index].appendChild(details);
+        return body;
+      });
       Promise.all([
         getJSON("canon.json"), getJSON("manuscripts.json"),
         getJSON("mentions.json")
@@ -7145,9 +7161,14 @@
             });
           });
           thread.stops.forEach(function (stop, index) {
-            var details = el("details", { class: "evidence-context" });
-            details.appendChild(el("summary", { text: "Explore the evidence behind this passage" }));
-            var body = el("div", { class: "evidence-context-body" });
+            var body = evidenceBodies[index];
+            body.innerHTML = "";
+            var details = body.parentNode;
+            var close = el("button", { class: "evidence-close chip", type: "button",
+              text: "Close evidence" });
+            close.setAttribute("aria-label", "Close evidence for " + stop.label);
+            close.addEventListener("click", function () { details.open = false; });
+            body.appendChild(close);
             var books = booksByWork[stop.work] || [];
             body.appendChild(el("h4", { text: "Canon context" }));
             if (books.length) {
@@ -7174,15 +7195,28 @@
             if (witnesses.length) {
               body.appendChild(el("h5", { text: "Witnesses linked to this work" }));
               witnesses.forEach(function (witness) {
-                body.appendChild(el("p", {}, [
-                  el("a", { href: witness.url, target: "_blank",
-                    rel: "noopener noreferrer", text: witness.name }),
-                  document.createTextNode(" · " + (witness.date || "Date not supplied") +
-                    " · " + (witness.where || "Holding location not supplied"))
+                var witnessCard = el("section", { class: "evidence-witness" });
+                witnessCard.appendChild(el("h5", { text: witness.name }));
+                witnessCard.appendChild(el("dl", { class: "evidence-fields" }, [
+                  el("dt", { text: "Date" }),
+                  el("dd", { text: witness.date || "Date not supplied" }),
+                  el("dt", { text: "Discovery / provenance" }),
+                  el("dd", { text: witness.found || "Not supplied in this record" }),
+                  el("dt", { text: "Holding location" }),
+                  el("dd", { text: witness.where || "Not supplied in this record" }),
+                  el("dt", { text: "What it preserves" }),
+                  el("dd", { text: witness.holds || "Not supplied in this record" }),
+                  el("dt", { text: "Why it matters" }),
+                  el("dd", { text: witness.why || "Not supplied in this record" }),
+                  el("dt", { text: "Image / rights note" }),
+                  el("dd", { text: witness.rights || "No rights note supplied" })
                 ]));
-                body.appendChild(el("p", { class: "tiny", text: witness.holds }));
-                body.appendChild(el("p", { class: "tiny", text: witness.why }));
-                body.appendChild(el("p", { class: "tiny", text: witness.rights }));
+                if (witness.url) {
+                  witnessCard.appendChild(el("a", { class: "evidence-source-link",
+                    href: witness.url, target: "_blank", rel: "noopener noreferrer",
+                    text: "Open the holding institution's source record" }));
+                }
+                body.appendChild(witnessCard);
               });
             } else {
               body.appendChild(el("p", { class: "tiny",
@@ -7195,9 +7229,12 @@
               body.appendChild(el("h4", { text: "Places named in this chapter" }));
               keys.forEach(function (key) {
                 var place = placeTable[key];
-                body.appendChild(el("p", { class: "tiny", text:
-                  place.name + " · " + (place.kind || "location") +
-                  (place.note ? " · " + place.note : "") }));
+                var placeCard = el("section", { class: "evidence-place" });
+                placeCard.appendChild(el("h5", { text: place.name }));
+                placeCard.appendChild(el("p", { class: "tiny", text:
+                  "Record type: " + (place.kind || "location") }));
+                if (place.note) placeCard.appendChild(el("p", { class: "tiny", text: place.note }));
+                body.appendChild(placeCard);
               });
               body.appendChild(el("p", { class: "tiny", text:
                 "These are curated place mentions, not a travel sequence. Approximate or disputed locations remain identified as such." }));
@@ -7206,14 +7243,26 @@
               body.appendChild(el("p", { class: "tiny",
                 text: "No curated place mentions are recorded for this chapter." }));
             }
-            details.appendChild(body);
-            stopNodes[index].appendChild(details);
+            body.appendChild(el("p", { class: "tiny evidence-ready",
+              text: "Evidence for " + stop.label + " · catalogue records loaded" }));
           });
           if (contextLoading.parentNode) contextLoading.parentNode.removeChild(contextLoading);
         });
-      }).catch(function () {
+      }).catch(function (err) {
+        var reason = err && err.message ? err.message : "Please try again.";
+        var message = "The evidence catalogue could not be loaded. " + reason +
+          " Reload this Thread to try again.";
+        // Do not leave every opened panel showing an endless loading message
+        // after the shared catalogue request has failed. The passage
+        // quotations remain usable, and each panel gets an explicit failure
+        // state that is distinguishable from a successful empty record.
+        evidenceBodies.forEach(function (body) {
+          body.innerHTML = "";
+          body.appendChild(el("p", { class: "tiny evidence-error", text: message }));
+        });
         if (contextLoading.parentNode) contextLoading.textContent =
-          "The passage quotations are ready. Additional evidence records could not be loaded.";
+          "The passage quotations are ready, but the additional evidence catalogue could not be loaded. " +
+          reason + " Reload this Thread to try again.";
       });
 
       output.appendChild(el("p", { class: "tiny", text:
