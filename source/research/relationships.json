@@ -78,6 +78,11 @@
       "id": "deuteronomy",
       "type": "work",
       "label": "Deuteronomy"
+    },
+    {
+      "id": "qumran-site",
+      "type": "place",
+      "label": "Qumran"
     }
   ],
   "edges": [
@@ -151,6 +156,22 @@
       "type": "textual_parallel_witness",
       "claim": "The Nash Papyrus contains a form of the Decalogue and the opening of the Shema; exact textual alignment is an audit task.",
       "source": "https://cudl.lib.cam.ac.uk/view/MS-OR-00233",
+      "confidence": "high"
+    },
+    {
+      "from": "great-isaiah-scroll",
+      "to": "qumran-site",
+      "type": "found_at",
+      "claim": "The Great Isaiah Scroll was discovered in Qumran Cave 1.",
+      "source": "https://dss.collections.imj.org.il/isaiah",
+      "confidence": "high"
+    },
+    {
+      "from": "habakkuk-pesher",
+      "to": "qumran-site",
+      "type": "found_at",
+      "claim": "Pesher Habakkuk was discovered in Qumran Cave 1.",
+      "source": "https://dss.collections.imj.org.il/habakkuk",
       "confidence": "high"
     }
   ]
