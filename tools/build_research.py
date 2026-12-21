@@ -249,8 +249,8 @@ def render(data: dict, audits: dict | None = None, agenda: dict | None = None) -
 .research-card h2{{font:600 1.35rem/1.2 var(--serif);margin:.65rem 0 .3rem}}
 .card-kind{{font-size:.82rem;color:var(--ink-faint);margin:.2rem 0 .8rem}}
 .scale{{padding:.75rem .85rem;background:var(--paper-2);border-radius:7px;font-size:.88rem;line-height:1.5}}
-.research-card h3{{font:600 .76rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--rubric);margin:1rem 0 .3rem}}
-.research-card p{{font-size:.91rem;line-height:1.58;color:var(--ink-soft)}}
+.research-card h3,.agenda-card h3{{font:600 .76rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--rubric);margin:1rem 0 .3rem}}
+.research-card p,.agenda-card p{{font-size:.91rem;line-height:1.58;color:var(--ink-soft)}}
 .research-card details{{margin-top:.9rem;padding-top:.8rem;border-top:1px solid var(--rule-soft)}}
 .research-card summary{{cursor:pointer;font-weight:600;font-size:.9rem}}
 .research-card li{{font-size:.87rem;line-height:1.5;margin:.35rem 0}}
@@ -279,7 +279,7 @@ def render(data: dict, audits: dict | None = None, agenda: dict | None = None) -
     <h1>Read the texts. Discover the history. Follow the evidence.</h1>
     <p class="discover-deck">The Book and Me already brings ancient writings together in chronological order. This research layer follows the surviving record outward: manuscripts, letters, receipts, inscriptions, fragments, languages, people and places that help us understand the world around the texts.</p>
     <p class="discover-hero-note"><strong>Research, not mythology:</strong> Every entry begins with a real institution or scholarly platform. These are collection-level research leads, not claims that we have discovered an unknown manuscript or that an item is untranslated. We verify each artifact before making a claim about it.</p>
-    <div class="discover-actions"><a href="#research-register">Explore research leads</a><a href="#artifact-audits">Inspect named manuscripts</a><a href="/contents/">Read the library</a><a href="/timeline/">Explore the timeline</a><a href="/places/">Explore places</a></div>
+    <div class="discover-actions"><a href="#research-register">Explore research leads</a><a href="#artifact-audits">Inspect named manuscripts</a><a href="#research-agenda">See the research programme</a><a href="/contents/">Read the library</a><a href="/timeline/">Explore the timeline</a><a href="/places/">Explore places</a></div>
   </section>
   <section class="discover-section" id="research-register">
     <h2>Where the evidence is waiting</h2>
