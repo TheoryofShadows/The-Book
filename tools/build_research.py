@@ -78,7 +78,7 @@ def e(value) -> str:
 
 
 def render(data: dict, audits: dict | None = None) -> str:
-    audits = audits or {\"targets\": []}\n    cards = []
+    audits = audits or {"targets": []}
     for i, r in enumerate(data["records"], 1):
         languages = ", ".join(r.get("languages", []))
         materials = ", ".join(r.get("materials", []))
@@ -279,7 +279,7 @@ def build(source: Path = SOURCE, docs: Path = ROOT / "docs", audits_source: Path
         json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8")
     (docs / "data" / "research" / "artifact-audits.json").write_text(
-        json.dumps(audits, ensure_ascii=False, separators=(",", ":")) + "\\n",
+        json.dumps(audits, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8")
     add_sitemap_entry(docs, data["updated"])
     print("  research leads : %d" % len(data["records"]))
