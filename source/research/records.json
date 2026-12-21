@@ -169,6 +169,79 @@
       "rights_note": "The platform aggregates material from multiple projects. Rights and reuse conditions must be checked at the source and item level.",
       "evidence_class": "Project documentation and live scholarly platform",
       "source_checked": "2026-12-20"
+    },
+    {
+      "id": "cuneiform-digital-library-initiative",
+      "title": "Cuneiform Digital Library Initiative (CDLI)",
+      "kind": "International digital research infrastructure",
+      "period": "c. 3350 BCE onward",
+      "languages": [
+        "Sumerian",
+        "Akkadian",
+        "Hittite",
+        "Elamite",
+        "and other cuneiform languages"
+      ],
+      "materials": [
+        "Clay tablets",
+        "Stone inscriptions",
+        "Other inscribed artifacts"
+      ],
+      "institution": "Cuneiform Digital Library Initiative; international museum and university partners",
+      "institution_url": "https://cdli.earth/about",
+      "catalogue_url": "https://cdli.earth/",
+      "project_url": "https://cdli.earth/docs/api",
+      "scale": "CDLI reports more than 400,000 exemplars catalogued electronically, from a corpus estimated to exceed 500,000. Its API exposes artifact metadata, inscriptions, linked data, and bibliographic exports.",
+      "lead": "This is a major gateway to the earliest surviving writing. Its structured catalog and inscription endpoints make it possible to move beyond broad summaries and ask reproducible questions about individual tablets, genres, people, places, dates, and editions.",
+      "opportunity": "Audit artifact-level records and publication histories; identify new or newly accessible Sumerian literary witnesses; reconcile transliterations, translations, joins, and bibliography. A 2026–2029 programme is expanding multilingual access and updating digital Sumerian resources.",
+      "connection": "Potentially illuminates the older literary, legal, administrative, and religious worlds that precede and overlap the biblical library. Similarity is a research question, not proof of direct borrowing.",
+      "next_steps": [
+        "Map CDLI API identifiers and metadata fields into a local, versioned index.",
+        "Prioritize Sumerian literary witnesses added or surfaced after the ETCSL project was finalized.",
+        "Compare each candidate with existing editions, translations, and bibliography before describing it as new.",
+        "Keep artifact metadata, transliteration, translation, images, and editorial interpretation in separate rights and provenance fields.",
+        "Create explicit links to the existing chronology only where dates and relationships can be defended."
+      ],
+      "translation_status": "Record-dependent; the existence of a catalog entry does not establish whether a text is fully edited or translated.",
+      "research_status": "High-priority structured corpus; API and linked-data documentation available",
+      "rights_note": "CDLI permits scholarly reuse of transliterations and translations with appropriate source attribution, but artifact photographs and line art have separate restrictions; commercial image reuse requires permission unless an item says otherwise.",
+      "evidence_class": "CDLI institutional description, API documentation, research programme and terms of use",
+      "source_checked": "2026-12-20"
+    },
+    {
+      "id": "rylands-cairo-genizah-fragments",
+      "title": "John Rylands Cairo Genizah fragments",
+      "kind": "Uncatalogued manuscript research lead",
+      "period": "Medieval period; collection includes material from the Ben Ezra Synagogue Genizah",
+      "languages": [
+        "Arabic",
+        "Hebrew",
+        "Judeo-Arabic and other languages to be confirmed item by item"
+      ],
+      "materials": [
+        "Paper",
+        "Parchment"
+      ],
+      "institution": "The University of Manchester Library, John Rylands Research Institute and Library",
+      "institution_url": "https://www.library.manchester.ac.uk/rylands/special-collections/subject-areas/classics-ancient-history/",
+      "catalogue_url": "https://www.library.manchester.ac.uk/rylands/special-collections/a-to-z/detail/?mms_id=992983876704001631",
+      "project_url": "https://www.library.manchester.ac.uk/rylands/special-collections/a-to-z/detail/?mms_id=992983876704001631",
+      "scale": "The library's Arabic Manuscripts guide describes nearly 1,500 uncatalogued paper and parchment fragments, most deriving from the Genizah of the Ben Ezra Synagogue in Old Cairo and acquired with the Moses Gaster collection in 1954.",
+      "lead": "This is a separate research population from the library's approximately 1,200 additional unpublished papyrus pieces. The Genizah fragments may preserve documentary, religious, scientific, literary, and community history, but no content or translation status should be inferred from the collection-level description.",
+      "opportunity": "Establish a shelfmark-level inventory, determine which fragments have been catalogued elsewhere, identify joins and languages, and reconcile the material with Genizah scholarship and digital catalogues.",
+      "connection": "Potential context for Jewish life, multilingual communities, biblical interpretation, and the transmission of texts across the medieval Mediterranean. Individual connections must be documented, not assumed.",
+      "next_steps": [
+        "Request or locate the institutional inventory and shelfmarks for the uncatalogued fragments.",
+        "Separate paper and parchment fragments from the distinct Greek/other papyrus research population.",
+        "Check whether each item appears in other Genizah catalogues, editions, or fragment-join projects.",
+        "Record language, script, material, provenance, and publication history only from item-level evidence.",
+        "Seek curator guidance before imaging, transcription, or claims about unpublished status."
+      ],
+      "translation_status": "Unknown at item level; no translation-status claim is made.",
+      "research_status": "High-value uncatalogued collection lead; institutional confirmation, item-level inventory required",
+      "rights_note": "Do not reproduce institutional images or catalogue content without checking item-level rights and obtaining permission where required.",
+      "evidence_class": "University of Manchester Special Collections description",
+      "source_checked": "2026-12-20"
     }
   ]
 }
