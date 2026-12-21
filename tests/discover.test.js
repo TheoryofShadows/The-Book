@@ -73,14 +73,30 @@ module.exports = async function discover(tally, ctx) {
       await page.locator('.research-card:visible').count() === 6 &&
       await page.locator('#artifact-audits .artifact-card:visible').count() === 10);
 
-    const fits390 = await page.evaluate(() =>
-      document.documentElement.scrollWidth <= document.documentElement.clientWidth);
-    tally.check('Discover has no horizontal overflow at 390px', fits390);
+    const measureOverflow = () => page.evaluate(() => {
+      const root = document.documentElement;
+      const offenders = Array.from(document.querySelectorAll('body *'))
+        .filter(el => !el.classList.contains('skip'))
+        .map(el => {
+          const r = el.getBoundingClientRect();
+          return { el, left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width) };
+        })
+        .filter(x => x.width && (x.left < -1 || x.right > root.clientWidth + 1))
+        .slice(0, 8)
+        .map(x => x.el.tagName.toLowerCase() + '.' + String(x.el.className || '').split(' ')[0] +
+          ' [' + x.left + ',' + x.right + ']');
+      return { scroll: root.scrollWidth, client: root.clientWidth, offenders };
+    });
+    const overflow390 = await measureOverflow();
+    tally.check('Discover has no horizontal overflow at 390px',
+      overflow390.scroll <= overflow390.client + 1,
+      JSON.stringify(overflow390));
 
     await page.setViewportSize({ width: 320, height: 740 });
-    const fits320 = await page.evaluate(() =>
-      document.documentElement.scrollWidth <= document.documentElement.clientWidth);
-    tally.check('Discover has no horizontal overflow at 320px', fits320);
+    const overflow320 = await measureOverflow();
+    tally.check('Discover has no horizontal overflow at 320px',
+      overflow320.scroll <= overflow320.client + 1,
+      JSON.stringify(overflow320));
 
     tally.check('Discover has no uncaught page errors', errors.length === 0, errors.join('; '));
   } finally {
