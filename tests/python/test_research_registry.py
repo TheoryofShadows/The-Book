@@ -50,7 +50,16 @@ class ResearchRegistryTests(unittest.TestCase):
             self.assertIn("Great Isaiah Scroll", page)
             self.assertIn("Papyrus Rylands 457", page)
             self.assertIn("Codex Sinaiticus", page)
-            self.assertEqual(len(graph_data["edges"]), 11)
+            self.assertEqual(len(graph_data["nodes"]), 35)
+            self.assertEqual(len(graph_data["edges"]), 55)
+            self.assertEqual(len(graph_data["case_studies"]), 1)
+            family_case = graph_data["case_studies"][0]
+            self.assertEqual(family_case["id"], "ananiah-family-archive-elephantine")
+            self.assertIn("tamet", family_case["people"])
+            self.assertIn("pilti", family_case["people"])
+            self.assertIn("jehoishma", family_case["people"])
+            self.assertTrue(any(edge["type"] == "adoptive_parent" and edge["to"] == "pilti" for edge in graph_data["edges"]))
+            self.assertTrue(any(edge["type"] == "biological_parent" and edge["to"] == "pilti" for edge in graph_data["edges"]))
             self.assertIn("artifact-audits", page)
             self.assertEqual(len(agenda_data["projects"]), 5)
             self.assertIn('id="manuscript-concordances"', page)
@@ -113,7 +122,8 @@ class ResearchRegistryTests(unittest.TestCase):
     def test_relationship_graph_has_only_resolved_nodes_and_cited_edges(self):
         graph = MODULE.load_graph()
         known = {node["id"] for node in graph["nodes"]}
-        self.assertGreaterEqual(len(graph["edges"]), 8)
+        self.assertGreaterEqual(len(graph["edges"]), 50)
+        self.assertEqual(len(graph["case_studies"]), 1)
         for edge in graph["edges"]:
             self.assertIn(edge["from"], known)
             self.assertIn(edge["to"], known)
