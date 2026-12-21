@@ -106,7 +106,7 @@ def load_dossiers(directory: Path = ROOT / "source" / "research" / "dossiers") -
         for url in data["sources_checked"]:
             if not url.startswith("https://"):
                 raise ValueError("%s: dossier sources must use HTTPS" % data["id"])
-        if "new discovery" in data["novelty_status"].lower() and not any(
+        if data["novelty_status"].lower().startswith("new discovery") and not any(
                 "specialist" in str(entry).lower() for entry in data["audit_trail"]):
             raise ValueError("%s: novelty claim requires specialist review trail" % data["id"])
         dossiers.append(data)
