@@ -65,6 +65,12 @@ class ResearchRegistryTests(unittest.TestCase):
             self.assertIn('id="manuscript-concordances"', page)
             concordance_data = json.loads((docs / "data" / "research" / "concordances" / "schoyen-ms3176-3.json").read_text(encoding="utf-8"))
             self.assertEqual(len(concordance_data["composition_witnesses"]), 4)
+            bm_concordance = json.loads((docs / "data" / "research" / "concordances" / "bm32544-32644-ancient-sumerian.json").read_text(encoding="utf-8"))
+            bm_witness = bm_concordance["composition_witnesses"][0]
+            self.assertEqual(len(bm_witness["line_concordance"]), 8)
+            self.assertEqual(len(bm_witness["paratext_concordance"]), 4)
+            self.assertIn("according to the Akkadian version", bm_concordance["edition_status"]["translation_status"])
+            self.assertIn("Sumerian-only translation", " ".join(bm_witness["open_tasks"]))
             edubba = next(item for item in concordance_data["composition_witnesses"] if item["composition"] == "Edubba C")
             self.assertEqual(edubba["tablet_location"]["column"], "vi–vii")
             self.assertIn("vi 10–11", edubba["composition_line_range"])
