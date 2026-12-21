@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "bm32544-32644-ancient-sumerian",
   "title": "BM 32544 + BM 32644 (CDLI P562052): Tablet 20 of the 'Ancient Sumerian' series",
-  "status": "Two joined British Museum fragments, CDLI record, eBL record, and open-access first edition verified. The text's Sumerian/Akkadian relationship remains a precise philological problem.",
+  "status": "The 2024 edition and eBL record are verified; a line-by-line concordance of reverse 1′–12′ is now recorded in source/research/concordances/bm32544-32644-ancient-sumerian.json. Direct Sumerian translation and eBL revision-by-revision comparison remain open.",
   "novelty_status": "Strong candidate for a previously unattested 16-line composition or textual unit within the already attested 'Ancient Sumerian' series: Debourse and Gabbay call it a new text, but only its final four bilingual line-pairs survive. It is not yet verified as a newly discovered composition because the missing first twelve lines and possible parallels cannot be checked from this fragment alone.",
   "artifact": {
     "stable_identifier": "BM 32544 + BM 32644; CDLI P562052; eBL BM.32544",
@@ -25,12 +25,13 @@
   "textual_audit": {
     "join_status": "The fragments BM 32544 and BM 32644 were joined by A. R. George and I. Finkel before publication. Debourse and Gabbay 2024 provide the first published edition of the joined tablet.",
     "catalogue_assignment": "eBL links the object to CDLI P562052 and records BM 32544 + BM 32644. CDLI's object record identifies it as a literary tablet; eBL classifies it as a canonical technical/ritual text. The article places it in the Late Babylonian series eme-gi₇ ul-dù-a ('Ancient Sumerian'), as Tablet 20.",
-    "physical_description": "The joined fragments measure 8.2 × 14.2 cm. Only the lower part of one side is preserved; the tablet likely had one column with long lines. The preserved text includes four bilingual Sumerian/Akkadian lines from a sixteen-line composition, followed by a subscript, colophon, catchline, and secrecy formula.",
+    "physical_description": "The joined fragments measure 8.2 × 14.2 cm. Only the lower part of one side is preserved; the tablet likely had one column with long lines. Reverse 1′–8′ preserve four Sumerian/Akkadian pairs (eight physical lines); reverse 9′ is the subscript; reverse 10′ contains Tablet 20 colophon and catchline; reverse 11′–12′ preserve the following catchline/secrecy formula sequence. A further broken line may have followed. The subscript states the full composition had sixteen lines, so this witness preserves its final quarter.",
     "edition_status": "First edition published by Debourse and Gabbay in 2024. Earlier partial transliterations by W. G. Lambert and A. R. George were unpublished; eBL had prepared a preliminary digital transliteration before the article. eBL's current record shows later revisions through 2026.",
     "translation_status": "The article explicitly labels its English rendering 'Translation (according to the Akkadian version)'. The authors say the relation between the Sumerian and Akkadian versions is not directly apparent and that Akkadian seems to interpret the Sumerian text as a whole, with only a few specific lexical correspondences. Therefore the published English rendering is not a direct independent translation of the Sumerian lines.",
     "interpretation_status": "The authors say the fragment's content is difficult to grasp and does not read like a straightforward prayer; it has narrative qualities reminiscent of an origin myth. According to the Akkadian version, it appears to concern privileges for the 'sons of Babylon' decreed by Bēl. The subscript says the full composition had sixteen lines, while this tablet preserves its last quarter.",
-    "candidate_gap": "Produce a transparent, line-by-line philological translation of the preserved Sumerian lines that distinguishes (a) what the Sumerian signs support, (b) what the Akkadian parallel interprets, and (c) conjectural restorations. Do not translate the Akkadian version and present it as a direct Sumerian translation.",
-    "candidate_novelty": "The authors present BM 32544+ as a 'new text' in the series and state that the tablet preserves the last quarter of a sixteen-line composition. This is a serious candidate for a previously unattested composition/textual unit, but the surviving fragment alone cannot establish whether it is an independent composition, a section of a larger work, or a version of a known ritual text. Treat as candidate, not verified new composition."
+    "candidate_gap": "A line-by-line concordance now separates each preserved Sumerian line from its Akkadian counterpart and records the editors' pair-level English rendering. The remaining gap is not merely a missing English translation: it is a philological analysis of the Sumerian signs that does not import Akkadian interpretations as lexical evidence. A specialist-reviewed Sumerian-only translation is still outstanding.",
+    "candidate_novelty": "The authors present BM 32544+ as a 'new text' in the series and state that the tablet preserves the last quarter of a sixteen-line composition. This is a serious candidate for a previously unattested composition/textual unit, but the surviving fragment alone cannot establish whether it is an independent composition, a section of a larger work, or a version of a known ritual text. Treat as candidate, not verified new composition.",
+    "parallel_search_status": "Debourse and Gabbay 2024 report that none of the texts in the Ancient Sumerian series have known precursors and that most are known from single Hellenistic manuscripts. They also identify textual connectors between BM 32544+ and the New Year Festival texts: line 8′ resembles a recurring phrase; “king and governor” recurs in DT 15 and BM 32655; the catchphrase and paratexts are shared. This strengthens the case for a previously unattested textual unit but does not, by itself, establish that the sixteen-line composition has no parallel elsewhere."
   },
   "rights": {
     "article": "Debourse and Gabbay 2024 is open access under CC BY 4.0; preserve attribution and licence.",
@@ -39,13 +40,13 @@
     "translation": "A new English rendering must clearly distinguish a direct Sumerian translation from the article's English translation according to Akkadian."
   },
   "research_questions": [
-    "Is the sixteen-line composition represented by BM 32544+ independently attested elsewhere in the 'Ancient Sumerian' series or related New Year Festival texts, or is this the first and only witness?",
-    "Can the preserved Sumerian lines 1′–8′ be translated independently without silently importing the Akkadian interpretation?",
-    "Which lexical correspondences between the Sumerian and Akkadian lines are secure, and which are interpretive or conjectural?",
-    "What is the best reading of the uncertain signs and restorations in lines 2′, 4′, 6′, and 8′?",
-    "How does the subscript's claim of sixteen lines relate to the surviving four bilingual lines?",
-    "Can the colophon and catchline be compared with the two known New Year Festival tablets to reconstruct the series' structure?",
-    "What changes did the eBL revisions through 2026 make to the preliminary transliteration?"
+    "Can the eight physical lines be collated against the current eBL record and the 2024 printed edition, including the September 2026 eBL revisions?",
+    "Can each Sumerian line be translated independently, keeping the Akkadian interpretation in a separate column?",
+    "Which lexical correspondences between the Sumerian and Akkadian lines are secure, tentative, or absent?",
+    "Can the sign readings and restorations in 2′, 4′, 6′, 8′, 9′ and 10′ be checked against the published plate and collation drawings?",
+    "Does the Tablet 21 catchline identify the otherwise lost Tablet 21, perhaps the text published by Çağırgan 1976, or is that only a hypothesis?",
+    "Do DT 15 (Tablet 22), DT 114+ (Tablet 23), BM 41577, BM 32655 // BM 32374, BM 32631, or BM 41190 preserve direct parallels or shared formulae?",
+    "Does the article's claim that no Ancient Sumerian texts have known precursors support a composition-level novelty claim for Tablet 20, or only a previously unattested textual unit in this series?"
   ],
   "audit_trail": [
     {
@@ -62,6 +63,11 @@
       "date": "2026-12-20",
       "action": "Novelty status calibrated",
       "result": "Classified the fragment as a strong candidate for a previously unattested composition/textual unit because the 2024 authors call it a new text, while explicitly withholding a verified new-composition claim due to only the final quarter surviving."
+    },
+    {
+      "date": "2026-12-20",
+      "action": "Built line-by-line manuscript concordance",
+      "result": "Added separate rows for reverse 1′–8′ (four Sumerian/Akkadian pairs) and reverse 9′–12′ paratext; recorded Akkadian-based English translation, uncertainty notes, cross-text connectors, and exact unresolved comparisons. The concordance is in source/research/concordances/bm32544-32644-ancient-sumerian.json."
     }
   ],
   "sources_checked": [
