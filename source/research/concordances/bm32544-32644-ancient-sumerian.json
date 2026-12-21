@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "id": "bm32544-32644-ancient-sumerian",
+  "title": "Witness concordance: BM 32544 + BM 32644 / Tablet 20 of Ancient Sumerian",
+  "artifact": {
+    "shelfmark": "BM 32544 + BM 32644",
+    "cdli_id": "P562052",
+    "ebl_id": "BM.32544",
+    "accession_numbers": [
+      "1876,1117.2286",
+      "1876,1117.2410"
+    ],
+    "institution": "British Museum, London",
+    "material": "Joined clay tablet fragments",
+    "language": "Sumerian and Akkadian",
+    "date": "Hellenistic / Seleucid period; 4th–2nd centuries BCE",
+    "provenance": "Most probably Babylon according to Debourse and Gabbay; not a secure excavation findspot",
+    "catalogue": "https://cdli.earth/artifacts/562052",
+    "ebl": "https://www.ebl.lmu.de/library/BM.32544",
+    "edition": "https://doi.org/10.1515/za-2024-0005"
+  },
+  "scope_note": "This concordance records the preserved reverse-side text and paratext. The tablet's subscript says the complete composition has sixteen lines, but only four bilingual line-pairs survive on this fragment. Do not reconstruct the missing twelve lines as if extant.",
+  "composition_witnesses": [
+    {
+      "composition": "Tablet 20 text in the eme-gi₇ ul-dù-a ('Ancient Sumerian') series",
+      "composition_identifiers": [
+        "Tablet 20 of eme-gi₇ ul-dù-a",
+        "CDLI P562052",
+        "eBL BM.32544"
+      ],
+      "alternate_titles": [
+        "A new text in the Ancient Sumerian series (Debourse and Gabbay 2024)"
+      ],
+      "tablet_location": {
+        "surface": "reverse",
+        "column": "one column (probable)",
+        "physical_line": "reverse 1′–8′: four Sumerian/Akkadian line-pairs; reverse 9′: subscript; reverse 10′–11′: colophon/catchline sequence as edited",
+        "status": "Debourse and Gabbay identify the preserved lower part of the reverse and describe the first eight lines as bilingual pairs. eBL's current record exposes line entries 7′ and 8′ plus the colophon and following catchline."
+      },
+      "composition_line_range": "The subscript identifies a sixteen-line composition. This tablet preserves the final four bilingual line-pairs only; the surviving text is not the complete sixteen-line composition.",
+      "witness_reading_status": "The joined fragments preserve the lower part of one side, identified as the reverse by the catchline and secrecy formula. First edition in 2024. The bilingual Sumerian and Akkadian lines do not correspond transparently line-by-line; the authors say the Akkadian appears to interpret the Sumerian as a whole, with only a few clear lexical correspondences.",
+      "parallel_text_status": "The colophon identifies the object as Tablet 20 of the Ancient Sumerian series. Two other texts with that series label are known as tablets 22 and 23. The 2024 authors call this a new text in the series, but the surviving quarter does not by itself prove that the underlying sixteen-line composition is otherwise unattested or independent of related ritual texts.",
+      "evidence": [
+        {
+          "claim": "The 2024 first edition states that the first eight lines are bilingual pairs, followed by a subscript, colophon, catchphrase/catchline, and secrecy formula; the fragments are the bottom part of the reverse.",
+          "source": "https://www.degruyterbrill.com/document/doi/10.1515/za-2024-0005/pdf",
+          "locator": "Debourse and Gabbay 2024, pp. 30–31, section 3"
+        },
+        {
+          "claim": "The eBL record joins BM.32544 and BM.32644, exposes the transliteration of lines 7′–8′ and the colophon/catchline, and records later revisions through 23 September 2026.",
+          "source": "https://www.ebl.lmu.de/library/BM.32544",
+          "locator": "eBL BM.32544 record, Record and eBL Notes"
+        },
+        {
+          "claim": "The article identifies the colophon as Tablet 20 of the Ancient Sumerian series and discusses only two other texts with surviving series labels, tablets 22 and 23.",
+          "source": "https://www.d-nb.info/1331896916/34",
+          "locator": "Debourse and Gabbay 2024, p. 35, section 5"
+        }
+      ],
+      "open_tasks": [
+        "Transcribe the full eight-line bilingual sequence from the licensed article/eBL record and assign each Sumerian and Akkadian line its own row.",
+        "Record uncertain signs, restorations, and lexical correspondences separately; do not force a one-to-one translation alignment.",
+        "Inspect the subscript and colophon at reverse 9′–11′ and collate the catchline against tablets 21–23 where available.",
+        "Search the Ancient Sumerian series and related New Year Festival ritual texts for parallel wording that could identify the missing first twelve lines or a parallel witness.",
+        "Produce a direct Sumerian translation only after specialist sign-level review; clearly separate it from the article's English rendering according to Akkadian."
+      ]
+    }
+  ],
+  "edition_status": {
+    "published_edition": "Debourse and Gabbay 2024, Zeitschrift für Assyriologie 114/1, pp. 28–42, DOI 10.1515/za-2024-0005; first published edition of the joined fragments.",
+    "translation_status": "The article explicitly labels its English rendering as according to the Akkadian version. It is not a direct independent translation of the preserved Sumerian.",
+    "novelty": "A previously unpublished joined tablet and a text called new by the editors; the composition-level novelty remains provisional because only the final four bilingual line-pairs of a sixteen-line composition survive."
+  },
+  "sources": [
+    "https://cdli.earth/artifacts/562052",
+    "https://www.ebl.lmu.de/library/BM.32544",
+    "https://www.degruyterbrill.com/document/doi/10.1515/za-2024-0005/pdf",
+    "https://www.d-nb.info/1331896916/34"
+  ],
+  "updated": "2026-12-21",
+  "status": "witness_concordance_provisional_line_alignment_pending"
+}
