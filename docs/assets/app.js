@@ -1116,7 +1116,9 @@
       el("p", {}, [
         el("a", { class: "chip", href: "#/threads", text: "Explore Threads" }),
         " ",
-        el("a", { class: "chip", href: "#/ask", text: "Ask a Question" })
+        el("a", { class: "chip", href: "#/ask", text: "Ask a Question" }),
+        " ",
+        el("a", { class: "chip", href: "#/timeline", text: "Compare Dates on the Timeline" })
       ])
     ]));
 
