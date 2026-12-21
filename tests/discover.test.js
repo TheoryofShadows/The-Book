@@ -1,0 +1,48 @@
+'use strict';
+
+module.exports = async function discover(tally, ctx) {
+  const page = await ctx.browser.newPage({ viewport: { width: 390, height: 844 } });
+  const errors = [];
+  page.on('pageerror', error => errors.push(String(error)));
+  try {
+    const response = await page.goto(ctx.base + 'discover/', { waitUntil: 'domcontentloaded' });
+    tally.check('Discover is a real static page', !!response && response.status() === 200,
+      response ? 'HTTP ' + response.status() : 'no response');
+    tally.check('Discover explains its source-first purpose',
+      (await page.locator('h1').textContent()).includes('Follow the evidence'));
+    tally.check('Four verified collection/platform leads render',
+      await page.locator('.research-card').count() === 4);
+    tally.check('Existing library pathways are linked',
+      await page.locator('a[href="/contents/"]').count() > 0 &&
+      await page.locator('a[href="/threads/"]').count() > 0 &&
+      await page.locator('a[href="/timeline/"]').count() > 0);
+
+    const search = page.locator('#research-search');
+    await search.fill('Elephantine');
+    tally.check('Research search narrows the register',
+      await page.locator('.research-card:visible').count() === 1 &&
+      (await page.locator('.research-card:visible').first().getAttribute('id')) === 'elephantine-texts-and-scripts');
+
+    await search.fill('no matching archive name');
+    tally.check('Research search explains an empty result',
+      await page.locator('.research-card:visible').count() === 0 &&
+      await page.locator('#research-empty').isVisible());
+
+    await search.fill('');
+    tally.check('Clearing research search restores every lead',
+      await page.locator('.research-card:visible').count() === 4);
+
+    const fits390 = await page.evaluate(() =>
+      document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+    tally.check('Discover has no horizontal overflow at 390px', fits390);
+
+    await page.setViewportSize({ width: 320, height: 740 });
+    const fits320 = await page.evaluate(() =>
+      document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+    tally.check('Discover has no horizontal overflow at 320px', fits320);
+
+    tally.check('Discover has no uncaught page errors', errors.length === 0, errors.join('; '));
+  } finally {
+    await page.close();
+  }
+};
