@@ -29,8 +29,11 @@ module.exports = async function discover(tally, ctx) {
     tally.check('MRAH O.0343 links to its full research dossier',
       await page.locator('#audit-mrah-o343-enki-journey a[href="/data/research/dossiers/mrah-o343-enki-journey.json"]').count() === 1);
 
-    tally.check('Nine named artifact audit targets render',
-      await page.locator('.artifact-card').count() === 9);
+    tally.check('BM 32544+BM 32644 links to its full research dossier',
+      await page.locator('#audit-bm32544-32644-ancient-sumerian a[href="/data/research/dossiers/bm32544-32644-ancient-sumerian.json"]').count() === 1);
+
+    tally.check('Ten named artifact audit targets render',
+      await page.locator('.artifact-card').count() === 10);
 
     const search = page.locator('#research-search');
     await search.fill('Elephantine');
@@ -52,10 +55,15 @@ module.exports = async function discover(tally, ctx) {
       await page.locator('.artifact-card:visible').count() === 1 &&
       await page.locator('#audit-mrah-o343-enki-journey:visible').count() === 1);
 
+    await search.fill('P562052');
+    tally.check('Research search finds the newly edited bilingual tablet',
+      await page.locator('.artifact-card:visible').count() === 1 &&
+      await page.locator('#audit-bm32544-32644-ancient-sumerian:visible').count() === 1);
+
     await search.fill('');
     tally.check('Clearing research search restores every lead and artifact',
       await page.locator('.research-card:visible').count() === 6 &&
-      await page.locator('.artifact-card:visible').count() === 9);
+      await page.locator('.artifact-card:visible').count() === 10);
 
     const fits390 = await page.evaluate(() =>
       document.documentElement.scrollWidth <= document.documentElement.clientWidth);
