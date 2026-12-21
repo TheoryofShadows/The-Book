@@ -115,3 +115,46 @@ Phase 5: publish reproducible datasets, versioned dossiers, correction history, 
 - Papyri.info: https://www.papyri.info/ and https://www.papyri.info/docs/dclp
 
 These are institutional descriptions and platform documentation. They support the collection-level statements in the register; they do not establish that a particular artifact is untranslated or that a new discovery has been made.
+
+
+## Expanded research build (2026-12-20)
+
+The register now includes six collection/platform leads. Two new leads are especially important:
+
+- **Cuneiform Digital Library Initiative (CDLI):** CDLI reports more than 400,000 electronically catalogued exemplars from a corpus estimated above 500,000. Its documented API supports structured metadata, inscriptions, linked-data formats, and bibliography exports. The TUA-CH programme (2026–2029) is updating access to Sumerian literature and developing multilingual cuneiform resources. This is a high-priority data-integration opportunity, not a claim that 400,000 texts are untranslated.
+- **John Rylands Cairo Genizah fragments:** Manchester's Arabic Manuscripts guide describes almost 1,500 uncatalogued paper and parchment fragments, most from the Ben Ezra Synagogue Genizah. This is a distinct collection from the approximately 1,200 additional unpublished papyrus pieces.
+
+The source register now also includes a separate six-item artifact audit queue:
+- Great Isaiah Scroll (1QIsaᵃ)
+- Pesher Habakkuk (1QpHab)
+- Papyrus Rylands 457 (P52)
+- Codex Sinaiticus
+- Codex Alexandrinus
+- Nash Papyrus
+
+An explicit evidence graph currently contains nine cited edges connecting these witnesses to existing work pages. The graph labels each edge by relationship type and does not imply authorship, dependence, or theological conclusions.
+
+The first artifact dossier is P52. It establishes a reusable record format for stable identifiers, institutional catalogue links, physical description, transcription status, translation status, rights, research questions, and a dated audit trail. It explicitly classifies P52 as a well-known published artifact, not a new discovery.
+
+The Discover search now spans collection leads and artifact audit cards. Generated outputs include the collection registry, artifact audit queue, relationship graph, dossier index, and P52 dossier JSON.
+
+## Additional primary-source documentation
+
+- CDLI about and corpus scope: https://cdli.earth/about
+- CDLI REST API: https://cdli.earth/docs/api
+- CDLI TUA-CH programme: https://cdli.earth/postings/239
+- CDLI terms of use: https://cdli.earth/terms-of-use
+- Manchester Greek Papyri catalogues: https://www.library.manchester.ac.uk/rylands/special-collections/search/published-catalogues/greek-papyri/
+- Manchester Arabic Manuscripts collection record: https://www.library.manchester.ac.uk/rylands/special-collections/a-to-z/detail/?mms_id=992983876704001631
+- P52 manuscript record: https://manuscripts.csntm.org/manuscript/View/GA_P52
+- Codex Sinaiticus transcription and licence: https://www.codexsinaiticus.org/en/project/transcription_download.aspx
+
+## Remaining phases
+
+- Build a catalogue connector/importer for CDLI and Papyrus-Portal using their documented access methods and terms. The importer must pin source versions and preserve upstream identifiers.
+- Conduct publication-history audits before assigning "unpublished" or "untranslated" statuses.
+- Produce specialist-reviewed transcription/translation comparisons, beginning with a controlled witness such as P52 and the downloadable Codex Sinaiticus XML. The Codex Sinaiticus transcription is CC BY-NC-SA 3.0, which is not automatically compatible with commercial reuse on this site.
+- Extend the graph to people, places, dates, and documentary contexts using authority identifiers and confidence-rated relationships.
+- Integrate small, cited evidence summaries into existing work pages through a typed static data contract, without modifying account sync or creating a large browser bundle.
+- Reuse the existing site search where possible; do not create a competing global search engine.
+- Publish dossier corrections and review history; specialist review is required before any novelty claim.
