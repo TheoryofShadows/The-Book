@@ -124,6 +124,10 @@ echo "==> the single-file offline build"
 echo "==> the crawlable static pages"
 "$PY" tools/build_pages.py docs
 
+# The research register is generated from source/research and added to the sitemap.
+echo "==> ancient-world research register"
+"$PY" tools/build_research.py --docs docs
+
 # The worker is stamped with a hash of the files it serves, so it has to be
 # built after them: run before the data is rebuilt it would carry the stamp
 # of the previous parse and a deploy would ship a cache key for a site that
