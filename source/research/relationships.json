@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "title": "Artifact-to-library evidence graph",
+  "updated": "2026-12-20",
+  "policy": "Edges describe a documented manuscript or commentary relationship to a work represented in The Book and Me. They do not assert authorship, dependence, historical accuracy, or theological conclusions.",
+  "nodes": [
+    {
+      "id": "great-isaiah-scroll",
+      "type": "artifact",
+      "label": "Great Isaiah Scroll (1QIsaᵃ)"
+    },
+    {
+      "id": "habakkuk-pesher",
+      "type": "artifact",
+      "label": "Pesher Habakkuk (1QpHab)"
+    },
+    {
+      "id": "rylands-p52",
+      "type": "artifact",
+      "label": "Papyrus Rylands 457 (P52)"
+    },
+    {
+      "id": "codex-sinaiticus",
+      "type": "artifact",
+      "label": "Codex Sinaiticus"
+    },
+    {
+      "id": "codex-alexandrinus",
+      "type": "artifact",
+      "label": "Codex Alexandrinus"
+    },
+    {
+      "id": "nash-papyrus",
+      "type": "artifact",
+      "label": "Nash Papyrus"
+    },
+    {
+      "id": "isaiah-1-39-first-isaiah",
+      "type": "work",
+      "label": "Isaiah 1–39"
+    },
+    {
+      "id": "isaiah-40-55-second-isaiah",
+      "type": "work",
+      "label": "Isaiah 40–55"
+    },
+    {
+      "id": "isaiah-56-66-third-isaiah",
+      "type": "work",
+      "label": "Isaiah 56–66"
+    },
+    {
+      "id": "habakkuk",
+      "type": "work",
+      "label": "Habakkuk"
+    },
+    {
+      "id": "john",
+      "type": "work",
+      "label": "John"
+    },
+    {
+      "id": "the-epistle-of-barnabas",
+      "type": "work",
+      "label": "Epistle of Barnabas"
+    },
+    {
+      "id": "the-first-epistle-of-clement-to-the-corinthians",
+      "type": "work",
+      "label": "1 Clement"
+    },
+    {
+      "id": "the-second-epistle-of-clement",
+      "type": "work",
+      "label": "2 Clement"
+    },
+    {
+      "id": "deuteronomy",
+      "type": "work",
+      "label": "Deuteronomy"
+    }
+  ],
+  "edges": [
+    {
+      "from": "great-isaiah-scroll",
+      "to": "isaiah-1-39-first-isaiah",
+      "type": "manuscript_witness",
+      "claim": "The scroll contains Isaiah 1–66.",
+      "source": "https://dss.collections.imj.org.il/isaiah",
+      "confidence": "high"
+    },
+    {
+      "from": "great-isaiah-scroll",
+      "to": "isaiah-40-55-second-isaiah",
+      "type": "manuscript_witness",
+      "claim": "The scroll contains Isaiah 1–66; the manuscript does not mark the modern First/Second Isaiah division.",
+      "source": "https://dss.collections.imj.org.il/isaiah",
+      "confidence": "high"
+    },
+    {
+      "from": "great-isaiah-scroll",
+      "to": "isaiah-56-66-third-isaiah",
+      "type": "manuscript_witness",
+      "claim": "The scroll contains Isaiah 1–66.",
+      "source": "https://dss.collections.imj.org.il/isaiah",
+      "confidence": "high"
+    },
+    {
+      "from": "habakkuk-pesher",
+      "to": "habakkuk",
+      "type": "commentary_on_text",
+      "claim": "The pesher quotes and interprets Habakkuk 1–2; biblical lemma and commentary must be kept distinct.",
+      "source": "https://dss.collections.imj.org.il/habakkuk",
+      "confidence": "high"
+    },
+    {
+      "from": "rylands-p52",
+      "to": "john",
+      "type": "manuscript_witness_fragment",
+      "claim": "P52 preserves fragmentary portions of John 18.",
+      "source": "https://manuscripts.csntm.org/manuscript/View/GA_P52",
+      "confidence": "high"
+    },
+    {
+      "from": "codex-sinaiticus",
+      "to": "the-epistle-of-barnabas",
+      "type": "manuscript_witness",
+      "claim": "The Epistle of Barnabas is preserved in Codex Sinaiticus.",
+      "source": "https://www.codexsinaiticus.org/en/codex/",
+      "confidence": "high"
+    },
+    {
+      "from": "codex-alexandrinus",
+      "to": "the-first-epistle-of-clement-to-the-corinthians",
+      "type": "manuscript_witness",
+      "claim": "Codex Alexandrinus is a principal witness to 1 Clement, but a lacuna means portions require another witness.",
+      "source": "https://www.bl.uk/collection-items/codex-alexandrinus",
+      "confidence": "high"
+    },
+    {
+      "from": "codex-alexandrinus",
+      "to": "the-second-epistle-of-clement",
+      "type": "manuscript_witness",
+      "claim": "Codex Alexandrinus preserves 2 Clement.",
+      "source": "https://www.bl.uk/collection-items/codex-alexandrinus",
+      "confidence": "high"
+    },
+    {
+      "from": "nash-papyrus",
+      "to": "deuteronomy",
+      "type": "textual_parallel_witness",
+      "claim": "The Nash Papyrus contains a form of the Decalogue and the opening of the Shema; exact textual alignment is an audit task.",
+      "source": "https://cudl.lib.cam.ac.uk/view/MS-OR-00233",
+      "confidence": "high"
+    }
+  ]
+}
