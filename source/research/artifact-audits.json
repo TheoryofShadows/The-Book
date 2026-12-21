@@ -90,7 +90,8 @@
       ],
       "rights": "Use catalogue metadata and permitted scholarly citations; image rights remain with the holding institution and image provider.",
       "novelty": "Not assessed; widely published fragment. High value as a model for manuscript-to-chapter evidence.",
-      "reviewed": "2026-12-20"
+      "reviewed": "2026-12-20",
+      "dossier_url": "/data/research/dossiers/p52.json"
     },
     {
       "id": "codex-sinaiticus",
