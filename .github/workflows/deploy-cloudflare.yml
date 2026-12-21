@@ -1,0 +1,130 @@
+name: Deploy to Cloudflare Pages
+
+# The one production deploy. On every push to main (a merged pull request has
+# already passed the five required checks), this builds the site exactly the way
+# tools/deploy_cloudflare.sh --build does on the deploy machine, uploads it to
+# the Cloudflare Pages project "thebookandme" by direct upload, and then checks
+# the live site answers. GitHub Pages is retired and Cloudflare's own Git
+# auto-deploy for production is off, so nothing else publishes to the domain.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never cancel a production deploy that is already running; a newer push waits
+# its turn and deploys after it.
+concurrency:
+  group: deploy-cloudflare
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build, deploy to Cloudflare Pages, and smoke check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # A depth-1 checkout has no parent, so git reports every file as
+          # changed in the tip commit. The sitemap would then date all 2,800
+          # chapters as today, which is the stamp Google ignores. Full history
+          # is what lets a corrected book move without the rest of the library.
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Install the upload dependency
+        run: python3 -m pip install blake3
+      - name: Everything parses
+        run: ./tools/lint.sh
+      - name: The build scripts do what they say
+        run: python3 -m unittest discover -s tests/python -t tests/python
+      - name: Rebuild data from source
+        run: ./tools/build.sh
+      - name: Check nothing drifted
+        run: |
+          if ! git diff --quiet -- docs/data; then
+            echo "::error::docs/data is out of date with source/. Run ./tools/build.sh and commit."
+            git diff --stat -- docs/data
+            exit 1
+          fi
+
+      # The two paid downloads are not in this public repository. They are kept
+      # here encrypted (AES-256-CBC) and opened only inside this job with the
+      # PAID_ASSETS_KEY secret, so a deploy from CI carries them exactly as a
+      # deploy from the deploy machine does. Without them the buyer's download
+      # would answer guide_not_configured.
+      - name: Unlock the paid downloads
+        env:
+          PAID_ASSETS_KEY: ${{ secrets.PAID_ASSETS_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PAID_ASSETS_KEY}" ]; then
+            echo "::error::PAID_ASSETS_KEY is not set; refusing to deploy without the paid downloads."
+            exit 1
+          fi
+          mkdir -p "${RUNNER_TEMP}/paid"
+          openssl enc -d -aes-256-cbc -pbkdf2 -in .github/paid/bible-geography-map-guide.pdf.enc \
+            -out "${RUNNER_TEMP}/paid/bible-geography-map-guide.pdf" -pass env:PAID_ASSETS_KEY
+          openssl enc -d -aes-256-cbc -pbkdf2 -in .github/paid/enoch-companion.pdf.enc \
+            -out "${RUNNER_TEMP}/paid/enoch-companion.pdf" -pass env:PAID_ASSETS_KEY
+          echo "GUIDE_PDF=${RUNNER_TEMP}/paid/bible-geography-map-guide.pdf" >> "${GITHUB_ENV}"
+          echo "ENOCH_PDF=${RUNNER_TEMP}/paid/enoch-companion.pdf" >> "${GITHUB_ENV}"
+
+      # tools/deploy_cloudflare.py --build rebuilds, in a scratch copy, the things
+      # that are never committed: the study-data shards, the crawlable pages
+      # (2,829 files rebuilt on every text change), the single-file offline copy,
+      # the minified and stamped assets, and the service worker (build_sw.py),
+      # then stages _headers, _worker.js, _routes.json and the paid downloads,
+      # and uploads the result to Cloudflare Pages production (branch main).
+      - name: Build and deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: "575b607656db70c0664da716f53b4a18"
+        run: |
+          set -euo pipefail
+          if [ -z "${CLOUDFLARE_API_TOKEN}" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN is not set."
+            exit 1
+          fi
+          bash tools/deploy_cloudflare.sh --build 2>&1 | tee "${RUNNER_TEMP}/deploy.log"
+          if grep -q "no PDF at" "${RUNNER_TEMP}/deploy.log"; then
+            echo "::error::A paid download was not staged."
+            exit 1
+          fi
+
+      - name: Post-deploy live smoke check
+        run: |
+          set -uo pipefail
+          fail=0
+          check() {
+            local url="$1" code
+            for i in 1 2 3 4 5 6; do
+              code=$(curl -s -o /tmp/smoke.body -w '%{http_code}' -H 'Cache-Control: no-cache' "${url}" || echo 000)
+              [ "${code}" = "200" ] && break
+              sleep 10
+            done
+            if [ "${code}" = "200" ]; then echo "OK   ${code} ${url}"; else echo "::error::${url} answered ${code}"; fail=1; fi
+          }
+          sleep 15
+          check "https://thebookandme.com/"
+          stamped() { grep -q -E 'app\.js\?v=[0-9a-z]+' /tmp/smoke.body && grep -q -E 'app\.css\?v=[0-9a-z]+' /tmp/smoke.body; }
+          if ! stamped; then curl -s "https://thebookandme.com/?smoke=${RANDOM}" -o /tmp/smoke.body; fi
+          if stamped; then
+            echo "OK   homepage carries stamped app.js?v= and app.css?v="
+          else
+            echo "::error::homepage is missing stamped app.js?v= or app.css?v="; fail=1
+          fi
+          check "https://thebookandme.com/api/health"
+          if grep -q '"ok":true' /tmp/smoke.body; then echo "OK   /api/health reports ok"; else echo "::error::/api/health did not report ok: $(head -c 200 /tmp/smoke.body)"; fail=1; fi
+          check "https://thebookandme.com/places/"
+          check "https://thebookandme.com/sitemap.xml"
+          check "https://thebookandme.com/podcast.xml"
+          exit ${fail}

@@ -216,7 +216,7 @@ class TheBuildMakesIt(unittest.TestCase):
     def test_the_deploy_builds_it_too(self):
         """It is gitignored, so if the deploy does not make it the live site
         registers a worker that is not there."""
-        with open(os.path.join(ROOT, ".github", "workflows", "pages.yml"),
+        with open(os.path.join(ROOT, ".github", "workflows", "deploy-cloudflare.yml"),
                   encoding="utf-8") as fh:
             self.assertIn("build_sw.py", fh.read())
 
