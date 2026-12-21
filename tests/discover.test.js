@@ -26,8 +26,8 @@ module.exports = async function discover(tally, ctx) {
     tally.check('P52 links to its full research dossier',
       await page.locator('#audit-rylands-p52 a[href="/data/research/dossiers/p52.json"]').count() === 1);
 
-    tally.check('Six named artifact audit targets render',
-      await page.locator('.artifact-card').count() === 6);
+    tally.check('Eight named artifact audit targets render',
+      await page.locator('.artifact-card').count() === 8);
 
     const search = page.locator('#research-search');
     await search.fill('Elephantine');
@@ -47,7 +47,7 @@ module.exports = async function discover(tally, ctx) {
     await search.fill('');
     tally.check('Clearing research search restores every lead and artifact',
       await page.locator('.research-card:visible').count() === 6 &&
-      await page.locator('.artifact-card:visible').count() === 6);
+      await page.locator('.artifact-card:visible').count() === 8);
 
     const fits390 = await page.evaluate(() =>
       document.documentElement.scrollWidth <= document.documentElement.clientWidth);
