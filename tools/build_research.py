@@ -113,6 +113,36 @@ def load_dossiers(directory: Path = ROOT / "source" / "research" / "dossiers") -
     return dossiers
 
 
+def load_concordances(directory: Path = ROOT / "source" / "research" / "concordances") -> list[dict]:
+    records = []
+    seen = set()
+    for path in sorted(directory.glob("*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        required = ("schema_version", "id", "title", "artifact", "composition_witnesses",
+                    "edition_status", "sources", "status")
+        missing = [key for key in required if not data.get(key)]
+        if missing:
+            raise ValueError("%s: missing concordance fields: %s" % (path.name, ", ".join(missing)))
+        if data["schema_version"] != 1 or data["id"] in seen:
+            raise ValueError("%s: invalid schema or duplicate concordance id" % path.name)
+        seen.add(data["id"])
+        if not data["composition_witnesses"]:
+            raise ValueError("%s: concordance needs at least one composition witness" % path.name)
+        for witness in data["composition_witnesses"]:
+            if not all(witness.get(key) is not None for key in
+                       ("composition", "tablet_location", "witness_reading_status", "evidence", "open_tasks")):
+                raise ValueError("%s: incomplete witness record" % data["id"])
+            if not witness["evidence"]:
+                raise ValueError("%s: each witness needs cited evidence" % data["id"])
+            for item in witness["evidence"]:
+                if not item.get("claim") or not item.get("source", "").startswith("https://"):
+                    raise ValueError("%s: witness evidence needs a claim and HTTPS source" % data["id"])
+        if not all(url.startswith("https://") for url in data["sources"]):
+            raise ValueError("%s: concordance sources must use HTTPS" % data["id"])
+        records.append(data)
+    return records
+
+
 def load_agenda(path: Path = ROOT / "source" / "research" / "agenda.json") -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
     if data.get("schema_version") != 1 or not isinstance(data.get("projects"), list):
@@ -133,9 +163,10 @@ def e(value) -> str:
     return html.escape(str(value or ""), quote=True)
 
 
-def render(data: dict, audits: dict | None = None, agenda: dict | None = None) -> str:
+def render(data: dict, audits: dict | None = None, agenda: dict | None = None, concordances: list[dict] | None = None) -> str:
     audits = audits or {"targets": []}
     agenda = agenda or {"projects": []}
+    concordances = concordances or []
     cards = []
     for i, r in enumerate(data["records"], 1):
         languages = ", ".join(r.get("languages", []))
@@ -209,6 +240,23 @@ def render(data: dict, audits: dict | None = None, agenda: dict | None = None) -
   </details>
   <div class="source-links">{sources}</div>
 </article>""")
+    concordance_cards = []
+    for concordance in concordances:
+        witness_rows = []
+        for witness in concordance["composition_witnesses"]:
+            loc = witness["tablet_location"]
+            place = " · ".join(str(loc.get(key)) for key in ("surface", "column", "physical_line")
+                               if loc.get(key) not in (None, "", "not established"))
+            if not place:
+                place = "Physical coordinates not established"
+            witness_rows.append("<li><strong>%s</strong> — %s. %s</li>" %
+                                (e(witness["composition"]), e(place), e(witness["witness_reading_status"])))
+        concordance_cards.append(
+            '<article class="artifact-card concordance-card"><div class="card-topline"><span>MANUSCRIPT CONCORDANCE</span><span class="status">%s</span></div><h3>%s</h3><p><strong>Artifact:</strong> %s · %s</p><ul>%s</ul><div class="source-links"><a href="/data/research/concordances/%s.json">Open full concordance (JSON)</a></div></article>' %
+            (e(concordance["status"]), e(concordance["title"]),
+             e(concordance["artifact"].get("shelfmark", "")),
+             e(concordance["artifact"].get("cdli_id", "")),
+             "".join(witness_rows), e(concordance["id"])))
     return f"""<!doctype html>
 <html lang="en" data-theme="auto">
 <head>
@@ -299,6 +347,11 @@ def render(data: dict, audits: dict | None = None, agenda: dict | None = None) -
     <p>These projects turn the collection leads into testable research. Each has a defined question, repeatable method, deliverable, and rules against overstating novelty.</p>
     <div class="research-grid">{''.join(agenda_cards)}</div>
   </section>
+  <section class="discover-section" id="manuscript-concordances">
+    <h2>Manuscript concordances</h2>
+    <p>Witness-by-witness maps from physical artifacts to compositions, editions, line references and unresolved readings. Reconstructed and inferred coordinates are distinguished from directly published readings.</p>
+    <div class="research-grid">{''.join(concordance_cards)}</div>
+  </section>
   <section class="discover-section">
     <h2>How we decide what is actually new</h2>
     <div class="method-panel"><ol>{policy}</ol></div>
@@ -351,15 +404,16 @@ def add_sitemap_entry(docs: Path, updated: str) -> None:
     tree.write(path, encoding="utf-8", xml_declaration=True)
 
 
-def build(source: Path = SOURCE, docs: Path = ROOT / "docs", audits_source: Path = ROOT / "source" / "research" / "artifact-audits.json", graph_source: Path = ROOT / "source" / "research" / "relationships.json", dossier_dir: Path = ROOT / "source" / "research" / "dossiers", agenda_source: Path = ROOT / "source" / "research" / "agenda.json") -> None:
+def build(source: Path = SOURCE, docs: Path = ROOT / "docs", audits_source: Path = ROOT / "source" / "research" / "artifact-audits.json", graph_source: Path = ROOT / "source" / "research" / "relationships.json", dossier_dir: Path = ROOT / "source" / "research" / "dossiers", agenda_source: Path = ROOT / "source" / "research" / "agenda.json", concordance_dir: Path = ROOT / "source" / "research" / "concordances") -> None:
     data = load_and_validate(source)
     audits = load_audits(audits_source)
     graph = load_graph(graph_source)
     dossiers = load_dossiers(dossier_dir)
     agenda = load_agenda(agenda_source)
+    concordances = load_concordances(concordance_dir)
     (docs / "discover").mkdir(parents=True, exist_ok=True)
     (docs / "data" / "research").mkdir(parents=True, exist_ok=True)
-    (docs / "discover" / "index.html").write_text(render(data, audits, agenda), encoding="utf-8")
+    (docs / "discover" / "index.html").write_text(render(data, audits, agenda, concordances), encoding="utf-8")
     (docs / "data" / "research" / "records.json").write_text(
         json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8")
@@ -382,12 +436,18 @@ def build(source: Path = SOURCE, docs: Path = ROOT / "docs", audits_source: Path
     (docs / "data" / "research" / "agenda.json").write_text(
         json.dumps(agenda, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8")
+    (docs / "data" / "research" / "concordances").mkdir(parents=True, exist_ok=True)
+    for concordance in concordances:
+        (docs / "data" / "research" / "concordances" / (concordance["id"] + ".json")).write_text(
+            json.dumps(concordance, ensure_ascii=False, separators=(",", ":")) + "\n",
+            encoding="utf-8")
     add_sitemap_entry(docs, data["updated"])
     print("  research leads : %d" % len(data["records"]))
     print("  artifact audits: %d" % len(audits["targets"]))
     print("  evidence edges : %d" % len(graph["edges"]))
     print("  dossiers       : %d" % len(dossiers))
     print("  agenda projects: %d" % len(agenda["projects"]))
+    print("  concordances   : %d" % len(concordances))
 
 
 if __name__ == "__main__":
