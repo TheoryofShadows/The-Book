@@ -54,6 +54,7 @@ class ResearchRegistryTests(unittest.TestCase):
             self.assertEqual(len(dossier_index), 1)
             p52_dossier = json.loads((docs / "data" / "research" / "dossiers" / "p52.json").read_text(encoding="utf-8"))
             self.assertEqual(p52_dossier["artifact"]["stable_identifier"], "P. Ryl. Gr. 457")
+            self.assertIn("/data/research/dossiers/p52.json", page)
             self.assertIn("https://thebookandme.com/discover/", sitemap)
 
     def test_p52_is_added_to_the_existing_john_manuscript_panel(self):
