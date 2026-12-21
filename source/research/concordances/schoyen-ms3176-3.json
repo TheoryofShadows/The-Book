@@ -79,7 +79,7 @@
     },
     {
       "composition": "Edubba C",
-      "composition_identifiers": ["ETCSL 5.1.3 (identifier to be verified against current ETCSL catalogue)"],
+      "composition_identifiers": [],
       "alternate_titles": ["Graduate Student and Supervisor (title used in some modern scholarship)"],
       "tablet_location": {
         "surface": null,
@@ -108,7 +108,7 @@
       "composition_identifiers": ["ETCSL 5.04.01"],
       "alternate_titles": ["Two Scribes", "The Class Reunion"],
       "tablet_location": {
-        "surface": "reverse",
+        "surface": null,
         "column": "viii",
         "physical_line": null,
         "status": "column securely identified; physical line coordinates to be transcribed from the published copy"
