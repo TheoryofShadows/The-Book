@@ -3189,6 +3189,15 @@ body.has-tour-invite { padding-bottom: 8.5rem; }
   cursor: pointer; font-weight: 600; color: var(--ink);
 }
 .evidence-context-body { padding: .25rem 0 .5rem; }
+/* Each evidence panel is a third child of its flex .stop row, so let the
+   row wrap and give the panel its own full-width line below the passage
+   card. Without this the panel sits beside the card and squeezes it. */
+.stop:has(> .evidence-context) { flex-wrap: wrap; }
+.stop > .evidence-context {
+  flex: 0 0 100%; width: 100%; min-width: 0; max-width: 100%;
+  box-sizing: border-box; margin-top: .5rem;
+}
+.stop > .evidence-context .evidence-context-body { min-width: 0; overflow-wrap: anywhere; }
 .evidence-context-body h4 {
   margin: .8rem 0 .25rem; font: 600 1rem var(--serif); color: var(--ink);
 }

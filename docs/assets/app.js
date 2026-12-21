@@ -7248,21 +7248,25 @@
           });
           if (contextLoading.parentNode) contextLoading.parentNode.removeChild(contextLoading);
         });
-      }).catch(function (err) {
-        var reason = err && err.message ? err.message : "Please try again.";
-        var message = "The evidence catalogue could not be loaded. " + reason +
-          " Reload this Thread to try again.";
+      }).catch(function () {
+        var message = "The evidence catalogue could not be loaded right now. " +
+          "The passage quotations above are still here. Reload this Thread to try again.";
         // Do not leave every opened panel showing an endless loading message
         // after the shared catalogue request has failed. The passage
         // quotations remain usable, and each panel gets an explicit failure
         // state that is distinguishable from a successful empty record.
         evidenceBodies.forEach(function (body) {
+          var details = body.parentNode;
           body.innerHTML = "";
+          var close = el("button", { class: "evidence-close chip", type: "button",
+            text: "Close evidence" });
+          close.setAttribute("aria-label", "Close evidence");
+          close.addEventListener("click", function () { details.open = false; });
+          body.appendChild(close);
           body.appendChild(el("p", { class: "tiny evidence-error", text: message }));
         });
         if (contextLoading.parentNode) contextLoading.textContent =
-          "The passage quotations are ready, but the additional evidence catalogue could not be loaded. " +
-          reason + " Reload this Thread to try again.";
+          "The passage quotations are ready, but the additional evidence catalogue could not be loaded right now. Reload this Thread to try again.";
       });
 
       output.appendChild(el("p", { class: "tiny", text:
