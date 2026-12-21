@@ -10,7 +10,7 @@ module.exports = async function discover(tally, ctx) {
       response ? 'HTTP ' + response.status() : 'no response');
     tally.check('Discover explains its source-first purpose',
       (await page.locator('h1').textContent()).includes('Follow the evidence'));
-    tally.check('Four verified collection/platform leads render',
+    tally.check('Four institution-backed collection/platform leads render',
       await page.locator('.research-card').count() === 4);
     tally.check('Existing library pathways are linked',
       await page.locator('a[href="/contents/"]').count() > 0 &&
