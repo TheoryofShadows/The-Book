@@ -90,7 +90,7 @@ class ResearchRegistryTests(unittest.TestCase):
             self.assertIn("P562052", bm_dossier["artifact"]["stable_identifier"])
             self.assertIn("according to the Akkadian version", bm_dossier["textual_audit"]["translation_status"])
             self.assertIn("not a newly discovered composition", mrah_dossier["novelty_status"].lower())
-            self.assertIn("not a verified new composition", schoyen_dossier["novelty_status"].lower())
+            self.assertIn("not a new composition", schoyen_dossier["novelty_status"].lower())
             p52_dossier = json.loads((docs / "data" / "research" / "dossiers" / "p52.json").read_text(encoding="utf-8"))
             self.assertEqual(p52_dossier["artifact"]["stable_identifier"], "P. Ryl. Gr. 457")
             self.assertIn("/data/research/dossiers/p52.json", page)
