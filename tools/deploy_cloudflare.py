@@ -115,6 +115,7 @@ def stage(repo, out):
               "chapter pages keep %s" % build_pages.PAGES_DATE, file=sys.stderr)
     for cmd in (["tools/build_study_data.py", "docs/data"],
                 ["tools/build_pages.py", "docs"],
+                ["tools/build_research.py", "--docs", "docs"],
                 ["tools/build_standalone.py", "docs", "docs/the-book.html"],
                 # Before the worker, so its stamp covers the bytes actually served.
                 ["tools/minify_assets.py", "docs"],
