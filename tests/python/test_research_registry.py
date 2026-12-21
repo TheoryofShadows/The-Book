@@ -37,12 +37,15 @@ class ResearchRegistryTests(unittest.TestCase):
             self.assertEqual(len(public_data["records"]), 6)
             audit_data = json.loads((docs / "data" / "research" / "artifact-audits.json").read_text(encoding="utf-8"))
             graph_data = json.loads((docs / "data" / "research" / "relationships.json").read_text(encoding="utf-8"))
+            agenda_data = json.loads((docs / "data" / "research" / "agenda.json").read_text(encoding="utf-8"))
             self.assertEqual(len(audit_data["targets"]), 6)
             self.assertIn("Great Isaiah Scroll", page)
             self.assertIn("Papyrus Rylands 457", page)
             self.assertIn("Codex Sinaiticus", page)
             self.assertEqual(len(graph_data["edges"]), 9)
             self.assertIn("artifact-audits", page)
+            self.assertEqual(len(agenda_data["projects"]), 5)
+            self.assertIn("What entered the record after ETCSL?", page)
             dossier_index = json.loads((docs / "data" / "research" / "dossiers-index.json").read_text(encoding="utf-8"))
             self.assertEqual(len(dossier_index), 1)
             p52_dossier = json.loads((docs / "data" / "research" / "dossiers" / "p52.json").read_text(encoding="utf-8"))
@@ -55,6 +58,15 @@ class ResearchRegistryTests(unittest.TestCase):
         witness = MS_MODULE.WITNESSES["rylands-p52"]
         self.assertEqual(witness["url"], "https://manuscripts.csntm.org/manuscript/View/GA_P52")
         self.assertIn("does not by itself establish", witness["why"])
+
+    def test_research_agenda_has_testable_questions_and_sources(self):
+        agenda = MODULE.load_agenda()
+        self.assertEqual(len(agenda["projects"]), 5)
+        for project in agenda["projects"]:
+            self.assertTrue(project["question"])
+            self.assertTrue(project["method"])
+            self.assertTrue(project["deliverable"])
+            self.assertTrue(all(url.startswith("https://") for url in project["sources"]))
 
     def test_dossiers_are_versioned_and_source_backed(self):
         dossiers = MODULE.load_dossiers()
