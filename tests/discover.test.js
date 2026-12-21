@@ -33,7 +33,11 @@ module.exports = async function discover(tally, ctx) {
       await page.locator('#audit-bm32544-32644-ancient-sumerian a[href="/data/research/dossiers/bm32544-32644-ancient-sumerian.json"]').count() === 1);
 
     tally.check('Ten named artifact audit targets render',
-      await page.locator('.artifact-card').count() === 10);
+      await page.locator('#artifact-audits .artifact-card').count() === 10);
+
+    tally.check('The Ananiah family network pilot renders with evidence boundaries',
+      await page.locator('#network-ananiah-family-archive-elephantine').count() === 1 &&
+      (await page.locator('#network-ananiah-family-archive-elephantine').textContent()).includes('adoption'));
 
     const search = page.locator('#research-search');
     await search.fill('Elephantine');
@@ -46,24 +50,28 @@ module.exports = async function discover(tally, ctx) {
       await page.locator('.research-card:visible').count() === 0 &&
       await page.locator('#research-empty').isVisible());
 
+    await search.fill('Pilti');
+    tally.check('Research search finds a named person in the family network',
+      await page.locator('#network-ananiah-family-archive-elephantine:visible').count() === 1);
+
     await search.fill('P52');
     tally.check('Research search also finds a named manuscript audit',
-      await page.locator('.artifact-card:visible').count() === 1);
+      await page.locator('#artifact-audits .artifact-card:visible').count() === 1);
 
     await search.fill('P272762');
     tally.check('Research search finds the new Enki manuscript witness',
-      await page.locator('.artifact-card:visible').count() === 1 &&
+      await page.locator('#artifact-audits .artifact-card:visible').count() === 1 &&
       await page.locator('#audit-mrah-o343-enki-journey:visible').count() === 1);
 
     await search.fill('P562052');
     tally.check('Research search finds the newly edited bilingual tablet',
-      await page.locator('.artifact-card:visible').count() === 1 &&
+      await page.locator('#artifact-audits .artifact-card:visible').count() === 1 &&
       await page.locator('#audit-bm32544-32644-ancient-sumerian:visible').count() === 1);
 
     await search.fill('');
     tally.check('Clearing research search restores every lead and artifact',
       await page.locator('.research-card:visible').count() === 6 &&
-      await page.locator('.artifact-card:visible').count() === 10);
+      await page.locator('#artifact-audits .artifact-card:visible').count() === 10);
 
     const fits390 = await page.evaluate(() =>
       document.documentElement.scrollWidth <= document.documentElement.clientWidth);
