@@ -73,29 +73,18 @@ module.exports = async function tour(t, ctx) {
             await page.evaluate(() => !CSS.highlights.has('tbm-term')));
   }
 
-  /* ---- the offer ---- */
+  /* ---- no intrusive auto-popup on load ---- */
   await page.goto(ctx.base + '?firsttime#/');
-  await page.waitForSelector('.tour-invite', { timeout: 8000 });
-  t.check('a new visitor is offered the tour, not shown it',
+  await page.waitForSelector('main .hero');
+  await page.waitForTimeout(3500);
+  t.check('a new visitor is never interrupted by an auto-popping tour card',
           (await page.$('.tour-card')) === null &&
-          (await page.$('.tour-invite')) !== null);
-  t.check('the offer has a button to take it and a way to say no',
-          (await page.$$('.tour-invite button:not(.tour-x)')).length === 2 &&
-          (await page.$('.tour-invite .tour-x')) !== null);
-  const offerAxe = await axeViolations(page);
-  t.check('the offer fails no WCAG A or AA check', offerAxe.length === 0, offerAxe.join(', '));
-
-  await page.click('.tour-invite button:not(.primary):not(.tour-x)');
-  t.check('"No thanks" removes it', (await page.$('.tour-invite')) === null);
-  t.check('and is remembered', await page.evaluate(
-    () => localStorage.getItem('thebook:tour')) === '"skipped"');
-  await page.reload();
-  await page.waitForTimeout(3800);
-  t.check('so it does not come back on the next visit',
           (await page.$('.tour-invite')) === null);
+  const homeAxe = await axeViolations(page);
+  t.check('the homepage fails no WCAG A or AA check', homeAxe.length === 0, homeAxe.join(', '));
 
-  /* ---- the front-page line starts it too ---- */
-  await page.click('.discover-strip [data-tour]');
+  /* ---- the front-page button starts the tour on demand ---- */
+  await page.click('.hero [data-tour]');
   await page.waitForSelector('.tour-card', { timeout: 10000 });
   t.check('the front-page line starts the tour on a real chapter',
           /#\/read\/jonah\/0/.test(page.url()) &&
@@ -199,14 +188,10 @@ module.exports = async function tour(t, ctx) {
   t.check('on a phone the offer does not cover the first screen',
           (await phone.$('.tour-invite')) === null);
   await phone.evaluate(() => window.scrollTo(0, 800));
-  await phone.waitForSelector('.tour-invite', { timeout: 8000 });
-  t.check('it comes once the reader scrolls', (await phone.$('.tour-invite')) !== null);
+  await phone.waitForTimeout(1800);
+  t.check('it still does not auto-pop after scrolling', (await phone.$('.tour-invite')) === null);
   await phone.evaluate(() => window.scrollTo(0, 0));
-  t.check('on a phone the offer fits inside the screen', await phone.evaluate(() => {
-    const b = document.querySelector('.tour-invite').getBoundingClientRect();
-    return b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight;
-  }));
-  await phone.click('.tour-invite button.primary');
+  await phone.click('.hero [data-tour]');
   await phone.waitForSelector('.tour-card', { timeout: 10000 });
   let fits = true;
   for (let i = 0; i < 5; i++) {
@@ -242,8 +227,8 @@ module.exports = async function tour(t, ctx) {
   const quiet = await ctx.browser.newPage();
   quiet.on('request', r => { if (/\/api\//.test(r.url())) hits.push(r.url()); });
   await quiet.goto(ctx.base + '?firsttime#/');
-  await quiet.waitForSelector('.tour-invite', { timeout: 8000 });
-  await quiet.click('.tour-invite button.primary');
+  await quiet.waitForSelector('.hero [data-tour]', { timeout: 8000 });
+  await quiet.click('.hero [data-tour]');
   await quiet.waitForSelector('.tour-card', { timeout: 10000 });
   await quiet.close();
   t.check('taking the tour makes no request to the account API', hits.length === 0, hits.join(' '));
