@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "id": "bm32544-32644-ancient-sumerian",
+  "title": "BM 32544 + BM 32644 (CDLI P562052): Tablet 20 of the 'Ancient Sumerian' series",
+  "status": "Two joined British Museum fragments, CDLI record, eBL record, and open-access first edition verified. The text's Sumerian/Akkadian relationship remains a precise philological problem.",
+  "novelty_status": "A previously unpublished tablet text was first edited in Debourse and Gabbay 2024. This is not evidence of a newly discovered composition: the authors place the tablet within an already attested Late Babylonian ritual series.",
+  "artifact": {
+    "stable_identifier": "BM 32544 + BM 32644; CDLI P562052; eBL BM.32544",
+    "alternate_identifier": "Accession nos. 1876,1117.2286 and 1876,1117.2410; Tablet 20 of eme-gi₇ ul-dù-a ('Ancient Sumerian')",
+    "holding_institution": "The British Museum, London, United Kingdom",
+    "material": "Clay tablet fragments, joined",
+    "language": "Sumerian and Akkadian (bilingual)",
+    "date": "Hellenistic / Seleucid period, approximately 4th–2nd centuries BCE, based on paleography and series context in Debourse and Gabbay 2024",
+    "provenance": "Most probably Babylon according to the 2024 article; CDLI/eBL do not give a secure excavation findspot. Keep 'probable Babylon' distinct from provenience."
+  },
+  "source_record": {
+    "cdli_artifact": "https://cdli.earth/artifacts/562052",
+    "ebl_record": "https://www.ebl.lmu.de/library/BM.32544",
+    "ebl_fragmentarium": "https://www.ebl.lmu.de/fragmentarium/BM.32544",
+    "scholarly_article": "https://doi.org/10.1515/za-2024-0005",
+    "article_pdf": "https://www.degruyterbrill.com/document/doi/10.1515/za-2024-0005/pdf",
+    "article_authors": "Céline Debourse and Uri Gabbay, 'The Late Babylonian Series of “Ancient Sumerian”: Structure, Contents, and the Agency of Ritual Texts', Zeitschrift für Assyriologie 114/1 (2024), 28–42",
+    "source_note": "The article identifies the join BM 32544 + BM 32644, gives dimensions 8.2 × 14.2 cm, describes the preserved bilingual lines and colophon, and provides transliteration and an English translation according to the Akkadian version. It is open access under CC BY 4.0."
+  },
+  "textual_audit": {
+    "join_status": "The fragments BM 32544 and BM 32644 were joined by A. R. George and I. Finkel before publication. Debourse and Gabbay 2024 provide the first published edition of the joined tablet.",
+    "catalogue_assignment": "eBL links the object to CDLI P562052 and records BM 32544 + BM 32644. CDLI's object record identifies it as a literary tablet; eBL classifies it as a canonical technical/ritual text. The article places it in the Late Babylonian series eme-gi₇ ul-dù-a ('Ancient Sumerian'), as Tablet 20.",
+    "physical_description": "The joined fragments measure 8.2 × 14.2 cm. Only the lower part of one side is preserved; the tablet likely had one column with long lines. The preserved text includes four bilingual Sumerian/Akkadian lines from a sixteen-line composition, followed by a subscript, colophon, catchline, and secrecy formula.",
+    "edition_status": "First edition published by Debourse and Gabbay in 2024. Earlier partial transliterations by W. G. Lambert and A. R. George were unpublished; eBL had prepared a preliminary digital transliteration before the article. eBL's current record shows later revisions through 2026.",
+    "translation_status": "The article explicitly labels its English rendering 'Translation (according to the Akkadian version)'. The authors say the relation between the Sumerian and Akkadian versions is not directly apparent and that Akkadian seems to interpret the Sumerian text as a whole, with only a few specific lexical correspondences. Therefore the published English rendering is not a direct independent translation of the Sumerian lines.",
+    "interpretation_status": "The authors say the fragment's content is difficult to grasp and does not read like a straightforward prayer; it has narrative qualities reminiscent of an origin myth. According to the Akkadian version, it appears to concern privileges for the 'sons of Babylon' decreed by Bēl. The subscript says the full composition had sixteen lines, while this tablet preserves its last quarter.",
+    "candidate_gap": "Produce a transparent, line-by-line philological translation of the preserved Sumerian lines that distinguishes (a) what the Sumerian signs support, (b) what the Akkadian parallel interprets, and (c) conjectural restorations. Do not translate the Akkadian version and present it as a direct Sumerian translation."
+  },
+  "rights": {
+    "article": "Debourse and Gabbay 2024 is open access under CC BY 4.0; preserve attribution and licence.",
+    "images": "British Museum / CDLI image rights are separate; do not republish object images without permission.",
+    "transliteration": "eBL is versioned; cite the edition and check eBL reuse terms before copying its transcription.",
+    "translation": "A new English rendering must clearly distinguish a direct Sumerian translation from the article's English translation according to Akkadian."
+  },
+  "research_questions": [
+    "Can the preserved Sumerian lines 1′–8′ be translated independently without silently importing the Akkadian interpretation?",
+    "Which lexical correspondences between the Sumerian and Akkadian lines are secure, and which are interpretive or conjectural?",
+    "What is the best reading of the uncertain signs and restorations in lines 2′, 4′, 6′, and 8′?",
+    "How does the subscript's claim of sixteen lines relate to the surviving four bilingual lines?",
+    "Can the colophon and catchline be compared with the two known New Year Festival tablets to reconstruct the series' structure?",
+    "What changes did the eBL revisions through 2026 make to the preliminary transliteration?"
+  ],
+  "audit_trail": [
+    {
+      "date": "2026-12-20",
+      "action": "CDLI and eBL records checked",
+      "result": "Confirmed BM 32544 + BM 32644, CDLI P562052, British Museum collection, eBL record, and fragment join."
+    },
+    {
+      "date": "2026-12-20",
+      "action": "Debourse and Gabbay 2024 open-access edition checked",
+      "result": "Confirmed first edition, measurements, Hellenistic dating, four preserved bilingual lines from a sixteen-line composition, Tablet 20 colophon, and explicit translation according to Akkadian rather than direct Sumerian translation."
+    }
+  ],
+  "sources_checked": [
+    "https://cdli.earth/artifacts/562052",
+    "https://www.ebl.lmu.de/library/BM.32544",
+    "https://www.ebl.lmu.de/fragmentarium/BM.32544",
+    "https://doi.org/10.1515/za-2024-0005",
+    "https://www.degruyterbrill.com/document/doi/10.1515/za-2024-0005/pdf"
+  ],
+  "updated": "2026-12-20"
+}
