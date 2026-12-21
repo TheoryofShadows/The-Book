@@ -182,24 +182,26 @@
       "language": "Sumerian",
       "catalogue_url": "https://cdli.earth/artifacts/342642",
       "external_catalogue": "https://mtc-journal.org/index.php/mtc/article/download/41/85",
-      "status": "Artifact-level record reconciled with published partial edition; complete tablet edition not yet verified.",
-      "text_status": "Matuszak 2019 identifies MS 3176/3 column viii as a manuscript of Dialogue 1; this is the same composition CDLI labels Two Scribes, so that part of the catalogue record is consistent. Mirelman 2024 reports four compositions on the collective tablet: Kesh Temple Hymn, Enki’s Journey to Nippur, Edubba C, and Two Scribes/Dialogue 1. Exact surface/column mapping for all four remains to be assembled.",
-      "translation_status": "These are known compositions with existing editions/translations. Matuszak 2019 provides a revised Dialogue 1 reconstruction and partial manuscript evidence; Mirelman 2024 reports the complete tablet edition was still in preparation. No independent full translation of the physical tablet has been produced here.",
+      "status": "Four-composition witness concordance added; three compositions have published physical anchors, Kesh line 89 remains to be located precisely.",
+      "text_status": "Matuszak 2019 maps Edubba’a C to reverse vi 10–11 and vii 1–10 (with abraded gaps), Dialogue 1 to reverse viii 11–20, and places the end of Enki’s Journey at reverse vi 1–9. Mirelman 2024 gives the Enki opening at obverse iii:10. Peterson 2017 confirms Kesh Hymn line 89 in the abbreviated witness but does not give its physical column/line.",
+      "translation_status": "Known compositions with existing editions/translations; no blanket untranslated claim. The unresolved work is the exact physical collation of Kesh line 89 and a complete witness-specific comparison of the abbreviated/abraded sections.",
       "rights": "CDLI photograph credits Martin Schøyen and the Schøyen Collection. Do not republish images or unpublished editorial material without permission.",
       "novelty": "Not a new composition. Significant manuscript-level research target: build a complete column-by-column concordance and verify the status of the forthcoming complete edition.",
-      "reviewed": "2026-12-20",
+      "reviewed": "2026-12-21",
       "dossier_url": "/data/research/dossiers/schoyen-ms3176-3.json",
       "questions": [
-        "Has the complete Matuszak–Volk edition appeared since Mirelman 2024?",
-        "Map the four compositions to exact surfaces, columns, and line ranges.",
-        "Collate MS 3176/3 viii against Matuszak 2019 and the published Two Scribes editions, including line 15a.",
-        "Identify which lines are abbreviated, omitted, or restored from parallels.",
-        "Check whether any unique variant or otherwise unattested line changes the composite text."
+        "Locate Kesh Hymn line 89 physically in the obverse image/RTI and verify against Peterson 2017.",
+        "Collate Enki’s Journey obverse iii:10 through reverse vi:1–9, preserving abbreviations.",
+        "Collate Edubba’a C reverse vi 10–11 and vii 1–10; distinguish surviving from abraded lines.",
+        "Align Dialogue 1 reverse viii 11–20 with Matuszak 2019 and published editions.",
+        "Verify whether the complete Matuszak–Volk edition has appeared."
       ],
       "bibliography_sources": [
         "https://www.degruyterbrill.com/document/doi/10.1515/za-2019-0001/html",
         "https://soas-repository.worktribe.com/OutputFile/377712",
-        "https://mtc-journal.org/index.php/mtc/article/download/41/85"
+        "https://mtc-journal.org/index.php/mtc/article/download/41/85",
+        "https://www.academia.edu/35336887/Ants_in_the_Kesh_Temple_An_Improved_Reading_of_Kesh_Temple_Hymn_Line_89_NABU_2017_note_93_",
+        "https://api.pageplace.de/preview/DT0400.9783447391351_A41737027/preview-9783447391351_A41737027.pdf"
       ]
     },
     {
