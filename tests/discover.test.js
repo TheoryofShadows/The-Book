@@ -17,6 +17,9 @@ module.exports = async function discover(tally, ctx) {
       await page.locator('a[href="/threads/"]').count() > 0 &&
       await page.locator('a[href="/timeline/"]').count() > 0);
 
+    tally.check('Five research projects render',
+      await page.locator('.agenda-card').count() === 5);
+
     tally.check('Six named artifact audit targets render',
       await page.locator('.artifact-card').count() === 6);
 
