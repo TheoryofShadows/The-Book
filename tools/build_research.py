@@ -286,7 +286,7 @@ def render(data: dict, audits: dict | None = None, agenda: dict | None = None) -
     <p>Start with collections that preserve everyday documents as well as literary and religious texts. Search by institution, language, material or subject. The next stage is to audit individual catalogue records and publication histories.</p>
     <div class="research-tools"><label class="sr-only" for="research-search">Search research leads</label><input id="research-search" type="search" placeholder="Search collections, manuscripts, research projects…" autocomplete="off"><span class="research-count" id="research-count" aria-live="polite">{len(data['records'])} leads · {len(audits['targets'])} artifacts · {len(agenda['projects'])} projects</span></div>
     <div class="research-grid" id="research-grid">{''.join(cards)}</div>
-    <p id="research-empty" hidden>No research leads match that search. Try a language, institution or document type.</p>
+    <p id="research-empty" hidden>No research records match that search. Try a manuscript identifier, language, institution or document type.</p>
   </section>
   <section class="discover-section" id="artifact-audits">
     <h2>Named manuscripts: the artifact audit queue</h2>
