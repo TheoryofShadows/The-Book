@@ -89,6 +89,30 @@ def load_graph(path: Path = ROOT / "source" / "research" / "relationships.json")
     return data
 
 
+def load_dossiers(directory: Path = ROOT / "source" / "research" / "dossiers") -> list[dict]:
+    dossiers = []
+    seen = set()
+    for path in sorted(directory.glob("*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        required = ("id", "title", "status", "novelty_status", "artifact",
+                    "source_record", "textual_audit", "rights", "research_questions",
+                    "audit_trail", "sources_checked")
+        missing = [key for key in required if not data.get(key)]
+        if missing:
+            raise ValueError("%s: missing dossier fields: %s" % (path.name, ", ".join(missing)))
+        if data["id"] in seen:
+            raise ValueError("duplicate dossier id: " + data["id"])
+        seen.add(data["id"])
+        for url in data["sources_checked"]:
+            if not url.startswith("https://"):
+                raise ValueError("%s: dossier sources must use HTTPS" % data["id"])
+        if "new discovery" in data["novelty_status"].lower() and not any(
+                "specialist" in str(entry).lower() for entry in data["audit_trail"]):
+            raise ValueError("%s: novelty claim requires specialist review trail" % data["id"])
+        dossiers.append(data)
+    return dossiers
+
+
 def e(value) -> str:
     return html.escape(str(value or ""), quote=True)
 
@@ -286,10 +310,11 @@ def add_sitemap_entry(docs: Path, updated: str) -> None:
     tree.write(path, encoding="utf-8", xml_declaration=True)
 
 
-def build(source: Path = SOURCE, docs: Path = ROOT / "docs", audits_source: Path = ROOT / "source" / "research" / "artifact-audits.json", graph_source: Path = ROOT / "source" / "research" / "relationships.json") -> None:
+def build(source: Path = SOURCE, docs: Path = ROOT / "docs", audits_source: Path = ROOT / "source" / "research" / "artifact-audits.json", graph_source: Path = ROOT / "source" / "research" / "relationships.json", dossier_dir: Path = ROOT / "source" / "research" / "dossiers") -> None:
     data = load_and_validate(source)
     audits = load_audits(audits_source)
     graph = load_graph(graph_source)
+    dossiers = load_dossiers(dossier_dir)
     (docs / "discover").mkdir(parents=True, exist_ok=True)
     (docs / "data" / "research").mkdir(parents=True, exist_ok=True)
     (docs / "discover" / "index.html").write_text(render(data, audits), encoding="utf-8")
@@ -302,10 +327,21 @@ def build(source: Path = SOURCE, docs: Path = ROOT / "docs", audits_source: Path
     (docs / "data" / "research" / "relationships.json").write_text(
         json.dumps(graph, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8")
+    (docs / "data" / "research" / "dossiers").mkdir(parents=True, exist_ok=True)
+    for dossier in dossiers:
+        (docs / "data" / "research" / "dossiers" / (dossier["id"] + ".json")).write_text(
+            json.dumps(dossier, ensure_ascii=False, separators=(",", ":")) + "\\n",
+            encoding="utf-8")
+    (docs / "data" / "research" / "dossiers-index.json").write_text(
+        json.dumps([{"id": d["id"], "title": d["title"], "status": d["status"],
+                     "novelty_status": d["novelty_status"]} for d in dossiers],
+                   ensure_ascii=False, separators=(",", ":")) + "\\n",
+        encoding="utf-8")
     add_sitemap_entry(docs, data["updated"])
     print("  research leads : %d" % len(data["records"]))
     print("  artifact audits: %d" % len(audits["targets"]))
     print("  evidence edges : %d" % len(graph["edges"]))
+    print("  dossiers       : %d" % len(dossiers))
 
 
 if __name__ == "__main__":
