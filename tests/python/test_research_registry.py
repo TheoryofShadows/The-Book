@@ -46,7 +46,7 @@ class ResearchRegistryTests(unittest.TestCase):
             self.assertIn("Great Isaiah Scroll", page)
             self.assertIn("Papyrus Rylands 457", page)
             self.assertIn("Codex Sinaiticus", page)
-            self.assertEqual(len(graph_data["edges"]), 9)
+            self.assertEqual(len(graph_data["edges"]), 11)
             self.assertIn("artifact-audits", page)
             self.assertEqual(len(agenda_data["projects"]), 5)
             self.assertIn("What entered the record after ETCSL?", page)
