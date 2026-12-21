@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "id": "schoyen-ms3176-3",
+  "title": "Schøyen Collection MS 3176/3 (CDLI P342642)",
+  "status": "Artifact identified; multi-composition contents documented in secondary scholarship; complete tablet edition reported as forthcoming and not independently verified as published.",
+  "novelty_status": "Not a verified new composition. The tablet preserves abbreviated witnesses to known Sumerian compositions; the full contents and text segmentation require the forthcoming edition.",
+  "artifact": {
+    "stable_identifier": "MS 3176/3; CDLI P342642",
+    "alternate_identifier": "CDLI Literary 000767, ex. 056; ETCSL 5.04.01 witness designation currently shown by CDLI",
+    "holding_institution": "Schøyen Collection, Oslo, Norway",
+    "material": "Clay tablet",
+    "language": "Sumerian",
+    "date": "Old Babylonian, ca. 1900–1600 BCE in CDLI catalogue",
+    "provenance": "CDLI records uncertain provenance; do not assign an excavation findspot."
+  },
+  "source_record": {
+    "cdli_artifact": "https://cdli.earth/artifacts/342642",
+    "cdli_composite": "https://cdli.earth/artifacts/481441",
+    "scholarly_article": "https://mtc-journal.org/index.php/mtc/article/download/41/85",
+    "article_doi": "10.56004/v3.2sm",
+    "article_author": "Sam Mirelman, 'Oral and Written in Sumerian Literature', Manuscript and Text Cultures 3.2 (2024)",
+    "source_note": "Mirelman identifies MS 3176/3 as a collective tablet containing the Kesh Temple Hymn, Enki’s Journey to Nippur, Edubba C, and Dialogue 1. He reports the complete edition as in preparation by J. Matuszak and K. Volk."
+  },
+  "textual_audit": {
+    "cdli_catalogue_assignment": "CDLI currently lists the artifact as a witness to ETCSL 5.04.01, Two Scribes, and its composite page lists it as exemplar 056. This is a catalogue assignment, not proof that the whole physical tablet contains only that composition.",
+    "contents_reported_in_scholarship": [
+      "The Kesh Temple Hymn",
+      "Enki’s Journey to Nippur (ETCSL 1.1.4)",
+      "Edubba C",
+      "Dialogue 1"
+    ],
+    "transliteration_status": "Mirelman reports a reading from the photograph for a passage in Enki’s Journey to Nippur; the tablet’s extensive abbreviations are discussed. A complete artifact-level transliteration has not been independently checked here.",
+    "translation_status": "The known compositions have composite editions/translations in ETCSL where applicable. No independent full translation of this individual abbreviated tablet has been produced in this project.",
+    "edition_status": "Mirelman reports a complete edition by J. Matuszak and K. Volk as in preparation. Its publication status must be rechecked directly before any claim that the artifact remains unpublished.",
+    "key_issue": "The discrepancy between the single ETCSL 5.04.01 witness assignment visible in CDLI and the four compositions reported for the physical collective tablet is a concrete catalogue-to-manuscript reconciliation task."
+  },
+  "rights": {
+    "catalogue_metadata": "Cite CDLI and preserve the stable artifact identifier.",
+    "images": "CDLI page credits the photograph to Martin Schøyen and the Schøyen Collection; do not republish without permission.",
+    "transliteration": "Cite Mirelman and the forthcoming Matuszak/Volk edition; do not copy unpublished editorial material.",
+    "translation": "Do not present a new translation until the complete edition and rights status have been checked and a qualified Sumerologist reviews the work."
+  },
+  "research_questions": [
+    "Has the Matuszak–Volk edition appeared since the 2024 article, and where is its definitive publication record?",
+    "Can the four reported compositions be mapped to exact tablet surfaces, columns, and line ranges?",
+    "Why does CDLI currently associate P342642 with Two Scribes alone; is that a partial-content designation, a later update gap, or a deliberate catalogue convention?",
+    "Which lines are physically written, abbreviated, omitted, or restored from parallel manuscripts?",
+    "Does any passage preserve a variant recension, or is the evidence only an abbreviated school/practice witness?"
+  ],
+  "audit_trail": [
+    {
+      "date": "2026-12-20",
+      "action": "CDLI artifact record checked",
+      "result": "Confirmed MS 3176/3, P342642, Schøyen Collection, Old Babylonian date, uncertain provenance, and current Two Scribes witness assignment."
+    },
+    {
+      "date": "2026-12-20",
+      "action": "2024 scholarly article checked",
+      "result": "Confirmed four compositions reported on the collective tablet and a forthcoming complete edition; no new-composition claim."
+    }
+  ],
+  "sources_checked": [
+    "https://cdli.earth/artifacts/342642",
+    "https://cdli.earth/artifacts/481441",
+    "https://mtc-journal.org/index.php/mtc/article/download/41/85"
+  ],
+  "updated": "2026-12-20"
+}
