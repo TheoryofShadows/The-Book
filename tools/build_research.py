@@ -136,6 +136,7 @@ def e(value) -> str:
 def render(data: dict, audits: dict | None = None, agenda: dict | None = None) -> str:
     audits = audits or {"targets": []}
     agenda = agenda or {"projects": []}
+    cards = []
     for i, r in enumerate(data["records"], 1):
         languages = ", ".join(r.get("languages", []))
         materials = ", ".join(r.get("materials", []))
