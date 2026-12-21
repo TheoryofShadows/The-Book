@@ -73,6 +73,22 @@ def load_audits(path: Path = ROOT / "source" / "research" / "artifact-audits.jso
     return data
 
 
+def load_graph(path: Path = ROOT / "source" / "research" / "relationships.json") -> dict:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("schema_version") != 1:
+        raise ValueError("research graph must have schema_version 1")
+    node_ids = [node.get("id") for node in data.get("nodes", [])]
+    if len(node_ids) != len(set(node_ids)):
+        raise ValueError("duplicate research graph node id")
+    known = set(node_ids)
+    for edge in data.get("edges", []):
+        if edge.get("from") not in known or edge.get("to") not in known:
+            raise ValueError("research graph edge references an unknown node")
+        if not edge.get("type") or not edge.get("claim") or not edge.get("source", "").startswith("https://"):
+            raise ValueError("research graph edges need a type, claim, and HTTPS source")
+    return data
+
+
 def e(value) -> str:
     return html.escape(str(value or ""), quote=True)
 
@@ -270,9 +286,10 @@ def add_sitemap_entry(docs: Path, updated: str) -> None:
     tree.write(path, encoding="utf-8", xml_declaration=True)
 
 
-def build(source: Path = SOURCE, docs: Path = ROOT / "docs", audits_source: Path = ROOT / "source" / "research" / "artifact-audits.json") -> None:
+def build(source: Path = SOURCE, docs: Path = ROOT / "docs", audits_source: Path = ROOT / "source" / "research" / "artifact-audits.json", graph_source: Path = ROOT / "source" / "research" / "relationships.json") -> None:
     data = load_and_validate(source)
     audits = load_audits(audits_source)
+    graph = load_graph(graph_source)
     (docs / "discover").mkdir(parents=True, exist_ok=True)
     (docs / "data" / "research").mkdir(parents=True, exist_ok=True)
     (docs / "discover" / "index.html").write_text(render(data, audits), encoding="utf-8")
@@ -282,9 +299,13 @@ def build(source: Path = SOURCE, docs: Path = ROOT / "docs", audits_source: Path
     (docs / "data" / "research" / "artifact-audits.json").write_text(
         json.dumps(audits, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8")
+    (docs / "data" / "research" / "relationships.json").write_text(
+        json.dumps(graph, ensure_ascii=False, separators=(",", ":")) + "\\n",
+        encoding="utf-8")
     add_sitemap_entry(docs, data["updated"])
     print("  research leads : %d" % len(data["records"]))
     print("  artifact audits: %d" % len(audits["targets"]))
+    print("  evidence edges : %d" % len(graph["edges"]))
 
 
 if __name__ == "__main__":
