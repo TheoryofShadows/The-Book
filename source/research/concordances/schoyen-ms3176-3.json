@@ -63,12 +63,12 @@
         "Enki’s Journey to Nibru"
       ],
       "tablet_location": {
-        "surface": "obverse",
-        "column": "iii",
-        "physical_line": "10 (publication locator for the cited passage)",
-        "status": "partially specified by Mirelman 2024"
+        "surface": "obverse through reverse",
+        "column": "begins obverse iii; ends reverse vi",
+        "physical_line": "obverse iii:10 (published excerpt locator); reverse vi:1–9 (end locator in Matuszak’s reconstruction sketch)",
+        "status": "start and end anchors published; full intervening column-by-column line map not yet collated"
       },
-      "composition_line_range": "opening lines; Mirelman prints a five-line excerpt, but a complete tablet-to-composite line concordance is not yet established",
+      "composition_line_range": "Opening excerpt at obverse iii:10; Matuszak 2019’s reverse-side reconstruction places the end of Enki’s Journey at reverse vi:1–9. Mirelman 2024 documents the opening-line abbreviation.",
       "witness_reading_status": "Mirelman transliterates from the photograph at obverse iii:10. The tablet abbreviates the opening by writing only the first three or four signs of each line and leaving blank space for the omitted continuation.",
       "parallel_text_status": "ETCSL provides a composition-level composite transliteration, translation, and bibliography. Bracketed Sumerian in Mirelman’s excerpt is restored from parallel manuscripts, not present on MS 3176/3.",
       "evidence": [
@@ -89,10 +89,8 @@
         }
       ],
       "open_tasks": [
-        "Obtain a full-resolution image and confirm the physical line/column locator and all continuation columns.",
-        "Map each written incipit to its exact ETCSL/CDLI composite line number.",
-        "Mark every omitted word, omitted line, and editorial restoration distinctly.",
-        "Compare the abbreviated witness against other manuscripts without silently expanding its written text."
+        "Collate the intervening text across the remaining columns from the tablet images and complete edition when available.",
+        "Preserve the abbreviated written forms and do not restore omitted text as if present on this witness."
       ]
     },
     {
@@ -143,10 +141,10 @@
         "The Class Reunion"
       ],
       "tablet_location": {
-        "surface": null,
+        "surface": "reverse",
         "column": "viii",
         "physical_line": null,
-        "status": "column securely identified; physical line coordinates to be transcribed from the published copy"
+        "status": "column viii identified by Matuszak 2019; reverse side confirmed by the reconstruction sketch and tablet description"
       },
       "composition_line_range": "11–20; includes line 15a, otherwise unattested in the witnesses discussed by Matuszak",
       "witness_siglum": "I''Unb (Matuszak 2019)",
