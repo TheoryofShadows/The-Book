@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "id": "cbs-15203",
-  "title": "Penn Museum CBS 15203 (CDLI P269759)",
-  "status": "Artifact record reconciled across Penn Museum, CDLI, ETCSL, and eBL; witness-specific edition and bilingual layout still require collation.",
-  "novelty_status": "Not a new composition. CDLI identifies the tablet as a witness to Inanna C (ETCSL 4.07.03) and also records an unplaced fragment described as Self Praise of Shulgi; the relationship of all preserved text to these labels needs specialist review.",
+  "title": "Penn Museum CBS 15203: competing identifications and bilingual-text audit",
+  "status": "Artifact and current digital transcription located; scholarly identifications conflict. A witness-level collation and bibliographic reconciliation are now the priority.",
+  "novelty_status": "Not a new composition. The artifact is an established Middle Babylonian tablet. Its composition assignment and bilingual layout deserve re-evaluation against the physical object and published scholarship.",
   "artifact": {
     "stable_identifier": "CBS 15203; CDLI P269759",
     "alternate_identifier": "CDLI Literary 000624, ex. 037; eBL CBS.15203",
@@ -24,10 +24,24 @@
   "textual_audit": {
     "catalogue_assignment": "CDLI assigns the tablet as ex. 037 of the Inanna C composite (Q000624), while its genre comment also notes an unplaced fragment, Self Praise of Shulgi (Civil note: (= E?)).",
     "composition_status": "Inanna C is a known composition with ETCSL transliteration and English translation. CDLI's artifact record links both composition-level ETCSL resources.",
-    "transliteration_status": "eBL exposes a tablet-specific transliteration record, initially entered by Peterson on 18 April 2021 and revised by Peterson and Setälä, most recently 11 March 2026. The current transcription has not been independently collated against the Penn image in this project.",
-    "translation_status": "A composite English translation of Inanna C exists in ETCSL. No separate witness-specific translation of CBS 15203, nor a translation of the Akkadian column, has been verified in the checked records.",
-    "publication_status": "CDLI's artifact record does not show a dedicated modern full edition in its references; the listed references are historical scholarly pointers. This is a bibliographic gap to investigate, not proof that no edition exists.",
-    "candidate_gap": "Determine whether the tablet's Akkadian interlinear/bilingual material is represented, translated, or discussed in the standard Inanna C composite edition, and whether the additional Self Praise of Shulgi fragment has been correctly identified."
+    "transliteration_status": "eBL provides a tablet-specific transliteration record, initially entered by Peterson on 18 April 2021 and revised by Setälä on 11 March 2026. This establishes that a digital transliteration exists; it does not by itself resolve the text's composition identity or provide a complete scholarly translation.",
+    "translation_status": "ETCSL provides a composition-level translation for Inanna C, but the competing Ininšagura identification and the bilingual/interlinear layout mean the translation gap cannot be stated until the witness is collated and the relevant Akkadian column or interlinear text is identified. No independent translation has been produced here.",
+    "publication_status": "The current CDLI record lists Michalowski 1998: 70 n. 17 and Veldhuis 2000: 75 n. 23, while Penn's object page says no bibliography information. Viano 2016 discusses CBS 15203 as an Inana C interlinear bilingual. This is not an absence of scholarship; it is a conflicting identification and bibliography-reconciliation problem.",
+    "candidate_gap": "Resolve the Inanna C versus Ininšagura identification, establish whether the tablet is interlinear bilingual and how the two language columns align, then assess whether the Akkadian side has a published edition/translation and whether the Self Praise of Shulgi note refers to another segment.",
+    "competing_identifications": [
+      {
+        "claim": "CDLI and Penn Museum currently describe CBS 15203 as an Inanna C witness and note an unplaced fragment described as Self Praise of Shulgi.",
+        "source": "https://cdli.earth/artifacts/269759"
+      },
+      {
+        "claim": "Veldhuis (2000), citing Michalowski (1998: 70 n. 17), calls CBS 15203 a further bilingual duplicate of Ininšagura and says it is interlinear.",
+        "source": "https://www.bu.edu/asor/pubs/jcs/52/veldhuis.pdf"
+      },
+      {
+        "claim": "Viano's 2016 study lists CBS 15203 under Inana C among interlinear bilingual manuscripts.",
+        "source": "https://iris.unito.it/bitstream/2318/1579824/1/Maurizio%20Viano%202016%20-%20The%20Reception%20of%20Sumerian%20Literature%20in%20the%20Western%20Periphery%20%28Antichistica%209%20-%20Studi%20Orientali%204%29.pdf"
+      }
+    ]
   },
   "rights": {
     "metadata": "Cite Penn Museum, CDLI, eBL, and ETCSL separately.",
@@ -36,11 +50,13 @@
     "translation": "ETCSL's translation is a composition-level scholarly translation; do not copy it as a new translation or imply it is a translation of every feature of this individual witness."
   },
   "research_questions": [
-    "What exact lines of Inanna C are preserved on CBS 15203, and how do they align with ETCSL line numbering?",
-    "Is the Akkadian text interlinear with the Sumerian, and what is its relation to the Sumerian witness?",
-    "Does the tablet contain a second text fragment identifiable as Self Praise of Shulgi, and can that segment be located on the object?",
-    "What is the status and content of the eBL 11 March 2026 revision, and does it supply a complete witness transliteration?",
-    "Is there a dedicated edition or translation outside the limited bibliography visible in CDLI and Penn Museum?"
+    "Can the tablet's physical layout and eBL line sequence be reconciled with Inanna C, Ininšagura, or more than one composition?",
+    "What does Michalowski 1998:70 n.17 actually argue, and what is the full bibliographic reference?",
+    "How does Veldhuis 2000:75 n.23 describe the tablet's interlinear bilingual format?",
+    "Why does Viano 2016 list CBS 15203 as Inana C, and does the study provide a line/column mapping?",
+    "What exact lines are visible in the Akkadian and Sumerian portions, and are both languages edited and translated in the specialist literature?",
+    "What does CDLI's note 'Unplaced fragment, Self Praise of Shulgi. Civil note: (= E?)' refer to on the object?",
+    "Does the eBL 11 March 2026 revision change readings or composition assignment?"
   ],
   "audit_trail": [
     {
@@ -62,6 +78,11 @@
       "date": "2026-12-20",
       "action": "ETCSL composition record checked",
       "result": "Confirmed an existing composite transliteration and English translation for Inanna C; therefore no claim that the composition is untranslated."
+    },
+    {
+      "date": "2026-12-20",
+      "action": "Competing composition identifications and bilingual scholarship checked",
+      "result": "Added CDLI/Penn current Inanna C + Self Praise of Shulgi description; Veldhuis 2000 note reporting Michalowski's Ininšagura bilingual-duplicate identification; and Viano 2016 listing CBS 15203 under Inana C as interlinear. Reclassified the research opportunity as a text-identification and bilingual-collation problem, not an assumed untranslated Akkadian gap."
     }
   ],
   "sources_checked": [
@@ -69,7 +90,9 @@
     "https://cdli.earth/artifacts/269759",
     "https://cdli.earth/artifacts/478853",
     "https://etcsl.orinst.ox.ac.uk/cgi-bin/etcsl.cgi?charenc=gcirc&text=c.4.07.3",
-    "https://www.ebl.lmu.de/library/CBS.15203"
+    "https://www.ebl.lmu.de/library/CBS.15203",
+    "https://www.bu.edu/asor/pubs/jcs/52/veldhuis.pdf",
+    "https://iris.unito.it/bitstream/2318/1579824/1/Maurizio%20Viano%202016%20-%20The%20Reception%20of%20Sumerian%20Literature%20in%20the%20Western%20Periphery%20%28Antichistica%209%20-%20Studi%20Orientali%204%29.pdf"
   ],
   "updated": "2026-12-20"
 }
