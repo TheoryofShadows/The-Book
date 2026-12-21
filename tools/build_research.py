@@ -163,10 +163,11 @@ def e(value) -> str:
     return html.escape(str(value or ""), quote=True)
 
 
-def render(data: dict, audits: dict | None = None, agenda: dict | None = None, concordances: list[dict] | None = None) -> str:
+def render(data: dict, audits: dict | None = None, agenda: dict | None = None, concordances: list[dict] | None = None, graph: dict | None = None) -> str:
     audits = audits or {"targets": []}
     agenda = agenda or {"projects": []}
     concordances = concordances or []
+    graph = graph or {"nodes": [], "case_studies": []}
     cards = []
     for i, r in enumerate(data["records"], 1):
         languages = ", ".join(r.get("languages", []))
@@ -257,6 +258,26 @@ def render(data: dict, audits: dict | None = None, agenda: dict | None = None, c
              e(concordance["artifact"].get("shelfmark", "")),
              e(concordance["artifact"].get("cdli_id", "")),
              "".join(witness_rows), e(concordance["id"])))
+    node_labels = {node["id"]: node.get("label", node["id"]) for node in graph.get("nodes", [])}
+    network_cards = []
+    for case in graph.get("case_studies", []):
+        people = " · ".join(e(node_labels.get(person_id, person_id)) for person_id in case.get("people", []))
+        documents = " · ".join(e(node_labels.get(document_id, document_id)) for document_id in case.get("documents", []))
+        open_questions = "".join("<li>%s</li>" % e(question) for question in case.get("open_questions", []))
+        network_cards.append(f"""
+<article class="artifact-card network-card" id="network-{e(case['id'])}">
+  <div class="card-topline"><span>HISTORICAL NETWORK PILOT</span><span class="status">{e(case.get('time_span', 'Dates under review'))}</span></div>
+  <h3>{e(case['title'])}</h3>
+  <p>{e(case['summary'])}</p>
+  <p><strong>People mapped:</strong> {people}</p>
+  <p><strong>Documents mapped:</strong> {len(case.get('documents', []))}</p>
+  <details><summary>Evidence boundaries and next questions</summary>
+    <p>{e(case.get('method_note', ''))}</p>
+    <ul>{open_questions}</ul>
+    <p><strong>Document records:</strong> {documents}</p>
+  </details>
+  <div class="source-links"><a href="/data/research/relationships.json">Open evidence graph (JSON)</a></div>
+</article>""")
     return f"""<!doctype html>
 <html lang="en" data-theme="auto">
 <head>
@@ -342,6 +363,11 @@ def render(data: dict, audits: dict | None = None, agenda: dict | None = None, c
     <p>These are specific, identifiable witnesses already relevant to the library. Each is a research target, not a claim of an unpublished discovery. The queue separates physical evidence, transcription, translation, rights, and novelty review.</p>
     <div class="research-grid">{''.join(audit_cards)}</div>
   </section>
+  <section class="discover-section" id="historical-networks">
+    <h2>People, families and documentary networks</h2>
+    <p>Relationships are built from named documents, not name-matching alone. Biological parentage, adoption, legal or social parentage, marriage, siblinghood, enslavement and manumission are kept distinct, with uncertain links marked.</p>
+    <div class="research-grid">{''.join(network_cards) or "<p>No historical network case studies have been published yet.</p>"}</div>
+  </section>
   <section class="discover-section" id="research-agenda">
     <h2>The first five deep investigations</h2>
     <p>These projects turn the collection leads into testable research. Each has a defined question, repeatable method, deliverable, and rules against overstating novelty.</p>
@@ -413,7 +439,7 @@ def build(source: Path = SOURCE, docs: Path = ROOT / "docs", audits_source: Path
     concordances = load_concordances(concordance_dir)
     (docs / "discover").mkdir(parents=True, exist_ok=True)
     (docs / "data" / "research").mkdir(parents=True, exist_ok=True)
-    (docs / "discover" / "index.html").write_text(render(data, audits, agenda, concordances), encoding="utf-8")
+    (docs / "discover" / "index.html").write_text(render(data, audits, agenda, concordances, graph), encoding="utf-8")
     (docs / "data" / "research" / "records.json").write_text(
         json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8")
