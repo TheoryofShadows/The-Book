@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "mrah-o343-enki-journey",
+  "title": "MRAH O.0343 (CDLI P272762): a new manuscript of Enki’s Journey to Nibru",
+  "status": "Named artifact and CDLI witness record verified; a peer-reviewed 2026 edition reports the complete 127-line manuscript and a colophon date.",
+  "novelty_status": "A newly published manuscript witness to an established Sumerian composition, not a newly discovered composition. The article reports a new witness and a restoration of an obscure line in the known composition.",
+  "artifact": {
+    "stable_identifier": "MRAH O.0343; CDLI P272762; CDLI Literary 000335 witness",
+    "alternate_identifier": "CDLI composite Q000335, Enki’s Journey to Nippur",
+    "holding_institution": "Musées royaux d’Art et d’Histoire, Brussels, Belgium",
+    "material": "Clay tablet",
+    "language": "Sumerian",
+    "date": "Old Babylonian; colophon dates it to year 27 of Hammurabi (as reported by Zólyomi and Földi 2026)",
+    "provenance": "CDLI record and article describe provenance as uncertain; do not assign a findspot."
+  },
+  "source_record": {
+    "cdli_artifact": "https://cdli.earth/artifacts/272762",
+    "cdli_composite": "https://cdli.earth/artifacts/469517",
+    "scholarly_article": "https://www.journals.uchicago.edu/doi/10.1086/741166",
+    "article_doi": "10.1086/741166",
+    "article_author": "Gábor Zólyomi and Zsombor J. Földi, Journal of Cuneiform Studies 78 (2026), pp. 215–233",
+    "article_note": "The abstract identifies MRAH O.343 as a two-column Type I Old Babylonian tablet preserving the complete composition in 127 lines. Its colophon dates it to the 27th year of Hammurabi. The authors argue that scribal errors suggest copying from memory and use the manuscript to restore obscure line 68a."
+  },
+  "textual_audit": {
+    "cdli_assignment": "CDLI identifies P272762 as a witness to CDLI Literary 000335 / Q000335, Enki’s Journey to Nippur. The catalogue record currently leaves period and provenance blank; the 2026 article supplies a colophon-based date and explicitly retains uncertain provenance.",
+    "composition_status": "Enki’s Journey to Nibru/Nippur is an established Sumerian literary composition. This is a new manuscript witness, not a new composition.",
+    "physical_description": "Two-column Type I Old Babylonian clay tablet; complete composition preserved in 127 lines according to the 2026 article.",
+    "edition_status": "A peer-reviewed edition was published in Journal of Cuneiform Studies 78 (2026), pp. 215–233. Full article text was not accessible in this check, so individual line readings, apparatus, and edition format have not been independently inspected.",
+    "translation_status": "The article abstract confirms an edition and a philological argument but does not establish whether a complete English translation is included. Do not label the witness untranslated or translated until the full article is inspected.",
+    "research_value": "The manuscript restores obscure line 68a with certainty and its scribal errors are used to argue that the copy was made from memory. This provides a concrete witness-level test against the existing composite edition and other manuscripts.",
+    "candidate_gap": "Collate all 127 lines against the ETCSL/CDLI composite and published witnesses; inspect the proposed restoration of 68a; test the memory-copy argument against the actual error pattern; reconcile CDLI's blank period field with the colophon-based dating."
+  },
+  "rights": {
+    "metadata": "Cite CDLI and the JCS article with the stable identifier P272762.",
+    "images": "CDLI credits the photograph to the Musées royaux d’Art et d’Histoire; do not republish without permission.",
+    "transliteration": "The 2026 article is copyrighted by ASOR / University of Chicago Press. Cite the edition; do not reproduce substantial editorial text without permission.",
+    "translation": "No independent translation is produced in this project. Verify the full article's translation status and rights before any translation work."
+  },
+  "research_questions": [
+    "What exact signs and restorations establish the colophon date to Hammurabi year 27?",
+    "What is the full line-by-line reading of all 127 lines, and how does it compare with ETCSL's composite?",
+    "What precisely is restored at line 68a, and which earlier witnesses left it obscure?",
+    "Which scribal errors support copying from memory, and are there alternative explanations such as exemplar damage or scribal practice?",
+    "Does the article provide a full translation, or only transliteration, philological commentary, and selected translations?",
+    "Why does the current CDLI artifact metadata leave period blank despite the published colophon date?"
+  ],
+  "audit_trail": [
+    {
+      "date": "2026-12-20",
+      "action": "CDLI artifact record checked",
+      "result": "Confirmed MRAH O.0343, P272762, Brussels collection, clay tablet, and witness relation to Q000335 / Enki’s Journey to Nippur."
+    },
+    {
+      "date": "2026-12-20",
+      "action": "JCS 78 (2026) article abstract and issue record checked",
+      "result": "Confirmed new manuscript, two-column Type I format, 127 lines, colophon dating to Hammurabi year 27, memory-copy argument, and restoration of line 68a. Full article text remains to be inspected."
+    }
+  ],
+  "sources_checked": [
+    "https://cdli.earth/artifacts/272762",
+    "https://cdli.earth/artifacts/469517",
+    "https://www.journals.uchicago.edu/doi/10.1086/741166",
+    "https://www.asor.org/news/2026/07/jcs78-toc/"
+  ],
+  "updated": "2026-12-20"
+}

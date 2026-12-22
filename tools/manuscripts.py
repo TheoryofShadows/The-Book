@@ -31,7 +31,7 @@ WITNESSES = {
                "for one author. What it proves is that the book already "
                "circulated whole by 125 BCE; whether it was composed whole is "
                "the part still argued over.",
-        "url": "http://dss.collections.imj.org.il/isaiah",
+        "url": "https://dss.collections.imj.org.il/isaiah",
         "where": "Israel Museum, Jerusalem",
         "rights": "Images © Israel Museum. Viewable online; not reproduced here.",
     },
@@ -43,7 +43,7 @@ WITNESSES = {
         "why": "It quotes the prophet and then reads him as describing the "
                "commentators' own moment, which is the earliest surviving "
                "example of a method the New Testament writers also use.",
-        "url": "http://dss.collections.imj.org.il/habakkuk",
+        "url": "https://dss.collections.imj.org.il/habakkuk",
         "where": "Israel Museum, Jerusalem",
         "rights": "Images © Israel Museum. Viewable online; not reproduced here.",
     },
@@ -109,6 +109,16 @@ WITNESSES = {
         "where": "Shrine of the Book, Jerusalem",
         "rights": "© Ben-Zvi Institute. Viewable online; not reproduced here.",
     },
+    "rylands-p52": {
+        "name": "Papyrus Rylands 457 (P52)",
+        "date": "2nd century CE (catalogue-level dating; do not imply a precise year)",
+        "found": "Findspot not established by the cited catalogue summary; held by the John Rylands Library, Manchester.",
+        "holds": "Fragmentary portions of John 18:31-33 and 18:37-38.",
+        "why": "A physical witness to the circulation of a form of John's Gospel in the second century. Its value is the surviving Greek text and the questions its damaged letters, dating range and readings raise. It does not by itself establish the exact date of composition of the Gospel.",
+        "url": "https://manuscripts.csntm.org/manuscript/View/GA_P52",
+        "where": "John Rylands Library, The University of Manchester",
+        "rights": "Catalogue metadata may be cited with attribution. Images are controlled by the holding institution and image provider; not reproduced here.",
+    },
     "nash": {
         "name": "The Nash Papyrus",
         "date": "2nd century BCE",
@@ -132,6 +142,7 @@ WORKS = {
     "isaiah-56-66-third-isaiah": ["1qisa", "aleppo"],
     "habakkuk": ["1qphab", "aleppo"],
     "deuteronomy": ["nash", "aleppo"],
+    "john": ["rylands-p52"],
     "the-first-epistle-of-clement-to-the-corinthians": ["alexandrinus"],
     "the-second-epistle-of-clement": ["alexandrinus"],
     "the-epistle-of-barnabas": ["sinaiticus"],

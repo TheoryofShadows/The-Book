@@ -129,6 +129,9 @@ echo "==> the crawlable static pages"
 # of the previous parse and a deploy would ship a cache key for a site that
 # no longer exists. Gitignored and made here and by the deploy, like the two
 # above.
+echo "==> ancient-world research register"
+"$PY" tools/build_research.py --docs docs
+
 echo "==> the service worker"
 "$PY" tools/build_sw.py docs
 

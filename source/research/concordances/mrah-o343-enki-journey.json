@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "id": "mrah-o343-enki-journey",
+  "title": "Witness concordance: MRAH O.0343 / Enki’s Journey to Nibru",
+  "artifact": {
+    "shelfmark": "MRAH O.0343",
+    "cdli_id": "P272762",
+    "composite_id": "Q000335",
+    "institution": "Musées royaux d’Art et d’Histoire, Brussels",
+    "material": "Clay tablet",
+    "language": "Sumerian",
+    "date": "Old Babylonian; colophon dated to year 27 of Hammurabi",
+    "provenance": "Uncertain; no excavation findspot assigned",
+    "catalogue": "https://cdli.earth/artifacts/272762",
+    "edition": "https://doi.org/10.1086/741166"
+  },
+  "scope_note": "This is an artifact-to-composition concordance based on the published article record and abstract. The article establishes a complete 127-line witness, but its full line-by-line apparatus and plate were not independently inspected here. No column-to-composition-line split is invented.",
+  "composition_witnesses": [
+    {
+      "composition": "Enki’s Journey to Nibru",
+      "composition_identifiers": [
+        "CDLI Q000335",
+        "ETCSL 1.1.4"
+      ],
+      "alternate_titles": [
+        "Enki’s Journey to Nippur"
+      ],
+      "tablet_location": {
+        "surface": "two-sided tablet; exact surface allocation not verified here",
+        "column": "two columns (Type I)",
+        "physical_line": "composition lines 1–127; physical column/line concordance not yet extracted",
+        "status": "The 2026 peer-reviewed article states the complete composition is preserved in 127 lines on a two-column Type I tablet. It does not expose a physical line-by-line map in the accessible abstract."
+      },
+      "composition_line_range": "Complete composition, 127 lines; obscure line 68a restored from this witness.",
+      "witness_reading_status": "New manuscript witness published in 2026. The article reports a colophon date to Hammurabi year 27 and argues that scribal errors indicate copying from memory. Line 68a is said to be restored with certainty from this witness. Exact signs and apparatus require full article inspection.",
+      "parallel_text_status": "Established composition with earlier witnesses and a composition-level edition. MRAH O.0343 is a new witness, not a new composition.",
+      "evidence": [
+        {
+          "claim": "The article identifies MRAH O.343 as a two-column Type I Old Babylonian tablet preserving the complete composition in 127 lines; its colophon dates it to Hammurabi year 27.",
+          "source": "https://www.journals.uchicago.edu/doi/abs/10.1086/741166",
+          "locator": "Zólyomi and Földi 2026, JCS 78, pp. 215–233, abstract"
+        },
+        {
+          "claim": "The authors report that this witness allows obscure line 68a to be restored with certainty and argue that scribal errors suggest copying from memory.",
+          "source": "https://www.journals.uchicago.edu/doi/abs/10.1086/741166",
+          "locator": "Zólyomi and Földi 2026, abstract"
+        }
+      ],
+      "open_tasks": [
+        "Obtain the complete article and inspect the edition, plates, transliteration, apparatus, and translation status.",
+        "Map composition lines 1–127 to physical columns and lines from the published copy; do not infer column breaks.",
+        "Record the exact signs and editorial reasoning behind the restoration of line 68a.",
+        "Collate all 127 lines against the prior composite and witnesses, separating manuscript readings, restorations, and conjectures.",
+        "Test the memory-copy hypothesis against the actual error list and alternative explanations."
+      ]
+    }
+  ],
+  "edition_status": {
+    "published_edition": "Zólyomi and Földi, Journal of Cuneiform Studies 78 (2026), 215–233, DOI 10.1086/741166.",
+    "translation_status": "Not established from the accessible abstract. Full text must be inspected before stating whether a complete translation is included.",
+    "novelty": "New manuscript witness to an established composition; not a newly discovered composition."
+  },
+  "sources": [
+    "https://cdli.earth/artifacts/272762",
+    "https://cdli.earth/artifacts/469517",
+    "https://www.journals.uchicago.edu/doi/abs/10.1086/741166"
+  ],
+  "updated": "2026-12-21",
+  "status": "witness_concordance_provisional_full_article_collation_pending"
+}

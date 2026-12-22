@@ -1,7 +1,7 @@
-# The Book — where things stand
+# Historical project notes (started September 2026)
 
-Local clone: `C:\Users\KHK89\Projects\The-Book`
-Live: https://thebookandme.com/ (GitHub Pages, deploys from `main`)
+> This is an archival running log, not the current project status or deployment instructions. Some entries below describe superseded work and hosting. Read [AGENTS.md](AGENTS.md) for the current operating rules; production is deployed to Cloudflare Pages from `main`.
+
 
 ## The audio is done. The next thing is posting.
 

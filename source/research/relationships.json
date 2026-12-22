@@ -1,0 +1,697 @@
+{
+  "schema_version": 1,
+  "title": "Evidence graph: manuscripts, texts, people, families, documents, and places",
+  "updated": "2026-12-20",
+  "policy": "Every edge is a bounded claim tied to a source. Biological parentage, adoption, legal/social parentage, enslavement, manumission, marriage, and siblinghood are separate relationship types. A document's wording and a modern scholar's reconstruction are not silently treated as equivalent.",
+  "nodes": [
+    {
+      "id": "great-isaiah-scroll",
+      "type": "artifact",
+      "label": "Great Isaiah Scroll (1QIsaᵃ)"
+    },
+    {
+      "id": "habakkuk-pesher",
+      "type": "artifact",
+      "label": "Pesher Habakkuk (1QpHab)"
+    },
+    {
+      "id": "rylands-p52",
+      "type": "artifact",
+      "label": "Papyrus Rylands 457 (P52)"
+    },
+    {
+      "id": "codex-sinaiticus",
+      "type": "artifact",
+      "label": "Codex Sinaiticus"
+    },
+    {
+      "id": "codex-alexandrinus",
+      "type": "artifact",
+      "label": "Codex Alexandrinus"
+    },
+    {
+      "id": "nash-papyrus",
+      "type": "artifact",
+      "label": "Nash Papyrus"
+    },
+    {
+      "id": "isaiah-1-39-first-isaiah",
+      "type": "work",
+      "label": "Isaiah 1–39"
+    },
+    {
+      "id": "isaiah-40-55-second-isaiah",
+      "type": "work",
+      "label": "Isaiah 40–55"
+    },
+    {
+      "id": "isaiah-56-66-third-isaiah",
+      "type": "work",
+      "label": "Isaiah 56–66"
+    },
+    {
+      "id": "habakkuk",
+      "type": "work",
+      "label": "Habakkuk"
+    },
+    {
+      "id": "john",
+      "type": "work",
+      "label": "John"
+    },
+    {
+      "id": "the-epistle-of-barnabas",
+      "type": "work",
+      "label": "Epistle of Barnabas"
+    },
+    {
+      "id": "the-first-epistle-of-clement-to-the-corinthians",
+      "type": "work",
+      "label": "1 Clement"
+    },
+    {
+      "id": "the-second-epistle-of-clement",
+      "type": "work",
+      "label": "2 Clement"
+    },
+    {
+      "id": "deuteronomy",
+      "type": "work",
+      "label": "Deuteronomy"
+    },
+    {
+      "id": "qumran-site",
+      "type": "place",
+      "label": "Qumran"
+    },
+    {
+      "id": "ananiah-azariah",
+      "type": "person",
+      "label": "Ananiah (Anani) son of Azariah"
+    },
+    {
+      "id": "azariah",
+      "type": "person",
+      "label": "Azariah, father of Ananiah son of Azariah"
+    },
+    {
+      "id": "tamet",
+      "type": "person",
+      "label": "Tamet (Tapamet)"
+    },
+    {
+      "id": "meshullam-zaccur",
+      "type": "person",
+      "label": "Meshullam son of Zaccur"
+    },
+    {
+      "id": "zaccur-elder",
+      "type": "person",
+      "label": "Zaccur, father of Meshullam"
+    },
+    {
+      "id": "pilti",
+      "type": "person",
+      "label": "Pilti"
+    },
+    {
+      "id": "jehoishma",
+      "type": "person",
+      "label": "Jehoishma (Yehoyishma)"
+    },
+    {
+      "id": "zaccur-meshullam",
+      "type": "person",
+      "label": "Zaccur son of Meshullam"
+    },
+    {
+      "id": "ananiah-haggai",
+      "type": "person",
+      "label": "Ananiah son of Haggai"
+    },
+    {
+      "id": "haggai",
+      "type": "person",
+      "label": "Haggai, father of Ananiah son of Haggai"
+    },
+    {
+      "id": "tadb-b3-3",
+      "type": "document",
+      "label": "TAD B.3.3 / Kraeling 2 — marriage contract, 449 BCE"
+    },
+    {
+      "id": "tadb-b3-5",
+      "type": "document",
+      "label": "TAD B.3.5 / Kraeling 4 — bequest of apartment to Tamet, 434 BCE"
+    },
+    {
+      "id": "tadb-b3-6",
+      "type": "document",
+      "label": "TAD B.3.6 / Kraeling 5 — testamentary manumission, 427 BCE"
+    },
+    {
+      "id": "tadb-b3-7",
+      "type": "document",
+      "label": "TAD B.3.7 / Kraeling 6 — property gift to Pilti and Jehoishma, ca. 420 BCE"
+    },
+    {
+      "id": "tadb-b3-8",
+      "type": "document",
+      "label": "TAD B.3.8 / Kraeling 7 — marriage contract of Ananiah son of Haggai and Jehoishma, ca. 420 BCE"
+    },
+    {
+      "id": "tadb-b3-10",
+      "type": "document",
+      "label": "TAD B.3.10 / Kraeling 9 — bequest to Jehoishma, 404 BCE"
+    },
+    {
+      "id": "tadb-b3-11",
+      "type": "document",
+      "label": "TAD B.3.11 / Kraeling 10 — dowry addendum / property bequest, ca. 402 BCE"
+    },
+    {
+      "id": "tadb-b3-12",
+      "type": "document",
+      "label": "TAD B.3.12 / Kraeling 12 — house sale to son-in-law Ananiah son of Haggai"
+    },
+    {
+      "id": "elephantine-archive-place",
+      "type": "place",
+      "label": "Elephantine, Upper Egypt"
+    }
+  ],
+  "edges": [
+    {
+      "from": "great-isaiah-scroll",
+      "to": "isaiah-1-39-first-isaiah",
+      "type": "manuscript_witness",
+      "claim": "The scroll contains Isaiah 1–66.",
+      "source": "https://dss.collections.imj.org.il/isaiah",
+      "confidence": "high"
+    },
+    {
+      "from": "great-isaiah-scroll",
+      "to": "isaiah-40-55-second-isaiah",
+      "type": "manuscript_witness",
+      "claim": "The scroll contains Isaiah 1–66; the manuscript does not mark the modern First/Second Isaiah division.",
+      "source": "https://dss.collections.imj.org.il/isaiah",
+      "confidence": "high"
+    },
+    {
+      "from": "great-isaiah-scroll",
+      "to": "isaiah-56-66-third-isaiah",
+      "type": "manuscript_witness",
+      "claim": "The scroll contains Isaiah 1–66.",
+      "source": "https://dss.collections.imj.org.il/isaiah",
+      "confidence": "high"
+    },
+    {
+      "from": "habakkuk-pesher",
+      "to": "habakkuk",
+      "type": "commentary_on_text",
+      "claim": "The pesher quotes and interprets Habakkuk 1–2; biblical lemma and commentary must be kept distinct.",
+      "source": "https://dss.collections.imj.org.il/habakkuk",
+      "confidence": "high"
+    },
+    {
+      "from": "rylands-p52",
+      "to": "john",
+      "type": "manuscript_witness_fragment",
+      "claim": "P52 preserves fragmentary portions of John 18.",
+      "source": "https://manuscripts.csntm.org/manuscript/View/GA_P52",
+      "confidence": "high"
+    },
+    {
+      "from": "codex-sinaiticus",
+      "to": "the-epistle-of-barnabas",
+      "type": "manuscript_witness",
+      "claim": "The Epistle of Barnabas is preserved in Codex Sinaiticus.",
+      "source": "https://www.codexsinaiticus.org/en/codex/",
+      "confidence": "high"
+    },
+    {
+      "from": "codex-alexandrinus",
+      "to": "the-first-epistle-of-clement-to-the-corinthians",
+      "type": "manuscript_witness",
+      "claim": "Codex Alexandrinus is a principal witness to 1 Clement, but a lacuna means portions require another witness.",
+      "source": "https://www.bl.uk/collection-items/codex-alexandrinus",
+      "confidence": "high"
+    },
+    {
+      "from": "codex-alexandrinus",
+      "to": "the-second-epistle-of-clement",
+      "type": "manuscript_witness",
+      "claim": "Codex Alexandrinus preserves 2 Clement.",
+      "source": "https://www.bl.uk/collection-items/codex-alexandrinus",
+      "confidence": "high"
+    },
+    {
+      "from": "nash-papyrus",
+      "to": "deuteronomy",
+      "type": "textual_parallel_witness",
+      "claim": "The Nash Papyrus contains a form of the Decalogue and the opening of the Shema; exact textual alignment is an audit task.",
+      "source": "https://cudl.lib.cam.ac.uk/view/MS-OR-00233",
+      "confidence": "high"
+    },
+    {
+      "from": "great-isaiah-scroll",
+      "to": "qumran-site",
+      "type": "found_at",
+      "claim": "The Great Isaiah Scroll was discovered in Qumran Cave 1.",
+      "source": "https://dss.collections.imj.org.il/isaiah",
+      "confidence": "high"
+    },
+    {
+      "from": "habakkuk-pesher",
+      "to": "qumran-site",
+      "type": "found_at",
+      "claim": "Pesher Habakkuk was discovered in Qumran Cave 1.",
+      "source": "https://dss.collections.imj.org.il/habakkuk",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-3",
+      "to": "ananiah-azariah",
+      "type": "document_attests_person",
+      "claim": "The contract names Ananiah son of Azariah as the groom/contracting party.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307762",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-3",
+      "to": "meshullam-zaccur",
+      "type": "document_attests_person",
+      "claim": "The contract names Meshullam son of Zaccur as the party giving Tamet in marriage.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307762",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-3",
+      "to": "tamet",
+      "type": "document_attests_person",
+      "claim": "The contract names Tamet as the woman being given in marriage; she is identified as Meshullam's handmaiden.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307762",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-3",
+      "to": "pilti",
+      "type": "document_attests_person",
+      "claim": "The contract includes a clause preventing Meshullam from reclaiming Pilti from Ananiah.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307762",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-5",
+      "to": "ananiah-azariah",
+      "type": "document_attests_person",
+      "claim": "The property document records Ananiah's gift of part of a house to Tamet.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=308122",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-5",
+      "to": "tamet",
+      "type": "document_attests_person",
+      "claim": "Tamet is the recipient of the property gift.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=308122",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-6",
+      "to": "meshullam-zaccur",
+      "type": "document_attests_person",
+      "claim": "The manumission document is issued by Meshullam son of Zaccur.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307764",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-6",
+      "to": "tamet",
+      "type": "document_attests_person",
+      "claim": "Meshullam's testamentary manumission names Tamet.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307764",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-6",
+      "to": "jehoishma",
+      "type": "document_attests_person",
+      "claim": "The manumission names Jehoishma as Meshullam's daughter by Tamet.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307764",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-6",
+      "to": "zaccur-meshullam",
+      "type": "document_attests_person",
+      "claim": "The document explicitly names Meshullam's son Zaccur and limits his future claim.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307764",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-8",
+      "to": "ananiah-haggai",
+      "type": "document_attests_person",
+      "claim": "The marriage contract names Ananiah son of Haggai as the groom.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=308116",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-8",
+      "to": "jehoishma",
+      "type": "document_attests_person",
+      "claim": "The marriage contract names Jehoishma as the bride and calls her Zaccur's sister.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=308116",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-8",
+      "to": "zaccur-meshullam",
+      "type": "document_attests_person",
+      "claim": "Zaccur son of Meshullam receives the marriage request and dowry; the contract calls Jehoishma his sister.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=308116",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-10",
+      "to": "ananiah-azariah",
+      "type": "document_attests_person",
+      "claim": "Ananiah son of Azariah makes a bequest to Jehoishma.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307765",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-10",
+      "to": "jehoishma",
+      "type": "document_attests_person",
+      "claim": "Jehoishma is identified as Ananiah's daughter and beneficiary.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307765",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-11",
+      "to": "ananiah-azariah",
+      "type": "document_attests_person",
+      "claim": "Ananiah son of Azariah makes a dowry addendum/property bequest.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307763",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-11",
+      "to": "jehoishma",
+      "type": "document_attests_person",
+      "claim": "Jehoishma is the named beneficiary.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307763",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-12",
+      "to": "ananiah-haggai",
+      "type": "document_attests_person",
+      "claim": "The contract identifies Ananiah son of Haggai as the son-in-law / purchaser.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307766",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-12",
+      "to": "ananiah-azariah",
+      "type": "document_attests_person",
+      "claim": "Ananiah son of Azariah and wife Tamet are the sellers.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307766",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-12",
+      "to": "tamet",
+      "type": "document_attests_person",
+      "claim": "Tamet is named with Ananiah as a seller in the house transfer.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307766",
+      "confidence": "high"
+    },
+    {
+      "from": "ananiah-azariah",
+      "to": "azariah",
+      "type": "biological_parent",
+      "claim": "The patronymic 'son of Azariah' identifies Azariah as Ananiah's father.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307762",
+      "confidence": "high",
+      "basis": "primary-document patronymic"
+    },
+    {
+      "from": "meshullam-zaccur",
+      "to": "zaccur-elder",
+      "type": "biological_parent",
+      "claim": "The patronymic 'son of Zaccur' identifies this Zaccur as Meshullam's father; keep him distinct from Zaccur son of Meshullam.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307762",
+      "confidence": "high",
+      "basis": "primary-document patronymic"
+    },
+    {
+      "from": "ananiah-haggai",
+      "to": "haggai",
+      "type": "biological_parent",
+      "claim": "The patronymic 'son of Haggai' identifies Haggai as Ananiah's father.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=308116",
+      "confidence": "high",
+      "basis": "primary-document patronymic"
+    },
+    {
+      "from": "ananiah-azariah",
+      "to": "tamet",
+      "type": "spouse",
+      "claim": "TAD B.3.3 records the marriage of Ananiah son of Azariah and Tamet in 449 BCE.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307762",
+      "confidence": "high",
+      "date": "449 BCE"
+    },
+    {
+      "from": "meshullam-zaccur",
+      "to": "tamet",
+      "type": "enslaver_or_owner",
+      "claim": "TAD B.3.3 and the later manumission document identify Tamet as Meshullam's handmaiden; do not reduce this legal status to a family relationship.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307762",
+      "confidence": "high",
+      "secondary_source": "https://knowledge.uchicago.edu/nanna/record/4723/files/Karev_uchicago_0330D_16202.pdf?registerDownload=1&version=1&withMetadata=0&withWatermark=0"
+    },
+    {
+      "from": "meshullam-zaccur",
+      "to": "pilti",
+      "type": "biological_parent",
+      "claim": "Karev's reading of TAD B.3.3 identifies Pilti as the biological son of Meshullam and Tamet.",
+      "source": "https://knowledge.uchicago.edu/nanna/record/4723/files/Karev_uchicago_0330D_16202.pdf?registerDownload=1&version=1&withMetadata=0&withWatermark=0",
+      "confidence": "high",
+      "primary_document": "https://elephantine.smb.museum/texts/view.php?t=307762",
+      "basis": "scholarly reconstruction from contract"
+    },
+    {
+      "from": "tamet",
+      "to": "pilti",
+      "type": "biological_parent",
+      "claim": "Karev identifies Pilti as Tamet's son by Meshullam.",
+      "source": "https://knowledge.uchicago.edu/nanna/record/4723/files/Karev_uchicago_0330D_16202.pdf?registerDownload=1&version=1&withMetadata=0&withWatermark=0",
+      "confidence": "high",
+      "primary_document": "https://elephantine.smb.museum/texts/view.php?t=307762"
+    },
+    {
+      "from": "ananiah-azariah",
+      "to": "pilti",
+      "type": "adoptive_parent",
+      "claim": "TAD B.3.3 prevents Meshullam from reclaiming Pilti from Ananiah; Karev interprets the clause as adoption by Ananiah, Pilti's stepfather.",
+      "source": "https://knowledge.uchicago.edu/nanna/record/4723/files/Karev_uchicago_0330D_16202.pdf?registerDownload=1&version=1&withMetadata=0&withWatermark=0",
+      "confidence": "high",
+      "primary_document": "https://elephantine.smb.museum/texts/view.php?t=307762",
+      "basis": "scholarly interpretation of legal clause"
+    },
+    {
+      "from": "meshullam-zaccur",
+      "to": "jehoishma",
+      "type": "biological_parent",
+      "claim": "TAD B.3.6 identifies Jehoishma as Meshullam's daughter by Tamet.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307764",
+      "confidence": "high"
+    },
+    {
+      "from": "tamet",
+      "to": "jehoishma",
+      "type": "biological_parent",
+      "claim": "TAD B.3.6 identifies Jehoishma as the daughter Tamet bore to Meshullam.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307764",
+      "confidence": "high"
+    },
+    {
+      "from": "meshullam-zaccur",
+      "to": "tamet",
+      "type": "manumission",
+      "claim": "TAD B.3.6 records Meshullam's testamentary manumission of Tamet, effective at his death in 427 BCE.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307764",
+      "confidence": "high",
+      "date": "427 BCE"
+    },
+    {
+      "from": "meshullam-zaccur",
+      "to": "jehoishma",
+      "type": "manumission",
+      "claim": "TAD B.3.6 includes Jehoishma in the testamentary manumission with her mother.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307764",
+      "confidence": "high",
+      "date": "427 BCE"
+    },
+    {
+      "from": "ananiah-azariah",
+      "to": "jehoishma",
+      "type": "legal_or_social_parent",
+      "claim": "Later property documents call Jehoishma Ananiah's daughter and treat her with Pilti as his children; this is legal/social parentage, not biological parentage.",
+      "source": "https://knowledge.uchicago.edu/nanna/record/4723/files/Karev_uchicago_0330D_16202.pdf?registerDownload=1&version=1&withMetadata=0&withWatermark=0",
+      "confidence": "high",
+      "primary_documents": [
+        "https://elephantine.smb.museum/texts/view.php?t=308122",
+        "https://elephantine.smb.museum/texts/view.php?t=307765",
+        "https://elephantine.smb.museum/texts/view.php?t=307763"
+      ],
+      "basis": "scholarly reconstruction across documents"
+    },
+    {
+      "from": "zaccur-meshullam",
+      "to": "jehoishma",
+      "type": "paternal_sibling",
+      "claim": "TAD B.3.8 calls Jehoishma Zaccur's sister; TAD B.3.6 identifies Zaccur as Meshullam's son and Jehoishma as Meshullam's daughter by Tamet.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=308116",
+      "confidence": "high",
+      "primary_documents": [
+        "https://elephantine.smb.museum/texts/view.php?t=307764",
+        "https://elephantine.smb.museum/texts/view.php?t=308116"
+      ]
+    },
+    {
+      "from": "ananiah-haggai",
+      "to": "jehoishma",
+      "type": "spouse",
+      "claim": "TAD B.3.8 records the marriage of Ananiah son of Haggai and Jehoishma.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=308116",
+      "confidence": "high"
+    },
+    {
+      "from": "zaccur-meshullam",
+      "to": "jehoishma",
+      "type": "dowry_payer",
+      "claim": "TAD B.3.8 records Zaccur as the party receiving the dowry for his sister Jehoishma.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=308116",
+      "confidence": "high"
+    },
+    {
+      "from": "ananiah-haggai",
+      "to": "ananiah-azariah",
+      "type": "son_in_law",
+      "claim": "TAD B.3.12 identifies Ananiah son of Haggai as the son-in-law in a property sale by Ananiah son of Azariah and Tamet; TAD B.3.8 documents his marriage to Jehoishma.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307766",
+      "confidence": "high",
+      "primary_document": "https://elephantine.smb.museum/texts/view.php?t=308116"
+    },
+    {
+      "from": "tadb-b3-3",
+      "to": "elephantine-archive-place",
+      "type": "document_from_place",
+      "claim": "The document is catalogued as originating from Elephantine.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307762",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-5",
+      "to": "elephantine-archive-place",
+      "type": "document_from_place",
+      "claim": "The document is catalogued as originating from Elephantine.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=308122",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-6",
+      "to": "elephantine-archive-place",
+      "type": "document_from_place",
+      "claim": "The document is catalogued as originating from Elephantine.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307764",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-8",
+      "to": "elephantine-archive-place",
+      "type": "document_from_place",
+      "claim": "The document is catalogued as originating from Elephantine.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=308116",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-10",
+      "to": "elephantine-archive-place",
+      "type": "document_from_place",
+      "claim": "The document is catalogued as originating from Elephantine.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307765",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-11",
+      "to": "elephantine-archive-place",
+      "type": "document_from_place",
+      "claim": "The document is catalogued as originating from Elephantine.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307763",
+      "confidence": "high"
+    },
+    {
+      "from": "tadb-b3-12",
+      "to": "elephantine-archive-place",
+      "type": "document_from_place",
+      "claim": "The document is catalogued as originating from Elephantine.",
+      "source": "https://elephantine.smb.museum/texts/view.php?t=307766",
+      "confidence": "high"
+    }
+  ],
+  "case_studies": [
+    {
+      "id": "ananiah-family-archive-elephantine",
+      "title": "The Ananiah family archive at Elephantine",
+      "time_span": "449–402 BCE (documents in the currently mapped core; some related document dates remain approximate)",
+      "summary": "A linked set of Aramaic legal documents tracks Ananiah son of Azariah, Tamet, Meshullam son of Zaccur, their children Pilti and Jehoishma, and Jehoishma's later marriage to Ananiah son of Haggai. The archive shows biological parentage, adoption, legal/social parentage, enslavement, manumission, marriage, dowry, and property transfer as distinct relations.",
+      "method_note": "The network separates biological parentage from adoption and legal/social parentage. In particular, Pilti and Jehoishma are children of Meshullam and Tamet; Pilti is adopted by Ananiah son of Azariah; Jehoishma is later treated as his daughter in property documents. The 2022 dissertation's interpretation is identified as scholarship, not copied into the primary-document record.",
+      "documents": [
+        "tadb-b3-3",
+        "tadb-b3-5",
+        "tadb-b3-6",
+        "tadb-b3-7",
+        "tadb-b3-8",
+        "tadb-b3-10",
+        "tadb-b3-11",
+        "tadb-b3-12"
+      ],
+      "people": [
+        "ananiah-azariah",
+        "azariah",
+        "tamet",
+        "meshullam-zaccur",
+        "zaccur-elder",
+        "pilti",
+        "jehoishma",
+        "zaccur-meshullam",
+        "ananiah-haggai",
+        "haggai"
+      ],
+      "sources": [
+        "https://elephantine.smb.museum/texts/view.php?t=307762",
+        "https://elephantine.smb.museum/texts/view.php?t=308122",
+        "https://elephantine.smb.museum/texts/view.php?t=307764",
+        "https://elephantine.smb.museum/texts/view.php?t=308116",
+        "https://elephantine.smb.museum/texts/view.php?t=307765",
+        "https://elephantine.smb.museum/texts/view.php?t=307763",
+        "https://elephantine.smb.museum/texts/view.php?t=307766",
+        "https://knowledge.uchicago.edu/nanna/record/4723/files/Karev_uchicago_0330D_16202.pdf?registerDownload=1&version=1&withMetadata=0&withWatermark=0",
+        "https://isaw.nyu.edu/exhibitions/wgre/highlights/marriage-document-from-ananiah-to-meshullam-aramaic"
+      ],
+      "open_questions": [
+        "Obtain and transcribe the full set of TAD B.3.5, B.3.7, and B.3.12 records and confirm their precise dates and property descriptions.",
+        "Reconcile variant spellings/transliterations: Ananiah/Anani, Tamet/Tapamet, Jehoishma/Yehoyishma, and Zaccur/Zakkûr.",
+        "Keep the two different men named Zaccur distinct: Meshullam's father and Meshullam's son.",
+        "Check Porten and Szubin's 1995/2001 interpretations against Karev 2022, especially the legal status of Tamet and Jehoishma.",
+        "Extend the network to related records in Meshullam's archive, including TAD B.3.9 and the adoption of Jedeniah, only after the archival relationship is independently verified."
+      ]
+    }
+  ]
+}

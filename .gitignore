@@ -59,3 +59,7 @@ docs/support/
 
 # The podcast episode list page and its data: written by tools/build_podcast.py
 docs/podcast/
+
+# Generated ancient-world research output (source lives in source/research/)
+docs/discover/
+docs/data/research/
