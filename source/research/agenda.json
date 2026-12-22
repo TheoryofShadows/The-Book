@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-20",
+  "title": "Priority research programme",
+  "description": "A reproducible sequence of research projects chosen for source access, connection to the existing chronological library, and potential to produce new structured knowledge. These are projects to investigate, not pre-announced discoveries.",
+  "projects": [
+    {
+      "id": "post-etscl-sumerian-literature",
+      "priority": 1,
+      "title": "What entered the record after ETCSL?",
+      "area": "Sumerian literature · Mesopotamia",
+      "question": "Which Sumerian literary witnesses and compositions have emerged, been re-edited, or become newly accessible since the Electronic Text Corpus of Sumerian Literature was finalized?",
+      "method": [
+        "Build a composition-level inventory from ETCSL and CDLI.",
+        "Enumerate CDLI literary artifacts and their publication/bibliography links.",
+        "Separate new witnesses of known compositions from genuinely new compositions, variant recensions, and fragments.",
+        "For each candidate, audit transliteration, translation, joins, date, and publication history.",
+        "Compare with the 2026–2029 TUA-CH programme and avoid duplicating its active translation work."
+      ],
+      "deliverable": "A public concordance of composition, artifact ID, edition, transliteration status, translation status, bibliography, and evidence-backed novelty classification.",
+      "guardrails": [
+        "A newly catalogued artifact is not necessarily a newly discovered text.",
+        "A text missing from one online corpus is not necessarily unpublished.",
+        "Do not call an item untranslated until its bibliography and edition history have been checked."
+      ],
+      "sources": [
+        "https://cdli.earth/postings/239",
+        "https://cdli.earth/docs/api",
+        "https://cdli.earth/",
+        "https://etcsl.orinst.ox.ac.uk/"
+      ]
+    },
+    {
+      "id": "rylands-papyri-publication-audit",
+      "priority": 2,
+      "title": "The 1,200 additional Rylands papyri",
+      "area": "Greek, Egyptian, Jewish and Christian documentary history",
+      "question": "What are the stable shelfmarks, publication histories, and actual editorial states of the approximately 1,200 additional papyrus pieces described by the John Rylands Library?",
+      "method": [
+        "Start from the published Greek papyri catalogues and the institutional collection description.",
+        "Reconcile the 1968 Kraft paper on uncatalogued papyri and the 1978–79 Bowman and Thomas additions.",
+        "Create a shelfmark-by-shelfmark list with first publication, later editions, transcription, translation, images, and rights.",
+        "Prioritize documentary pieces, early Christian and Jewish fragments, medical texts, and dated records.",
+        "Record when a fragment is merely uncatalogued in one interface but already described or published elsewhere."
+      ],
+      "deliverable": "A catalogue reconciliation table with stable identifiers, bibliography, and a defensible status for each item.",
+      "guardrails": [
+        "The collection-level figure is approximate and is not a count of untranslated documents.",
+        "The 1,200 additional papyri are not the same collection as the Cairo Genizah fragments.",
+        "No content claim without an item-level record."
+      ],
+      "sources": [
+        "https://www.library.manchester.ac.uk/rylands/special-collections/a-to-z/detail/?mms_id=992983876726801631",
+        "https://www.library.manchester.ac.uk/rylands/special-collections/search/published-catalogues/greek-papyri/"
+      ]
+    },
+    {
+      "id": "rylands-genizah-fragment-inventory",
+      "priority": 3,
+      "title": "The uncatalogued Cairo Genizah fragments",
+      "area": "Medieval Jewish history · Old Cairo · multilingual manuscript culture",
+      "question": "Can the almost 1,500 uncatalogued paper and parchment fragments described in the Rylands Arabic Manuscripts collection be identified, joined, or reconciled with existing Genizah catalogues?",
+      "method": [
+        "Obtain the institutional inventory and fragment identifiers.",
+        "Map each item to language, script, material, date, provenance, and current catalogue status.",
+        "Cross-check against established Cairo Genizah catalogues and published fragment joins.",
+        "Separate Judeo-Arabic, Arabic, Hebrew, and other languages based on actual item-level evidence.",
+        "Seek curator and specialist review before transcription or identification claims."
+      ],
+      "deliverable": "A controlled fragment inventory and join-candidate register, with provenance and confidence for every relationship.",
+      "guardrails": [
+        "Do not assume all fragments are Arabic-language merely because they are described in the Arabic Manuscripts guide.",
+        "Uncatalogued does not necessarily mean unpublished or untranslated.",
+        "No image or transcription reuse without permission."
+      ],
+      "sources": [
+        "https://www.library.manchester.ac.uk/rylands/special-collections/a-to-z/detail/?mms_id=992983876704001631"
+      ]
+    },
+    {
+      "id": "elephantine-family-and-joins",
+      "priority": 4,
+      "title": "Reconstructing everyday life at Elephantine",
+      "area": "Persian-period Egypt · Aramaic documents · family and legal history",
+      "question": "What can the Elephantine database reveal when individual documents are connected by joins, named people, families, legal genres, and dated events?",
+      "method": [
+        "Use the TEI catalogue's item identifiers as the primary keys.",
+        "Extract only fields the project actually documents, including material joins, genre, family, religion, and multilingual context.",
+        "Create person and relationship entities only where an item supports them.",
+        "Distinguish same-name candidates from securely identified individuals.",
+        "Link documentary context to Ezra, Nehemiah, Esther, and other existing works only with explicit relationship labels."
+      ],
+      "deliverable": "A cited microhistory graph of documents, people, families, places, and dated events, with uncertainty and source links visible.",
+      "guardrails": [
+        "A collection-level network is not a single continuous archive of one family.",
+        "Shared names do not prove identity.",
+        "Contextual parallels do not prove a biblical event."
+      ],
+      "sources": [
+        "https://elephantine.smb.museum/project/",
+        "https://elephantine.smb.museum/index.php"
+      ]
+    },
+    {
+      "id": "sinaiticus-transcription-comparison",
+      "priority": 5,
+      "title": "What does Codex Sinaiticus actually say?",
+      "area": "Greek textual transmission · manuscript corrections · translation comparison",
+      "question": "Where does the manuscript's electronic transcription differ from the public-domain editions used by The Book and Me, and which passages lack manuscript-specific English translation?",
+      "method": [
+        "Download and parse the project's XML transcription under its stated licence.",
+        "Map folio and page identifiers to biblical passage identifiers.",
+        "Represent corrections and layout features without flattening them into plain text.",
+        "Compare against a named Greek critical edition and the site's English source edition.",
+        "Publish differences as cited variant notes, not as silent replacement text."
+      ],
+      "deliverable": "A page/folio-to-passage concordance and a specialist-review queue for meaningful textual variants.",
+      "guardrails": [
+        "The project's XML is CC BY-NC-SA 3.0 and is not automatically suitable for commercial republication.",
+        "The project's English NT aid is explicitly not a literal translation of the manuscript.",
+        "Do not claim complete translation coverage; the project's own documentation describes partial coverage."
+      ],
+      "sources": [
+        "https://www.codexsinaiticus.org/en/project/transcription_download.aspx",
+        "https://www.codexsinaiticus.org/en/project/translation.aspx",
+        "https://www.codexsinaiticus.org/en/project/edition.aspx"
+      ]
+    }
+  ]
+}

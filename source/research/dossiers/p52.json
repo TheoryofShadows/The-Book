@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "id": "p52",
+  "title": "Papyrus Rylands 457 (P52)",
+  "status": "catalogue and bibliographic baseline assembled; line-by-line collation pending",
+  "novelty_status": "Established, widely published manuscript fragment. This dossier is a reproducible teaching and verification case, not a new discovery.",
+  "artifact": {
+    "stable_identifier": "P. Ryl. Gr. 457",
+    "alternate_identifier": "Gregory-Aland P52",
+    "holding_institution": "John Rylands Library, University of Manchester",
+    "material": "Papyrus",
+    "language": "Greek",
+    "date": "2nd century CE in the catalogue records consulted; do not present a narrower date as settled.",
+    "content": "Fragmentary witness to portions of John 18; the catalogue record identifies John 18:31–33 and 18:37–38.",
+    "provenance": "Acquired as part of the John Rylands papyrus collection; precise archaeological findspot is not established by the cited catalogue summary."
+  },
+  "source_record": {
+    "institutional_collection": "https://www.library.manchester.ac.uk/rylands/special-collections/a-to-z/detail/?mms_id=992983876726801631",
+    "published_catalogues": "https://www.library.manchester.ac.uk/rylands/special-collections/search/published-catalogues/greek-papyri/",
+    "external_manuscript_record": "https://manuscripts.csntm.org/manuscript/View/GA_P52",
+    "institutional_collection_note": "The University of Manchester describes its Greek papyrus collection as including biblical, literary, medical, and documentary material; P52 is identified as a famous Gospel of John fragment.",
+    "bibliographic_pointer": "C. H. Roberts, Catalogue of the Greek and Latin Papyri in the John Rylands Library Manchester, Volume III: Theological and Literary Texts (Nos. 457–551), Manchester University Press, 1938. The institution's catalogue page lists the volume and its range."
+  },
+  "textual_audit": {
+    "transcription_status": "Published transcriptions exist; the current dossier has not independently re-transcribed the fragment from the image.",
+    "translation_status": "No new translation produced. Existing English translations of John are translations of an edition of the biblical text, not automatically a translation of this individual manuscript witness.",
+    "collation_status": "Pending direct comparison of the fragment's Greek readings with a named critical edition and the site's English source text.",
+    "required_method": [
+      "Record recto and verso separately.",
+      "Transcribe only visible letters; mark lacunae, uncertain traces, and restorations explicitly.",
+      "Cite the edition and line numbering used.",
+      "Compare each reading against a named Greek critical edition.",
+      "Keep the manuscript transcription distinct from a modern Greek reconstruction and from English translation."
+    ]
+  },
+  "connections": [
+    {
+      "work_slug": "john",
+      "relationship": "manuscript_witness_fragment",
+      "claim": "P52 preserves portions of John 18; this links a physical manuscript witness to the existing John reading page.",
+      "evidence": "CSNTM catalogue record and the University of Manchester collection description."
+    }
+  ],
+  "rights": {
+    "metadata": "Use factual catalogue metadata with attribution and source links.",
+    "images": "Do not republish images without confirming the holding institution and image provider's terms.",
+    "transcription": "Use only a transcription whose publication terms permit the intended reuse; independently produced transcription requires direct image access and expert review.",
+    "translation": "Do not copy modern copyrighted translations. The site's existing public-domain English source remains distinct from a manuscript-specific translation."
+  },
+  "research_questions": [
+    "What is the most defensible palaeographic date range, and how do specialists explain the range?",
+    "Which letter traces are secure, uncertain, restored, or missing on each side?",
+    "How do published transcriptions differ in their treatment of damaged letters?",
+    "What does the fragment demonstrate about the circulation of a text of John, and what broader claims would exceed the evidence?"
+  ],
+  "audit_trail": [
+    {
+      "date": "2026-12-20",
+      "action": "Initial institutional and external catalogue records reconciled",
+      "result": "Stable shelfmark and manuscript identifier confirmed; published-catalogue pointer located."
+    },
+    {
+      "date": "2026-12-20",
+      "action": "Research status classified",
+      "result": "Known published artifact; no novelty or untranslated claim."
+    }
+  ],
+  "sources_checked": [
+    "https://www.library.manchester.ac.uk/rylands/special-collections/a-to-z/detail/?mms_id=992983876726801631",
+    "https://www.library.manchester.ac.uk/rylands/special-collections/search/published-catalogues/greek-papyri/",
+    "https://manuscripts.csntm.org/manuscript/View/GA_P52"
+  ],
+  "updated": "2026-12-20"
+}

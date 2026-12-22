@@ -92,6 +92,8 @@ jobs:
         run: python3 tools/verify.py docs/data
       - name: Build the generated reader pages
         run: python3 tools/build_pages.py docs
+      - name: Build the ancient-world research register
+        run: python3 tools/build_research.py --docs docs
       - name: Audit the real chapter-page value signals
         run: python3 tools/audit_page_value.py docs
       - name: Audit sitemap and canonical indexability
@@ -161,7 +163,7 @@ jobs:
             npm --prefix tests exec -- playwright install-deps chromium
           fi
       - name: Run focused feature browser suites
-        run: node tests/run.js layout question-threads
+        run: node tests/run.js layout question-threads discover
 
   reader:
     name: The reader works in a browser
@@ -245,8 +247,8 @@ jobs:
           assert '/the-book' in headers and '/embed' in headers
           root = ET.parse(site / 'sitemap.xml').getroot()
           locs = [n.text for n in root.findall('.//{*}loc')]
-          # 2,986 since /support/ joined the sitemap.
-          assert len(locs) == 2986, f'expected 2,986 sitemap URLs, got {len(locs)}'
+          # 2,987 with the Discover research register added.
+          assert len(locs) == 2987, f'expected 2,987 sitemap URLs, got {len(locs)}'
           assert all(u and u.startswith('https://thebookandme.com/') for u in locs)
           print(f'Cloudflare staging verified: {len(locs)} sitemap URLs; {len(work_ids)} study shards; API-only Worker route; preview noindex scoped; {len(required)} required artifacts present.')
           PY

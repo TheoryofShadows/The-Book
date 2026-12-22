@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "id": "schoyen-ms3176-3",
+  "title": "Provisional manuscript concordance: Schøyen MS 3176/3",
+  "artifact": {
+    "shelfmark": "Schøyen Collection MS 3176/3",
+    "cdli_id": "P342642",
+    "catalogue_designation": "CDLI Literary 000767, exemplar 056",
+    "material": "Clay tablet",
+    "language": "Sumerian",
+    "date": "Old Babylonian, ca. 1900–1600 BCE (CDLI catalogue)",
+    "provenance": "Unknown / uncertain; no excavation findspot assigned",
+    "catalogue": "https://cdli.earth/artifacts/342642"
+  },
+  "scope_note": "This is a witness-level concordance, not a new edition or a claim that all tablet columns have been collated. Coordinates are recorded only where a cited publication supplies them. Unknown coordinates remain explicitly unresolved.",
+  "composition_witnesses": [
+    {
+      "composition": "The Kesh Temple Hymn",
+      "composition_identifiers": [
+        "ETCSL 4.80.02",
+        "CDLI Q000751"
+      ],
+      "alternate_titles": [],
+      "tablet_location": {
+        "surface": "obverse",
+        "column": "i–iii (bounded sequence; exact column of the cited Kesh line not established)",
+        "physical_line": "not established",
+        "status": "Matuszak 2019 identifies the Kesh Hymn as part of the same collective tablet; Mirelman 2024 locates the following Enki’s Journey passage at obverse iii:10. This bounds the preceding Kesh section to the earlier obverse sequence, but does not independently locate Kesh line 89."
+      },
+      "composition_line_range": "Kesh Temple Hymn line 89 is specifically attested in this abbreviated witness; the second half of line 89 is omitted in MS 3176/3 (Peterson 2017).",
+      "witness_reading_status": "Identified as composition X12 in the Kesh Hymn bibliography; Peterson 2017 explicitly collates MS 3176/3 for line 89 and notes that the abbreviated witness omits the second half of that line. Exact physical column/line for Kesh 89 is not supplied by the checked publication.",
+      "parallel_text_status": "Kesh Temple Hymn is ETCSL 4.80.2 and has published editions and multiple witnesses. MS 3176/3 is a witness, not an unknown composition. K. Volk's edition of this witness was still described as in preparation in the bibliography checked.",
+      "evidence": [
+        {
+          "claim": "Mirelman identifies the Kesh Temple Hymn among the four compositions on MS 3176/3.",
+          "source": "https://mtc-journal.org/index.php/mtc/article/download/41/85",
+          "locator": "Mirelman 2024, p. 15 (PDF page 15)"
+        },
+        {
+          "claim": "Peterson identifies the abbreviated version in MS 3176/3 as a witness relevant to Kesh Temple Hymn line 89 and notes it omits the second half of the line.",
+          "source": "https://www.academia.edu/35336887/Ants_in_the_Kesh_Temple_An_Improved_Reading_of_Kesh_Temple_Hymn_Line_89_NABU_2017_note_93_",
+          "locator": "Peterson 2017, NABU 2017/3, note 93"
+        },
+        {
+          "claim": "A specialist bibliography identifies MS 3176/3 as X12 for the Kesh Temple Hymn and cites K. Volk's edition as in preparation.",
+          "source": "https://api.pageplace.de/preview/DT0400.9783447391351_A41737027/preview-9783447391351_A41737027.pdf",
+          "locator": "Glossaire sumérien-français, 2nd ed., entry 'Keš Hy.'"
+        }
+      ],
+      "open_tasks": [
+        "Locate the published photograph-based reading of Kesh line 89 within the obverse columns and map it to a physical line; do not infer it from the composition line number.",
+        "Collate the entire Kesh section against ETCSL 4.80.2 and the editions listed in the specialist bibliography.",
+        "Obtain the complete Matuszak–Volk edition or direct scholarly confirmation of the collation."
+      ]
+    },
+    {
+      "composition": "Enki’s Journey to Nippur",
+      "composition_identifiers": [
+        "ETCSL 1.1.4",
+        "CDLI Q000335"
+      ],
+      "alternate_titles": [
+        "Enki’s Journey to Nibru"
+      ],
+      "tablet_location": {
+        "surface": "obverse through reverse",
+        "column": "begins obverse iii; ends reverse vi",
+        "physical_line": "obverse iii:10 (published excerpt locator); reverse vi:1–9 (end locator in Matuszak’s reconstruction sketch)",
+        "status": "start and end anchors published; full intervening column-by-column line map not yet collated"
+      },
+      "composition_line_range": "Opening excerpt at obverse iii:10; Matuszak 2019’s reverse-side reconstruction places the end of Enki’s Journey at reverse vi:1–9. Mirelman 2024 documents the opening-line abbreviation.",
+      "witness_reading_status": "Mirelman transliterates from the photograph at obverse iii:10. The tablet abbreviates the opening by writing only the first three or four signs of each line and leaving blank space for the omitted continuation.",
+      "parallel_text_status": "ETCSL provides a composition-level composite transliteration, translation, and bibliography. Bracketed Sumerian in Mirelman’s excerpt is restored from parallel manuscripts, not present on MS 3176/3.",
+      "evidence": [
+        {
+          "claim": "Mirelman identifies MS 3176/3 obverse iii:10 as the photograph-based source of his transliteration and explains that bracketed text is omitted on this tablet and restored from parallels.",
+          "source": "https://mtc-journal.org/index.php/mtc/article/download/41/85",
+          "locator": "Mirelman 2024, pp. 15–16 (PDF pages 15–16), note 32"
+        },
+        {
+          "claim": "CDLI identifies the composition as Enki’s Journey to Nippur and provides a composite text.",
+          "source": "https://cdli.earth/artifacts/469517",
+          "locator": "CDLI composite Q000335"
+        },
+        {
+          "claim": "The ETCSL composition record provides the composition-level transliteration, translation, and bibliography.",
+          "source": "https://etcsl.orinst.ox.ac.uk/section1/tr114.htm",
+          "locator": "ETCSL 1.1.4"
+        }
+      ],
+      "open_tasks": [
+        "Collate the intervening text across the remaining columns from the tablet images and complete edition when available.",
+        "Preserve the abbreviated written forms and do not restore omitted text as if present on this witness."
+      ]
+    },
+    {
+      "composition": "Edubba C",
+      "composition_identifiers": [],
+      "alternate_titles": [
+        "Graduate Student and Supervisor (title used in some modern scholarship)"
+      ],
+      "tablet_location": {
+        "surface": "reverse",
+        "column": "vi–vii",
+        "physical_line": "vi 10–11; vii 1–10 (surviving upper portions)",
+        "status": "explicitly reconstructed in Matuszak 2019, pp. 2–3 and accompanying sketch; lower portions of the reverse are abraded"
+      },
+      "composition_line_range": "Reverse vi 10–11 = Edubba’a C 1–2; the erased continuation is reconstructed as lines 3–38; reverse vii 1–10 = lines 39–48; the erased continuation is reconstructed as lines 49–74. These are Matuszak’s reconstruction, not 74 continuously preserved lines.",
+      "witness_reading_status": "Matuszak 2019 explicitly maps the surviving/reconstructed Edubba’a C sequence across reverse columns vi and vii. The tablet preserves vi 10–11 (composition lines 1–2) and vii 1–10 (lines 39–48); intervening/following sections are assigned to abraded areas, not legible surviving text.",
+      "parallel_text_status": "Matuszak 2019 states Edubba’a C is unpublished as an individual edition, while ETCSL 5.1.3 provides a composite text and Volk 2015 provides the latest translation cited there. The composite and translation are not a diplomatic edition of MS 3176/3.",
+      "evidence": [
+        {
+          "claim": "Mirelman identifies Edubba C among the four compositions on MS 3176/3.",
+          "source": "https://mtc-journal.org/index.php/mtc/article/download/41/85",
+          "locator": "Mirelman 2024, p. 15 (PDF page 15)"
+        },
+        {
+          "claim": "Matuszak’s reconstruction sketch maps Edubba’a C lines 1–2 to reverse column vi lines 10–11, lines 39–48 to reverse column vii lines 1–10, and places lines 3–38 and 49–74 in abraded/missing portions.",
+          "source": "https://soas-repository.worktribe.com/OutputFile/377716",
+          "locator": "Matuszak 2019, pp. 2–3, especially the reconstruction sketch on p. 3"
+        },
+        {
+          "claim": "Matuszak’s bibliography describes Edubba’a C as unpublished as an individual edition, but points to ETCSL 5.1.3 for a composite text and Volk 2015, pp. 109–116, for the latest translation then cited.",
+          "source": "https://soas-repository.worktribe.com/OutputFile/377716",
+          "locator": "Matuszak 2019, bibliography of compositions"
+        }
+      ],
+      "open_tasks": [
+        "Collate the legible signs in reverse vi 10–11 and vii 1–10 against ETCSL 5.1.3 and Volk 2015.",
+        "Keep the erased lines 3–38 and 49–74 marked as reconstruction/absence, not as extant readings.",
+        "Check the complete Matuszak–Volk edition when available for a revised physical collation."
+      ]
+    },
+    {
+      "composition": "Dialogue 1",
+      "composition_identifiers": [
+        "ETCSL 5.04.01"
+      ],
+      "alternate_titles": [
+        "Two Scribes",
+        "The Class Reunion"
+      ],
+      "tablet_location": {
+        "surface": "reverse",
+        "column": "viii",
+        "physical_line": null,
+        "status": "column viii identified by Matuszak 2019; reverse side confirmed by the reconstruction sketch and tablet description"
+      },
+      "composition_line_range": "11–20; includes line 15a, otherwise unattested in the witnesses discussed by Matuszak",
+      "witness_siglum": "I''Unb (Matuszak 2019)",
+      "witness_reading_status": "Partially published. Matuszak 2019 identifies column viii as manuscript I''Unb and discusses the tablet’s contribution to Dialogue 1 lines 11–20. This is not an unpublished composition.",
+      "parallel_text_status": "CDLI’s Two Scribes label and Matuszak’s Dialogue 1 label refer to the same composition; they are not competing identifications.",
+      "evidence": [
+        {
+          "claim": "Matuszak identifies MS 3176/3 as a collective tablet and column viii as witness I''Unb, preserving Dialogue 1 lines 11–20 including line 15a.",
+          "source": "https://soas-repository.worktribe.com/OutputFile/377712",
+          "locator": "Matuszak 2019, pp. 2–3 and manuscript discussion"
+        },
+        {
+          "claim": "Scholarly reference works equate Two Scribes with Dialogue 1 / The Class Reunion.",
+          "source": "https://mtc-journal.org/index.php/mtc/article/download/41/85",
+          "locator": "Mirelman 2024, p. 15 and note 32; title equivalence should be checked against the primary edition before display"
+        }
+      ],
+      "open_tasks": [
+        "Transcribe the published hand copy of column viii and record physical line breaks.",
+        "Collate lines 11–20, especially 15a, against Matuszak 2019 and the other published witnesses.",
+        "Record damaged, omitted, restored, and variant signs separately.",
+        "Confirm whether the complete Matuszak–Volk tablet edition announced as in preparation in 2024 has since appeared."
+      ]
+    }
+  ],
+  "edition_status": {
+    "partial_publication": "Confirmed: Matuszak 2019 publishes a detailed reconstruction sketch for the reverse, including Edubba’a C column/line placement and the Dialogue 1 column viii witness; Mirelman 2024 prints an artifact-specific Enki’s Journey passage from a photograph; Peterson 2017 discusses the Kesh Hymn line 89 reading in this witness.",
+    "complete_tablet_edition": "Matuszak 2019 and Mirelman 2024 report the complete MS 3176/3 edition by J. Matuszak and K. Volk as in preparation; CDLI still lists Matuszak & Volk (forthcoming) in its references. A later definitive publication record has not been verified in this search. This is not proof that the edition remains unpublished.",
+    "new_composition_claim": "None. All four are identified as established compositions; this concordance concerns one physical witness and its abbreviated/partial textual representation."
+  },
+  "next_verification_order": [
+    "Obtain and inspect the full CDLI P342642 image at sufficient resolution to map every surface and column.",
+    "Transcribe the already published Dialogue 1 column and Enki’s Journey excerpt with physical line coordinates.",
+    "Identify the exact Kesh Temple Hymn and Edubba C segments using image collation and the complete edition if available.",
+    "Compare each segment against its composition-level composite while preserving the tablet's omissions and abbreviations.",
+    "Record publication, transliteration, translation, and image rights independently."
+  ],
+  "sources": [
+    "https://cdli.earth/artifacts/342642",
+    "https://mtc-journal.org/index.php/mtc/article/download/41/85",
+    "https://soas-repository.worktribe.com/OutputFile/377712",
+    "https://cdli.earth/artifacts/469517",
+    "https://etcsl.orinst.ox.ac.uk/section1/tr114.htm"
+  ],
+  "updated": "2026-12-21",
+  "status": "provisional_concordance_in_progress"
+}

@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "id": "cbs-15203",
+  "title": "Penn Museum CBS 15203: interlinear bilingual witness audit",
+  "status": "Artifact and tablet-specific digital transliteration located; the composition title has been normalized, while the witness-level edition and bilingual alignment remain to be audited.",
+  "novelty_status": "Not a new composition. Inanna C is also known by the incipit/title Ininšagura; the checked sources do not establish two competing compositions here.",
+  "artifact": {
+    "stable_identifier": "CBS 15203; CDLI P269759",
+    "alternate_identifier": "CDLI Literary 000624, ex. 037; eBL CBS.15203",
+    "holding_institution": "Penn Museum, Philadelphia, Pennsylvania, USA",
+    "material": "Clay tablet",
+    "language": "Sumerian and Akkadian",
+    "date": "Middle Babylonian, ca. 1400–1100 BCE in CDLI and Penn catalogue records",
+    "provenance": "No provenience or findspot is supplied in the checked CDLI record."
+  },
+  "source_record": {
+    "penn_museum": "https://collections.penn.museum/collections/object/588180",
+    "cdli_artifact": "https://cdli.earth/artifacts/269759",
+    "cdli_composite": "https://cdli.earth/artifacts/478853",
+    "etcsl_text": "https://etcsl.orinst.ox.ac.uk/cgi-bin/etcsl.cgi?charenc=gcirc&text=c.4.07.3",
+    "ebl_record": "https://www.ebl.lmu.de/library/CBS.15203",
+    "bibliography_note": "CDLI lists Michalowski 1998: 70 n. 17 and Viano 2008–2009 dissertation, p. 128; Penn Museum's object page currently says no bibliography information. eBL lists a transliteration and revisions through 11 March 2026."
+  },
+  "textual_audit": {
+    "catalogue_assignment": "CDLI and Penn assign CBS 15203 to Inanna C (ETCSL 4.07.03) and CDLI also carries a note about an unplaced fragment described as Self Praise of Shulgi. Veldhuis 2000 calls CBS 15203 a bilingual duplicate of Ininšagura; Streck and Wasserman 2008 explicitly identify Ininšagura with Inanna C / ETCSL 4.07.3. The title difference is therefore not, on current evidence, a competing composition identification.",
+    "composition_status": "Inanna C / Ininšagura is a known Sumerian hymn, ETCSL 4.07.3, with a composite transliteration and English translation. The title is associated with the incipit in-nin šag4 gur4-ra. CBS 15203 is one of the Middle Babylonian bilingual witnesses.",
+    "transliteration_status": "eBL provides a tablet-specific transliteration record, initially entered by Peterson on 18 April 2021 and revised by Setälä on 11 March 2026. This establishes that a digital transliteration exists; it does not by itself resolve the text's composition identity or provide a complete scholarly translation.",
+    "translation_status": "ETCSL provides a composition-level Sumerian translation. Viano 2016 describes CBS 15203 as an interlinear bilingual manuscript with Akkadian in small script and says it preserves lines 205 ff. The remaining question is whether the Akkadian interlinear text and the witness-specific readings have a separately published edition/translation; no independent translation has been produced here.",
+    "publication_status": "Viano 2016 described CBS 15203 as unpublished and stated that he would prepare an edition. eBL now exposes a tablet-specific transliteration entered in 2021 and revised through 11 March 2026. These facts are not contradictory: digital transliteration availability is not itself proof of a published critical edition. The post-2016 publication trail still needs checking.",
+    "candidate_gap": "Build a witness-specific collation of CBS 15203 against the Inanna C / Ininšagura composite, align the interlinear Akkadian to the Sumerian lines (Viano reports lines 205 ff.), and establish whether the CDLI Self Praise of Shulgi note refers to a separate segment or a catalogue annotation.",
+    "identification_history": [
+      {
+        "claim": "CDLI and Penn Museum currently catalogue CBS 15203 as an Inanna C witness and note an unplaced Self Praise of Shulgi fragment.",
+        "source": "https://cdli.earth/artifacts/269759"
+      },
+      {
+        "claim": "Veldhuis 2000, reporting Michalowski 1998:70 n.17, describes CBS 15203 as a further bilingual duplicate of Ininšagura and says it is interlinear.",
+        "source": "https://www.bu.edu/asor/pubs/jcs/52/veldhuis.pdf"
+      },
+      {
+        "claim": "Viano 2016 discusses CBS 15203 among the Middle Babylonian Inana C witnesses, describes its interlinear bilingual format, and reports that it contains lines 205 ff.",
+        "source": "https://iris.unito.it/bitstream/2318/1579824/1/Maurizio%20Viano%202016%20-%20The%20Reception%20of%20Sumerian%20Literature%20in%20the%20Western%20Periphery%20%28Antichistica%209%20-%20Studi%20Orientali%204%29.pdf"
+      },
+      {
+        "claim": "Streck and Wasserman explicitly equate Ininšagura and Inanna C (ETCSL 4.07.3), confirming the names refer to the same hymn in this scholarly usage.",
+        "source": "https://www.academia.edu/13499981/The_Old_Babylonian_Hymns_to_Papulegara_Orientalia_77_2008_335_358_Tab_XXXVI_XXXVII"
+      }
+    ]
+  },
+  "rights": {
+    "metadata": "Cite Penn Museum, CDLI, eBL, and ETCSL separately.",
+    "images": "Penn Museum / CDLI image rights are separate; do not republish without permission.",
+    "transliteration": "The eBL record is versioned; check its terms before reusing text. Preserve version and contributor attribution.",
+    "translation": "ETCSL's translation is a composition-level scholarly translation; do not copy it as a new translation or imply it is a translation of every feature of this individual witness."
+  },
+  "research_questions": [
+    "What exact lines 205 ff. are preserved on CBS 15203, and how do they align with ETCSL line numbering?",
+    "How does the small-script Akkadian interlinear version align line-by-line with the Sumerian?",
+    "What is the full post-2016 publication history of Viano's promised edition?",
+    "What does the eBL 11 March 2026 revision change, and does it provide a complete witness transliteration?",
+    "What physical segment does CDLI's Self Praise of Shulgi note refer to, if any?"
+  ],
+  "audit_trail": [
+    {
+      "date": "2026-12-20",
+      "action": "Penn Museum object record checked",
+      "result": "Confirmed CBS 15203, date range, clay, Sumerian and Akkadian languages, Inanna C and Self Praise of Shulgi catalogue description, and blank bibliography section."
+    },
+    {
+      "date": "2026-12-20",
+      "action": "CDLI artifact and composite records checked",
+      "result": "Confirmed P269759, Inanna C composite Q000624, ETCSL links, and listed historical references."
+    },
+    {
+      "date": "2026-12-20",
+      "action": "eBL record checked",
+      "result": "Confirmed tablet-specific transliteration history with latest listed revision 11 March 2026."
+    },
+    {
+      "date": "2026-12-20",
+      "action": "ETCSL composition record checked",
+      "result": "Confirmed an existing composite transliteration and English translation for Inanna C; therefore no claim that the composition is untranslated."
+    },
+    {
+      "date": "2026-12-20",
+      "action": "Competing composition identifications and bilingual scholarship checked",
+      "result": "Added CDLI/Penn current Inanna C + Self Praise of Shulgi description; Veldhuis 2000 note reporting Michalowski's Ininšagura bilingual-duplicate identification; and Viano 2016 listing CBS 15203 under Inana C as interlinear. Reclassified the research opportunity as a text-identification and bilingual-collation problem, not an assumed untranslated Akkadian gap."
+    },
+    {
+      "date": "2026-12-20",
+      "action": "Normalized Inanna C / Ininšagura title history",
+      "result": "Streck and Wasserman explicitly equate Ininšagura with Inanna C (ETCSL 4.07.3). Reclassified the earlier apparent title discrepancy as an alternate-title/incipit issue, not competing composition identification. Reframed the open task around witness-level collation and bilingual alignment."
+    }
+  ],
+  "sources_checked": [
+    "https://collections.penn.museum/collections/object/588180",
+    "https://cdli.earth/artifacts/269759",
+    "https://cdli.earth/artifacts/478853",
+    "https://etcsl.orinst.ox.ac.uk/cgi-bin/etcsl.cgi?charenc=gcirc&text=c.4.07.3",
+    "https://www.ebl.lmu.de/library/CBS.15203",
+    "https://www.bu.edu/asor/pubs/jcs/52/veldhuis.pdf",
+    "https://iris.unito.it/bitstream/2318/1579824/1/Maurizio%20Viano%202016%20-%20The%20Reception%20of%20Sumerian%20Literature%20in%20the%20Western%20Periphery%20%28Antichistica%209%20-%20Studi%20Orientali%204%29.pdf",
+    "https://www.academia.edu/13499981/The_Old_Babylonian_Hymns_to_Papulegara_Orientalia_77_2008_335_358_Tab_XXXVI_XXXVII"
+  ],
+  "updated": "2026-12-20"
+}

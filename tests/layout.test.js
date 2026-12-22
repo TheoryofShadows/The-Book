@@ -42,7 +42,7 @@ module.exports = async function layout(t, ctx) {
        vanished would otherwise pass this: seven of seven on screen reads the
        same as eight of eight. It moved to eight when the diary was added. */
     t.check(`${width}px: every nav link is fully on screen`,
-            links.length === 8 && links.every(l => l.on),
+            links.length === 9 && links.every(l => l.on),
             links.filter(l => !l.on).map(l => l.text).join(', ') ||
             'all ' + links.length);
 
