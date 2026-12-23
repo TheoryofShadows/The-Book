@@ -46,9 +46,12 @@ class GuidePage(unittest.TestCase):
         self.assertIn('<link rel="canonical" href="https://thebookandme.com/guide/">', self.html)
 
     def test_the_only_payment_link_is_the_guide_link(self):
-        links = set(re.findall(r'href="(https://buy\.stripe\.com/[^"]+)"', self.html))
-        self.assertEqual(links, {build_pages.GUIDE_LINK + "?client_reference_id=guide-page",
-                                 build_pages.ENOCH_LINK + "?client_reference_id=guide-page-enoch"})
+        self.assertEqual(re.findall(r'href="(https://buy\.stripe\.com/[^"]+)"', self.html), [])
+        links = re.findall(r'<a [^>]*href="(/guide/go/[^"]+)"[^>]*>', self.html)
+        self.assertEqual(sorted(set(links)), ["/guide/go/enoch?ref=guide-page-enoch", "/guide/go/map?ref=guide-page"])
+        for tag in re.findall(r'<a [^>]*href="/guide/go/[^"]+"[^>]*>', self.html):
+            self.assertIn("nofollow", tag, tag)
+            self.assertIn('data-track="buy_click"', tag, tag)
 
     def test_the_enoch_companion_is_listed_with_what_is_inside(self):
         self.assertIn('id="enoch-companion"', self.html)

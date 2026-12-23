@@ -88,7 +88,7 @@ https://:branch.thebookandme.pages.dev/*
 # the one to index. Pages matches a rule on the host only when it is written
 # as an absolute URL, which is why these two are.
 
-ROUTES = json.dumps({"version": 1, "include": ["/api/*"], "exclude": []})
+ROUTES = json.dumps({"version": 1, "include": ["/api/*", "/guide/go", "/guide/go/*"], "exclude": []})
 
 def call(method, url, token, body=None, ctype="application/json"):
     data = body if isinstance(body, (bytes, type(None))) else json.dumps(body).encode()
@@ -126,7 +126,7 @@ def stage(repo, out):
         subprocess.run([sys.executable] + cmd, cwd=out, check=True, stdout=subprocess.DEVNULL)
     (out / "docs" / "_headers").write_text(HEADERS)
     # The account API (worker/worker.js) rides along as the Pages "advanced mode"
-    # worker. _routes.json limits it to /api/*, so every page and asset is still
+    # worker. _routes.json limits it to /api/* and /guide/go/*, so every page and asset is still
     # served as plain static files, never through a Worker invocation.
     src = repo / "worker" / "worker.js"
     if src.exists():

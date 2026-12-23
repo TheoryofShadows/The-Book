@@ -1138,9 +1138,100 @@ const handler = createHandler({
   store: env => (env.DB ? new D1Store(env.DB) : null)
 });
 
+/* /guide/go/map and /guide/go/enoch: the buy buttons for the two $7 PDF
+   guides. Each opens a Stripe Checkout Session made here, so that a buyer who
+   backs out of checkout lands on /guide/ instead of on stripe.com (a Stripe
+   Payment Link cannot set where its back button goes). The session carries the
+   same metadata as the Payment Links (project=thebookandme-guide, choice=guide
+   or guide-enoch), so the webhook, the download email and /guide/download/
+   treat it exactly as before. The Price IDs are the existing live $7 prices;
+   they are not secret. Without STRIPE_SECRET_KEY, or if Stripe does not answer,
+   the buyer is sent on to the same guide's Payment Link, so buying never breaks.
+   Obvious crawlers are sent to /guide/ and never open a session. */
+const GUIDE_CHECKOUT = {
+  map: {
+    price: "price_1Um5p3CJ8WGcNSoKiZXMKVXU",
+    choice: "guide",
+    link: "https://buy.stripe.com/8x2eVc8rrfGEdOGexv5c40A"
+  },
+  enoch: {
+    price: "price_1UoZt4CJ8WGcNSoK3Q5fjFM0",
+    choice: ENOCH_CHOICE,
+    link: "https://buy.stripe.com/28EdR8cHH1PO7qi1KJ5c40B"
+  }
+};
+const GUIDE_SITE = "https://thebookandme.com";
+const BOT_UA = /bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget|python|scrapy|httpclient|headless|phantom|lighthouse|monitor|scan|fetch|java\/|go-http|okhttp|libwww|node|axios|feed|validator|archiver/i;
+
+export function isCrawler(request) {
+  const ua = request.headers.get("user-agent") || "";
+  return !ua.trim() || BOT_UA.test(ua);
+}
+
+function guideRef(url) {
+  const raw = (url.searchParams.get("ref") || url.searchParams.get("src") ||
+    url.searchParams.get("client_reference_id") || "").trim();
+  return /^[A-Za-z0-9_-]{1,200}$/.test(raw) ? raw : "";
+}
+
+function guideRedirect(to) {
+  return new Response(null, { status: 303, headers: {
+    location: to,
+    "cache-control": "no-store",
+    "x-robots-tag": "noindex, nofollow",
+    "referrer-policy": "no-referrer"
+  } });
+}
+
+export async function guideCheckout(request, env, url, which, fetcher) {
+  if (!Object.prototype.hasOwnProperty.call(GUIDE_CHECKOUT, which)) return guideRedirect(GUIDE_SITE + "/guide/");
+  const item = GUIDE_CHECKOUT[which];
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response(null, { status: 405, headers: { allow: "GET, HEAD", "x-robots-tag": "noindex" } });
+  }
+  if (request.method === "HEAD" || isCrawler(request)) return guideRedirect(GUIDE_SITE + "/guide/");
+  const ref = guideRef(url);
+  const fallback = item.link + (ref ? "?client_reference_id=" + encodeURIComponent(ref) : "");
+  const key = env && env.STRIPE_SECRET_KEY;
+  if (!key) return guideRedirect(fallback);
+  const form = new URLSearchParams();
+  form.set("mode", "payment");
+  form.set("line_items[0][price]", item.price);
+  form.set("line_items[0][quantity]", "1");
+  form.set("success_url", GUIDE_SITE + "/guide/download/?session_id={CHECKOUT_SESSION_ID}");
+  form.set("cancel_url", GUIDE_SITE + "/guide/");
+  form.set("metadata[project]", GUIDE_PROJECT);
+  form.set("metadata[choice]", item.choice);
+  form.set("payment_intent_data[metadata][project]", GUIDE_PROJECT);
+  form.set("payment_intent_data[metadata][choice]", item.choice);
+  if (ref) form.set("client_reference_id", ref);
+  try {
+    const res = await (fetcher || fetch)("https://api.stripe.com/v1/checkout/sessions", {
+      method: "POST",
+      headers: { authorization: "Bearer " + key, "content-type": "application/x-www-form-urlencoded" },
+      body: form.toString()
+    });
+    if (res.ok) {
+      const session = await res.json();
+      if (session && typeof session.url === "string" && /^https:\/\/checkout\.stripe\.com\//.test(session.url)) {
+        return guideRedirect(session.url);
+      }
+    }
+  } catch (e) { /* fall through to the Payment Link */ }
+  return guideRedirect(fallback);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const go = /^\/guide\/go(?:\/([a-z]*))?\/?$/.exec(url.pathname);
+    if (go) {
+      try {
+        return await guideCheckout(request, env || {}, url, go[1] || "");
+      } catch (e) {
+        return guideRedirect(GUIDE_SITE + "/guide/");
+      }
+    }
     if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
       try {
         return await handler(request, env);
