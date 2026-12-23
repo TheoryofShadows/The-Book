@@ -4105,10 +4105,12 @@ def priority_sitemap(out_dir, urls, works, hubs):
     Console reports each sitemap's indexed count on its own, so this one
     shows whether the pages that carry original text are being taken."""
     have = set(urls)
-    first = [BASE + "/", BASE + "/guide/", BASE + "/places/", BASE + "/podcast/", BASE + "/enoch/", BASE + "/enoch/and-genesis-6/", BASE + "/enoch/quoted-in-the-bible/", BASE + "/resources/", BASE + "/support/"]
+    first = [BASE + "/", BASE + "/guide/", BASE + "/places/"]
     first += sorted(u for u in urls if u.startswith(BASE + "/places/") and u != BASE + "/places/")
     first += intro_page_urls(os.path.join(out_dir, "data"))
-    first += [BASE + "/contents/"]
+    first += [BASE + "/podcast/", BASE + "/enoch/", BASE + "/enoch/and-genesis-6/",
+              BASE + "/enoch/quoted-in-the-bible/", BASE + "/resources/",
+              BASE + "/support/", BASE + "/contents/"]
     ordered, seen = [], set()
     for u in first + list(urls):
         if u in seen or u not in have:
