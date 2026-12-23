@@ -1454,8 +1454,22 @@ def work_page(manifest, section, meta, chapters, slugs, prev_work, next_work, ou
 
     body.append(pager(prev, nxt))
     if meta["id"].startswith("1-enoch"):
-        body.append(ENOCH_COMPANION_NOTE % "../../")
+        body.append(enoch_companion_card("../../", "work-" + meta["id"]))
+        body.append(moat_links_strip("Continue exploring Enoch & ancient texts", [
+            ("../../enoch/", "Enoch hub"),
+            ("../../enoch/and-genesis-6/", "Genesis 6 & the Watchers"),
+            ("../../enoch/quoted-in-the-bible/", "Quoted in the Bible"),
+            ("../../timeline/", "Chronological timeline"),
+            ("../../places/", "Bible places"),
+        ]))
     else:
+        if meta["id"] in ("the-book-of-the-covenant", "jubilees") or meta["id"].startswith(("2-enoch", "3-enoch")):
+            body.append(moat_links_strip("Explore related ancient texts & maps", [
+                ("../../enoch/", "1, 2 & 3 Enoch"),
+                ("../../places/", "120 Bible places"),
+                ("../../timeline/", "Chronological timeline"),
+                ("../../guide/", "Printable study guides ($7)"),
+            ]))
         body.append('<p class="muted">Explore the printable '
                     '<a href="../../guide/">Bible Geography Map Guide</a> or '
                     '<a href="../../support/">support this free library</a>.</p>')
@@ -1872,16 +1886,8 @@ def place_pages(manifest, slugs_by_work, out_dir):
             # Shown only on the places the guide covers. The ?client_reference_id
             # rides through Stripe's Payment Link onto the Checkout Session, so a
             # paid session can be traced to the page that sold it.
-            body.append('<div class="callout guide-offer"><p>%s has its own page '
-                        'in the <a href="../../guide/" data-track="guide_click" '
-                        'data-src="place-%s">Bible Geography Map Guide</a>: '
-                        'preview sample pages, real satellite maps, key verses, and '
-                        '“then and now” for %d more places from Genesis to Revelation. '
-                        '<a href="%s?client_reference_id=place-%s" rel="noopener nofollow" '
-                        'data-track="buy_click" data-src="place-%s">'
-                        'Instant 39-page PDF, $%d</a></p></div>'
-                        % (e(guide[key]), slug, sum(len(n) for _, n in GUIDE_PARTS) - 1,
-                           e(GUIDE_LINK), slug, slug, GUIDE_PRICE))
+            body.append(map_guide_card(
+                "../../", slug, guide[key], sum(len(n) for _, n in GUIDE_PARTS) - 1))
         body.append("<h2>Every chapter that names %s</h2>" % e(name))
         body.append('<ul class="place-chapters">')
         grouped = []
@@ -1900,6 +1906,13 @@ def place_pages(manifest, slugs_by_work, out_dir):
             body.append(" · ".join('<a href="../%s/">%s</a>' % (PLACE_SLUGS[o], e(place_label(o)[0]))
                                    for o in near))
             body.append("</p>")
+        body.append(moat_links_strip("Explore more in this library", [
+            ("../", "All Bible places"),
+            ("../../journeys/paul/", "Paul’s journeys"),
+            ("../../timeline/", "Chronological timeline"),
+            ("../../enoch/", "1, 2 & 3 Enoch"),
+            ("../../guide/", "Printable map guide ($7)"),
+        ]))
         body.append('<p class="tiny">Places and coordinates from OpenBible.info’s '
                     'Bible Geocoding (CC BY 4.0), parts derived from OpenStreetMap '
                     '(ODbL). Which chapters name a place comes from that dataset’s '
@@ -1939,11 +1952,30 @@ def place_pages(manifest, slugs_by_work, out_dir):
         body.append('<li><a href="%s/">%s</a> <span class="muted">%d chapters%s</span></li>'
                     % (slug, e(name), n, (" · " + e(modern)) if modern else ""))
     body.append("</ul>")
+    places_faq_html, places_faq_ld = faq_section_and_ld([
+        ("How many Bible places are covered here?",
+         "This index covers %d much-named Bible places across the library, each with its modern location, coordinates, certainty note, and every chapter that names it." % len(hub_items)),
+        ("Where do the coordinates and chapter lists come from?",
+         "Place identifications, coordinates, and chapter verse lists come from OpenBible.info's Bible Geocoding dataset (CC BY 4.0), with parts derived from OpenStreetMap (ODbL)."),
+        ("How do I tell if a Bible place's modern site is certain or disputed?",
+         "Every place page states how sure scholars are of the identification, flagging traditional or proposed locations such as Mount Sinai and Sodom rather than pretending certainty where none exists."),
+        ("Is there a printable map version?",
+         "Yes. The optional $7 Bible Geography Map Guide is a 39-page printable PDF with real Copernicus Sentinel-2 satellite maps for 32 key places, Paul's journeys, and a printable checklist. Every online place page stays free forever."),
+    ])
+    body.append(places_faq_html)
+    body.append(moat_links_strip("Keep exploring", [
+        ("../journeys/paul/", "Paul’s journeys in Acts"),
+        ("../timeline/", "Chronological timeline"),
+        ("../enoch/", "Books of Enoch"),
+        ("../read/the-book-of-the-covenant/", "Book of the Covenant"),
+        ("../guide/", "Bible Geography Map Guide ($7)"),
+    ]))
     body.append(signup_form("/places/"))
     body.append("</div>")
     page = "\n".join([
         head("Places of the Bible: Maps & Chapters | " + BRAND,
-             description, url, 1, ld(breadcrumb_ld([(SITE, BASE + "/"), ("Places", url)]))),
+             description, url, 1,
+             ld(breadcrumb_ld([(SITE, BASE + "/"), ("Places", url)])) + "\n" + ld(places_faq_ld)),
         "<body>", topbar(1), '<main id="main">', "\n".join(body), "</main>",
         footer(1, "the places, as a plain page"),
     ])
@@ -2275,6 +2307,23 @@ def timeline_page(manifest, out_dir):
     body.append('<p><a class="chip" href="../#/timeline">Open in the reader</a> '
                 '<a class="chip" href="../#/method">How the dating was '
                 'decided</a></p>')
+    timeline_faq_html, timeline_faq_ld = faq_section_and_ld([
+        ("How is the chronological timeline arranged?",
+         "The timeline places the library's works along a single axis using each work's dated critical position, or the range of the historical era it is filed under, so you can read the texts in the order they were written."),
+        ("Why do some books say 'not one date'?",
+         "Several ancient books were composed or compiled across more than one period. Where a work's critical position notes multiple layers, this page quotes that warning rather than splitting the book apart."),
+        ("Can I switch between chronological, canonical, and story order?",
+         "Yes. The switch at the top of the timeline and the Contents page lets you compare written order, traditional canon order, and story order across the whole library."),
+    ])
+    body.append(timeline_faq_html)
+    body.append(moat_links_strip("Unique paths through the library", [
+        ("../contents/", "Full contents (3 orders)"),
+        ("../places/", "120 Bible places"),
+        ("../enoch/", "1, 2 & 3 Enoch"),
+        ("../read/the-book-of-the-covenant/", "Book of the Covenant"),
+        ("../guide/", "Printable guides ($7)"),
+    ]))
+    body.append(signup_form("/timeline/"))
     body.append("</div>")
 
     schema = {
@@ -2288,16 +2337,18 @@ def timeline_page(manifest, out_dir):
     }
     # The graph and its three-way switch, then the static table folded below.
     _t = next(i for i, x in enumerate(body) if x.startswith("<table"))
-    _end = len(body) - 1  # the closing </div> of the wrap
-    _static = body[_t:_end]
+    _faq_idx = next(i for i, x in enumerate(body) if x.startswith('<section class="moat-faq"'))
+    _static = body[_t:_faq_idx]
+    _tail = body[_faq_idx:]
     _h = next(i for i, x in enumerate(body) if x.startswith("<h1")) + 1
     body = (body[:_h] + [plain_views.timeline_views(manifest, title_case)] + body[_h:_t]
             + ['<details class="pv-static"><summary>The same list as a table, '
                'with the dates in words</summary>'] + _static + ["</details>"]
-            + body[_end:])
+            + _tail)
 
     page = "\n".join([
-        head(title, description, url, 1, ld(schema) + PLAIN_VIEWS_HEAD, og_type="website"),
+        head(title, description, url, 1,
+             ld(schema) + "\n" + ld(timeline_faq_ld) + PLAIN_VIEWS_HEAD, og_type="website"),
         "<body>",
         topbar(1),
         '<main id="main">',
@@ -2995,6 +3046,15 @@ GUIDE_STYLE = """<style>
   .guide-buy .muted { display: block; font-size: .9rem; }
   .give { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; min-width: 9rem; padding: .45rem 1.2rem; border-radius: 999px; background: var(--accent); border: 1px solid var(--accent); color: var(--paper); font: inherit; font-weight: 600; text-decoration: none; }
   .give:hover, .give:focus-visible { filter: brightness(1.1); }
+  .guide-hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin: 1.2rem 0 1.8rem; }
+  .guide-hero-card { border: 1px solid var(--rule); border-radius: 1rem; background: var(--raised); padding: 1rem; display: flex; flex-direction: column; gap: .65rem; }
+  .guide-hero-top { display: flex; gap: .85rem; align-items: flex-start; }
+  .guide-hero-top img { width: 78px; flex: 0 0 78px; height: auto; border-radius: .45rem; border: 1px solid var(--rule); display: block; }
+  .guide-hero-meta { min-width: 0; flex: 1 1 auto; }
+  .guide-hero-eyebrow { margin: 0 0 .15rem; font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; font-weight: 700; color: var(--rubric); }
+  .guide-hero-card h2 { margin: 0 0 .25rem; font-family: var(--serif); font-size: 1.12rem; line-height: 1.28; }
+  .guide-hero-card p { margin: 0; font-size: .9rem; color: var(--ink-soft); line-height: 1.45; }
+  .guide-hero-actions { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; margin-top: auto; padding-top: .25rem; }
   .guide-shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .8rem; margin: 1rem 0; }
   .guide-shots figure { margin: 0; }
   .guide-shots img { width: 100%; height: auto; border: 1px solid var(--rule); border-radius: .5rem; display: block; }
@@ -3019,17 +3079,60 @@ def guide_pages(manifest, out_dir, link=None):
         '<li><strong>%s:</strong> %s</li>' % (e(part), e(", ".join(names)))
         for part, names in GUIDE_PARTS)
     buy = """<div class="guide-buy">
-<div><strong>${price}</strong> <span class="muted">One-time payment. Instant PDF download, {pages} pages.</span></div>
-<a class="give" href="{link}" rel="noopener nofollow" data-track="buy_click" data-src="guide-page">Buy the guide</a>
+<div><strong>${price}</strong> <span class="muted">Instant PDF download · {pages} pages · Keeps the whole library free &amp; ad-free.</span></div>
+<a class="give" href="{link}" rel="noopener nofollow" data-track="buy_click" data-src="guide-page">Buy the Map Guide</a>
 </div>""".format(price=GUIDE_PRICE, pages=GUIDE_PAGES,
                 link=e(link + "?client_reference_id=guide-page"))
     enoch_buy = """<div class="guide-buy">
-<div><strong>${price}</strong> <span class="muted">One-time payment. Instant PDF download, {pages} pages.</span></div>
-<a class="give" href="{link}" rel="noopener nofollow" data-track="buy_click" data-src="guide-page-enoch">Buy the companion</a>
+<div><strong>${price}</strong> <span class="muted">Instant PDF download · {pages} pages · Keeps the whole library free &amp; ad-free.</span></div>
+<a class="give" href="{link}" rel="noopener nofollow" data-track="buy_click" data-src="guide-page-enoch">Buy the Enoch Companion</a>
 </div>""".format(price=GUIDE_PRICE, pages=ENOCH_PAGES,
                    link=e(ENOCH_LINK + "?client_reference_id=guide-page-enoch"))
+    hero = """<div class="guide-hero-grid">
+<div class="guide-hero-card">
+<div class="guide-hero-top">
+<img src="../assets/guide/cover.jpg" width="760" height="984" alt="Cover of the Bible Geography Map Guide PDF" fetchpriority="high">
+<div class="guide-hero-meta">
+<p class="guide-hero-eyebrow">${price} · {pages} pages · {count} satellite maps</p>
+<h2>Bible Geography Map Guide</h2>
+<p>Real Copernicus Sentinel-2 satellite imagery, key verses, then-and-now notes, Paul’s journeys, and a printable checklist.</p>
+</div></div>
+<div class="guide-hero-actions">
+<a class="give" href="{map_link}" rel="noopener nofollow" data-track="buy_click" data-src="guide-hero-map">Buy Map Guide (${price})</a>
+<a href="#inside">See sample pages ↓</a>
+</div></div>
+<div class="guide-hero-card">
+<div class="guide-hero-top">
+<img src="../assets/guide/enoch-cover.jpg" width="760" height="984" alt="Cover of The Book of Enoch Study and Timeline Companion PDF">
+<div class="guide-hero-meta">
+<p class="guide-hero-eyebrow">${price} · {enoch_pages} pages · 30-day plan</p>
+<h2>Book of Enoch Companion</h2>
+<p>All five parts of 1 Enoch, when each was written, Jude 14–15 &amp; Genesis 6 side by side, and a 30-day reading plan.</p>
+</div></div>
+<div class="guide-hero-actions">
+<a class="give" href="{enoch_link}" rel="noopener nofollow" data-track="buy_click" data-src="guide-hero-enoch">Buy Enoch Companion (${price})</a>
+<a href="#enoch-companion">See sample pages ↓</a>
+</div></div>
+</div>""".format(
+        price=GUIDE_PRICE, pages=GUIDE_PAGES, count=count, enoch_pages=ENOCH_PAGES,
+        map_link=e(link + "?client_reference_id=guide-page"),
+        enoch_link=e(ENOCH_LINK + "?client_reference_id=guide-page-enoch"),
+    )
+    guide_faq_html, guide_faq_ld = faq_section_and_ld([
+        ("What is inside the Bible Geography Map Guide?",
+         "It is a 39-page printable PDF covering 32 Bible places from Genesis to Revelation, each with real Copernicus Sentinel-2 satellite imagery, key verses from the World English Bible, what happened there, then-and-now notes, Paul's journeys route map, and a printable checklist."),
+        ("What is inside The Book of Enoch Study & Timeline Companion?",
+         "It is an 8-page printable PDF laying out the five parts of 1 Enoch, a dating timeline for each part, Jude 14-15 beside 1 Enoch 1:9, Genesis 6 beside 1 Enoch 6 and Jubilees 5 with Mount Hermon, a 30-day reading plan, and study questions."),
+        ("How do I get my PDF after checkout?",
+         "Checkout runs on Stripe's secure page. Immediately after payment you go straight to your download page, and we also email you a working download link alongside Stripe's receipt."),
+        ("Does the online library stay free if I do not buy a guide?",
+         "Yes. Every chapter, audio recording, place page, and Enoch study page on The Book and Me is free forever with no ads and no paywalls. The $7 printable PDFs are optional extras that help keep the library running."),
+    ])
     body = """
-<h1>Bible Geography Map Guide</h1>
+<h1>Printable Study Guides</h1>
+<p class="lede">Two optional $7 PDFs built directly from the free library — instant download, yours to keep and print, keeping the entire site free and ad-free.</p>
+{hero}
+<h2 id="map-guide">Bible Geography Map Guide</h2>
 <p class="lede">{count} places from Genesis to Revelation, then and now. A
 printable PDF with a real satellite map of every place, the verses that name
 it, and a link to read the whole chapter free on The Book and Me.</p>
@@ -3069,6 +3172,11 @@ Testament echoes it, and a 30-day reading plan that links to the free text.</p>
 <li>A 30-day reading plan, study questions, and an instant PDF download.</li>
 </ul>
 {enoch_buy}
+<div class="guide-shots">
+<figure><img src="../assets/guide/enoch-cover.jpg" width="760" height="984" alt="Cover of The Book of Enoch Study and Timeline Companion" loading="lazy"><figcaption>The cover</figcaption></figure>
+<figure><img src="../assets/guide/enoch-inside.jpg" width="760" height="984" alt="Contents and overview of the five parts of 1 Enoch" loading="lazy"><figcaption>Contents &amp; overview</figcaption></figure>
+<figure><img src="../assets/guide/enoch-jude.jpg" width="760" height="984" alt="Side-by-side comparison of 1 Enoch 1:9, Jude 14-15, and 2 Peter 2:4" loading="lazy"><figcaption>Where the New Testament quotes Enoch</figcaption></figure>
+</div>
 
 <h2 id="places">The places</h2>
 <ul class="guide-places">
@@ -3089,22 +3197,33 @@ We also email you the download link, and Stripe emails your receipt.</dd>
 <dt>Questions or trouble downloading?</dt>
 <dd>Write to <a href="mailto:hello@thebookandme.com">hello@thebookandme.com</a>.</dd>
 </dl>
+{guide_faq}
 {buy}
 <p class="secure">Checkout is handled by Stripe on its own secure page. Your
 card details never reach this site. See the <a href="../privacy/#guide">privacy
 page</a>.</p>
-<p class="muted">The library itself is free for everyone, forever. The guide is
-an optional extra that helps keep it going.</p>
+<p class="muted">The library itself is free for everyone, forever. The guides are
+optional extras that help keep it going.</p>
+{moat_links}
 {signup}
-""".format(count=count, buy=buy, places=places,
+""".format(count=count, buy=buy, places=places, hero=hero,
                       enoch_pages=ENOCH_PAGES, enoch_buy=enoch_buy,
+                      guide_faq=guide_faq_html,
+                      moat_links=moat_links_strip("Explore the free library", [
+                          ("../places/", "All 120 Bible places"),
+                          ("../enoch/", "Books of Enoch"),
+                          ("../timeline/", "Chronological timeline"),
+                          ("../read/the-book-of-the-covenant/", "Book of the Covenant"),
+                      ]),
                       signup=signup_form("/guide/"))
     url = _info_page(
-        GUIDE, "Bible Geography Map Guide — " + ORG,
-        "A printable PDF of %d Bible places from Genesis to Revelation: satellite "
-        "maps, key verses, then and now, and Paul's journeys. $%d." % (count, GUIDE_PRICE),
+        GUIDE, "Bible Geography Map Guide & Enoch Companion — " + ORG,
+        "Two optional $%d printable PDFs: the %d-page Bible Geography Map Guide (%d real satellite maps) "
+        "and the %d-page Book of Enoch Study & Timeline Companion." % (GUIDE_PRICE, GUIDE_PAGES, count, ENOCH_PAGES),
         '<div class="guide-page">' + body + "</div>", "WebPage", manifest,
-        extra=GUIDE_STYLE + "\n" + ld(breadcrumb_ld([(SITE, BASE + "/"), ("Guide", BASE + "/guide/")])) + TRACK_JS % "../")
+        extra=(GUIDE_STYLE + "\n"
+               + ld(breadcrumb_ld([(SITE, BASE + "/"), ("Guide", BASE + "/guide/")])) + "\n"
+               + ld(guide_faq_ld) + TRACK_JS % "../"))
 
     dl = """
 <div class="crumbs"><a href="../../">The Book</a> → <a href="../">Map guide</a> → <span>Download</span></div>
@@ -3495,7 +3614,7 @@ def enoch_pages(manifest, out_dir, data=None):
             '<a class="chip" href="../../read/%s/">The whole work</a></p>' % e(wid),
         ] + (['<p><a class="chip" href="../quoted-in-the-bible/">Where 1 Enoch is quoted in the Bible</a></p>']
              if slug == "watchers" else []) + [
-            ENOCH_COMPANION_NOTE % "../../",
+            enoch_companion_card("../../", "enoch-" + slug),
         ])
         schema = {"@context": "https://schema.org", "@type": "Article",
                   "headline": title, "url": url, "description": description,
@@ -3553,17 +3672,31 @@ def enoch_pages(manifest, out_dir, data=None):
             quote_block("2 Peter 2:4", pet, "../../read/2-peter/%s/" % pet_slug, "2 Peter 2"),
             "<p>Jude names Enoch. 2 Peter names the angels who sinned and does not "
             "name Enoch. Neither verse is a date for 1 Enoch.</p>",
-            '<p><a class="chip" href="../watchers/">The Book of the Watchers</a> '
-            '<a class="chip" href="../quoted-in-the-bible/">Where 1 Enoch is quoted in the Bible</a> '
-            '<a class="chip" href="../../enoch-reading-plan/">Reading plan</a></p>',
-            ENOCH_COMPANION_NOTE % "../../",
+            moat_links_strip("Continue reading", [
+                ("../watchers/", "The Book of the Watchers"),
+                ("../quoted-in-the-bible/", "Where 1 Enoch is quoted in the Bible"),
+                ("../../enoch-reading-plan/", "Enoch reading plan"),
+                ("../../places/mount-hermon/", "Mount Hermon"),
+                ("../../timeline/", "Chronological timeline"),
+            ]),
+            enoch_companion_card("../../", "enoch-genesis-6"),
         ])
+        gen6_faq_html, gen6_faq_ld = faq_section_and_ld([
+            ("How do Genesis 6, 1 Enoch 6, and Jubilees 5 differ on the Watchers?",
+             "Genesis 6:1-4 gives a brief four-verse account of the sons of God and the daughters of men. 1 Enoch 6 expands the episode with named leaders, an oath on Mount Hermon, and two hundred angels, while Jubilees 5 retells the corruption and judgment inside a chronological retelling of Genesis."),
+            ("Where is Mount Hermon in the Watchers story?",
+             "In 1 Enoch 6, the Watchers descend onto the summit of Mount Hermon and swear their oath there. You can inspect Mount Hermon's modern location and every Bible chapter that names it on its place page."),
+            ("Which translations are printed side by side on this page?",
+             "Genesis, Jude, and 2 Peter are printed from the World English Bible (public domain), while 1 Enoch and Jubilees are printed from R. H. Charles's 1917 translations."),
+        ])
+        body = body + "\n" + gen6_faq_html
         schema = {"@context": "https://schema.org", "@type": "Article",
                   "headline": "Genesis 6 and the Watchers", "url": url,
                   "description": description, "inLanguage": "en",
                   "isPartOf": {"@type": "WebPage", "url": BASE + "/enoch/"}}
         page = "\n".join([
-            head("Genesis 6 and the Watchers — " + BRAND, description, url, 2, ld(schema) + "\n" + ld(breadcrumb_ld([(SITE, BASE + "/"), ("Enoch", BASE + "/enoch/"), ("Genesis 6", url)])) + TRACK_JS % "../../"),
+            head("Genesis 6 and the Watchers — " + BRAND, description, url, 2,
+                 ld(schema) + "\n" + ld(breadcrumb_ld([(SITE, BASE + "/"), ("Enoch", BASE + "/enoch/"), ("Genesis 6", url)])) + "\n" + ld(gen6_faq_ld) + TRACK_JS % "../../"),
             "<body>", topbar(2),
             '<main id="main"><div class="wrap">',
             '<div class="crumbs"><a href="../../">The Book</a> → '
@@ -3644,16 +3777,32 @@ def enoch_pages(manifest, out_dir, data=None):
             '<p><a class="chip" href="../../threads/quoting-enoch/">The quoting-Enoch thread</a> '
             '<a class="chip" href="../watchers/">The Book of the Watchers</a> '
             '<a class="chip" href="../">Enoch in this library</a></p>',
-            ENOCH_COMPANION_NOTE % "../../",
-            signup_form("/enoch/quoted-in-the-bible/"),
+            moat_links_strip("Related Enoch & ancient texts", [
+                ("../and-genesis-6/", "Genesis 6 and the Watchers"),
+                ("../watchers/", "The Book of the Watchers"),
+                ("../../threads/quoting-enoch/", "Thread: Quoting Enoch"),
+                ("../../timeline/", "Chronological timeline"),
+                ("../../places/", "Bible places"),
+            ]),
+            enoch_companion_card("../../", "enoch-quoted"),
         ])
+        quoted_faq_html, quoted_faq_ld = faq_section_and_ld([
+            ("Where does the New Testament directly quote 1 Enoch?",
+             "Jude 14-15 is the one direct quotation in the New Testament that names 'Enoch, the seventh from Adam' and quotes 1 Enoch 1:9."),
+            ("Do Jude 6 and 2 Peter 2:4 quote 1 Enoch word for word?",
+             "No. Neither Jude 6 nor 2 Peter 2:4 names Enoch. They are widely noted parallels describing bound angels kept in darkness for judgment, which many scholars compare with 1 Enoch 10."),
+            ("Why is the wording slightly different between Jude 14-15 and 1 Enoch 1:9 here?",
+             "Besides transmission differences between the Greek New Testament and the Ethiopic text of 1 Enoch, this library prints Jude from the World English Bible and 1 Enoch from R. H. Charles's 1917 translation."),
+        ])
+        body = body + "\n" + quoted_faq_html + "\n" + signup_form("/enoch/quoted-in-the-bible/")
         schema = {"@context": "https://schema.org", "@type": "Article",
                   "headline": title, "url": url, "description": description,
                   "inLanguage": "en",
                   "isPartOf": {"@type": "WebPage", "name": "Enoch in this library",
                                "url": BASE + "/enoch/"}}
         page = "\n".join([
-            head(title + " — " + BRAND, description, url, 2, ld(schema)),
+            head(title + " — " + BRAND, description, url, 2,
+                 ld(schema) + "\n" + ld(breadcrumb_ld([(SITE, BASE + "/"), ("Enoch", BASE + "/enoch/"), ("Quoted in the Bible", url)])) + "\n" + ld(quoted_faq_ld) + TRACK_JS % "../../"),
             "<body>", topbar(2),
             '<main id="main"><div class="wrap">',
             '<div class="crumbs"><a href="../../">The Book</a> → '
@@ -3685,7 +3834,7 @@ def enoch_pages(manifest, out_dir, data=None):
         "the library's order is the order of the writing, not the order of the "
         "chapters. The reading plan follows the chapter numbers instead.</p>",
         "<ul>%s</ul>" % "".join(items),
-        ENOCH_COMPANION_NOTE % "../",
+        enoch_companion_card("../", "enoch-hub"),
         "<h2>What is printed</h2>",
         "<p>1 Enoch is R. H. Charles, 1917. 2 Enoch is W. R. Morfill's translation "
         "of the Slavonic, 1896. 3 Enoch is Hugo Odeberg, 1928. Jubilees, which "
@@ -3697,13 +3846,33 @@ def enoch_pages(manifest, out_dir, data=None):
         "or the Qumran Aramaic manuscripts. This library does not mark chapters "
         "with sigla such as 4Q201, and it does not set Charles beside a text it "
         "does not print.</p>",
-        signup_form("/enoch/"),
+        moat_links_strip("Explore the Enoch collection & related hubs", [
+            ("and-genesis-6/", "Genesis 6 & the Watchers"),
+            ("quoted-in-the-bible/", "Where 1 Enoch is quoted"),
+            ("../enoch-reading-plan/", "Full Enoch reading plan"),
+            ("../read/jubilees/", "Book of Jubilees"),
+            ("../timeline/", "Chronological timeline"),
+            ("../places/", "Bible places"),
+        ]),
     ])
+    enoch_faq_html, enoch_faq_ld = faq_section_and_ld([
+        ("Which books of Enoch are included in this library?",
+         "This library prints 1 Enoch (in its five traditional parts), 2 Enoch (Slavonic Enoch), and 3 Enoch (Hebrew Enoch), all free to read and listen to online."),
+        ("Which translation of 1 Enoch does The Book and Me use?",
+         "1 Enoch is printed from R. H. Charles's 1917 public-domain translation, including Charles's section headings, without mixing in modern or unprinted translations."),
+        ("Is 1 Enoch considered scripture in any Bible canon?",
+         "1 Enoch is part of the scripture canon of the Ethiopian Orthodox Tewahedo Church and is not included in standard Protestant, Catholic, or Eastern Orthodox canons."),
+        ("How should a first-time reader start reading 1 Enoch?",
+         "Start with the Book of the Watchers (1 Enoch 1-36), follow the chapter-by-chapter Enoch reading plan, or sign up below to receive one chapter each Sunday morning."),
+    ])
+    body = body + "\n" + enoch_faq_html + "\n" + signup_form("/enoch/")
     schema = {"@context": "https://schema.org", "@type": "CollectionPage",
               "name": "Enoch in this library", "url": url, "description": description,
               "inLanguage": "en", "isPartOf": {"@id": BASE + "/#website"}}
     page = "\n".join([
-        head("Enoch — " + BRAND, description, url, 1, ld(schema), og_type="website"),
+        head("Enoch — " + BRAND, description, url, 1,
+             ld(schema) + "\n" + ld(breadcrumb_ld([(SITE, BASE + "/"), ("Enoch", url)])) + "\n" + ld(enoch_faq_ld) + TRACK_JS % "../",
+             og_type="website"),
         "<body>", topbar(1),
         '<main id="main"><div class="wrap">',
         '<div class="crumbs"><a href="../">The Book</a> → <span>Enoch</span></div>',
@@ -3714,6 +3883,78 @@ def enoch_pages(manifest, out_dir, data=None):
     write(os.path.join(out_dir, "enoch", "index.html"), page)
     return [url] + section_urls + [genesis_url, quoted_url]
 
+
+
+def faq_section_and_ld(items):
+    """Build a visible Key Questions section and a matching FAQPage JSON-LD dict."""
+    parts = ['<section class="moat-faq">', '<h2>Key questions</h2>', '<dl class="faq-list">']
+    entities = []
+    for q, a in items:
+        parts.append("<dt>%s</dt>" % e(q))
+        parts.append("<dd>%s</dd>" % e(a))
+        entities.append({
+            "@type": "Question",
+            "name": q,
+            "acceptedAnswer": {"@type": "Answer", "text": a},
+        })
+    parts.extend(["</dl>", "</section>"])
+    schema = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": entities,
+    }
+    return "\n".join(parts), schema
+
+
+def moat_links_strip(label, links):
+    """Compact cross-link strip connecting the library's unique hubs."""
+    chips = " ".join('<a class="chip" href="%s">%s</a>' % (e(href), e(text))
+                     for href, text in links)
+    return (
+        '<nav class="moat-links" aria-label="%s">'
+        '<p class="moat-links-label">%s</p>'
+        '<div class="moat-links-row">%s</div>'
+        '</nav>'
+    ) % (e(label), e(label), chips)
+
+
+def enoch_companion_card(up, src="enoch-note"):
+    """Visual preview card for the $7 Book of Enoch Study & Timeline Companion."""
+    return (
+        '<aside class="preview-card">'
+        '<img class="preview-card-img" src="%sassets/guide/enoch-cover.jpg" width="760" height="984" '
+        'alt="Cover of The Book of Enoch Study and Timeline Companion PDF" loading="lazy">'
+        '<div class="preview-card-body">'
+        '<p class="preview-card-eyebrow">Optional $%d printable PDF · %d pages</p>'
+        '<p class="preview-card-title">The Book of Enoch Study &amp; Timeline Companion</p>'
+        '<p class="preview-card-desc">All five parts of 1 Enoch, Jude 14–15 and Genesis 6 side by side, '
+        'dating notes, and a 30-day reading plan. Instant PDF download · Everything in the online library stays free forever.</p>'
+        '<div class="preview-card-actions">'
+        '<a class="preview-card-btn" href="%sguide/#enoch" data-track="guide_click" data-src="%s">Preview sample pages</a>'
+        '<a class="preview-card-link" href="%s?client_reference_id=%s" rel="noopener nofollow" '
+        'data-track="buy_click" data-src="%s">Buy $%d instant PDF →</a>'
+        '</div></div></aside>'
+    ) % (up, GUIDE_PRICE, ENOCH_PAGES, up, e(src), e(ENOCH_LINK), e(src), e(src), GUIDE_PRICE)
+
+
+def map_guide_card(up, slug, place_name, other_count):
+    """Visual preview card for the $7 Bible Geography Map Guide on covered place pages."""
+    return (
+        '<aside class="preview-card guide-offer">'
+        '<img class="preview-card-img" src="%sassets/guide/cover.jpg" width="760" height="984" '
+        'alt="Cover of the Bible Geography Map Guide PDF showing the Sea of Galilee from space" loading="lazy">'
+        '<div class="preview-card-body">'
+        '<p class="preview-card-eyebrow">Optional $%d printable PDF · %d pages</p>'
+        '<p class="preview-card-title">See %s in the Bible Geography Map Guide</p>'
+        '<p class="preview-card-desc">Real satellite maps, key verses, and then-and-now notes for %s '
+        'and %d more Bible places from Genesis to Revelation. Instant PDF download · Keeps this library free &amp; ad-free.</p>'
+        '<div class="preview-card-actions">'
+        '<a class="preview-card-btn" href="%sguide/" data-track="guide_click" data-src="place-%s">Preview sample pages</a>'
+        '<a class="preview-card-link" href="%s?client_reference_id=place-%s" rel="noopener nofollow" '
+        'data-track="buy_click" data-src="place-%s">Buy $%d instant PDF →</a>'
+        '</div></div></aside>'
+    ) % (up, GUIDE_PRICE, GUIDE_PAGES, e(place_name), e(place_name), other_count,
+         up, e(slug), e(GUIDE_LINK), e(slug), e(slug), GUIDE_PRICE)
 
 
 ENOCH_COMPANION_NOTE = (
@@ -3732,11 +3973,10 @@ def signup_form(from_path):
     """
     return "\n".join([
         '<form class="signup" method="post" action="/api/subscribe">',
-        '<h2>A new chapter every week</h2>',
-        '<p class="muted">Leave your email and get one chapter of the Enoch reading plan '
-        'each Sunday morning, in order from 1 Enoch 1: a link to the chapter and its '
-        'opening lines. Your address is used for nothing else, and every email has a '
-        'one-click unsubscribe link.</p>',
+        '<p class="signup-eyebrow">Free Sunday reading note</p>',
+        '<h2>Read 1, 2 &amp; 3 Enoch — one chapter every Sunday</h2>',
+        '<p class="muted">Get one chapter of the Enoch reading plan each Sunday morning, '
+        'starting from 1 Enoch 1: its opening lines and a direct link to read or listen free.</p>',
         '<input type="hidden" name="from" value="%s">' % e(from_path),
         '<label class="hp" aria-hidden="true">Leave this empty '
         '<input type="text" name="website" tabindex="-1" autocomplete="off"></label>',
@@ -3744,8 +3984,9 @@ def signup_form(from_path):
         '<label for="signup-email" class="sr">Email address</label>',
         '<input id="signup-email" type="email" name="email" required maxlength="254" '
         'autocomplete="email" inputmode="email" placeholder="you@example.com">',
-        '<button type="submit">Sign up</button>',
+        '<button type="submit">Send me Sunday chapters</button>',
         "</div>",
+        '<p class="signup-note">One email a week · No spam · One-click unsubscribe in every email.</p>',
         "</form>",
     ])
 
