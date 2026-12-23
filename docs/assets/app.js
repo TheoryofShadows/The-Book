@@ -10086,6 +10086,19 @@
       nar.pendingResumeAt = 0;
     }
     nar.on = true;
+    if (nar.ctx && navigator.sendBeacon) {
+      var lkey = nar.ctx.work + "/" + nar.ctx.chapter;
+      if (nar.lastTracked !== lkey) {
+        nar.lastTracked = lkey;
+        var lsrc = String(nar.ctx.work + "-" + nar.ctx.chapter)
+          .toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+        if (lsrc) {
+          try {
+            navigator.sendBeacon("/api/event", JSON.stringify({ e: "listen_play", s: lsrc }));
+          } catch (_) {}
+        }
+      }
+    }
     if (player) {
       player.hidden = false;
       // Whatever the reader last chose about the bar covering the text.

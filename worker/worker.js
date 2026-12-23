@@ -32,7 +32,7 @@
 /* Clicks a page may report to POST /api/event. email_signup is not here: the
    worker counts that itself when a signup is stored. */
 export const EVENT_NAMES = new Set(["guide_click", "buy_click", "home_chip",
-  "support_click", "checkout_click"]);
+  "support_click", "checkout_click", "listen_play", "podcast_click"]);
 
 export const LIMITS = {
   eventsPerIpPerHour: 30,
