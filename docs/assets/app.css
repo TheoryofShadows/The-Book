@@ -1274,21 +1274,91 @@ table.grid tbody tr:last-child td { border-bottom: 0; }
 .pager-big .spacer { flex: 1 1 0; }
 .pager-top { margin: 0 auto var(--gap); }
 
-/* "A new chapter every week" on the Enoch pages: a plain form, no script. */
+/* "A new chapter every week" on static pages: a plain zero-JS form. */
 .signup {
-  max-width: var(--measure); margin: 2.4rem auto 0; padding: 1rem 1.1rem;
-  border: 1px solid var(--rule); border-radius: 10px;
+  max-width: var(--measure); margin: 2.2rem auto 0; padding: 1.15rem 1.25rem;
+  border: 1px solid var(--rule); border-left: 3px solid var(--rubric);
+  border-radius: 10px; background: var(--raised);
 }
-.signup h2 { margin: 0 0 .25rem; font-size: 1.1rem; }
-.signup p { margin: 0 0 .7rem; }
+.signup-eyebrow {
+  margin: 0 0 .25rem; font-size: .72rem; letter-spacing: .1em;
+  text-transform: uppercase; font-weight: 700; color: var(--rubric);
+}
+.signup h2 { margin: 0 0 .3rem; font-size: 1.15rem; font-family: var(--serif); }
+.signup p { margin: 0 0 .75rem; line-height: 1.5; }
+.signup-note { margin: .55rem 0 0; font-size: .82rem; color: var(--ink-soft); }
 .signup-row { display: flex; gap: .5rem; flex-wrap: wrap; }
 .signup input[type=email] {
-  flex: 1 1 12rem; min-height: 44px; padding: .5rem .7rem; font-size: 16px;
-  border: 1px solid var(--rule); border-radius: 8px; background: transparent; color: var(--ink);
+  flex: 1 1 12rem; min-width: 0; min-height: 44px; padding: .5rem .75rem; font-size: 16px;
+  border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); color: var(--ink);
 }
-.signup button { min-height: 44px; padding: .5rem 1.1rem; font-size: 1rem; border-radius: 8px; }
+.signup button {
+  min-height: 44px; padding: .5rem 1.15rem; font-size: .96rem; font-weight: 600;
+  border-radius: 8px; border: 1px solid transparent; background: var(--rubric); color: var(--paper);
+  cursor: pointer;
+}
+.signup button:hover { opacity: .92; }
 .signup .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .signup .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* Visual preview cards for the optional $7 PDF guides on Places & Enoch pages. */
+.preview-card {
+  display: flex; gap: 1rem; align-items: center;
+  border: 1px solid var(--rule); border-radius: 12px;
+  background: var(--raised); padding: .95rem 1.05rem; margin: 1.4rem 0;
+  max-width: var(--measure);
+}
+.preview-card-img {
+  width: 86px; flex: 0 0 86px; height: auto; display: block;
+  border-radius: 6px; border: 1px solid var(--rule);
+}
+.preview-card-body { min-width: 0; flex: 1 1 auto; }
+.preview-card-eyebrow {
+  margin: 0 0 .15rem; font-size: .72rem; letter-spacing: .09em;
+  text-transform: uppercase; font-weight: 700; color: var(--rubric);
+}
+.preview-card-title {
+  margin: 0 0 .25rem; font-family: var(--serif); font-size: 1.06rem;
+  font-weight: 700; line-height: 1.3; color: var(--ink);
+}
+.preview-card-desc {
+  margin: 0 0 .65rem; font-size: .92rem; line-height: 1.45; color: var(--ink-soft);
+}
+.preview-card-actions {
+  display: flex; flex-wrap: wrap; gap: .45rem .8rem; align-items: center;
+}
+.preview-card-btn {
+  display: inline-flex; align-items: center; min-height: 38px;
+  padding: .35rem .85rem; border-radius: 8px;
+  background: var(--rubric); color: var(--paper); text-decoration: none;
+  font-size: .9rem; font-weight: 600;
+}
+.preview-card-btn:hover { opacity: .92; text-decoration: none; color: var(--paper); }
+.preview-card-link { font-size: .9rem; font-weight: 600; }
+
+/* Key Questions / FAQ blocks and moat cross-link strips. */
+.moat-faq { margin: 2rem 0 1.4rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); }
+.moat-faq h2 { font-family: var(--serif); margin: 0 0 .6rem; font-size: 1.25rem; }
+.faq-list { margin: 0; }
+.faq-list dt {
+  font-family: var(--serif); font-weight: 700; font-size: 1.02rem;
+  margin: .95rem 0 .22rem; color: var(--ink);
+}
+.faq-list dd { margin: 0; color: var(--ink-soft); line-height: 1.55; font-size: .95rem; }
+.moat-links {
+  margin: 1.6rem 0 1.2rem; padding: .85rem 1rem;
+  border: 1px solid var(--rule); border-radius: 10px; background: var(--raised);
+}
+.moat-links-label {
+  margin: 0 0 .5rem; font-size: .74rem; letter-spacing: .09em;
+  text-transform: uppercase; font-weight: 700; color: var(--ink-soft);
+}
+.moat-links-row { display: flex; flex-wrap: wrap; gap: .45rem; }
+@media (max-width: 520px) {
+  .preview-card { align-items: flex-start; gap: .75rem; padding: .85rem; }
+  .preview-card-img { width: 68px; flex: 0 0 68px; }
+  .signup { padding: 1rem; }
+}
 /* The same form on the front page: tighter, so it fits the first screen of a phone. */
 .signup-home { margin: 1rem 0 0; padding: .8rem 1rem; max-width: 34rem; }
 .signup-home .signup-row { flex-wrap: nowrap; }
