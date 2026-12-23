@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "id": "ushum-gud-nu-a",
+  "title": "Five-witness concordance: ušum ĝud nú-a (Enki Eršema no. 3)",
+  "artifact": {
+    "shelfmark": "Composition-level concordance; five published tablet witnesses",
+    "cdli_id": "P572605; P572604; P402863; P451827; P568736",
+    "institution": "British Museum collections; K.17532 is from the Nineveh/Kuyunjik collection",
+    "material": "Clay tablets",
+    "language": "Sumerian Emesal composition; individual CDLI language metadata varies and requires witness-level verification",
+    "date": "First-millennium BCE witnesses; individual dates and provenances are recorded only where independently supported",
+    "provenance": "Multiple. BM 68609 is associated with Sippar; K.17532 is from Nineveh/Kuyunjik. Do not assign a shared findspot to the witness group.",
+    "catalogue": "https://cdli.earth/artifacts/572605",
+    "edition": "George 1988; Gabbay 2015; Gabbay 2024; Gabbay and Mirelman 2020"
+  },
+  "scope_note": "This is a composition-level concordance of five published witnesses identified in George 1988 and Gabbay 2015/2024. It records what the checked publications and catalogue records support; it is not a new composition, a complete critical edition, or a full five-column collation. The composition is an Emesal Sumerian Eršema associated with Enki. It is paired with the Balaĝ é tùr-gi₇ nigin-na-àm; a connection with a abzu-ĝu₁₀ is possible but not certain. Do not treat the Balaĝ as the same composition. CDLI's language field describes its catalogue record and must not automatically be treated as a definitive statement about the language of the composition or every surface of a tablet.",
+  "composition_witnesses": [
+    {
+      "composition": "ušum ĝud nú-a (Enki Eršema no. 3)",
+      "tablet_location": {
+        "surface": "Obverse and reverse; George's hand copies document the surviving tablet",
+        "column": "Not mapped here",
+        "physical_line": "George 1988, transliteration lines 13–55; tablet's beginning and end are lost",
+        "status": "George describes a surviving lower two-thirds of a Neo-Babylonian tablet, nearly 70 consecutive lines. The opening and ending are missing. The published figures are hand copies, not original photographs."
+      },
+      "composition_line_range": "Substantial middle and concluding sequence; exact composition-line alignment across all witnesses remains to be collated.",
+      "witness_reading_status": "Published by George 1988, pp. 139–162, and identified as Eršema ušum gùd nú-a by Gabbay 2015, no. 3. The preserved sequence includes divine attendance, petitions concerning the deity's heart and disposition, a Dikumah passage, and restoration/return language concerning Enki's city and temples. Four lines are deliberately skipped by the scribe; they are not physically broken lines. The tablet is damaged at both ends.",
+      "parallel_text_status": "A published witness to an established Eršema composition; not a new composition.",
+      "evidence": [
+        {
+          "claim": "George describes BM 68609 as a Neo-Babylonian tablet from the Sippar collections, preserving the lower two-thirds of a bilingual Emesal cult-song, with the beginning and end lost; the publication includes hand copies.",
+          "source": "https://eprints.soas.ac.uk/3305/1/RA82George.pdf",
+          "locator": "George 1988, pp. 149–157, especially the BM 68609 discussion and Figs. 4–5"
+        },
+        {
+          "claim": "Gabbay and Mirelman identify BM 68609 as Eršema ušum gùd nú-a and discuss the four skipped lines and a partial parallel in BM 38116.",
+          "source": "https://omnisol-socrates.s3.amazonaws.com/investigation-99cf385a-955f-4a4a-834c-18e5c9ac1abc/document-files/full-text-4547057e-75f0-4bdd-8b0a-78e7e675b51e.pdf",
+          "locator": "Gabbay and Mirelman 2020, discussion of BM 68609 and skipped lines"
+        },
+        {
+          "claim": "CDLI identifies the object as BM 068609, P572605.",
+          "source": "https://cdli.earth/artifacts/572605",
+          "locator": "CDLI artifact record P572605"
+        }
+      ],
+      "open_tasks": [
+        "Obtain and inspect the complete Gabbay 2015 edition and plates; compare its transliteration and apparatus with George 1988.",
+        "Recover authenticated object photographs, if held by the British Museum or CDLI; do not mistake George's hand copies for photographs.",
+        "Collate every preserved line against the other four witnesses, preserving damage, restorations, and uncertain readings separately.",
+        "Do not reconstruct the lost opening or ending without a demonstrable parallel."
+      ]
+    },
+    {
+      "composition": "ušum ĝud nú-a (Enki Eršema no. 3)",
+      "tablet_location": {
+        "surface": "Not independently mapped here",
+        "column": "Not established in the sources inspected",
+        "physical_line": "Gabbay 2015, no. 3, Text C, lines 27–28 are cited as a partial parallel to the omitted passage",
+        "status": "CDLI record identifies BM 038116, P572604. The checked catalogue record lists Akkadian and Sumerian and reports no image available."
+      },
+      "composition_line_range": "Partial parallel relevant to the final portion of the four skipped lines in BM 68609; not a complete copy of all four lines.",
+      "witness_reading_status": "Published by Gabbay 2015, no. 3, Text C. Gabbay and Mirelman 2020 cite BM 38116:1′–2′ as preserving part of the omitted sequence. It supports a partial reconstruction only; the full four-line passage remains uncertain.",
+      "parallel_text_status": "Partial manuscript parallel to the same Eršema; not an independent complete restoration of the skipped passage.",
+      "evidence": [
+        {
+          "claim": "CDLI identifies BM 038116 as P572604 and lists both Akkadian and Sumerian in its language metadata.",
+          "source": "https://cdli.earth/artifacts/572604",
+          "locator": "CDLI artifact record P572604"
+        },
+        {
+          "claim": "Gabbay and Mirelman discuss the four skipped lines in BM 68609 and cite BM 38116:1′–2′ as a partial parallel; the restoration is not complete or certain.",
+          "source": "https://omnisol-socrates.s3.amazonaws.com/investigation-99cf385a-955f-4a4a-834c-18e5c9ac1abc/document-files/full-text-4547057e-75f0-4bdd-8b0a-78e7e675b51e.pdf",
+          "locator": "Gabbay and Mirelman 2020, BM 68609 skipped-line discussion"
+        }
+      ],
+      "open_tasks": [
+        "Obtain Gabbay 2015, p. 45 C and plate 3; inspect the actual hand copy and record every legible sign.",
+        "Determine exactly which of the four skipped lines BM 38116 preserves and distinguish extant signs from restoration.",
+        "Recover a rights-cleared photograph or hand copy from the holding institution or publication.",
+        "Compare the language metadata against the actual tablet layout and Gabbay's edition before proposing a catalogue correction."
+      ]
+    },
+    {
+      "composition": "ušum ĝud nú-a (Enki Eršema no. 3)",
+      "tablet_location": {
+        "surface": "Photograph available through CDLI; full surface-by-surface collation not yet completed",
+        "column": "Not mapped here",
+        "physical_line": "Gabbay 2024, Text 4a, p. 130",
+        "status": "CDLI identifies K.17532 as P402863, a Neo-Assyrian tablet from Nineveh/Kuyunjik. One authenticated CDLI photograph was opened and inspected. CDLI lists Akkadian only in its language field."
+      },
+      "composition_line_range": "Witness published as Gabbay 2024, Text 4a; line-by-line range and alignment require inspection of the full edition.",
+      "witness_reading_status": "Included by Gabbay 2024 as Text 4a, p. 130. The CDLI catalogue record lists Akkadian only, a metadata discrepancy worth investigating against the actual edition and tablet layout; this catalogue field alone does not establish that the composition is Akkadian.",
+      "parallel_text_status": "One of the three witnesses published in Gabbay 2024, not a newly discovered composition.",
+      "evidence": [
+        {
+          "claim": "Gabbay 2024 lists K.17532 as Text 4a, p. 130.",
+          "source": "https://api.pageplace.de/preview/DT0400.9783447395854_A50069872/preview-9783447395854_A50069872.pdf",
+          "locator": "Gabbay 2024, contents and section listing Text 4a; the preview does not expose the full text on p. 130"
+        },
+        {
+          "claim": "CDLI identifies K.17532 as P402863, a Neo-Assyrian tablet from Nineveh/Kuyunjik, and its language field lists Akkadian only.",
+          "source": "https://cdli.earth/artifacts/402863",
+          "locator": "CDLI artifact record P402863"
+        },
+        {
+          "claim": "A CDLI photograph is available for P402863.",
+          "source": "https://cdli.earth/dl/photo/P402863.jpg",
+          "locator": "CDLI authenticated photograph for P402863"
+        }
+      ],
+      "open_tasks": [
+        "Obtain Gabbay 2024, p. 130 and the relevant plate(s); transcribe the complete witness from the scholarly edition.",
+        "Collate the published reading against the CDLI photograph at sign-level resolution.",
+        "Inspect both faces and edges where available; one photograph is not a complete physical collation.",
+        "Investigate the Akkadian-only CDLI language field against the publication before requesting a correction."
+      ]
+    },
+    {
+      "composition": "ušum ĝud nú-a (Enki Eršema no. 3)",
+      "tablet_location": {
+        "surface": "Not independently inspected",
+        "column": "Not established",
+        "physical_line": "Gabbay 2024, Text 4b, p. 131",
+        "status": "CDLI search results identify P451827 as HES 5, Text 4b and a British Museum literary tablet. The direct record and image endpoints were inaccessible during this audit; no photograph or language field is claimed as independently verified."
+      },
+      "composition_line_range": "Witness published as Gabbay 2024, Text 4b; exact line alignment remains to be extracted.",
+      "witness_reading_status": "Identified as 79-7-8, 83 in Gabbay 2024, Text 4b, p. 131. Its CDLI identifier is P451827. The catalogue page and image could not be independently inspected in this audit, so no language-field or image-availability conclusion is asserted.",
+      "parallel_text_status": "One of the three witnesses published in Gabbay 2024; not a newly discovered composition.",
+      "evidence": [
+        {
+          "claim": "Gabbay 2024 lists 79-7-8, 83 as Text 4b, p. 131.",
+          "source": "https://api.pageplace.de/preview/DT0400.9783447395854_A50069872/preview-9783447395854_A50069872.pdf",
+          "locator": "Gabbay 2024, contents and section listing Text 4b; the preview does not expose the full text on p. 131"
+        },
+        {
+          "claim": "CDLI search results identify P451827 as HES 5, Text 4b, a Neo-Assyrian literary tablet in the British Museum collection.",
+          "source": "https://cdli.earth/artifacts/451827",
+          "locator": "CDLI artifact record P451827; direct page was inaccessible during this audit"
+        }
+      ],
+      "open_tasks": [
+        "Retrieve the complete CDLI record and image endpoint for P451827; record language metadata only after direct inspection.",
+        "Obtain Gabbay 2024, p. 131 and the corresponding plate; transcribe and align the witness.",
+        "Request current object images and any historic photographs from the British Museum if the CDLI image is unavailable.",
+        "Compare the witness with the other four before asserting any unique readings, joins, or omitted passages."
+      ]
+    },
+    {
+      "composition": "ušum ĝud nú-a (Enki Eršema no. 3)",
+      "tablet_location": {
+        "surface": "Not independently inspected",
+        "column": "Not established",
+        "physical_line": "Gabbay 2024, Text 4c, p. 132",
+        "status": "CDLI identifies BM 043341 as P568736. The record lists Akkadian only and states that no image is available."
+      },
+      "composition_line_range": "Witness published as Gabbay 2024, Text 4c; exact line alignment remains to be extracted.",
+      "witness_reading_status": "Included by Gabbay 2024 as Text 4c, p. 132. CDLI lists Akkadian only in its language field and reports no image available. This is a real catalogue discrepancy to investigate, not proof that the tablet or composition is Akkadian.",
+      "parallel_text_status": "One of the three witnesses published in Gabbay 2024; not a newly discovered composition.",
+      "evidence": [
+        {
+          "claim": "Gabbay 2024 lists BM 43341 as Text 4c, p. 132.",
+          "source": "https://api.pageplace.de/preview/DT0400.9783447395854_A50069872/preview-9783447395854_A50069872.pdf",
+          "locator": "Gabbay 2024, contents and section listing Text 4c; the preview does not expose the full text on p. 132"
+        },
+        {
+          "claim": "CDLI identifies BM 043341 as P568736, lists Akkadian only, and reports no image available.",
+          "source": "https://cdli.earth/artifacts/568736",
+          "locator": "CDLI artifact record P568736"
+        }
+      ],
+      "open_tasks": [
+        "Obtain Gabbay 2024, p. 132 and the relevant plate(s); transcribe the complete witness.",
+        "Request a current photograph, historic negative, or conservation image from the British Museum.",
+        "Inspect the tablet's actual language layout and compare it with the CDLI language field before proposing a correction.",
+        "Collate the published reading against all other witnesses and record every uncertainty."
+      ]
+    }
+  ],
+  "edition_status": {
+    "published_edition": "George 1988, Revue d’Assyriologie 82, pp. 139–162 (BM 68609); Gabbay 2015, The Eršema Prayers of the First Millennium BC, HES 2 (BM 68609 and BM 38116); Gabbay 2024, The Balaĝ Prayer “Oh, My Abzu!”, HES 5, Texts 4a–4c, pp. 130–132 (K.17532, 79-7-8, 83, BM 43341).",
+    "translation_status": "Published translations exist for portions of the tradition, including George 1988 for BM 68609. A complete independent translation based on a five-witness collation has not been produced in this project.",
+    "novelty": "Recovered identity and expanded published-witness concordance for an established Eršema composition; not a new composition or a claim of a newly discovered manuscript.",
+    "textual_status": "BM 68609 is substantially published. BM 38116 provides a partial parallel relevant to the four skipped lines. The three 2024 witnesses are identified by publication and catalogue record, but their full transliterations and plates have not yet been collated here.",
+    "image_status": "One CDLI photograph of K.17532 / P402863 was retrieved and inspected. A complete image set for all five witnesses has not been recovered. George's BM 68609 figures are hand copies, not object photographs.",
+    "catalogue_status": "Akkadian-only CDLI language fields were directly verified for K.17532 / P402863 and BM 43341 / P568736. BM 38116 / P572604 is listed as Akkadian and Sumerian. P451827 / 79-7-8, 83 could not be directly inspected. Do not generalize this finding to all three 2024 witnesses.",
+    "critical_edition_status": "In progress. No complete five-column collation, complete restoration of the four skipped lines, physical join analysis, or independently reviewed translation is claimed."
+  },
+  "next_verification_order": [
+    "Obtain Gabbay 2024, pp. 130–132 and inspect the corresponding plates; extract the three witness transliterations exactly.",
+    "Obtain Gabbay 2015, including the BM 68609 and BM 38116 entries and plates; reconcile its readings with George 1988.",
+    "Build a five-column synoptic collation with separate fields for extant signs, damage, scribal omission, editorial restoration, conjecture, and uncertain readings.",
+    "Reassess the four skipped lines using BM 38116 and the 2020 study; keep uncertain restorations visibly marked.",
+    "Recover object photographs for BM 68609, BM 38116, 79-7-8, 83, and BM 43341; record image rights separately.",
+    "Verify all CDLI language fields directly and submit evidence-based catalogue corrections only after checking the tablets and editions.",
+    "Prepare a new translation only after the base text and apparatus are stable; distinguish secure readings from restorations and conjecture.",
+    "Seek specialist review before presenting the critical edition as complete."
+  ],
+  "sources": [
+    "https://eprints.soas.ac.uk/3305/1/RA82George.pdf",
+    "https://omnisol-socrates.s3.amazonaws.com/investigation-99cf385a-955f-4a4a-834c-18e5c9ac1abc/document-files/full-text-4547057e-75f0-4bdd-8b0a-78e7e675b51e.pdf",
+    "https://api.pageplace.de/preview/DT0400.9783447395854_A50069872/preview-9783447395854_A50069872.pdf",
+    "https://cdli.earth/artifacts/572605",
+    "https://cdli.earth/artifacts/572604",
+    "https://cdli.earth/artifacts/402863",
+    "https://cdli.earth/artifacts/451827",
+    "https://cdli.earth/artifacts/568736",
+    "https://cdli.earth/dl/photo/P402863.jpg"
+  ],
+  "updated": "2026-12-23",
+  "status": "five_witness_published_concordance_established_full_collation_pending"
+}
