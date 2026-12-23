@@ -29,6 +29,23 @@ TITLE = "The Book and Me"
 AUTHOR = "The Book and Me"
 EMAIL = "hello@thebookandme.com"
 ARTWORK = BASE + "/assets/podcast-cover.jpg"
+# Free, open-source download counting (https://op3.dev). Podcast apps ask
+# OP3 for each episode and OP3 redirects them straight to the recording,
+# counting the download on the way. Only the feed's <enclosure> URLs go
+# through OP3; the website player keeps asking archive.org directly, and
+# every <guid> stays exactly as it was so apps never see a duplicate episode.
+OP3_PREFIX = "https://op3.dev/e/"
+
+
+def op3_url(url):
+    """https://host/path -> https://op3.dev/e/host/path (OP3's documented form)."""
+    if url.startswith(OP3_PREFIX):
+        return url
+    if url.startswith("https://"):
+        return OP3_PREFIX + url[len("https://"):]
+    if url.startswith("http://"):
+        return OP3_PREFIX + url
+    raise ValueError("unexpected audio URL scheme: %s" % url)
 # The whole story is 2,655 chapters, and the feed is about 2 MB at that
 # size. Past this ceiling the feed keeps the first N chapters in story
 # order and the rest stay on the site, so a bad file list cannot publish
@@ -244,7 +261,7 @@ def render(items, fetched):
     seasons = season_numbers(items)
     for episode, row, when in zip(range(1, len(items) + 1), items, dates):
         wid, index, heading, url, excerpt, nbytes = row
-        enclosure = audio_catalog.m4a_url(wid, index)
+        enclosure = op3_url(audio_catalog.m4a_url(wid, index))
         desc = excerpt or heading
         parts.append("<item>")
         parts.append("<title>%s</title>" % cdata(heading))

@@ -188,5 +188,25 @@ class TheFeed(unittest.TestCase):
         self.assertEqual(res.returncode, 0, res.stderr)
 
 
+    def test_enclosures_go_through_op3_and_guids_are_unchanged(self):
+        # OP3 counts podcast-app downloads, then redirects to archive.org.
+        # The prefix must be OP3's documented form (no second "https://"),
+        # and the <guid> must stay the chapter page so apps never duplicate
+        # an episode.
+        for item in self.tree.findall("channel/item"):
+            url = item.find("enclosure").get("url")
+            self.assertTrue(url.startswith(
+                "https://op3.dev/e/archive.org/download/the-book-read-aloud/"), url)
+            self.assertNotIn("op3.dev/e/http", url)
+            self.assertEqual(item.findtext("guid"), item.findtext("link"))
+            self.assertTrue(item.findtext("guid").startswith(
+                "https://thebookandme.com/read/"))
+        self.assertEqual(build_podcast.op3_url("https://a.example/x.m4a"),
+                         "https://op3.dev/e/a.example/x.m4a")
+        self.assertEqual(
+            build_podcast.op3_url("https://op3.dev/e/a.example/x.m4a"),
+            "https://op3.dev/e/a.example/x.m4a")
+
+
 if __name__ == "__main__":
     unittest.main()
