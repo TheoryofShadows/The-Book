@@ -120,7 +120,7 @@ class ResearchRegistryTests(unittest.TestCase):
         concordances = MODULE.load_concordances()
         self.assertEqual({item["id"] for item in concordances}, {
             "schoyen-ms3176-3", "mrah-o343-enki-journey",
-            "bm32544-32644-ancient-sumerian"
+            "bm32544-32644-ancient-sumerian", "ushum-gud-nu-a"
         })
         self.assertIn("mrah-o343-enki-journey", [d["id"] for d in dossiers])
         self.assertIn("bm32544-32644-ancient-sumerian", [d["id"] for d in dossiers])
