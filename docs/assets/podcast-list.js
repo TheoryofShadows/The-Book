@@ -16,6 +16,7 @@
   var books = [];      // [{key, name, first}]
   var shown = PAGE;
   var player = null;
+  var lastTracked = "";
 
   function norm(s) {
     return String(s || "").toLowerCase()
@@ -116,7 +117,19 @@
       app.parentNode.insertBefore(player, app);
     }
     var audio = player.querySelector("audio");
-    document.getElementById("pod-now").textContent = "Playing: " + a.getAttribute("data-title");
+    var title = a.getAttribute("data-title") || "";
+    document.getElementById("pod-now").textContent = "Playing: " + title;
+    if (navigator.sendBeacon && lastTracked !== a.href) {
+      lastTracked = a.href;
+      var li = a.closest ? a.closest("li") : null;
+      var link = li && li.querySelector("a.pod-title");
+      var bk = link ? bookOf(link.getAttribute("href") || "") : "episode";
+      var psrc = ("play-" + (bk || "episode"))
+        .toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+      try {
+        navigator.sendBeacon("/api/event", JSON.stringify({ e: "podcast_click", s: psrc }));
+      } catch (_) {}
+    }
     audio.src = a.href;
     var p = audio.play();
     if (p && p.catch) p.catch(function () {});

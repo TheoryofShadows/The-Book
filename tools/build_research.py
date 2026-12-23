@@ -417,18 +417,20 @@ def render(data: dict, audits: dict | None = None, agenda: dict | None = None, c
 
 
 def add_sitemap_entry(docs: Path, updated: str) -> None:
-    path = docs / "sitemap.xml"
-    if not path.exists():
-        return
-    tree = ET.parse(path)
-    root = tree.getroot()
+    ET.register_namespace("", NS)
     loc = BASE + "/discover/"
-    existing = {node.text for node in root.findall(".//{%s}loc" % NS)}
-    if loc not in existing:
-        url = ET.SubElement(root, "{%s}url" % NS)
-        ET.SubElement(url, "{%s}loc" % NS).text = loc
-        ET.SubElement(url, "{%s}lastmod" % NS).text = updated
-    tree.write(path, encoding="utf-8", xml_declaration=True)
+    for name in ("sitemap.xml", "sitemap-priority.xml"):
+        path = docs / name
+        if not path.exists():
+            continue
+        tree = ET.parse(path)
+        root = tree.getroot()
+        existing = {node.text for node in root.findall(".//{%s}loc" % NS)}
+        if loc not in existing:
+            url = ET.SubElement(root, "{%s}url" % NS)
+            ET.SubElement(url, "{%s}loc" % NS).text = loc
+            ET.SubElement(url, "{%s}lastmod" % NS).text = updated
+        tree.write(path, encoding="utf-8", xml_declaration=True)
 
 
 def build(source: Path = SOURCE, docs: Path = ROOT / "docs", audits_source: Path = ROOT / "source" / "research" / "artifact-audits.json", graph_source: Path = ROOT / "source" / "research" / "relationships.json", dossier_dir: Path = ROOT / "source" / "research" / "dossiers", agenda_source: Path = ROOT / "source" / "research" / "agenda.json", concordance_dir: Path = ROOT / "source" / "research" / "concordances") -> None:

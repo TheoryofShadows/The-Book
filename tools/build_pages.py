@@ -1453,6 +1453,13 @@ def work_page(manifest, section, meta, chapters, slugs, prev_work, next_work, ou
                     'accuracy report says why.</p>')
 
     body.append(pager(prev, nxt))
+    if meta["id"].startswith("1-enoch"):
+        body.append(ENOCH_COMPANION_NOTE % "../../")
+    else:
+        body.append('<p class="muted">Explore the printable '
+                    '<a href="../../guide/">Bible Geography Map Guide</a> or '
+                    '<a href="../../support/">support this free library</a>.</p>')
+    body.append(signup_form("/read/%s/" % meta["id"]))
     body.append("</div>")
 
     schema = {
@@ -1820,8 +1827,8 @@ def place_pages(manifest, slugs_by_work, out_dir):
         certainty = disputed or _PLACE_CERTAINTY.get(p.get("kind"), "")
         shown = name if name not in titles else "%s (%s)" % (name, modern or slug)
         titles.add(shown)
-        title = "Where is %s in the Bible? Every chapter that names it — %s" % (
-            place_the(key, shown), SITE)
+        title = "Where is %s in the Bible? | %s" % (
+            place_the(key, shown), BRAND)
         note = notes.get(key)
         description = describe(((note["about"] + " ") if note else "") + lede
                                + ("" if note else " " + certainty))
@@ -1868,11 +1875,11 @@ def place_pages(manifest, slugs_by_work, out_dir):
             body.append('<div class="callout guide-offer"><p>%s has its own page '
                         'in the <a href="../../guide/" data-track="guide_click" '
                         'data-src="place-%s">Bible Geography Map Guide</a>: '
-                        'a real satellite map, the key verses and “then and now”, '
-                        'with %d other places from Genesis to Revelation. '
-                        '<a href="%s?client_reference_id=place-%s" rel="noopener" '
+                        'preview sample pages, real satellite maps, key verses, and '
+                        '“then and now” for %d more places from Genesis to Revelation. '
+                        '<a href="%s?client_reference_id=place-%s" rel="noopener nofollow" '
                         'data-track="buy_click" data-src="place-%s">'
-                        'Get the PDF, $%d</a></p></div>'
+                        'Instant 39-page PDF, $%d</a></p></div>'
                         % (e(guide[key]), slug, sum(len(n) for _, n in GUIDE_PARTS) - 1,
                            e(GUIDE_LINK), slug, slug, GUIDE_PRICE))
         body.append("<h2>Every chapter that names %s</h2>" % e(name))
@@ -1935,7 +1942,7 @@ def place_pages(manifest, slugs_by_work, out_dir):
     body.append(signup_form("/places/"))
     body.append("</div>")
     page = "\n".join([
-        head("Places of the Bible: where they are and every chapter that names them — " + SITE,
+        head("Places of the Bible: Maps & Chapters | " + BRAND,
              description, url, 1, ld(breadcrumb_ld([(SITE, BASE + "/"), ("Places", url)]))),
         "<body>", topbar(1), '<main id="main">', "\n".join(body), "</main>",
         footer(1, "the places, as a plain page"),
@@ -3013,12 +3020,12 @@ def guide_pages(manifest, out_dir, link=None):
         for part, names in GUIDE_PARTS)
     buy = """<div class="guide-buy">
 <div><strong>${price}</strong> <span class="muted">One-time payment. Instant PDF download, {pages} pages.</span></div>
-<a class="give" href="{link}" rel="noopener" data-track="buy_click" data-src="guide-page">Buy the guide</a>
+<a class="give" href="{link}" rel="noopener nofollow" data-track="buy_click" data-src="guide-page">Buy the guide</a>
 </div>""".format(price=GUIDE_PRICE, pages=GUIDE_PAGES,
                 link=e(link + "?client_reference_id=guide-page"))
     enoch_buy = """<div class="guide-buy">
 <div><strong>${price}</strong> <span class="muted">One-time payment. Instant PDF download, {pages} pages.</span></div>
-<a class="give" href="{link}" rel="noopener" data-track="buy_click" data-src="guide-page-enoch">Buy the companion</a>
+<a class="give" href="{link}" rel="noopener nofollow" data-track="buy_click" data-src="guide-page-enoch">Buy the companion</a>
 </div>""".format(price=GUIDE_PRICE, pages=ENOCH_PAGES,
                    link=e(ENOCH_LINK + "?client_reference_id=guide-page-enoch"))
     body = """
@@ -3088,14 +3095,16 @@ card details never reach this site. See the <a href="../privacy/#guide">privacy
 page</a>.</p>
 <p class="muted">The library itself is free for everyone, forever. The guide is
 an optional extra that helps keep it going.</p>
+{signup}
 """.format(count=count, buy=buy, places=places,
-                      enoch_pages=ENOCH_PAGES, enoch_buy=enoch_buy)
+                      enoch_pages=ENOCH_PAGES, enoch_buy=enoch_buy,
+                      signup=signup_form("/guide/"))
     url = _info_page(
         GUIDE, "Bible Geography Map Guide — " + ORG,
         "A printable PDF of %d Bible places from Genesis to Revelation: satellite "
         "maps, key verses, then and now, and Paul's journeys. $%d." % (count, GUIDE_PRICE),
         '<div class="guide-page">' + body + "</div>", "WebPage", manifest,
-        extra=GUIDE_STYLE + TRACK_JS % "../")
+        extra=GUIDE_STYLE + "\n" + ld(breadcrumb_ld([(SITE, BASE + "/"), ("Guide", BASE + "/guide/")])) + TRACK_JS % "../")
 
     dl = """
 <div class="crumbs"><a href="../../">The Book</a> → <a href="../">Map guide</a> → <span>Download</span></div>
@@ -3211,7 +3220,7 @@ SUPPORT_STYLE = """<style>
 
 def _give_link(key, links, label, text):
     if links.get(key):
-        return '<a class="give" href="go/%s/" aria-label="%s" data-track="checkout_click" data-src="%s">%s</a>' % (
+        return '<a class="give" href="go/%s/" rel="nofollow" aria-label="%s" data-track="checkout_click" data-src="%s">%s</a>' % (
             e(key), e(label), e(key), e(text))
     return '<span class="give closed" aria-label="%s: not open yet">Not open yet</span>' % e(label)
 
@@ -3317,11 +3326,20 @@ keep it going.</dd>
 """.format(status=status, monthly=monthly, once=once, mail=mail,
            manage=e(SUPPORT_MANAGE_URL), once_helps=e(SUPPORT_ONCE_HELPS),
            publisher=e(PUBLISHER))
+    support_ld = ld({
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": "Support " + ORG,
+        "url": BASE + "/support/",
+        "description": "Help keep The Book and Me free: monthly support or a one-time contribution through Stripe.",
+        "inLanguage": "en",
+        "isPartOf": {"@id": BASE + "/#website"},
+    }) + "\n" + ld(breadcrumb_ld([(SITE, BASE + "/"), ("Support", BASE + "/support/")]))
     url = _simple_page(
         "support", "Support — " + ORG,
         "Help keep The Book and Me free: monthly support or a one-time "
         "contribution through Stripe's secure checkout.",
-        body, 1, noindex=not is_open, extra=SUPPORT_STYLE + TRACK_JS % "../")
+        body, 1, noindex=not is_open, extra=SUPPORT_STYLE + "\n" + support_ld + TRACK_JS % "../")
 
     thanks = """
 <div class="crumbs"><a href="../../">The Book</a> → <a href="../">Support</a> → <span>Thank you</span></div>
@@ -3485,7 +3503,7 @@ def enoch_pages(manifest, out_dir, data=None):
                   "isPartOf": {"@type": "WebPage", "name": "Enoch in this library",
                                "url": BASE + "/enoch/"}}
         page = "\n".join([
-            head(title + " — " + BRAND, description, url, 2, ld(schema)),
+            head(title + " — " + BRAND, description, url, 2, ld(schema) + "\n" + ld(breadcrumb_ld([(SITE, BASE + "/"), ("Enoch", BASE + "/enoch/"), (title, url)])) + TRACK_JS % "../../"),
             "<body>", topbar(2),
             '<main id="main"><div class="wrap">',
             '<div class="crumbs"><a href="../../">The Book</a> → '
@@ -3538,13 +3556,14 @@ def enoch_pages(manifest, out_dir, data=None):
             '<p><a class="chip" href="../watchers/">The Book of the Watchers</a> '
             '<a class="chip" href="../quoted-in-the-bible/">Where 1 Enoch is quoted in the Bible</a> '
             '<a class="chip" href="../../enoch-reading-plan/">Reading plan</a></p>',
+            ENOCH_COMPANION_NOTE % "../../",
         ])
         schema = {"@context": "https://schema.org", "@type": "Article",
                   "headline": "Genesis 6 and the Watchers", "url": url,
                   "description": description, "inLanguage": "en",
                   "isPartOf": {"@type": "WebPage", "url": BASE + "/enoch/"}}
         page = "\n".join([
-            head("Genesis 6 and the Watchers — " + BRAND, description, url, 2, ld(schema)),
+            head("Genesis 6 and the Watchers — " + BRAND, description, url, 2, ld(schema) + "\n" + ld(breadcrumb_ld([(SITE, BASE + "/"), ("Enoch", BASE + "/enoch/"), ("Genesis 6", url)])) + TRACK_JS % "../../"),
             "<body>", topbar(2),
             '<main id="main"><div class="wrap">',
             '<div class="crumbs"><a href="../../">The Book</a> → '
@@ -3698,9 +3717,9 @@ def enoch_pages(manifest, out_dir, data=None):
 
 
 ENOCH_COMPANION_NOTE = (
-    '<p class="muted">Optional: <a href="%sguide/#enoch">The Book of Enoch Study '
-    '&amp; Timeline Companion</a> ($7 PDF) sets these texts side by side for study. '
-    'Everything in the online library stays free forever.</p>')
+    '<p class="muted">Optional: <a href="%sguide/#enoch" data-track="guide_click" '
+    'data-src="enoch-note">The Book of Enoch Study &amp; Timeline Companion</a> ($7 PDF) '
+    'sets these texts side by side for study. Everything in the online library stays free forever.</p>')
 
 
 def signup_form(from_path):
@@ -4089,7 +4108,9 @@ def priority_sitemap(out_dir, urls, works, hubs):
     first = [BASE + "/", BASE + "/guide/", BASE + "/places/"]
     first += sorted(u for u in urls if u.startswith(BASE + "/places/") and u != BASE + "/places/")
     first += intro_page_urls(os.path.join(out_dir, "data"))
-    first += [BASE + "/contents/"]
+    first += [BASE + "/podcast/", BASE + "/enoch/", BASE + "/enoch/and-genesis-6/",
+              BASE + "/enoch/quoted-in-the-bible/", BASE + "/resources/",
+              BASE + "/support/", BASE + "/contents/"]
     ordered, seen = [], set()
     for u in first + list(urls):
         if u in seen or u not in have:
@@ -4473,6 +4494,9 @@ def robots(out_dir):
           "Allow: /\n"
           "Disallow: {prefix}/the-book\n"
           "Disallow: {prefix}/the-book.html\n"
+          "Disallow: {prefix}/support/go/\n"
+          "Disallow: {prefix}/support/thanks/\n"
+          "Disallow: {prefix}/guide/download/\n"
           "\n"
           "Sitemap: {base}/sitemap.xml\n"
           "Sitemap: {base}/sitemap-priority.xml\n".format(prefix=PREFIX, base=BASE))

@@ -484,13 +484,15 @@ async function main() {
     const mk = (b) => new Request('https://thebookandme.test/api/event',
       { method: 'POST', body: b, headers: { 'content-type': 'text/plain', 'cf-connecting-ip': '203.0.113.9' } });
     for (const [e, src] of [['home_chip', 'enoch'], ['home_chip', 'enoch'], ['home_chip', 'journeys-paul'],
-                            ['support_click', 'home'], ['guide_click', 'home'], ['checkout_click', 'friend']]) {
+                            ['support_click', 'home'], ['guide_click', 'home'], ['checkout_click', 'friend'],
+                            ['listen_play', 'genesis-0'], ['podcast_click', 'apple']]) {
       await h(mk(JSON.stringify({ e, s: src })), {});
     }
     const tot = (name, src) => [...(st.events || new Map())].filter(([k]) => k.endsWith('|' + name + '|' + src)).reduce((a, [, n]) => a + n, 0);
     check('journey clicks are counted by event and choice',
           tot('home_chip', 'enoch') === 2 && tot('home_chip', 'journeys-paul') === 1 &&
-          tot('support_click', 'home') === 1 && tot('checkout_click', 'friend') === 1);
+          tot('support_click', 'home') === 1 && tot('checkout_click', 'friend') === 1 &&
+          tot('listen_play', 'genesis-0') === 1 && tot('podcast_click', 'apple') === 1);
     let r = await h(mk(JSON.stringify({ e: 'email_signup', s: 'home' })), {});
     check('a page cannot report a signup itself (the worker counts those)', r.status === 400);
     r = await h(mk(JSON.stringify({ e: 'home_chip', s: 'reader@example.com' })), {});

@@ -328,14 +328,14 @@ def write_page(out_dir, items):
 
     url = "%s/%s/" % (BASE, PAGE_DIR)
     title = "Podcast: every chapter in order — " + bp.BRAND
-    description = ("All %d podcast episodes of The Book and Me, from Genesis 1 "
-                   "onward, book by book, each book from its first chapter. Search by book, "
-                   "chapter or word, and listen to any chapter." % len(rows))
+    description = ("Listen to all %s read-aloud podcast episodes of The Book and Me, "
+                   "from Genesis 1 onward. Search by book, chapter or word, or subscribe free." % "{:,}".format(len(rows)))
     body = """
+<div class="crumbs"><a href="../">The Book</a> → <span>Podcast</span></div>
 <h1>The podcast, in order</h1>
 <p>Every chapter read aloud, {n} episodes, starting with Genesis 1 and going book by book, each book from its first chapter. Search for a book, a chapter or a word, or pick a book from the list.</p>
-<p class="pod-feed">In a podcast app, add the feed: <a href="../podcast.xml">thebookandme.com/podcast.xml</a>. It is set up as a series, so apps can play it from the beginning.</p>
-<p class="pod-feed pod-listen">Listen on <a href="https://podcasts.apple.com/us/podcast/the-book-and-me/id6846607626">Apple Podcasts</a>, <a href="https://open.spotify.com/show/6R03exK26vRbHRTXdUHDHm">Spotify</a> or <a href="https://music.amazon.com/podcasts/d3cde4ff-c8e2-4e59-9a0a-3440203acf38">Amazon Music</a>.</p>
+<p class="pod-feed">In a podcast app, add the feed: <a href="../podcast.xml" data-track="podcast_click" data-src="rss">thebookandme.com/podcast.xml</a>. It is set up as a series, so apps can play it from the beginning.</p>
+<p class="pod-feed pod-listen">Listen on <a href="https://podcasts.apple.com/us/podcast/the-book-and-me/id6846607626" rel="noopener" data-track="podcast_click" data-src="apple">Apple Podcasts</a>, <a href="https://open.spotify.com/show/6R03exK26vRbHRTXdUHDHm" rel="noopener" data-track="podcast_click" data-src="spotify">Spotify</a> or <a href="https://music.amazon.com/podcasts/d3cde4ff-c8e2-4e59-9a0a-3440203acf38" rel="noopener" data-track="podcast_click" data-src="amazon">Amazon Music</a>.</p>
 <form class="pod-tools" role="search" id="pod-form" action="./" method="get">
   <label class="pod-label" for="pod-q">Search episodes</label>
   <input class="pod-search" id="pod-q" name="q" type="search" placeholder="Try: Genesis 3, Job, flood, Bethlehem" autocomplete="off">
@@ -348,9 +348,10 @@ def write_page(out_dir, items):
 </div>
 <p class="pod-more"><button type="button" id="pod-more" hidden>Show more</button></p>
 <noscript><p>Search needs JavaScript. The full list is in the <a href="../podcast.xml">podcast feed</a>.</p></noscript>
+{signup}
 <script defer src="../assets/podcast-list.js"></script>
 """.format(n="{:,}".format(len(rows)), shown=min(STATIC_ROWS, len(rows)),
-           static="\n".join(static))
+           static="\n".join(static), signup=bp.signup_form("/podcast/"))
 
     style = """<style>
   .podcast-page { max-width: 44rem; }
@@ -373,8 +374,22 @@ def write_page(out_dir, items):
   .pod-more button { font: inherit; min-height: 2.75rem; border-radius: 999px; padding: .4rem 1.2rem; border: 1px solid var(--rule); background: var(--raised); color: var(--ink); }
   @media (min-width: 40rem) { .pod-tools { grid-template-columns: 2fr 1fr; } .pod-tools .pod-label:nth-of-type(1) { grid-column: 1; } }
 </style>"""
+    pod_schema = {
+        "@context": "https://schema.org",
+        "@type": "PodcastSeries",
+        "name": bp.BRAND,
+        "description": description,
+        "url": url,
+        "webFeed": "%s/%s" % (BASE, FEED_PATH),
+        "inLanguage": "en",
+        "isAccessibleForFree": True,
+        "image": "%s/assets/podcast-cover.jpg" % BASE,
+        "author": {"@type": "Organization", "name": bp.BRAND, "url": BASE + "/"},
+    }
+    crumbs_schema = bp.breadcrumb_ld([(bp.SITE, BASE + "/"), ("Podcast", url)])
+    extra = style + "\n" + bp.ld(pod_schema) + "\n" + bp.ld(crumbs_schema) + (bp.TRACK_JS % "../")
     page = "\n".join([
-        bp.head(title, description, url, 1, style, og_type="website"),
+        bp.head(title, description, url, 1, extra, og_type="website"),
         "<body>",
         bp.topbar(1),
         '<main id="main">',
