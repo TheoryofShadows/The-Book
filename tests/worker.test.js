@@ -450,6 +450,69 @@ async function suite(label, W, makeStore) {
     check('health reports stripe off without the secret', h2.json.stripe === false);
   }
 
+  // ---- /guide/go/<map|enoch>: Worker-made Checkout Sessions that cancel back to /guide/
+  {
+    const env2 = { ASSETS: { fetch: async () => new Response('static') } };
+    const browser = { 'user-agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36' };
+    const go = (p, headers = browser, e = env2, method = 'GET') =>
+      W.default.fetch(new Request('https://thebookandme.com' + p, { method, headers }), e);
+    const realFetch = global.fetch;
+    let calls = [];
+    global.fetch = async (u, init) => {
+      calls.push({ u: String(u), auth: init.headers.authorization, body: new URLSearchParams(init.body) });
+      return new Response(JSON.stringify({ url: 'https://checkout.stripe.com/c/pay/cs_live_fake' }), { status: 200 });
+    };
+    const keyed = { ...env2, STRIPE_SECRET_KEY: 'sk_test_not_real' };
+    let r = await go('/guide/go/map?ref=place-mount-carmel', browser, keyed);
+    let c = calls[0];
+    check('guide go map opens a Checkout Session and redirects to it',
+      r.status === 303 && r.headers.get('location') === 'https://checkout.stripe.com/c/pay/cs_live_fake' && calls.length === 1 &&
+      c.u === 'https://api.stripe.com/v1/checkout/sessions', r.status + ' ' + r.headers.get('location'));
+    check('map session uses the existing $7 map price, cancels to /guide/, succeeds to the download page',
+      c && c.body.get('line_items[0][price]') === 'price_1Um5p3CJ8WGcNSoKiZXMKVXU' && c.body.get('mode') === 'payment' &&
+      c.body.get('cancel_url') === 'https://thebookandme.com/guide/' &&
+      c.body.get('success_url') === 'https://thebookandme.com/guide/download/?session_id={CHECKOUT_SESSION_ID}', c && c.body.toString());
+    check('map session carries the Payment Link metadata and the ref as client_reference_id',
+      c && c.body.get('metadata[project]') === 'thebookandme-guide' && c.body.get('metadata[choice]') === 'guide' &&
+      c.body.get('payment_intent_data[metadata][choice]') === 'guide' && c.body.get('client_reference_id') === 'place-mount-carmel');
+    check('guide go responses are no-store and noindex', r.headers.get('cache-control') === 'no-store' && /noindex/.test(r.headers.get('x-robots-tag') || ''));
+    calls = [];
+    r = await go('/guide/go/enoch/?src=enoch-note', browser, keyed);
+    c = calls[0];
+    check('guide go enoch uses the existing $7 Enoch price and choice guide-enoch',
+      r.status === 303 && c && c.body.get('line_items[0][price]') === 'price_1UoZt4CJ8WGcNSoK3Q5fjFM0' &&
+      c.body.get('metadata[choice]') === 'guide-enoch' && c.body.get('client_reference_id') === 'enoch-note' &&
+      c.body.get('cancel_url') === 'https://thebookandme.com/guide/', c && c.body.toString());
+    calls = [];
+    r = await go('/guide/go/map?ref=%3Cbad%3E', browser, keyed);
+    check('a malformed ref is dropped', calls[0] && calls[0].body.get('client_reference_id') === null);
+    calls = [];
+    for (const ua of ['Googlebot/2.1 (+http://www.google.com/bot.html)', 'curl/8.5', 'python-requests/2.31', '']) {
+      const b = await go('/guide/go/map', ua ? { 'user-agent': ua } : {}, keyed);
+      check('a crawler (' + (ua || 'no UA') + ') is sent to /guide/ and opens no session',
+        b.status === 303 && b.headers.get('location') === 'https://thebookandme.com/guide/' && calls.length === 0);
+    }
+    r = await go('/guide/go/map', browser, keyed, 'HEAD');
+    check('HEAD opens no session', r.status === 303 && calls.length === 0);
+    r = await go('/guide/go/map', browser, keyed, 'POST');
+    check('POST is refused', r.status === 405 && calls.length === 0);
+    r = await go('/guide/go/other', browser, keyed);
+    check('an unknown guide goes to /guide/', r.status === 303 && r.headers.get('location') === 'https://thebookandme.com/guide/' && calls.length === 0);
+    r = await go('/guide/go/enoch?ref=guide-page-enoch', browser, env2);
+    check('without STRIPE_SECRET_KEY the buyer goes on to the Enoch Payment Link, ref kept',
+      r.status === 303 && r.headers.get('location') === 'https://buy.stripe.com/28EdR8cHH1PO7qi1KJ5c40B?client_reference_id=guide-page-enoch' && calls.length === 0,
+      r.headers.get('location'));
+    global.fetch = async () => new Response('{"error":{}}', { status: 401 });
+    r = await go('/guide/go/map?ref=guide-page', browser, keyed);
+    check('if Stripe refuses, the buyer goes on to the map Payment Link',
+      r.status === 303 && r.headers.get('location') === 'https://buy.stripe.com/8x2eVc8rrfGEdOGexv5c40A?client_reference_id=guide-page', r.headers.get('location'));
+    global.fetch = async () => { throw new Error('offline'); };
+    r = await go('/guide/go/map', browser, keyed);
+    check('if Stripe is unreachable, the buyer goes on to the map Payment Link',
+      r.status === 303 && r.headers.get('location') === 'https://buy.stripe.com/8x2eVc8rrfGEdOGexv5c40A');
+    global.fetch = realFetch;
+  }
+
   // ---- the deployed entry point hands everything else to the static site
   {
     const env2 = { ASSETS: { fetch: async () => new Response('static') } };

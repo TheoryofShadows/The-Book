@@ -3067,6 +3067,15 @@ GUIDE_STYLE = """<style>
 </style>"""
 
 
+def guide_go(which, ref):
+    """The site's own checkout hop for a $7 guide ("map" or "enoch"). The Worker
+    opens a Stripe Checkout Session whose cancel/back returns to /guide/, and
+    passes ref on as client_reference_id. Root-relative, so it works from any
+    folder depth."""
+    from urllib.parse import quote
+    return "/guide/go/%s?ref=%s" % (which, quote(str(ref), safe="-_"))
+
+
 def guide_pages(manifest, out_dir, link=None):
     """/guide/ (in the sitemap) and /guide/download/ (noindex). Returns the
     guide page's URL."""
@@ -3082,12 +3091,12 @@ def guide_pages(manifest, out_dir, link=None):
 <div><strong>${price}</strong> <span class="muted">Instant PDF download · {pages} pages · Keeps the whole library free &amp; ad-free.</span></div>
 <a class="give" href="{link}" rel="noopener nofollow" data-track="buy_click" data-src="guide-page">Buy the Map Guide</a>
 </div>""".format(price=GUIDE_PRICE, pages=GUIDE_PAGES,
-                link=e(link + "?client_reference_id=guide-page"))
+                link=e(guide_go("map", "guide-page")))
     enoch_buy = """<div class="guide-buy">
 <div><strong>${price}</strong> <span class="muted">Instant PDF download · {pages} pages · Keeps the whole library free &amp; ad-free.</span></div>
 <a class="give" href="{link}" rel="noopener nofollow" data-track="buy_click" data-src="guide-page-enoch">Buy the Enoch Companion</a>
 </div>""".format(price=GUIDE_PRICE, pages=ENOCH_PAGES,
-                   link=e(ENOCH_LINK + "?client_reference_id=guide-page-enoch"))
+                   link=e(guide_go("enoch", "guide-page-enoch")))
     hero = """<div class="guide-hero-grid">
 <div class="guide-hero-card">
 <div class="guide-hero-top">
@@ -3115,8 +3124,8 @@ def guide_pages(manifest, out_dir, link=None):
 </div></div>
 </div>""".format(
         price=GUIDE_PRICE, pages=GUIDE_PAGES, count=count, enoch_pages=ENOCH_PAGES,
-        map_link=e(link + "?client_reference_id=guide-page"),
-        enoch_link=e(ENOCH_LINK + "?client_reference_id=guide-page-enoch"),
+        map_link=e(guide_go("map", "guide-page")),
+        enoch_link=e(guide_go("enoch", "guide-page-enoch")),
     )
     guide_faq_html, guide_faq_ld = faq_section_and_ld([
         ("What is inside the Bible Geography Map Guide?",
@@ -3931,10 +3940,10 @@ def enoch_companion_card(up, src="enoch-note"):
         'dating notes, and a 30-day reading plan. Instant PDF download · Everything in the online library stays free forever.</p>'
         '<div class="preview-card-actions">'
         '<a class="preview-card-btn" href="%sguide/#enoch" data-track="guide_click" data-src="%s">Preview sample pages</a>'
-        '<a class="preview-card-link" href="%s?client_reference_id=%s" rel="noopener nofollow" '
+        '<a class="preview-card-link" href="%s" rel="nofollow" '
         'data-track="buy_click" data-src="%s">Buy $%d instant PDF →</a>'
         '</div></div></aside>'
-    ) % (up, GUIDE_PRICE, ENOCH_PAGES, up, e(src), e(ENOCH_LINK), e(src), e(src), GUIDE_PRICE)
+    ) % (up, GUIDE_PRICE, ENOCH_PAGES, up, e(src), e(guide_go("enoch", src)), e(src), GUIDE_PRICE)
 
 
 def map_guide_card(up, slug, place_name, other_count):
@@ -3950,11 +3959,11 @@ def map_guide_card(up, slug, place_name, other_count):
         'and %d more Bible places from Genesis to Revelation. Instant PDF download · Keeps this library free &amp; ad-free.</p>'
         '<div class="preview-card-actions">'
         '<a class="preview-card-btn" href="%sguide/" data-track="guide_click" data-src="place-%s">Preview sample pages</a>'
-        '<a class="preview-card-link" href="%s?client_reference_id=place-%s" rel="noopener nofollow" '
+        '<a class="preview-card-link" href="%s" rel="nofollow" '
         'data-track="buy_click" data-src="place-%s">Buy $%d instant PDF →</a>'
         '</div></div></aside>'
     ) % (up, GUIDE_PRICE, GUIDE_PAGES, e(place_name), e(place_name), other_count,
-         up, e(slug), e(GUIDE_LINK), e(slug), e(slug), GUIDE_PRICE)
+         up, e(slug), e(guide_go("map", "place-" + slug)), e(slug), GUIDE_PRICE)
 
 
 ENOCH_COMPANION_NOTE = (
@@ -4738,6 +4747,7 @@ def robots(out_dir):
           "Disallow: {prefix}/support/go/\n"
           "Disallow: {prefix}/support/thanks/\n"
           "Disallow: {prefix}/guide/download/\n"
+          "Disallow: {prefix}/guide/go/\n"
           "\n"
           "Sitemap: {base}/sitemap.xml\n"
           "Sitemap: {base}/sitemap-priority.xml\n".format(prefix=PREFIX, base=BASE))

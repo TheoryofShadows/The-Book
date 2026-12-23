@@ -238,7 +238,7 @@ jobs:
             shard = json.loads((shard_dir / (wid + '.json')).read_text())
             assert set(shard) == {'works', 'chapters', 'notes'}, f'invalid shard: {wid}'
           routes = json.loads((site / '_routes.json').read_text())
-          assert routes.get('include') == ['/api/*'], routes
+          assert routes.get('include') == ['/api/*', '/guide/go', '/guide/go/*'], routes
           assert routes.get('exclude') == [], routes
           headers = (site / '_headers').read_text()
           global_rule = headers.split('/embed', 1)[0]
@@ -250,5 +250,5 @@ jobs:
           # 2,987 with the Discover research register added.
           assert len(locs) == 2987, f'expected 2,987 sitemap URLs, got {len(locs)}'
           assert all(u and u.startswith('https://thebookandme.com/') for u in locs)
-          print(f'Cloudflare staging verified: {len(locs)} sitemap URLs; {len(work_ids)} study shards; API-only Worker route; preview noindex scoped; {len(required)} required artifacts present.')
+          print(f'Cloudflare staging verified: {len(locs)} sitemap URLs; {len(work_ids)} study shards; Worker routes limited to the API and guide checkout; preview noindex scoped; {len(required)} required artifacts present.')
           PY

@@ -132,7 +132,8 @@ class PlacePages(unittest.TestCase):
             has = "guide-offer" in html
             self.assertEqual(has, slug in covered, slug)
             if has:
-                self.assertIn(build_pages.GUIDE_LINK + "?client_reference_id=place-" + slug, html)
+                self.assertIn('href="/guide/go/map?ref=place-%s" rel="nofollow"' % slug, html)
+                self.assertNotIn("buy.stripe.com", html)
         self.assertIn("guide-offer", self.pages["mount-carmel"])
         self.assertIn("guide-offer", self.pages["sea-of-galilee"])
         self.assertNotIn("guide-offer", self.pages["carmel"])
