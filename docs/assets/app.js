@@ -928,10 +928,37 @@
             text: "What happened at Cana?" }),
           el("a", { class: "chip", href: "/enoch/", text: "1 Enoch",
             "data-track": "home_chip", "data-src": "enoch" }),
-          el("a", { class: "chip", href: "#/read/the-song-of-deborah/0", text: "Song of Deborah" })
+          el("a", { class: "chip", href: "#/read/the-song-of-deborah/0", text: "Song of Deborah" }),
+          el("a", { class: "chip", href: "/read/the-book-of-the-covenant/",
+            text: "Book of the Covenant", "data-track": "home_chip",
+            "data-src": "book-of-the-covenant" })
         ])
       ])
     ]));
+
+    /* Featured: The Book of the Covenant. In the seven days to Dec 24, 2026
+       its pages were about a third of the site's page loads, so it is given
+       a card of its own straight after the hero. The link is a plain page,
+       so a crawler can follow it too. */
+    if (location.protocol !== "file:") {
+      wrap.appendChild(el("section", { class: "home-featured", "aria-labelledby": "home-featured-heading" }, [
+        el("article", { class: "featured-card" }, [
+          el("p", { class: "hub-kicker", text: "Featured · Ethiopian canon · 51 sections" }),
+          el("h2", { id: "home-featured-heading", class: "hub-card-title", text: "The Book of the Covenant" }),
+          el("p", { class: "hub-copy", text:
+            "The risen Jesus speaks to the eleven apostles in Galilee, about faith, " +
+            "the resurrection and what is to come. It is the second book of the " +
+            "Mets'hafe Kidan, known elsewhere as the Epistle of the Apostles, " +
+            "in M. R. James's 1924 English. Free to read, and read aloud." }),
+          el("div", { class: "hub-chips" }, [
+            el("a", { class: "chip", href: "/read/the-book-of-the-covenant/", text: "Read The Book of the Covenant",
+              "data-track": "home_chip", "data-src": "book-of-the-covenant-featured" }),
+            el("a", { class: "chip", href: "/read/the-book-of-the-covenant/1/", text: "Start at Section 1",
+              "data-track": "home_chip", "data-src": "book-of-the-covenant-start" })
+          ])
+        ])
+      ]));
+    }
 
     /* Everything a visitor stays for — four scannable feature cards. */
     if (location.protocol !== "file:") {

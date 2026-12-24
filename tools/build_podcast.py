@@ -335,6 +335,7 @@ def write_page(out_dir, items):
 <h1>The podcast, in order</h1>
 <p>Every chapter read aloud, {n} episodes, starting with Genesis 1 and going book by book, each book from its first chapter. Search for a book, a chapter or a word, or pick a book from the list.</p>
 <p class="pod-feed">In a podcast app, add the feed: <a href="../podcast.xml" data-track="podcast_click" data-src="rss">thebookandme.com/podcast.xml</a>. It is set up as a series, so apps can play it from the beginning.</p>
+<p class="pod-feed pod-covenant">Read along with the text: <a href="../read/the-book-of-the-covenant/">The Book of the Covenant</a>, 51 sections, the last book in the podcast reading order.</p>
 <p class="pod-feed pod-listen">Listen on <a href="https://podcasts.apple.com/us/podcast/the-book-and-me/id6846607626" rel="noopener" data-track="podcast_click" data-src="apple">Apple Podcasts</a>, <a href="https://open.spotify.com/show/6R03exK26vRbHRTXdUHDHm" rel="noopener" data-track="podcast_click" data-src="spotify">Spotify</a> or <a href="https://music.amazon.com/podcasts/d3cde4ff-c8e2-4e59-9a0a-3440203acf38" rel="noopener" data-track="podcast_click" data-src="amazon">Amazon Music</a>.</p>
 <form class="pod-tools" role="search" id="pod-form" action="./" method="get">
   <label class="pod-label" for="pod-q">Search episodes</label>
