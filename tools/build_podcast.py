@@ -17,6 +17,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from xml.sax.saxutils import escape
+import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import audio_catalog  # noqa: E402
@@ -35,6 +36,12 @@ ARTWORK = BASE + "/assets/podcast-cover.jpg"
 # through OP3; the website player keeps asking archive.org directly, and
 # every <guid> stays exactly as it was so apps never see a duplicate episode.
 OP3_PREFIX = "https://op3.dev/e/"
+# Podcast Namespace <podcast:guid>: the show's stable id, a version 5 UUID of
+# the feed address under the Podcast Index namespace, as the spec defines it.
+# It lets directories such as OP3 recognise the show.
+PODCAST_NS = "https://podcastindex.org/namespace/1.0"
+PODCAST_GUID = str(uuid.uuid5(uuid.UUID("ead4c236-bf58-58c6-a2c6-a6b28d128cb6"),
+                             "thebookandme.com/podcast.xml"))
 
 
 def op3_url(url):
@@ -227,8 +234,10 @@ def render(items, fetched):
         '<?xml-stylesheet type="text/xsl" href="/podcast.xsl"?>',
         '<rss version="2.0"',
         '  xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"',
-        '  xmlns:atom="http://www.w3.org/2005/Atom">',
+        '  xmlns:atom="http://www.w3.org/2005/Atom"',
+        '  xmlns:podcast="%s">' % PODCAST_NS,
         "<channel>",
+        "<podcast:guid>%s</podcast:guid>" % PODCAST_GUID,
         "<title>%s</title>" % cdata(TITLE),
         "<link>%s/</link>" % BASE,
         "<language>en</language>",

@@ -18,11 +18,19 @@ SKIP = {".nojekyll", "CNAME", "_headers", "_redirects", "_routes.json", "_worker
 # adds the live-status hosts the Watch box asks), so the header never blocks anything
 # a page's own policy allows, and adds frame-ancestors, which a <meta> cannot carry.
 # Both are enforced together, so each page is held to the stricter of the two.
+# Google Analytics 4 (docs/assets/analytics.js) and Microsoft Clarity are
+# allowed here too: the header and each page's own <meta> policy are both
+# enforced, so the stricter one wins.
 CSP = ("default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; "
-       "frame-ancestors 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
-       "script-src 'self' https://static.cloudflareinsights.com; worker-src 'self'; manifest-src 'self'; "
+       "frame-ancestors 'none'; img-src 'self' data: https://*.google-analytics.com "
+       "https://*.googletagmanager.com https://*.clarity.ms https://c.bing.com; "
+       "style-src 'self' 'unsafe-inline'; "
+       "script-src 'self' https://static.cloudflareinsights.com https://www.googletagmanager.com "
+       "https://*.clarity.ms; worker-src 'self'; manifest-src 'self'; "
        "connect-src 'self' https://cloudflareinsights.com https://archive.org https://*.archive.org "
-       "https://kick.com; media-src 'self' blob: https://archive.org https://*.archive.org")
+       "https://kick.com https://*.google-analytics.com https://*.analytics.google.com "
+       "https://*.googletagmanager.com https://*.clarity.ms https://c.bing.com; "
+       "media-src 'self' blob: https://archive.org https://*.archive.org")
 # The daily-reading widget is meant to be framed by other sites. Everything
 # else on the origin stays unframeable. These three path spellings are all
 # needed: /embed, /embed/ and /embed/* are different matches in _headers.
