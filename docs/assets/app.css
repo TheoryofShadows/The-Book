@@ -1335,6 +1335,8 @@ table.grid tbody tr:last-child td { border-bottom: 0; }
 }
 .preview-card-btn:hover { opacity: .92; text-decoration: none; color: var(--paper); }
 .preview-card-link { font-size: .9rem; font-weight: 600; }
+form.guide-go { display: inline; margin: 0; }
+button.preview-card-link { background: none; border: 0; padding: 0; color: var(--accent, inherit); font-family: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
 
 /* Key Questions / FAQ blocks and moat cross-link strips. */
 .moat-faq { margin: 2rem 0 1.4rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); }

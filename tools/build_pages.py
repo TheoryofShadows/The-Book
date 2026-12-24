@@ -3046,6 +3046,8 @@ GUIDE_STYLE = """<style>
   .guide-buy .muted { display: block; font-size: .9rem; }
   .give { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; min-width: 9rem; padding: .45rem 1.2rem; border-radius: 999px; background: var(--accent); border: 1px solid var(--accent); color: var(--paper); font: inherit; font-weight: 600; text-decoration: none; }
   .give:hover, .give:focus-visible { filter: brightness(1.1); }
+  form.guide-go { display: inline; margin: 0; }
+  form.guide-go button.give { cursor: pointer; }
   .guide-hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin: 1.2rem 0 1.8rem; }
   .guide-hero-card { border: 1px solid var(--rule); border-radius: 1rem; background: var(--raised); padding: 1rem; display: flex; flex-direction: column; gap: .65rem; }
   .guide-hero-top { display: flex; gap: .85rem; align-items: flex-start; }
@@ -3071,9 +3073,26 @@ def guide_go(which, ref):
     """The site's own checkout hop for a $7 guide ("map" or "enoch"). The Worker
     opens a Stripe Checkout Session whose cancel/back returns to /guide/, and
     passes ref on as client_reference_id. Root-relative, so it works from any
-    folder depth."""
+    folder depth. Buy buttons no longer link here with GET: a plain GET opens
+    no Checkout Session (see guide_buy_form)."""
     from urllib.parse import quote
     return "/guide/go/%s?ref=%s" % (which, quote(str(ref), safe="-_"))
+
+
+
+def guide_buy_form(which, ref, label, cls, src):
+    """A $7 guide buy button as a small form that POSTs to /guide/go/<which>.
+
+    A press is a real click, and only that POST makes the Worker open a Stripe
+    Checkout Session. A plain GET of /guide/go/<which> (a crawler, a link
+    checker, a prefetch) opens none, so scrapers that follow links no longer
+    leave unpaid sessions behind. Works without JavaScript. ref travels as a
+    hidden field and is passed on as client_reference_id."""
+    from urllib.parse import quote
+    return ('<form class="guide-go" method="post" action="/guide/go/%s">'
+            '<input type="hidden" name="ref" value="%s">'
+            '<button type="submit" class="%s" data-track="buy_click" data-src="%s">%s</button>'
+            '</form>' % (which, e(quote(str(ref), safe="-_")), cls, e(src), label))
 
 
 def guide_pages(manifest, out_dir, link=None):
@@ -3089,14 +3108,14 @@ def guide_pages(manifest, out_dir, link=None):
         for part, names in GUIDE_PARTS)
     buy = """<div class="guide-buy">
 <div><strong>${price}</strong> <span class="muted">Instant PDF download · {pages} pages · Keeps the whole library free &amp; ad-free.</span></div>
-<a class="give" href="{link}" rel="noopener nofollow" data-track="buy_click" data-src="guide-page">Buy the Map Guide</a>
+{buy_map}
 </div>""".format(price=GUIDE_PRICE, pages=GUIDE_PAGES,
-                link=e(guide_go("map", "guide-page")))
+                buy_map=guide_buy_form("map", "guide-page", "Buy the Map Guide", "give", "guide-page"))
     enoch_buy = """<div class="guide-buy">
 <div><strong>${price}</strong> <span class="muted">Instant PDF download · {pages} pages · Keeps the whole library free &amp; ad-free.</span></div>
-<a class="give" href="{link}" rel="noopener nofollow" data-track="buy_click" data-src="guide-page-enoch">Buy the Enoch Companion</a>
+{buy_enoch}
 </div>""".format(price=GUIDE_PRICE, pages=ENOCH_PAGES,
-                   link=e(guide_go("enoch", "guide-page-enoch")))
+                   buy_enoch=guide_buy_form("enoch", "guide-page-enoch", "Buy the Enoch Companion", "give", "guide-page-enoch"))
     hero = """<div class="guide-hero-grid">
 <div class="guide-hero-card">
 <div class="guide-hero-top">
@@ -3107,7 +3126,7 @@ def guide_pages(manifest, out_dir, link=None):
 <p>Real Copernicus Sentinel-2 satellite imagery, key verses, then-and-now notes, Paul’s journeys, and a printable checklist.</p>
 </div></div>
 <div class="guide-hero-actions">
-<a class="give" href="{map_link}" rel="noopener nofollow" data-track="buy_click" data-src="guide-hero-map">Buy Map Guide (${price})</a>
+{map_buy}
 <a href="#inside">See sample pages ↓</a>
 </div></div>
 <div class="guide-hero-card">
@@ -3119,13 +3138,13 @@ def guide_pages(manifest, out_dir, link=None):
 <p>All five parts of 1 Enoch, when each was written, Jude 14–15 &amp; Genesis 6 side by side, and a 30-day reading plan.</p>
 </div></div>
 <div class="guide-hero-actions">
-<a class="give" href="{enoch_link}" rel="noopener nofollow" data-track="buy_click" data-src="guide-hero-enoch">Buy Enoch Companion (${price})</a>
+{enoch_buy_btn}
 <a href="#enoch-companion">See sample pages ↓</a>
 </div></div>
 </div>""".format(
         price=GUIDE_PRICE, pages=GUIDE_PAGES, count=count, enoch_pages=ENOCH_PAGES,
-        map_link=e(guide_go("map", "guide-page")),
-        enoch_link=e(guide_go("enoch", "guide-page-enoch")),
+        map_buy=guide_buy_form("map", "guide-page", "Buy Map Guide ($%d)" % GUIDE_PRICE, "give", "guide-hero-map"),
+        enoch_buy_btn=guide_buy_form("enoch", "guide-page-enoch", "Buy Enoch Companion ($%d)" % GUIDE_PRICE, "give", "guide-hero-enoch"),
     )
     guide_faq_html, guide_faq_ld = faq_section_and_ld([
         ("What is inside the Bible Geography Map Guide?",
@@ -3940,10 +3959,10 @@ def enoch_companion_card(up, src="enoch-note"):
         'dating notes, and a 30-day reading plan. Instant PDF download · Everything in the online library stays free forever.</p>'
         '<div class="preview-card-actions">'
         '<a class="preview-card-btn" href="%sguide/#enoch" data-track="guide_click" data-src="%s">Preview sample pages</a>'
-        '<a class="preview-card-link" href="%s" rel="nofollow" '
-        'data-track="buy_click" data-src="%s">Buy $%d instant PDF →</a>'
+        '%s'
         '</div></div></aside>'
-    ) % (up, GUIDE_PRICE, ENOCH_PAGES, up, e(src), e(guide_go("enoch", src)), e(src), GUIDE_PRICE)
+    ) % (up, GUIDE_PRICE, ENOCH_PAGES, up, e(src),
+         guide_buy_form("enoch", src, "Buy $%d instant PDF →" % GUIDE_PRICE, "preview-card-link", src))
 
 
 def map_guide_card(up, slug, place_name, other_count):
@@ -3959,11 +3978,10 @@ def map_guide_card(up, slug, place_name, other_count):
         'and %d more Bible places from Genesis to Revelation. Instant PDF download · Keeps this library free &amp; ad-free.</p>'
         '<div class="preview-card-actions">'
         '<a class="preview-card-btn" href="%sguide/" data-track="guide_click" data-src="place-%s">Preview sample pages</a>'
-        '<a class="preview-card-link" href="%s" rel="nofollow" '
-        'data-track="buy_click" data-src="place-%s">Buy $%d instant PDF →</a>'
+        '%s'
         '</div></div></aside>'
     ) % (up, GUIDE_PRICE, GUIDE_PAGES, e(place_name), e(place_name), other_count,
-         up, e(slug), e(guide_go("map", "place-" + slug)), e(slug), GUIDE_PRICE)
+         up, e(slug), guide_buy_form("map", "place-" + slug, "Buy $%d instant PDF →" % GUIDE_PRICE, "preview-card-link", "place-" + slug))
 
 
 ENOCH_COMPANION_NOTE = (

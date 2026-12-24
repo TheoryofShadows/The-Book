@@ -1147,7 +1147,10 @@ const handler = createHandler({
    treat it exactly as before. The Price IDs are the existing live $7 prices;
    they are not secret. Without STRIPE_SECRET_KEY, or if Stripe does not answer,
    the buyer is sent on to the same guide's Payment Link, so buying never breaks.
-   Obvious crawlers are sent to /guide/ and never open a session. */
+   Obvious crawlers are sent to /guide/ and never open a session. A plain GET
+   never opens a session either: it shows a small page whose button POSTs, so
+   link-following scrapers with browser User-Agents open no sessions. Only a
+   same-site POST (a pressed buy button) opens one. */
 const GUIDE_CHECKOUT = {
   map: {
     price: "price_1Um5p3CJ8WGcNSoKiZXMKVXU",
@@ -1183,14 +1186,82 @@ function guideRedirect(to) {
   } });
 }
 
+function guideHtml(body, status) {
+  return new Response(body, { status: status || 200, headers: {
+    "content-type": "text/html; charset=utf-8",
+    "cache-control": "no-store",
+    "x-robots-tag": "noindex, nofollow",
+    "referrer-policy": "no-referrer",
+    "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'"
+  } });
+}
+
+function guideAttrEsc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+const GUIDE_PAGE_STYLE = "<style>body{font:17px/1.5 system-ui,sans-serif;max-width:32rem;margin:3rem auto;padding:0 1rem;color:#222}" +
+  "button,.go{display:inline-block;padding:.6rem 1.2rem;border-radius:999px;background:#6b4a2b;color:#fff;border:0;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}</style>";
+
+/* A plain GET (a crawler, a link checker, a pasted address) only shows this
+   page. Nothing is asked of Stripe until its button is pressed, which POSTs. */
+function guideAskPage(which, ref) {
+  const label = which === "enoch" ? "the Enoch Companion" : "the Map Guide";
+  return guideHtml('<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">' +
+    '<title>Continue to checkout — The Book and Me</title>' + GUIDE_PAGE_STYLE + '</head><body>' +
+    '<h1>Continue to checkout</h1><p>Press the button to open secure Stripe checkout for ' + label + ' ($7).</p>' +
+    '<form method="post" action="/guide/go/' + which + '">' +
+    (ref ? '<input type="hidden" name="ref" value="' + guideAttrEsc(ref) + '">' : '') +
+    '<button type="submit">Continue to checkout</button></form>' +
+    '<p><a href="/guide/">Back to the guides</a></p></body></html>');
+}
+
+/* After the POST made the session, a same-origin page carries the buyer on to
+   Stripe. It is a page rather than a redirect to Stripe because the site's
+   Content-Security-Policy has form-action 'self', which in Chrome also blocks
+   a form POST whose answer redirects to another site. */
+function guideOnwardPage(to) {
+  const safe = guideAttrEsc(to);
+  return guideHtml('<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">' +
+    '<meta http-equiv="refresh" content="0;url=' + safe + '">' +
+    '<title>Opening checkout — The Book and Me</title>' + GUIDE_PAGE_STYLE + '</head><body>' +
+    '<h1>Opening secure checkout…</h1><p>If nothing happens, <a class="go" href="' + safe + '" rel="noreferrer">continue to checkout</a>.</p>' +
+    '</body></html>');
+}
+
+function sameSitePost(request, url) {
+  const origin = request.headers.get("origin");
+  if (origin) return origin === url.origin;
+  const site = request.headers.get("sec-fetch-site");
+  if (site) return site === "same-origin";
+  const ref = request.headers.get("referer") || "";
+  return ref.startsWith(url.origin + "/");
+}
+
 export async function guideCheckout(request, env, url, which, fetcher) {
   if (!Object.prototype.hasOwnProperty.call(GUIDE_CHECKOUT, which)) return guideRedirect(GUIDE_SITE + "/guide/");
   const item = GUIDE_CHECKOUT[which];
-  if (request.method !== "GET" && request.method !== "HEAD") {
-    return new Response(null, { status: 405, headers: { allow: "GET, HEAD", "x-robots-tag": "noindex" } });
+  if (request.method !== "GET" && request.method !== "HEAD" && request.method !== "POST") {
+    return new Response(null, { status: 405, headers: { allow: "GET, HEAD, POST", "x-robots-tag": "noindex" } });
   }
-  if (request.method === "HEAD" || isCrawler(request)) return guideRedirect(GUIDE_SITE + "/guide/");
-  const ref = guideRef(url);
+  if (request.method !== "POST") {
+    // GET and HEAD never open a Checkout Session.
+    if (request.method === "HEAD" || isCrawler(request)) return guideRedirect(GUIDE_SITE + "/guide/");
+    return guideAskPage(which, guideRef(url));
+  }
+  // Only a form pressed on this site may open a session.
+  if (!sameSitePost(request, url)) return guideRedirect(GUIDE_SITE + "/guide/");
+  let ref = guideRef(url);
+  try {
+    const type = request.headers.get("content-type") || "";
+    if (type.toLowerCase().indexOf('application/x-www-form-urlencoded') !== -1) {
+      const body = new URLSearchParams(await request.text());
+      const fromBody = guideRef(new URL("https://x/?" + body.toString()));
+      if (fromBody) ref = fromBody;
+    }
+  } catch (e) { /* keep the query ref */ }
   const fallback = item.link + (ref ? "?client_reference_id=" + encodeURIComponent(ref) : "");
   const key = env && env.STRIPE_SECRET_KEY;
   if (!key) return guideRedirect(fallback);
@@ -1213,8 +1284,8 @@ export async function guideCheckout(request, env, url, which, fetcher) {
     });
     if (res.ok) {
       const session = await res.json();
-      if (session && typeof session.url === "string" && /^https:\/\/checkout\.stripe\.com\//.test(session.url)) {
-        return guideRedirect(session.url);
+      if (session && typeof session.url === "string" && session.url.indexOf("https://checkout.stripe.com/") === 0) {
+        return guideOnwardPage(session.url);
       }
     }
   } catch (e) { /* fall through to the Payment Link */ }
