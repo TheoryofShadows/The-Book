@@ -199,14 +199,8 @@
 <main id="main"><p class="loading">Loading the reader…</p></main>
 
 <footer class="foot">
-  <p class="sleep-yt"><a href="https://www.youtube.com/@thebookandme/live" rel="noopener noreferrer" target="_blank">🌙 Fall asleep to it on YouTube</a> — it keeps playing when the phone locks. Listening on this page usually does not.</p>
-  <p>
-    <strong>The texts are public domain</strong> — the World English Bible with
-    Deuterocanon, R. H. Charles's 1917 Enoch and Jubilees, Morfill's 2 Enoch
-    (1896) and Odeberg's 3 Enoch (1928), and the Ante-Nicene Fathers of 1870
-    and 1885. Nothing here is drawn from a modern copyrighted
-    translation.
-  </p>
+  <p class="sleep-yt"><a href="https://www.youtube.com/@thebookandme/live" rel="noopener noreferrer" target="_blank">🌙 Fall asleep to it on YouTube</a> — it keeps playing when the phone locks.</p>
+  <p class="muted">The texts are public domain: the World English Bible, and the older translations of Enoch, Jubilees and the Ante-Nicene Fathers.</p>
 
   <!-- The offline copy is this same page with every data file inlined, so it
        must not carry a link to itself: at file:// there is nothing on the
@@ -214,74 +208,30 @@
        these two markers out of the body it inlines. -->
   <!-- online-only:start -->
   <p class="muted foot-support">The Book and Me is free for everyone, forever. If it helps you, you can keep it going: <a href="/support/">ways to support</a></p>
-  <p class="muted foot-links">
-    <a href="/about/">About</a> · <a href="/contact/">Contact</a> ·
-    <a href="/privacy/">Privacy</a> · <a href="/press/">Press and credits</a> ·
-    <a href="/support/">Support the project</a> ·
-    <a href="/resources/">Bible study resources</a> ·
-    <a href="/discover/">Discover the ancient world</a> ·
-    <a href="/guide/">Bible map guide</a> ·
-    <a href="/places/">Places of the Bible</a> ·
-    <a href="/enoch/">Enoch</a> ·
-    <a href="/enoch-reading-plan/">Enoch reading plan</a> ·
-    <a href="/shorts/">Shorts briefs</a> ·
-    <a href="/podcast/">Podcast</a> ·
-    Start reading:
-    <a href="/read/genesis/">Genesis</a> · <a href="/read/psalms/">Psalms</a> ·
-    <a href="/read/matthew/">Matthew</a> · <a href="/read/john/">John</a> ·
-    <a href="/read/revelation/">Revelation</a> ·
-    <a href="/read/1-enoch-the-book-of-the-watchers-chapters-1-36/">1 Enoch</a> ·
-    <a href="/read/jubilees/">Jubilees</a> · <a href="/stories/">Stories</a> ·
-    <a href="/timeline/">Timeline</a> ·
-    <a href="#/account">Account (optional)</a>
-    — read aloud by an AI voice.
-  </p>
   <!-- Plain addresses a crawler can follow. Every link in the header is a
-       hash route, and a fragment is never sent to a server, so without these
-       the front page -- the one page Google has indexed -- passes nothing on
-       to the 2,800 chapter pages. Each is a real page with the text in it. -->
-  <p class="muted foot-browse">
-    <strong>Browse the library as plain pages:</strong>
-    <a href="/?order=story#/">As a story</a> ·
-    <a href="/stories/">Stories</a> ·
-    <a href="/contents/">All 174 works</a> ·
-    <a href="/timeline/">Timeline</a> ·
-    <a href="/threads/">Threads</a> ·
-    <a href="/read/genesis/">Genesis</a> ·
-    <a href="/read/psalms/">Psalms</a> ·
-    <a href="/read/isaiah-1-39-first-isaiah/">Isaiah</a> ·
-    <a href="/read/matthew/">Matthew</a> ·
-    <a href="/read/john/">John</a> ·
-    <a href="/read/revelation/">Revelation</a> ·
-    <a href="/read/1-enoch-the-book-of-the-watchers-chapters-1-36/">1 Enoch</a> ·
-    <a href="/read/jubilees/">Jubilees</a> ·
-    <a href="/read/the-book-of-the-covenant/">The Book of the Covenant</a> ·
-    <a href="/read/the-testament-of-benjamin/">Testament of Benjamin</a> ·
-    <a href="/about/">About</a>
-  </p>
-  <p class="muted">
-    <strong>Reading Enoch?</strong>
-    <a href="/enoch/">Enoch in this library</a> says which texts are printed
-    and which are not.
-    <a href="/enoch-reading-plan/">The Enoch reading plan</a> lists every
-    chapter of 1, 2 and 3 Enoch in order, section by section.
-    <a href="/enoch/and-genesis-6/">Genesis 6 and the Watchers</a> sets that
-    chapter beside 1 Enoch 6 and Jubilees 5, in their own words.
-    <a href="/shorts/">Shorts briefs</a> are the same chapters, as a quotation
-    and a set of rules, for making a short without inventing the words.
-  </p>
-  <p class="muted">
-    <strong>Want the stories, in the order they happened?</strong>
-    <a href="/stories/">All 267 stories</a> — choose any one. The shelf opens
-    on creation, not on the garden, and it does not stop at the empty tomb:
-    the church and the visions come after it, including the books around the canon.
-  </p>
-  <p class="muted">
-    <strong>Take the whole library with you.</strong>
-    <a href="the-book.html" download>Download it as one file</a> — every text,
-    the search, the definitions and the map in a single page that opens from
-    your own disk with the network off.
-  </p>
+       hash route, and a fragment is never sent to a server, so the front
+       page links the plain hubs, and each hub links on to the pages below it. -->
+  <nav class="foot-groups" aria-label="More of the library">
+    <p class="muted foot-links"><span class="foot-label">Read</span>
+      <a href="/contents/">All 174 works</a>
+      <a href="/stories/">Stories</a>
+      <a href="/timeline/">Timeline</a>
+      <a href="/enoch/">Enoch</a>
+      <a href="/read/the-book-of-the-covenant/">The Book of the Covenant</a>
+      <a href="/places/">Places of the Bible</a>
+      <a href="/podcast/">Podcast</a>
+    </p>
+    <p class="muted foot-browse"><span class="foot-label">Guides &amp; info</span>
+      <a href="/resources/">Bible study resources</a>
+      <a href="/guide/">Bible map guide</a>
+      <a href="/discover/">Discover</a>
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="#/account">Account</a>
+    </p>
+  </nav>
+  <p class="muted foot-download"><a href="the-book.html" download>Download the whole library as one file</a>, to read offline.</p>
   <p class="muted foot-install" id="foot-install" hidden>
     <button type="button" id="install-app" class="chip">Install app</button>
     — keep The Book on your home screen; it opens full-screen, like an app.
