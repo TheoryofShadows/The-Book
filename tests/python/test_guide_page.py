@@ -47,11 +47,14 @@ class GuidePage(unittest.TestCase):
 
     def test_the_only_payment_link_is_the_guide_link(self):
         self.assertEqual(re.findall(r'href="(https://buy\.stripe\.com/[^"]+)"', self.html), [])
-        links = re.findall(r'<a [^>]*href="(/guide/go/[^"]+)"[^>]*>', self.html)
-        self.assertEqual(sorted(set(links)), ["/guide/go/enoch?ref=guide-page-enoch", "/guide/go/map?ref=guide-page"])
-        for tag in re.findall(r'<a [^>]*href="/guide/go/[^"]+"[^>]*>', self.html):
-            self.assertIn("nofollow", tag, tag)
-            self.assertIn('data-track="buy_click"', tag, tag)
+        # Buy buttons are forms that POST, so following a link (GET) never opens a Checkout Session.
+        self.assertEqual(re.findall(r'href="(/guide/go/[^"]*)"', self.html), [])
+        forms = re.findall(r'<form class="guide-go" method="post" action="(/guide/go/(?:map|enoch))">'
+                           r'<input type="hidden" name="ref" value="([^"]+)">'
+                           r'<button type="submit" class="give" data-track="buy_click" data-src="([^"]+)">', self.html)
+        self.assertEqual(sorted(set((a, r) for a, r, _ in forms)),
+                         [("/guide/go/enoch", "guide-page-enoch"), ("/guide/go/map", "guide-page")])
+        self.assertEqual(len(forms), 5)  # two hero buttons, the Map Guide buy box twice (top and bottom), and the Enoch buy box
 
     def test_the_enoch_companion_is_listed_with_what_is_inside(self):
         self.assertIn('id="enoch-companion"', self.html)

@@ -6,7 +6,7 @@
    is not a sale; sales are counted by Stripe. */
 (function () {
   document.addEventListener("click", function (ev) {
-    var a = ev.target && ev.target.closest ? ev.target.closest("a[data-track]") : null;
+    var a = ev.target && ev.target.closest ? ev.target.closest("a[data-track], button[data-track]") : null;
     if (!a || !navigator.sendBeacon) return;
     try {
       navigator.sendBeacon("/api/event", JSON.stringify({
