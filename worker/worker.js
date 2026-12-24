@@ -1292,6 +1292,79 @@ export async function guideCheckout(request, env, url, which, fetcher) {
   return guideRedirect(fallback);
 }
 
+
+// The daily podcast, started again at Genesis 1 on Heather's approval
+// (24 Dec 2026). The static /podcast.xml is the finished first run: every
+// chapter in reading order, ending with The Book of the Covenant. This adds
+// the second run after it, one episode per day, in that same order, and
+// never changes or drops an existing item.
+//
+// Episode k of the new run (k = 0 is Genesis 1) is dated
+// 24 Dec 2026 + k days, 12:00 UTC, the same hour the first run used, and is
+// listed once that moment has passed. So each day's episode appears on its
+// own with no daily deploy, and nothing is dated in the future. Its GUID is
+// new (the chapter address plus "#again-2026-12-24", not a permalink), so
+// podcast apps treat it as a new episode. The audio is the same recorded
+// Internet Archive file as the first run.
+export const PODCAST_RESTART = { start: Date.UTC(2026, 11, 24, 12, 0, 0), tag: "again-2026-12-24" };
+const PODCAST_DAY_MS = 86400000;
+const RFC822_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const RFC822_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function podcastDate(ms) {
+  const d = new Date(ms);
+  const p = (n) => String(n).padStart(2, "0");
+  return RFC822_DAYS[d.getUTCDay()] + ", " + p(d.getUTCDate()) + " " + RFC822_MONTHS[d.getUTCMonth()] +
+    " " + d.getUTCFullYear() + " " + p(d.getUTCHours()) + ":" + p(d.getUTCMinutes()) + ":" + p(d.getUTCSeconds()) + " +0000";
+}
+
+export function podcastRestartCount(nowMs, total) {
+  if (!(nowMs >= PODCAST_RESTART.start)) return 0;
+  return Math.min(total, Math.floor((nowMs - PODCAST_RESTART.start) / PODCAST_DAY_MS) + 1);
+}
+
+export function podcastWithRestart(xml, nowMs) {
+  const items = xml.match(/<item>\n[\s\S]*?<\/item>\n/g) || [];
+  const n = podcastRestartCount(nowMs, items.length);
+  const close = xml.lastIndexOf("</channel>");
+  if (!n || close < 0) return xml;
+  const added = [];
+  for (let k = 0; k < n; k++) {
+    let it = items[k];
+    const g = /<guid isPermaLink="true">([^<]*)<\/guid>/.exec(it);
+    if (!g) return xml;
+    it = it.replace(g[0], "<guid isPermaLink=\"false\">" + g[1] + "#" + PODCAST_RESTART.tag + "</guid>");
+    it = it.replace(/<pubDate>[^<]*<\/pubDate>/, "<pubDate>" + podcastDate(PODCAST_RESTART.start + k * PODCAST_DAY_MS) + "</pubDate>");
+    it = it.replace(/<itunes:episode>\d+<\/itunes:episode>/, "<itunes:episode>" + (items.length + k + 1) + "</itunes:episode>");
+    added.push(it);
+  }
+  let head = xml.slice(0, close);
+  const tail = xml.slice(close);
+  head = head.replace(/<lastBuildDate>[^<]*<\/lastBuildDate>/,
+    "<lastBuildDate>" + podcastDate(PODCAST_RESTART.start + (n - 1) * PODCAST_DAY_MS) + "</lastBuildDate>");
+  return head + added.join("") + tail;
+}
+
+async function podcastFeed(request, env) {
+  if (request.method !== "GET" && request.method !== "HEAD") return env.ASSETS.fetch(request);
+  // Always read the stored file with GET, so a HEAD request still sees the feed.
+  const asset = await env.ASSETS.fetch(new Request(request.url, { method: "GET" }));
+  if (asset.status !== 200) return asset;
+  try {
+    const xml = await asset.text();
+    const out = podcastWithRestart(xml, Date.now());
+    const headers = new Headers(asset.headers);
+    headers.delete("etag");
+    headers.delete("content-length");
+    headers.delete("last-modified");
+    if (out === xml) return new Response(request.method === "HEAD" ? null : xml, { status: 200, headers });
+    headers.set("content-type", "application/xml");
+    return new Response(request.method === "HEAD" ? null : out, { status: 200, headers });
+  } catch (e) {
+    return env.ASSETS.fetch(request);
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -1301,6 +1374,13 @@ export default {
         return await guideCheckout(request, env || {}, url, go[1] || "");
       } catch (e) {
         return guideRedirect(GUIDE_SITE + "/guide/");
+      }
+    }
+    if (url.pathname === "/podcast.xml") {
+      try {
+        return await podcastFeed(request, env);
+      } catch (e) {
+        return env.ASSETS.fetch(request);
       }
     }
     if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {

@@ -644,6 +644,54 @@ async function main() {
   }
 
 
+
+  // ---- /podcast.xml: the daily podcast starts again at Genesis 1 on 24 Dec 2026,
+  //      one episode a day, and every earlier episode stays as it was.
+  {
+    const fs = require('fs');
+    const feedPath = path.join(__dirname, '..', 'docs', 'podcast.xml');
+    let feed = fs.existsSync(feedPath) ? fs.readFileSync(feedPath, 'utf8') : null;
+    if (!feed) {
+      const item = (n, slug) => '<item>\n<title>Genesis ' + n + '</title>\n<link>https://thebookandme.com/read/genesis/' + slug + '/</link>\n' +
+        '<guid isPermaLink="true">https://thebookandme.com/read/genesis/' + slug + '/</guid>\n<pubDate>Fri, 06 Sep 2019 12:00:00 +0000</pubDate>\n' +
+        '<enclosure url="https://op3.dev/e/archive.org/download/the-book-read-aloud/genesis/' + (n - 1) + '.m4a" length="1" type="audio/mp4"/>\n' +
+        '<itunes:episode>' + n + '</itunes:episode>\n</item>\n';
+      feed = '<rss><channel>\n<lastBuildDate>Sat, 12 Dec 2026 12:00:00 +0000</lastBuildDate>\n' + item(1, '1') + item(2, '2') + item(3, '3') + '</channel>\n</rss>\n';
+    }
+    const total = (feed.match(/<item>/g) || []).length;
+    const env3 = { ASSETS: { fetch: async () => new Response(feed, { status: 200, headers: { 'content-type': 'application/xml', etag: '"x"' } }) } };
+    const realNow = Date.now;
+    const at = async (iso, method = 'GET') => {
+      Date.now = () => Date.parse(iso);
+      try { return await W.default.fetch(new Request('https://thebookandme.com/podcast.xml', { method }), env3); }
+      finally { Date.now = realNow; }
+    };
+    const guids = (x) => [...x.matchAll(/<guid[^>]*>([^<]*)<\/guid>/g)].map(m => m[1]);
+    const before = guids(feed);
+    let r = await at('2026-12-24T11:59:00Z');
+    check('podcast: before 12:00 UTC on 24 Dec the feed is unchanged', (await r.text()) === feed);
+    r = await at('2026-12-24T17:30:00Z');
+    const day1 = await r.text();
+    const g1 = guids(day1);
+    check('podcast: on 24 Dec one new episode is added', g1.length === total + 1, String(g1.length));
+    check('podcast: every earlier episode is kept, in order', JSON.stringify(g1.slice(0, total)) === JSON.stringify(before));
+    check('podcast: the new episode is Genesis 1 with a new GUID', g1[total] === before[0] + '#again-2026-12-24' && !before.includes(g1[total]));
+    check('podcast: the new episode is dated 24 Dec 2026 12:00 UTC', day1.includes('<pubDate>Thu, 24 Dec 2026 12:00:00 +0000</pubDate>'));
+    check('podcast: the new episode uses the recorded Genesis 1 audio', day1.lastIndexOf('the-book-read-aloud/genesis/0.m4a') > day1.indexOf('#again-2026-12-24') - 400);
+    check('podcast: no stale etag on the changed feed', !r.headers.get('etag'));
+    r = await at('2026-12-25T11:00:00Z');
+    check('podcast: still one new episode before 12:00 UTC on 25 Dec', guids(await r.text()).length === total + 1);
+    r = await at('2026-12-25T12:00:00Z');
+    const g2 = guids(await r.text());
+    check('podcast: Genesis 2 joins on 25 Dec', g2.length === total + 2 && g2[total + 1] === before[1] + '#again-2026-12-24');
+    r = await at('2026-12-26T18:00:00Z', 'HEAD');
+    check('podcast: HEAD answers 200 with no body', r.status === 200 && (await r.text()) === '');
+    const other = await W.default.fetch(new Request('https://thebookandme.com/podcast.xml', { method: 'POST' }), env3);
+    check('podcast: other methods pass straight through', (await other.text()) === feed);
+    const page = await W.default.fetch(new Request('https://thebookandme.com/podcast/'), { ASSETS: { fetch: async () => new Response('static page') } });
+    check('podcast: other paths still come from the static files', (await page.text()) === 'static page');
+  }
+
   let sqlite = null;
   try { sqlite = require('node:sqlite'); } catch (e) { /* older Node */ }
   if (sqlite) {
