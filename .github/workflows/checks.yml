@@ -238,7 +238,7 @@ jobs:
             shard = json.loads((shard_dir / (wid + '.json')).read_text())
             assert set(shard) == {'works', 'chapters', 'notes'}, f'invalid shard: {wid}'
           routes = json.loads((site / '_routes.json').read_text())
-          assert routes.get('include') == ['/api/*', '/guide/go', '/guide/go/*'], routes
+          assert routes.get('include') == ['/api/*', '/guide/go', '/guide/go/*', '/podcast.xml'], routes
           assert routes.get('exclude') == [], routes
           headers = (site / '_headers').read_text()
           global_rule = headers.split('/embed', 1)[0]
