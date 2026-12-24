@@ -3302,3 +3302,13 @@ body.has-tour-invite { padding-bottom: 8.5rem; }
   .evidence-fields dd { margin: 0 0 .45rem; }
 }
 
+/* The featured Book of the Covenant card on the front page. */
+.home-featured { margin: 1.25rem 0 0; }
+.featured-card {
+  display: flex; flex-direction: column; min-width: 0; overflow-wrap: break-word;
+  padding: 1.05rem 1.15rem 1.1rem;
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+.featured-card .hub-copy { margin: .2rem 0 .6rem; }

@@ -3639,7 +3639,8 @@ def enoch_pages(manifest, out_dir, data=None):
             '<nav class="chapter-strip" aria-label="%s">%s</nav>' % (e(title), "".join(links)),
             '<p><a class="chip" href="../">Enoch in this library</a> '
             '<a class="chip" href="../../enoch-reading-plan/">Reading plan</a> '
-            '<a class="chip" href="../../read/%s/">The whole work</a></p>' % e(wid),
+            '<a class="chip" href="../../read/%s/">The whole work</a> '
+            '<a class="chip" href="../../read/the-book-of-the-covenant/">The Book of the Covenant</a></p>' % e(wid),
         ] + (['<p><a class="chip" href="../quoted-in-the-bible/">Where 1 Enoch is quoted in the Bible</a></p>']
              if slug == "watchers" else []) + [
             enoch_companion_card("../../", "enoch-" + slug),
@@ -3706,6 +3707,7 @@ def enoch_pages(manifest, out_dir, data=None):
                 ("../../enoch-reading-plan/", "Enoch reading plan"),
                 ("../../places/mount-hermon/", "Mount Hermon"),
                 ("../../timeline/", "Chronological timeline"),
+                ("../../read/the-book-of-the-covenant/", "The Book of the Covenant"),
             ]),
             enoch_companion_card("../../", "enoch-genesis-6"),
         ])
@@ -3804,7 +3806,8 @@ def enoch_pages(manifest, out_dir, data=None):
             '<a href="../watchers/">The Book of the Watchers</a>.</p>',
             '<p><a class="chip" href="../../threads/quoting-enoch/">The quoting-Enoch thread</a> '
             '<a class="chip" href="../watchers/">The Book of the Watchers</a> '
-            '<a class="chip" href="../">Enoch in this library</a></p>',
+            '<a class="chip" href="../">Enoch in this library</a> '
+            '<a class="chip" href="../../read/the-book-of-the-covenant/">The Book of the Covenant</a></p>',
             moat_links_strip("Related Enoch & ancient texts", [
                 ("../and-genesis-6/", "Genesis 6 and the Watchers"),
                 ("../watchers/", "The Book of the Watchers"),
@@ -3856,6 +3859,8 @@ def enoch_pages(manifest, out_dir, data=None):
     items.append('<li><a href="and-genesis-6/">Genesis 6 and the Watchers</a></li>')
     items.append('<li><a href="quoted-in-the-bible/">Where 1 Enoch is quoted in the Bible</a></li>')
     items.append('<li><a href="../enoch-reading-plan/">The reading plan, every chapter</a></li>')
+    items.append('<li><a href="../read/the-book-of-the-covenant/">The Book of the Covenant</a>, '
+                 'another book of the Ethiopian canon</li>')
     body = "\n".join([
         "<h1>Enoch in this library</h1>",
         "<p class=\"lede\">Three books. 1 Enoch is filed in five sections, and "
@@ -3881,6 +3886,7 @@ def enoch_pages(manifest, out_dir, data=None):
             ("../read/jubilees/", "Book of Jubilees"),
             ("../timeline/", "Chronological timeline"),
             ("../places/", "Bible places"),
+            ("../read/the-book-of-the-covenant/", "The Book of the Covenant"),
         ]),
     ])
     enoch_faq_html, enoch_faq_ld = faq_section_and_ld([
@@ -4077,6 +4083,9 @@ def enoch_plan_page(manifest, out_dir):
         "a chapter at a time, at whatever pace suits you. "
         '<a href="../enoch/">What this library prints, and what it does not</a>, '
         "is a separate page.</p>" % total,
+        '<p>Also from the Ethiopian canon: <a href="../read/the-book-of-the-covenant/">'
+        'The Book of the Covenant</a>, the risen Jesus speaking to the eleven '
+        'apostles, in 51 sections.</p>',
         "\n".join(blocks),
         signup_form("/%s/" % ENOCH_PLAN),
         '<p class="muted">Translations: %s. The library itself files these works '
