@@ -69,8 +69,9 @@ stuck `"device"` on load, fetched `genesis/0.m4a` rather than the `.opus`,
 played it (249.66s, matching the sidecar), and marked verse 2 as sounding. So
 the whole chain is known to work on the live site, not only in the checks.
 
-**The upload of the 1,559 m4a files is the one thing still in flight**, and it
-is safe to leave: all 1,559 sidecars went up with the original Opus pass, so
+**The upload of the 1,559 m4a files is FINISHED** — confirmed 2026-09-14: the
+archive item holds exactly 1,559 `.m4a` and 1,559 `.opus`, 1:1 with the 1,559
+chapters and with the local files. Nothing is pending. (Kept below for context:) all 1,559 sidecars went up with the original Opus pass, so
 every m4a lands beside its offsets file and works the moment it arrives. A
 chapter not yet uploaded falls back to the device voice for that chapter only
 and still offers the reading on the next one — held in the browser checks.
