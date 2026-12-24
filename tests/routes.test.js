@@ -121,8 +121,11 @@ module.exports = async function routes(t, ctx) {
      over sixty-one requests. That is the cost of a concordance over a
      million and a quarter words, and it is paid on a search rather than on
      arrival. */
-  for (const [route, budget, requests] of [['#/', 260, 6],
-                                           ['#/read/genesis/0', 330, 11]]) {
+  /* Raised by one request each: every page loads assets/analytics.js, the
+     same-origin file that starts Google Analytics and Clarity on the live
+     site (about 1 KB). */
+  for (const [route, budget, requests] of [['#/', 260, 7],
+                                           ['#/read/genesis/0', 330, 12]]) {
     const fresh = await ctx.browser.newPage();
     /* Measured off the request rather than off a content-length header: the
        test server does not send one, and reading the header gave a budget

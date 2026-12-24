@@ -301,9 +301,11 @@ def head(title, description, canonical, depth, extra_head="", og_type="article")
         # arrive. *.archive.org is the CDN. blob: is the retyped file
         # Firefox will decode; the archive serves .opus as
         # application/octet-stream.
-        '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; base-uri \'self\'; form-action \'self\'; object-src \'none\'; img-src \'self\' data:; style-src \'self\' \'unsafe-inline\'; script-src \'self\' https://static.cloudflareinsights.com; worker-src \'self\'; manifest-src \'self\'; connect-src \'self\' https://cloudflareinsights.com https://archive.org https://*.archive.org; media-src \'self\' blob: https://archive.org https://*.archive.org">',
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; base-uri \'self\'; form-action \'self\'; object-src \'none\'; img-src \'self\' data: https://*.google-analytics.com https://*.googletagmanager.com https://*.clarity.ms https://c.bing.com; style-src \'self\' \'unsafe-inline\'; script-src \'self\' https://static.cloudflareinsights.com https://www.googletagmanager.com https://*.clarity.ms; worker-src \'self\'; manifest-src \'self\'; connect-src \'self\' https://cloudflareinsights.com https://archive.org https://*.archive.org https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.clarity.ms https://c.bing.com; media-src \'self\' blob: https://archive.org https://*.archive.org">',
         # Cloudflare Web Analytics, cookieless; allowed by the policy above.
         '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "8f4f21d9a22040fbb72ceb3302ecb4ea", "spa": true}\'></script>',
+        # Google Analytics 4 and Microsoft Clarity.
+        '<script defer src="%sassets/analytics.js"></script>' % up,
         # Lets Google use a large image and a real snippet. Without it,
         # Discover and the search result are free to show almost nothing.
         '<meta name="robots" content="max-image-preview:large, max-snippet:-1, max-video-preview:-1">',
@@ -2629,7 +2631,8 @@ def privacy_page(manifest):
 <h1>Privacy</h1>
 <p class="lede">Short version: accounts are optional and off by default, so
 nothing you save leaves your device unless you choose to sign in. No ads, no
-sale of personal data, and no cookies unless you sign in. Last updated
+sale of personal data, and no cookies unless you sign in or Google Analytics and
+Microsoft Clarity set their own. Last updated
 {date}.</p>
 
 <h2>What this site counts</h2>
@@ -2642,6 +2645,21 @@ also serves the site and, like any host, handles the technical details of a
 request (such as the IP address) to deliver pages and block abuse, under its
 <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener noreferrer">own
 privacy policy</a>.</p>
+<p>We also use <strong>Google Analytics</strong> to see how the site is
+found and read. Google Analytics sets cookies (such as <code>_ga</code>) in your
+browser and receives standard details of the visit, such as the page, the
+referring site, and approximate location. We do not use it for ads, and we do
+not sell or share the data. Google handles it under its
+<a href="https://policies.google.com/privacy" rel="noopener noreferrer">own
+privacy policy</a>.</p>
+<p>We also use <strong>Microsoft Clarity</strong> to see how people read and
+move through pages, for example where they click and how far they scroll.
+Clarity sets cookies (such as <code>_clck</code> and <code>_clsk</code>) in your
+browser and receives standard details of the visit, such as the page, the
+referring site, device type, and approximate location. We do not use it for
+ads, and we do not sell or share the data. Microsoft handles it under its
+<a href="https://privacy.microsoft.com/privacystatement" rel="noopener noreferrer">own
+privacy statement</a>.</p>
 <p>This site also counts a few kinds of click on its own server: a link to the
 guide, a press of a buy button, a choice on the home page’s “Explore the free
 library” list, a link to the support page, and a choice of a support option.
