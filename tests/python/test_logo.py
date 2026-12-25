@@ -188,6 +188,9 @@ class Committed(unittest.TestCase):
         card = read("og-card.jpg", "rb")
         self.assertEqual(jpeg_size(card), build_logo.CARD)
         self.assertLess(len(card), 300_000)         # a feed fetches it cold
+        v2 = read("og-card-v2.png", "rb")
+        self.assertEqual(png_size(v2), build_logo.CARD)
+        self.assertLess(len(v2), 900_000)
 
     def test_raster_files_were_drawn_from_the_current_svgs(self):
         """The failure that matters: the mark changed and the PNGs did not."""
@@ -254,7 +257,7 @@ class InThePage(unittest.TestCase):
         self.assertIn('href="assets/favicon.svg"', head)
         self.assertIn('href="assets/icon-180.png"', head)
         self.assertIn("assets/icon-512.png", head)
-        self.assertIn("assets/og-card.jpg", head)
+        self.assertIn("assets/og-card-v2.png", head)
 
     def test_no_emoji_favicon_left(self):
         """The placeholder it replaced, so it cannot quietly come back."""

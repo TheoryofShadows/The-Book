@@ -148,28 +148,42 @@ class TheShareCard(unittest.TestCase):
 
     def setUp(self):
         with open(os.path.join(ROOT, "docs", "index.html"), encoding="utf-8") as fh:
-            page = fh.read()
-        card = re.search(r'<meta property="og:description" content="([^"]+)"', page)
-        self.assertIsNotNone(card, "docs/index.html has no og:description")
-        self.claim = re.match(
-            r"([\d,]+) works, ([\d,]+) chapters, ([\d.]+) million words",
-            card.group(1))
-        self.assertIsNotNone(
-            self.claim,
-            "the og:description no longer opens with the counts this test "
-            "reads; rewrite the test or restore the form")
+            self.page = fh.read()
         self.totals = totals()
 
+    def meta(self, attr, name):
+        m = re.search(r'<meta %s="%s" content="([^"]+)"' % (attr, re.escape(name)),
+                      self.page)
+        self.assertIsNotNone(m, "docs/index.html has no %s" % name)
+        return m.group(1)
+
     def test_the_number_of_works(self):
-        self.assertEqual(self.claim.group(1), f"{self.totals['works']:,}")
+        want = f"{self.totals['works']:,} ancient texts"
+        for attr, name in (("property", "og:description"),
+                           ("name", "twitter:description"),
+                           ("name", "description")):
+            self.assertIn(want, self.meta(attr, name), name)
 
-    def test_the_number_of_chapters(self):
-        self.assertEqual(self.claim.group(2), f"{self.totals['chapters']:,}")
+    def test_the_share_names_the_site_and_both_ways_to_read(self):
+        title = re.search(r"<title>([^<]*)</title>", self.page).group(1)
+        for text in (title, self.meta("property", "og:title"),
+                     self.meta("name", "twitter:title")):
+            self.assertIn("The Book and Me", text)
+            self.assertIn("1 Enoch", text)
+            self.assertLessEqual(len(text.replace("&amp;", "&")), 68, text)
+        for attr, name in (("property", "og:description"),
+                           ("name", "twitter:description")):
+            d = self.meta(attr, name)
+            self.assertIn("as written", d)
+            self.assertIn("as a story", d)
+            self.assertIn("Free", d)
+        self.assertEqual(self.meta("property", "og:site_name"), "The Book and Me")
 
-    def test_the_number_of_words(self):
-        """Rounded to two places, and held to the precision it is written at."""
-        self.assertEqual(float(self.claim.group(3)),
-                         round(self.totals["words"] / 1_000_000, 2))
+    def test_the_share_image_is_the_current_card(self):
+        self.assertEqual(self.meta("property", "og:image"),
+                         "https://thebookandme.com/assets/og-card-v2.png")
+        self.assertEqual(self.meta("name", "twitter:image"),
+                         "https://thebookandme.com/assets/og-card-v2.png")
 
 
 class WhatCountsAsAWork(unittest.TestCase):

@@ -186,39 +186,49 @@ def icon_svg(size: int, mark: float = 1 - 2 * PAD) -> str:
 
 
 def card_svg() -> str:
-    """1200 x 630 social card on navy: the mark on the left, the name large
-    on the right with the tagline and the address under it. Everything is
-    sized to read at the 300 px wide a feed shows it at."""
+    """1200 x 630 social card on navy: the mark and the name across the top,
+    then what the site is, in type large enough to read in a phone-sized
+    link preview: the Bible, 1 Enoch and 174 ancient texts, read as it was
+    written or as a story, free, with audio, maps and word lookup.
+
+    The type is set in fonts installed on the machine that draws it, so the
+    committed PNG and JPG are the deliverable; the SVG is only their source."""
     W, H = CARD
     t = THEMES["dark"]
     a, b, c = logo.NAVY_GROUND
-    mk = 1.12                                   # mark scale
-    mx, my = 300, 360                           # foot of the spine
-    bx = 860                                    # centre of the text block
-    ks = 560 / TYPE["THEBOOK"][1]               # name scaled to 560 wide
-    name_y = 270
+    gold = t["gold"][1]
+    serif = "'Playfair Display', 'Cormorant Garamond', Georgia, serif"
+    sans = "'Source Sans 3', 'Source Sans Pro', 'Lato', 'DejaVu Sans', sans-serif"
+    # The mark, small, at the top left of the brand row.
+    mk = 0.40
+    mcx, mcy = 150, 112
+    tx = mcx - 0 * mk
+    ty = mcy + 106 * mk
     out = (f'<defs><radialGradient id="cb" gradientUnits="userSpaceOnUse" cx="{W/2}" '
            f'cy="{H*0.42}" r="{W*0.7}"><stop offset="0" stop-color="{a}"/>'
            f'<stop offset=".6" stop-color="{b}"/><stop offset="1" stop-color="{c}"/>'
-           f'</radialGradient>{_type_defs("c", t)}</defs>'
+           f'</radialGradient>{_type_defs("c", t)}'
+           f'<linearGradient id="chl" x1="0" y1="0" x2="0" y2="1">'
+           f'<stop offset="0" stop-color="#FFF3D0"/><stop offset=".55" stop-color="#F3D58A"/>'
+           f'<stop offset="1" stop-color="#D9A94F"/></linearGradient></defs>'
            f'<rect width="{W}" height="{H}" fill="url(#cb)"/>'
-           f'<rect x="24" y="24" width="{W-48}" height="{H-48}" fill="none" '
-           f'stroke="{t["gold"][1]}" stroke-opacity=".55" stroke-width="1.5"/>'
-           f'<rect x="32" y="32" width="{W-64}" height="{H-64}" fill="none" '
-           f'stroke="{t["gold"][1]}" stroke-opacity=".22" stroke-width="1"/>'
-           f'<g transform="translate({mx} {my}) scale({mk})">'
+           f'<rect x="28" y="28" width="{W-56}" height="{H-56}" fill="none" '
+           f'stroke="{gold}" stroke-opacity=".55" stroke-width="2"/>'
+           f'<g transform="translate({_n(tx)} {_n(ty)}) scale({mk})">'
            f'{logo.mark_inner("m", "dark", "full")}</g>')
-    out += (f'<g transform="translate({bx} 0)">'
-            f'<path transform="translate({_n(-TYPE["THEBOOK"][1]*ks/2)} {name_y}) scale({_n(ks)})" '
-            f'd="{TYPE["THEBOOK"][0]}" fill="url(#cword)"/>')
-    out += _hrule("c", name_y + 40, 280, 18)
-    tk = 560 / TYPE["TAG1"][1] * 0.98
-    out += (f'<path transform="translate({_n(-TYPE["TAG1"][1]*tk/2)} {name_y+112}) scale({_n(tk)})" '
-            f'd="{TYPE["TAG1"][0]}" fill="{t["tag"]}"/>')
-    out += _terms("c", t, LOCKUP_TERMS, name_y + 170, 1.3)
-    dk = 1.25
-    out += (f'<path transform="translate({_n(-TYPE["DOMAIN"][1]*dk/2)} {name_y+232}) scale({dk})" '
-            f'd="{TYPE["DOMAIN"][0]}" fill="{t["tag"]}" opacity=".85"/></g>')
+    out += (f'<text x="262" y="132" font-family="{serif}" font-weight="700" '
+            f'font-size="76" fill="url(#cword)">The Book and Me</text>')
+    out += (f'<line x1="90" y1="196" x2="1110" y2="196" stroke="url(#crule)" stroke-width="2"/>')
+    out += (f'<text x="600" y="318" text-anchor="middle" font-family="{serif}" '
+            f'font-weight="700" font-size="84" fill="url(#chl)">The Bible, 1 Enoch</text>')
+    out += (f'<text x="600" y="414" text-anchor="middle" font-family="{serif}" '
+            f'font-weight="700" font-size="84" fill="url(#chl)">&amp; 174 Ancient Texts</text>')
+    out += (f'<text x="600" y="486" text-anchor="middle" font-family="{serif}" '
+            f'font-style="italic" font-weight="500" font-size="50" fill="#F6E7BE">'
+            f'Read as it was written &#8212; or as a story</text>')
+    out += (f'<text x="600" y="566" text-anchor="middle" font-family="{sans}" '
+            f'font-weight="600" font-size="34" letter-spacing="1" fill="#E9D9A8">'
+            f'Free forever &#183; Audio &#183; Maps &#183; Word lookup &#183; thebookandme.com</text>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" '
             f'height="{H}">{out}</svg>\n')
 
@@ -242,6 +252,7 @@ def raster_sources() -> dict:
     out = {f"icon-{s}.png": (icon_svg(s), s, s) for s in ICON_SIZES}
     out["icon-maskable-512.png"] = (icon_svg(512, MASKABLE_MARK), 512, 512)
     out["og-card.jpg"] = (card_svg(), CARD[0], CARD[1])
+    out["og-card-v2.png"] = (card_svg(), CARD[0], CARD[1])
     return out
 
 
