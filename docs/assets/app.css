@@ -3312,3 +3312,11 @@ body.has-tour-invite { padding-bottom: 8.5rem; }
   border-radius: var(--radius);
 }
 .featured-card .hub-copy { margin: .2rem 0 .6rem; }
+
+/* The front page footer: two short, labelled rows of links. */
+.foot-groups { margin: 1rem 0 .6rem; max-width: 52rem; }
+.foot-groups p { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem 1rem; margin: .55rem 0; }
+.foot-label { flex: 0 0 6.5rem; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; }
+.foot-groups a { text-decoration: none; }
+.foot-groups a:hover, .foot-groups a:focus-visible { text-decoration: underline; }
+@media (max-width: 30rem) { .foot-label { flex-basis: 100%; } }
