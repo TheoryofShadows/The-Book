@@ -827,6 +827,60 @@
     });
   }
 
+  /* The four ways to read, offered at the top of the front page. Two of them
+     are the shelf's own reading orders (written, story); Canonical opens the
+     Contents with its Canonical switch chosen; Stories is the plain page of
+     named episodes in the order they happened. */
+  function showShelf() {
+    var tries = 0;
+    (function tick() {
+      var line = document.querySelector("main .timeline");
+      if (line && !line.querySelector(".loading")) {
+        var target = document.querySelector("main .toolbar") || line;
+        target.scrollIntoView({ block: "start", behavior: "auto" });
+        return;
+      }
+      if (++tries < 60) setTimeout(tick, 50);
+    })();
+  }
+
+  function chooseHomeOrder(order) {
+    store.set("reading-order", order);
+    /* ?order= is re-applied on every route, so it has to agree with the choice. */
+    try {
+      var url = new URL(location.href);
+      url.searchParams.set("order", order);
+      history.replaceState(null, "", url.pathname + url.search + "#/");
+    } catch (e) {
+      if (location.hash !== "#/" && location.hash !== "" && location.hash !== "#") location.hash = "#/";
+    }
+    route();
+    showShelf();
+  }
+
+  function heroPerspectives(asStory) {
+    var here = function (on) { return on ? "true" : null; };
+    var card = function (tag, attrs, name, says) {
+      attrs.class = "hero-perspective";
+      return el(tag, attrs, [
+        el("strong", { class: "hero-perspective-name", text: name }),
+        el("span", { class: "hero-perspective-says", text: says })
+      ]);
+    };
+    return el("nav", { class: "hero-perspectives", "aria-label": "Four ways to read" }, [
+      card("button", { type: "button", "aria-current": here(!asStory),
+        onclick: function () { chooseHomeOrder("written"); } },
+        "As it was written", "By when each book was written"),
+      card("button", { type: "button", "aria-current": here(asStory),
+        onclick: function () { chooseHomeOrder("story"); } },
+        "As a story", "Chapters in the order events are told"),
+      card("a", { href: "#/contents", onclick: function () { store.set("contents-mode", "canon"); } },
+        "Canonical", "The order a printed Bible uses"),
+      card("a", { href: "/stories/", "data-track": "home_chip", "data-src": "stories" },
+        "Stories", "Named episodes, in story order")
+    ]);
+  }
+
   function viewHome(manifest) {
     var t = manifest.totals;
     var wrap = el("div", { class: "wrap" });
@@ -901,15 +955,12 @@
     /* Punchy, complete hero — never clamped or cut off on mobile or desktop. */
     wrap.appendChild(el("section", { class: "hero" }, [
       el("p", { class: "hero-kicker", text: "Free chronological library · No ads · No account" }),
-      el("h1", { text: asStory
-        ? "Every text, in the order the story tells it."
-        : "Every text, in the order it was written." }),
+      el("h1", { text: "Every text, as it was written — or as a story." }),
       el("p", {
         class: "lede",
-        text: asStory
-          ? "The Bible, 1 Enoch, and 174 ancient works arranged as one continuous story — free forever, with tap-to-define words, interactive biblical maps, and human-narrated audio."
-          : "The Bible, 1 Enoch, and 174 ancient works arranged by when they were written — free forever, with tap-to-define words, interactive biblical maps, and human-narrated audio."
+        text: "The Bible, 1 Enoch, and 174 ancient works, in four ways to read. Free forever, with tap-to-define words, maps, and audio."
       }),
+      heroPerspectives(asStory),
       el("div", { class: "hero-actions" }, [
         el("a", { class: "hero-btn hero-btn-primary", href: primaryHref, text: primaryLabel }),
         el("a", { class: "hero-btn", href: "#/ask", text: "Ask a Question" }),
