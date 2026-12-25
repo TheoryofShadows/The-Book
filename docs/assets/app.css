@@ -506,6 +506,15 @@ h3 { font-size: 1.12rem; margin: var(--gap-wide) 0 var(--gap-hair); }
   .hero-perspective-name { font-size: .88rem; }
   .hero-perspective-says { font-size: .75rem; }
 }
+/* On the smallest phones the four options keep their names, but the line
+   under each name goes, so the hero's buttons still sit on the first
+   screen of an iPhone SE (568px tall). */
+@media (max-width: 380px) {
+  .hero-perspectives { gap: .4rem; margin-top: .6rem; }
+  .hero-perspectives + .hero-actions { margin-top: .6rem; }
+  .hero-perspective { justify-content: center; padding: .45rem .62rem; }
+  .hero-perspective-says { display: none; }
+}
 
 .hero-actions {
   display: flex; flex-wrap: wrap; align-items: center; gap: .55rem;
