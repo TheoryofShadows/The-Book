@@ -63,7 +63,7 @@ class GuidePage(unittest.TestCase):
         for bit in ("All five parts of 1 Enoch", "Jude 14", "Dating notes", "Mount Hermon",
                     "instant PDF download"):
             self.assertIn(bit, self.html, bit)
-        self.assertIn("$7", self.html)
+        self.assertIn("$3", self.html)
 
     def test_the_dead_packet_is_listed_at_three_dollars(self):
         self.assertIn('id="where-do-the-dead-go"', self.html)
