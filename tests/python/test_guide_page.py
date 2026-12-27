@@ -49,13 +49,14 @@ class GuidePage(unittest.TestCase):
         self.assertEqual(re.findall(r'href="(https://buy\.stripe\.com/[^"]+)"', self.html), [])
         # Buy buttons are forms that POST, so following a link (GET) never opens a Checkout Session.
         self.assertEqual(re.findall(r'href="(/guide/go/[^"]*)"', self.html), [])
-        forms = re.findall(r'<form class="guide-go" method="post" action="(/guide/go/(?:map|enoch|dead))">'
+        forms = re.findall(r'<form class="guide-go" method="post" action="(/guide/go/(?:map|enoch|dead|worship))">'
                            r'<input type="hidden" name="ref" value="([^"]+)">'
                            r'<button type="submit" class="give" data-track="buy_click" data-src="([^"]+)">', self.html)
         self.assertEqual(sorted(set((a, r) for a, r, _ in forms)),
                          [("/guide/go/dead", "guide-page-dead"), ("/guide/go/enoch", "guide-page-enoch"),
-                          ("/guide/go/map", "guide-page")])
-        self.assertEqual(len(forms), 7)  # three hero buttons, the Map Guide buy box twice (top and bottom), the Enoch buy box, and the dead packet buy box
+                          ("/guide/go/map", "guide-page"), ("/guide/go/worship", "guide-page-worship")])
+        self.assertIn(("/guide/go/worship", "guide-page-worship"), sorted(set((a, r) for a, r, _ in forms)))
+        self.assertEqual(len(forms), 8)  # three hero buttons, the Map Guide buy box twice (top and bottom), the Enoch buy box, the dead packet buy box, and the For Pastors packet buy box
 
     def test_the_enoch_companion_is_listed_with_what_is_inside(self):
         self.assertIn('id="enoch-companion"', self.html)
@@ -73,6 +74,32 @@ class GuidePage(unittest.TestCase):
             self.assertIn(bit, self.html, bit)
         self.assertIn("$3 · 9 pages", self.html)
         self.assertIn('action="/guide/go/dead"', self.html)
+
+    def test_the_for_pastors_packet_is_listed_at_two_dollars(self):
+        self.assertIn('id="for-pastors"', self.html)
+        self.assertIn("For Pastors — Upcoming", self.html)
+        self.assertIn("They hated the worship", self.html)
+        self.assertIn("$2 · Early adopter packet", self.html)
+        for bit in ("A finished sermon manuscript built from the chronological library.",
+                    "Amos 5:21–24, with Hosea 6:6, Isaiah 1:16–17, and Micah 6:8.",
+                    "The wholesome claim",
+                    "Worship that ignores justice is not neutral.",
+                    "Complete spoken manuscript",
+                    "Key verses printed in full",
+                    "The chronological observation that makes the sermon possible",
+                    "One clear claim and one question for the room",
+                    "Every purchase helps support more research data, continued verification of the texts, and the next features on the site.",
+                    "This is the first packet in an upcoming For Pastors series.",
+                    "Ready for immediate use.",
+                    "assets/guide/worship-cover.jpg",
+                    "assets/guide/worship-timeline.jpg",
+                    "assets/guide/worship-verses.jpg"):
+            self.assertIn(bit, self.html, bit)
+        self.assertIn('action="/guide/go/worship"', self.html)
+        # The For Pastors section sits below the three $3 study guides.
+        self.assertLess(self.html.index('id="where-do-the-dead-go"'), self.html.index('id="for-pastors"'))
+        for keep in ("Bible Geography Map Guide", "Book of Enoch Companion", "Where Do the Dead Go?"):
+            self.assertIn(keep, self.html, keep)
 
     def test_it_lists_every_place_and_the_count_matches(self):
         names = [n for _, ns in build_pages.GUIDE_PARTS for n in ns]

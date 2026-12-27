@@ -56,7 +56,7 @@ jobs:
             exit 1
           fi
 
-      # The three paid downloads are not in this public repository. They are kept
+      # The four paid downloads are not in this public repository. They are kept
       # here encrypted (AES-256-CBC) and opened only inside this job with the
       # PAID_ASSETS_KEY secret, so a deploy from CI carries them exactly as a
       # deploy from the deploy machine does. Without them the buyer's download
@@ -80,6 +80,9 @@ jobs:
           openssl enc -d -aes-256-cbc -pbkdf2 -in .github/paid/where-do-the-dead-go.pdf.enc \
             -out "${RUNNER_TEMP}/paid/where-do-the-dead-go.pdf" -pass env:PAID_ASSETS_KEY
           echo "DEAD_PDF=${RUNNER_TEMP}/paid/where-do-the-dead-go.pdf" >> "${GITHUB_ENV}"
+          openssl enc -d -aes-256-cbc -pbkdf2 -in .github/paid/they-hated-the-worship.pdf.enc \
+            -out "${RUNNER_TEMP}/paid/they-hated-the-worship.pdf" -pass env:PAID_ASSETS_KEY
+          echo "WORSHIP_PDF=${RUNNER_TEMP}/paid/they-hated-the-worship.pdf" >> "${GITHUB_ENV}"
 
       # tools/deploy_cloudflare.py --build rebuilds, in a scratch copy, the things
       # that are never committed: the study-data shards, the crawlable pages

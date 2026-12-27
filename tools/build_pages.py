@@ -3039,6 +3039,8 @@ ENOCH_LINK = "https://buy.stripe.com/9B68wOePPgKI11Uexv5c40D"
 ENOCH_PAGES = 8
 DEAD_PAGES = 9
 DEAD_PRICE = 3
+WORSHIP_PAGES = 12
+WORSHIP_PRICE = 2
 GUIDE_PRICE = 3
 GUIDE_PAGES = 39
 GUIDE_PARTS = [
@@ -3086,6 +3088,13 @@ GUIDE_STYLE = """<style>
   .guide-page dd { margin: .2rem 0 0; color: var(--ink-soft); }
   .guide-places li { margin: .25rem 0; }
   .secure { color: var(--ink-faint); font-size: .9rem; }
+  .guide-pastors { border-top: 1px solid var(--rule); margin-top: 2.2rem; padding-top: 1.2rem; }
+  .guide-pastors > .guide-hero-eyebrow { margin: 0 0 .6rem; }
+  .guide-pastor-card { margin: 0 0 1rem; }
+  .guide-pastor-card .guide-hero-top img { width: 110px; flex-basis: 110px; }
+  .guide-pastor-card h2 { font-size: 1.35rem; }
+  .guide-pastors h3 { font-family: var(--serif); font-size: 1.02rem; margin: 1.2rem 0 .3rem; }
+  .guide-pastors p { line-height: 1.55; }
 </style>"""
 
 
@@ -3141,6 +3150,11 @@ def guide_pages(manifest, out_dir, link=None):
 {buy_dead}
 </div>""".format(price=DEAD_PRICE, pages=DEAD_PAGES,
                   buy_dead=guide_buy_form("dead", "guide-page-dead", "Buy Where Do the Dead Go?", "give", "guide-page-dead"))
+    worship_buy = """<div class="guide-buy">
+<div><strong>${price}</strong> <span class="muted">Early adopter packet · Instant PDF download · {pages} pages · Ready for immediate use.</span></div>
+{buy_worship}
+</div>""".format(price=WORSHIP_PRICE, pages=WORSHIP_PAGES,
+                    buy_worship=guide_buy_form("worship", "guide-page-worship", "Buy They hated the worship ($%d)" % WORSHIP_PRICE, "give", "guide-page-worship"))
     hero = """<div class="guide-hero-grid">
 <div class="guide-hero-card">
 <div class="guide-hero-top">
@@ -3265,6 +3279,41 @@ chapters remain free to read on the site.</p>
 <figure><img src="../assets/guide/dead-map.jpg" width="760" height="984" alt="Southern Babylonia, with the Al-Yahudu region marked" loading="lazy"><figcaption>Southern Babylonia and Al-Yahudu</figcaption></figure>
 </div>
 
+
+<section class="guide-pastors" id="for-pastors" aria-labelledby="for-pastors-title">
+<p class="guide-hero-eyebrow" id="for-pastors-title">For Pastors — Upcoming</p>
+<div class="guide-hero-card guide-pastor-card">
+<div class="guide-hero-top">
+<img src="../assets/guide/worship-cover.jpg" width="760" height="984" alt="Cover of the They hated the worship For Pastors sermon packet PDF" loading="lazy">
+<div class="guide-hero-meta">
+<p class="guide-hero-eyebrow">${worship_price} · Early adopter packet</p>
+<h2 id="they-hated-the-worship">They hated the worship</h2>
+<p><em>A finished sermon manuscript built from the chronological library.</em></p>
+<p>Amos 5:21–24, with Hosea 6:6, Isaiah 1:16–17, and Micah 6:8.</p>
+</div></div>
+<p>The oldest prophetic voices did not begin by teaching people how to worship better. They began by telling people their worship had become offensive because justice was missing. In the order the texts were written, the protest comes first. The full sacrificial system reaches its final written form later. The packet follows that sequence, states the wholesome claim clearly, and leaves the congregation with a direct question instead of a forced application.</p>
+<h3>The wholesome claim</h3>
+<p>Worship that ignores justice is not neutral. It becomes something God rejects. The alternative the oldest voices offer is not better technique. It is justice that actually moves—publicly, steadily, toward the people who have no protection.</p>
+<h3>What you receive</h3>
+<ul class="guide-gets">
+<li>Complete spoken manuscript</li>
+<li>Key verses printed in full</li>
+<li>The chronological observation that makes the sermon possible</li>
+<li>One clear claim and one question for the room</li>
+</ul>
+{worship_buy}
+<div class="guide-shots">
+<figure><img src="../assets/guide/worship-cover.jpg" width="760" height="984" alt="Cover of They hated the worship" loading="lazy"><figcaption>The cover</figcaption></figure>
+<figure><img src="../assets/guide/worship-verses.jpg" width="760" height="984" alt="Key verses printed in full from the World English Bible" loading="lazy"><figcaption>Key verses printed in full</figcaption></figure>
+<figure><img src="../assets/guide/worship-timeline.jpg" width="760" height="984" alt="The chronological observation across the library’s sections" loading="lazy"><figcaption>The chronological observation</figcaption></figure>
+</div>
+<h3>Why this exists</h3>
+<p>The free library stays free. This $2 packet is an optional companion for pastors and teachers. Every purchase helps support more research data, continued verification of the texts, and the next features on the site.</p>
+<h3>Early adopter note</h3>
+<p>This is the first packet in an upcoming For Pastors series. It is available now for $2. Additional packets will follow the same pattern and the same price. The reader, the audio, and every chapter remain free for everyone.</p>
+<p><strong>Ready for immediate use.</strong></p>
+</section>
+
 <h2 id="places">The places</h2>
 <ul class="guide-places">
 {places}
@@ -3296,6 +3345,7 @@ optional extras that help keep it going.</p>
 """.format(count=count, buy=buy, places=places, hero=hero,
                       enoch_pages=ENOCH_PAGES, enoch_buy=enoch_buy,
                       dead_pages=DEAD_PAGES, dead_buy=dead_buy,
+                      worship_price=WORSHIP_PRICE, worship_buy=worship_buy,
                       guide_faq=guide_faq_html,
                       moat_links=moat_links_strip("Explore the free library", [
                           ("../places/", "All 120 Bible places"),

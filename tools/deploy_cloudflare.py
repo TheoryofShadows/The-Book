@@ -143,6 +143,7 @@ def stage(repo, out):
         stage_guide(out / "docs")
         stage_enoch(out / "docs")
         stage_dead(out / "docs")
+        stage_worship(out / "docs")
     return out / "docs"
 
 
@@ -215,6 +216,28 @@ def stage_dead(site):
         raise SystemExit("dead: the worker has no __DEAD_ASSET_PATH__ placeholder")
     worker.write_text(code.replace("__DEAD_ASSET_PATH__", rel, 1), encoding="utf-8")
     print("dead: staged %d bytes" % dest.stat().st_size)
+
+# The They Hated the Worship For Pastors packet is staged the same way, under its own random path.
+WORSHIP_DEFAULT = "/workspace/thebook-stream/products/guide-private/they-hated-the-worship.pdf"
+
+
+def stage_worship(site):
+    import secrets
+    pdf = Path(os.environ.get("WORSHIP_PDF") or WORSHIP_DEFAULT)
+    worker = site / "_worker.js"
+    if not pdf.is_file():
+        print("worship: no PDF at %s; the They Hated the Worship download will answer guide_not_configured" % pdf,
+              file=sys.stderr)
+        return
+    rel = "/g/%s/%s" % (secrets.token_hex(16), "They-Hated-the-Worship-For-Pastors-Sermon-Packet.pdf")
+    dest = site / rel.lstrip("/")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(pdf, dest)
+    code = worker.read_text(encoding="utf-8")
+    if "__WORSHIP_ASSET_PATH__" not in code:
+        raise SystemExit("worship: the worker has no __WORSHIP_ASSET_PATH__ placeholder")
+    worker.write_text(code.replace("__WORSHIP_ASSET_PATH__", rel, 1), encoding="utf-8")
+    print("worship: staged %d bytes" % dest.stat().st_size)
 
 def manifest(site):
     from blake3 import blake3

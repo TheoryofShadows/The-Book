@@ -125,7 +125,10 @@ const ENOCH_FILENAME = "The-Book-of-Enoch-Study-and-Timeline-Companion.pdf";
 const DEAD_CHOICE = "guide-dead";
 const DEAD_ASSET_PATH = "__DEAD_ASSET_PATH__";
 const DEAD_FILENAME = "Where-Do-the-Dead-Go-Chronological-Study-Packet.pdf";
-const KNOWN_CHOICES = new Set([...SUPPORT_CHOICES, "guide", ENOCH_CHOICE, DEAD_CHOICE]);
+const WORSHIP_CHOICE = "guide-worship";
+const WORSHIP_ASSET_PATH = "__WORSHIP_ASSET_PATH__";
+const WORSHIP_FILENAME = "They-Hated-the-Worship-For-Pastors-Sermon-Packet.pdf";
+const KNOWN_CHOICES = new Set([...SUPPORT_CHOICES, "guide", ENOCH_CHOICE, DEAD_CHOICE, WORSHIP_CHOICE]);
 
 export function isGuideEvent(obj) {
   const meta = (obj && obj.metadata) || {};
@@ -135,7 +138,8 @@ export function isGuideEvent(obj) {
 export function guideMessage(sessionId, choice) {
   const name = choice === ENOCH_CHOICE
     ? "The Book of Enoch Study & Timeline Companion"
-    : choice === DEAD_CHOICE ? "Where Do the Dead Go? Chronological Study Packet" : "Bible Geography Map Guide";
+    : choice === DEAD_CHOICE ? "Where Do the Dead Go? Chronological Study Packet"
+    : choice === WORSHIP_CHOICE ? "They Hated the Worship — For Pastors Sermon Packet" : "Bible Geography Map Guide";
   const link = "https://thebookandme.com/guide/download/?session_id=" + encodeURIComponent(sessionId);
   const text = "Thank you for buying the " + name + ".\n\n" +
     "Download it here. The link keeps working, so keep this email:\n" + link + "\n\n" +
@@ -740,7 +744,7 @@ export function createHandler(deps) {
     const row = paymentFromStripeEvent(event, now());
     if (guide && row) {
       const c = obj.metadata && obj.metadata.choice;
-      row.choice = c === ENOCH_CHOICE || c === DEAD_CHOICE ? c : "guide";
+      row.choice = c === ENOCH_CHOICE || c === DEAD_CHOICE || c === WORSHIP_CHOICE ? c : "guide";
     }
     let fresh = false;
     if (row && row.event_id) fresh = await store.recordSupportPayment(row);
@@ -759,7 +763,7 @@ export function createHandler(deps) {
     const id = (url.searchParams.get("session_id") || "").trim();
     if (!/^cs_[A-Za-z0-9_]+$/.test(id) || !store || !store.getSupportPaymentBySession) return false;
     const row = await store.getSupportPaymentBySession(id);
-    return row && row.event_id && (row.choice === "guide" || row.choice === ENOCH_CHOICE || row.choice === DEAD_CHOICE) ? row : null;
+    return row && row.event_id && (row.choice === "guide" || row.choice === ENOCH_CHOICE || row.choice === DEAD_CHOICE || row.choice === WORSHIP_CHOICE) ? row : null;
   }
 
   async function guideDownload(request, env, url, store) {
@@ -767,13 +771,14 @@ export function createHandler(deps) {
     if (!paid) return json(404, { error: "not_found" });
     const enoch = paid.choice === ENOCH_CHOICE;
     const dead = paid.choice === DEAD_CHOICE;
-    const asset = dead ? DEAD_ASSET_PATH : enoch ? ENOCH_ASSET_PATH : GUIDE_ASSET_PATH;
+    const worship = paid.choice === WORSHIP_CHOICE;
+    const asset = worship ? WORSHIP_ASSET_PATH : dead ? DEAD_ASSET_PATH : enoch ? ENOCH_ASSET_PATH : GUIDE_ASSET_PATH;
     if (asset.indexOf("__") === 0 || !env.ASSETS) return json(503, { error: "guide_not_configured" });
     const res = await env.ASSETS.fetch(new Request(new URL(asset, url.origin).toString()));
     if (!res.ok) return json(503, { error: "guide_unavailable" });
     return new Response(res.body, { status: 200, headers: {
       "content-type": "application/pdf",
-      "content-disposition": "attachment; filename=\"" + (dead ? DEAD_FILENAME : enoch ? ENOCH_FILENAME : GUIDE_FILENAME) + "\"",
+      "content-disposition": "attachment; filename=\"" + (worship ? WORSHIP_FILENAME : dead ? DEAD_FILENAME : enoch ? ENOCH_FILENAME : GUIDE_FILENAME) + "\"",
       "cache-control": "private, no-store",
       "x-robots-tag": "noindex",
       "x-content-type-options": "nosniff"
@@ -851,7 +856,7 @@ export function createHandler(deps) {
     }
     if (path === "/api/guide/status" && method === "GET") {
       const paidRow = await guidePaid(url, store);
-      return json(200, paidRow ? { paid: true, product: paidRow.choice === ENOCH_CHOICE ? "enoch" : paidRow.choice === DEAD_CHOICE ? "dead" : "map" } : { paid: false });
+      return json(200, paidRow ? { paid: true, product: paidRow.choice === ENOCH_CHOICE ? "enoch" : paidRow.choice === DEAD_CHOICE ? "dead" : paidRow.choice === WORSHIP_CHOICE ? "worship" : "map" } : { paid: false });
     }
     if (path === "/api/guide/download" && method === "GET") {
       return guideDownload(request, env, url, store);
@@ -1174,6 +1179,11 @@ const GUIDE_CHECKOUT = {
     price: "price_1Ur7mZCJ8WGcNSoKS3mpubAg",
     choice: DEAD_CHOICE,
     link: "https://buy.stripe.com/6oUcN43772TS5iablj5c40E"
+  },
+  worship: {
+    price: "price_1UrA0mCJ8WGcNSoKPIDQL4BH",
+    choice: WORSHIP_CHOICE,
+    link: "https://buy.stripe.com/00weVcdLLfGEfWO8975c40F"
   }
 };
 const GUIDE_SITE = "https://thebookandme.com";
@@ -1219,11 +1229,11 @@ const GUIDE_PAGE_STYLE = "<style>body{font:17px/1.5 system-ui,sans-serif;max-wid
 /* A plain GET (a crawler, a link checker, a pasted address) only shows this
    page. Nothing is asked of Stripe until its button is pressed, which POSTs. */
 function guideAskPage(which, ref) {
-  const label = which === "enoch" ? "the Enoch Companion" : which === "dead" ? "Where Do the Dead Go?" : "the Map Guide";
+  const label = which === "enoch" ? "the Enoch Companion" : which === "dead" ? "Where Do the Dead Go?" : which === "worship" ? "They Hated the Worship" : "the Map Guide";
   return guideHtml('<!doctype html><html lang="en"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">' +
     '<title>Continue to checkout — The Book and Me</title>' + GUIDE_PAGE_STYLE + '</head><body>' +
-    '<h1>Continue to checkout</h1><p>Press the button to open secure Stripe checkout for ' + label + ' ($3).</p>' +
+    '<h1>Continue to checkout</h1><p>Press the button to open secure Stripe checkout for ' + label + ' ($' + (which === "worship" ? "2" : "3") + ').</p>' +
     '<form method="post" action="/guide/go/' + which + '">' +
     (ref ? '<input type="hidden" name="ref" value="' + guideAttrEsc(ref) + '">' : '') +
     '<button type="submit">Continue to checkout</button></form>' +
