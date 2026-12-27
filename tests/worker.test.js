@@ -507,8 +507,8 @@ async function suite(label, W, makeStore) {
       r.status === 200 && calls.length === 1 && c.u === 'https://api.stripe.com/v1/checkout/sessions' &&
       html.includes('content="0;url=https://checkout.stripe.com/c/pay/cs_live_fake"') &&
       html.includes('href="https://checkout.stripe.com/c/pay/cs_live_fake"'), r.status + ' calls=' + calls.length);
-    check('map session uses the existing $7 map price, cancels to /guide/, succeeds to the download page',
-      c && c.body.get('line_items[0][price]') === 'price_1Um5p3CJ8WGcNSoKiZXMKVXU' && c.body.get('mode') === 'payment' &&
+    check('map session uses the existing $3 map price, cancels to /guide/, succeeds to the download page',
+      c && c.body.get('line_items[0][price]') === 'price_1Ur7daCJ8WGcNSoKoHk9JDNc' && c.body.get('mode') === 'payment' &&
       c.body.get('cancel_url') === 'https://thebookandme.com/guide/' &&
       c.body.get('success_url') === 'https://thebookandme.com/guide/download/?session_id={CHECKOUT_SESSION_ID}', c && c.body.toString());
     check('map session carries the Payment Link metadata and the ref as client_reference_id',
@@ -518,8 +518,8 @@ async function suite(label, W, makeStore) {
     calls = [];
     r = await post('/guide/go/enoch/', { ref: 'enoch-note' });
     c = calls[0];
-    check('a buy-button POST for Enoch uses the existing $7 Enoch price and choice guide-enoch',
-      r.status === 200 && c && c.body.get('line_items[0][price]') === 'price_1UoZt4CJ8WGcNSoK3Q5fjFM0' &&
+    check('a buy-button POST for Enoch uses the existing $3 Enoch price and choice guide-enoch',
+      r.status === 200 && c && c.body.get('line_items[0][price]') === 'price_1Ur7dgCJ8WGcNSoKBGyu9KCw' &&
       c.body.get('metadata[choice]') === 'guide-enoch' && c.body.get('client_reference_id') === 'enoch-note' &&
       c.body.get('cancel_url') === 'https://thebookandme.com/guide/', c && c.body.toString());
     calls = [];
@@ -538,16 +538,16 @@ async function suite(label, W, makeStore) {
     calls = [];
     r = await post('/guide/go/enoch', { ref: 'guide-page-enoch' }, site, env2);
     check('without STRIPE_SECRET_KEY the buyer goes on to the Enoch Payment Link, ref kept',
-      r.status === 303 && r.headers.get('location') === 'https://buy.stripe.com/28EdR8cHH1PO7qi1KJ5c40B?client_reference_id=guide-page-enoch' && calls.length === 0,
+      r.status === 303 && r.headers.get('location') === 'https://buy.stripe.com/9B68wOePPgKI11Uexv5c40D?client_reference_id=guide-page-enoch' && calls.length === 0,
       r.headers.get('location'));
     global.fetch = async () => new Response('{"error":{}}', { status: 401 });
     r = await post('/guide/go/map', { ref: 'guide-page' });
     check('if Stripe refuses, the buyer goes on to the map Payment Link',
-      r.status === 303 && r.headers.get('location') === 'https://buy.stripe.com/8x2eVc8rrfGEdOGexv5c40A?client_reference_id=guide-page', r.headers.get('location'));
+      r.status === 303 && r.headers.get('location') === 'https://buy.stripe.com/fZuaEW6jjcusdOGahf5c40C?client_reference_id=guide-page', r.headers.get('location'));
     global.fetch = async () => { throw new Error('offline'); };
     r = await post('/guide/go/map', {});
     check('if Stripe is unreachable, the buyer goes on to the map Payment Link',
-      r.status === 303 && r.headers.get('location') === 'https://buy.stripe.com/8x2eVc8rrfGEdOGexv5c40A');
+      r.status === 303 && r.headers.get('location') === 'https://buy.stripe.com/fZuaEW6jjcusdOGahf5c40C');
     global.fetch = realFetch;
   }
 

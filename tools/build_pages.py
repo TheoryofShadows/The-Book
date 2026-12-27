@@ -1470,7 +1470,7 @@ def work_page(manifest, section, meta, chapters, slugs, prev_work, next_work, ou
                 ("../../enoch/", "1, 2 & 3 Enoch"),
                 ("../../places/", "120 Bible places"),
                 ("../../timeline/", "Chronological timeline"),
-                ("../../guide/", "Printable study guides ($7)"),
+                ("../../guide/", "Printable study guides ($3)"),
             ]))
         body.append('<p class="muted">Explore the printable '
                     '<a href="../../guide/">Bible Geography Map Guide</a> or '
@@ -1913,7 +1913,7 @@ def place_pages(manifest, slugs_by_work, out_dir):
             ("../../journeys/paul/", "Paul’s journeys"),
             ("../../timeline/", "Chronological timeline"),
             ("../../enoch/", "1, 2 & 3 Enoch"),
-            ("../../guide/", "Printable map guide ($7)"),
+            ("../../guide/", "Printable map guide ($3)"),
         ]))
         body.append('<p class="tiny">Places and coordinates from OpenBible.info’s '
                     'Bible Geocoding (CC BY 4.0), parts derived from OpenStreetMap '
@@ -1962,7 +1962,7 @@ def place_pages(manifest, slugs_by_work, out_dir):
         ("How do I tell if a Bible place's modern site is certain or disputed?",
          "Every place page states how sure scholars are of the identification, flagging traditional or proposed locations such as Mount Sinai and Sodom rather than pretending certainty where none exists."),
         ("Is there a printable map version?",
-         "Yes. The optional $7 Bible Geography Map Guide is a 39-page printable PDF with real Copernicus Sentinel-2 satellite maps for 32 key places, Paul's journeys, and a printable checklist. Every online place page stays free forever."),
+         "Yes. The optional $3 Bible Geography Map Guide is a 39-page printable PDF with real Copernicus Sentinel-2 satellite maps for 32 key places, Paul's journeys, and a printable checklist. Every online place page stays free forever."),
     ])
     body.append(places_faq_html)
     body.append(moat_links_strip("Keep exploring", [
@@ -1970,7 +1970,7 @@ def place_pages(manifest, slugs_by_work, out_dir):
         ("../timeline/", "Chronological timeline"),
         ("../enoch/", "Books of Enoch"),
         ("../read/the-book-of-the-covenant/", "Book of the Covenant"),
-        ("../guide/", "Bible Geography Map Guide ($7)"),
+        ("../guide/", "Bible Geography Map Guide ($3)"),
     ]))
     body.append(signup_form("/places/"))
     body.append("</div>")
@@ -2074,7 +2074,7 @@ def pauls_journeys_page(out_dir):
             "<h2>A note on dates and places</h2>",
             "<p>Acts does not give calendar dates for these journeys, and scholars place them at different points in the middle of the first century. Where a place has its own page here, that page says how sure the identification of the site is. Stops without a page are named as Acts names them.</p>",
             '<p>See also: <a href="../../places/">all places of the Bible</a> · <a href="../../read/acts/">read Acts</a> · <a href="../../timeline/">the timeline</a> · <a href="../../guide/">the Bible Geography Map Guide</a>, which includes a map of Paul’s journeys.</p>',
-            '<p class="muted">Optional: the <a href="../../guide/">Places of the Bible Map Guide</a> ($7 PDF) has a printable map of Paul’s journeys. This page and the whole library stay free.</p>',
+            '<p class="muted">Optional: the <a href="../../guide/">Places of the Bible Map Guide</a> ($3 PDF) has a printable map of Paul’s journeys. This page and the whole library stay free.</p>',
             signup_form("/journeys/paul/"),
             "</div>"]
     schema = [{"@context": "https://schema.org", "@type": "Article", "headline": "Paul’s journeys in Acts",
@@ -2323,7 +2323,7 @@ def timeline_page(manifest, out_dir):
         ("../places/", "120 Bible places"),
         ("../enoch/", "1, 2 & 3 Enoch"),
         ("../read/the-book-of-the-covenant/", "Book of the Covenant"),
-        ("../guide/", "Printable guides ($7)"),
+        ("../guide/", "Printable guides ($3)"),
     ]))
     body.append(signup_form("/timeline/"))
     body.append("</div>")
@@ -3028,16 +3028,16 @@ you, you can <a href="../support/">keep it going</a>.</p>
 
 # ---------------------------------------------------------------- Map guide
 
-# /guide/ sells the Bible Geography Map Guide, a $7 PDF, through its own
+# /guide/ sells the Bible Geography Map Guide, a $3 PDF, through its own
 # Stripe Payment Link (metadata project=thebookandme-guide). Stripe sends the
 # buyer to /guide/download/, which asks the Worker whether that checkout was
 # recorded by a signed webhook and then offers the file. The PDF is not in
 # this repository; tools/deploy_cloudflare.py stages it at deploy time.
 GUIDE = "guide"
-GUIDE_LINK = "https://buy.stripe.com/8x2eVc8rrfGEdOGexv5c40A"
-ENOCH_LINK = "https://buy.stripe.com/28EdR8cHH1PO7qi1KJ5c40B"
+GUIDE_LINK = "https://buy.stripe.com/fZuaEW6jjcusdOGahf5c40C"
+ENOCH_LINK = "https://buy.stripe.com/9B68wOePPgKI11Uexv5c40D"
 ENOCH_PAGES = 8
-GUIDE_PRICE = 7
+GUIDE_PRICE = 3
 GUIDE_PAGES = 39
 GUIDE_PARTS = [
     ("Beginnings and the Patriarchs", ["Mount Ararat", "Babylon", "Haran", "Shechem", "Beersheba", "Bethel"]),
@@ -3088,7 +3088,7 @@ GUIDE_STYLE = """<style>
 
 
 def guide_go(which, ref):
-    """The site's own checkout hop for a $7 guide ("map" or "enoch"). The Worker
+    """The site's own checkout hop for a $3 guide ("map" or "enoch"). The Worker
     opens a Stripe Checkout Session whose cancel/back returns to /guide/, and
     passes ref on as client_reference_id. Root-relative, so it works from any
     folder depth. Buy buttons no longer link here with GET: a plain GET opens
@@ -3099,7 +3099,7 @@ def guide_go(which, ref):
 
 
 def guide_buy_form(which, ref, label, cls, src):
-    """A $7 guide buy button as a small form that POSTs to /guide/go/<which>.
+    """A $3 guide buy button as a small form that POSTs to /guide/go/<which>.
 
     A press is a real click, and only that POST makes the Worker open a Stripe
     Checkout Session. A plain GET of /guide/go/<which> (a crawler, a link
@@ -3172,11 +3172,11 @@ def guide_pages(manifest, out_dir, link=None):
         ("How do I get my PDF after checkout?",
          "Checkout runs on Stripe's secure page. Immediately after payment you go straight to your download page, and we also email you a working download link alongside Stripe's receipt."),
         ("Does the online library stay free if I do not buy a guide?",
-         "Yes. Every chapter, audio recording, place page, and Enoch study page on The Book and Me is free forever with no ads and no paywalls. The $7 printable PDFs are optional extras that help keep the library running."),
+         "Yes. Every chapter, audio recording, place page, and Enoch study page on The Book and Me is free forever with no ads and no paywalls. The $3 printable PDFs are optional extras that help keep the library running."),
     ])
     body = """
 <h1>Printable Study Guides</h1>
-<p class="lede">Two optional $7 PDFs built directly from the free library — instant download, yours to keep and print, keeping the entire site free and ad-free.</p>
+<p class="lede">Two optional $3 PDFs built directly from the free library — instant download, yours to keep and print, keeping the entire site free and ad-free.</p>
 {hero}
 <h2 id="map-guide">Bible Geography Map Guide</h2>
 <p class="lede">{count} places from Genesis to Revelation, then and now. A
@@ -3423,7 +3423,7 @@ readers.</p>
 <p>Everything here stays free to read and to listen to, with or without a
 contribution. Nothing is locked behind it.</p>
 <p>It is an independent project with no ads and no paywall. If you would
-rather help another way, the optional $7 study guides, the
+rather help another way, the optional $3 study guides, the
 <a href="../guide/" data-track="guide_click" data-src="support">Bible Geography Map Guide</a> and the
 <a href="../guide/#enoch-companion" data-track="guide_click" data-src="support-enoch">Book of Enoch Study &amp; Timeline
 Companion</a>, also support the work.</p>
@@ -3461,7 +3461,7 @@ readings, the 24-hour read-aloud stream, and the time spent checking texts and
 adding new works to the library. That includes the research behind the audio
 and the texts, the maps and place pages, and new study tools for readers.</p>
 <p>If a monthly or one-time contribution is not right for you, the optional
-$7 guides, the <a href="../guide/">Bible Geography Map Guide</a> and
+$3 guides, the <a href="../guide/">Bible Geography Map Guide</a> and
 the <a href="../guide/#enoch-companion">Book of Enoch Study &amp; Timeline
 Companion</a>, are another way to help, and
 sharing a page you found useful costs nothing.</p>
@@ -3971,7 +3971,7 @@ def moat_links_strip(label, links):
 
 
 def enoch_companion_card(up, src="enoch-note"):
-    """Visual preview card for the $7 Book of Enoch Study & Timeline Companion."""
+    """Visual preview card for the $3 Book of Enoch Study & Timeline Companion."""
     return (
         '<aside class="preview-card">'
         '<img class="preview-card-img" src="%sassets/guide/enoch-cover.jpg" width="760" height="984" '
@@ -3990,7 +3990,7 @@ def enoch_companion_card(up, src="enoch-note"):
 
 
 def map_guide_card(up, slug, place_name, other_count):
-    """Visual preview card for the $7 Bible Geography Map Guide on covered place pages."""
+    """Visual preview card for the $3 Bible Geography Map Guide on covered place pages."""
     return (
         '<aside class="preview-card guide-offer">'
         '<img class="preview-card-img" src="%sassets/guide/cover.jpg" width="760" height="984" '
@@ -4010,7 +4010,7 @@ def map_guide_card(up, slug, place_name, other_count):
 
 ENOCH_COMPANION_NOTE = (
     '<p class="muted">Optional: <a href="%sguide/#enoch" data-track="guide_click" '
-    'data-src="enoch-note">The Book of Enoch Study &amp; Timeline Companion</a> ($7 PDF) '
+    'data-src="enoch-note">The Book of Enoch Study &amp; Timeline Companion</a> ($3 PDF) '
     'sets these texts side by side for study. Everything in the online library stays free forever.</p>')
 
 
