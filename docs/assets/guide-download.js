@@ -27,6 +27,11 @@
             if (t2) t2.textContent = "Your study packet";
             if (l2) l2.textContent = "Thank you for buying Where Do the Dead Go?";
             document.title = document.title.replace("map guide", "study packet");
+          } else if (j.product === "worship") {
+            var t3 = document.getElementById("guide-title"), l3 = document.getElementById("guide-thanks");
+            if (t3) t3.textContent = "Your sermon packet";
+            if (l3) l3.textContent = "Thank you for buying They Hated the Worship — For Pastors Sermon Packet.";
+            document.title = document.title.replace("map guide", "sermon packet");
           }
           ready();
         }
