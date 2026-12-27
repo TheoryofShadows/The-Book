@@ -1152,7 +1152,7 @@
           el("p", { class: "home-support-note muted", html:
             'Free forever, with no ads or paywalls. Help keep it running: ' +
             '<a href="/support/" data-track="support_click" data-src="home">become a supporter</a>, ' +
-            'or pick up an optional $7 PDF study guide — the ' +
+            'or pick up an optional $3 PDF study guide — the ' +
             '<a href="/guide/" data-track="guide_click" data-src="home">Bible Geography Map Guide</a> ' +
             'or <a href="/guide/#enoch-companion" data-track="guide_click" data-src="home-enoch">Book of Enoch Companion</a>.' })
         ]),

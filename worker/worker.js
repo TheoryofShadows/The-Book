@@ -109,7 +109,7 @@ export async function verifyStripeSignature(raw, header, secret, nowMs) {
 }
 
 const SUPPORT_CHOICES = new Set(["friend", "supporter", "founding", "once-5", "once-10", "once-25"]);
-/* The Bible Geography Map Guide: a $7 PDF sold through its own Stripe Payment
+/* The Bible Geography Map Guide: a $3 PDF sold through its own Stripe Payment
    Link, tagged metadata[project]=thebookandme-guide, choice=guide. Its sales are
    recorded in the same table as support payments (no email, name or card), and
    the buyer is sent the download link once. The PDF itself is not in this
@@ -1138,13 +1138,13 @@ const handler = createHandler({
   store: env => (env.DB ? new D1Store(env.DB) : null)
 });
 
-/* /guide/go/map and /guide/go/enoch: the buy buttons for the two $7 PDF
+/* /guide/go/map and /guide/go/enoch: the buy buttons for the two $3 PDF
    guides. Each opens a Stripe Checkout Session made here, so that a buyer who
    backs out of checkout lands on /guide/ instead of on stripe.com (a Stripe
    Payment Link cannot set where its back button goes). The session carries the
    same metadata as the Payment Links (project=thebookandme-guide, choice=guide
    or guide-enoch), so the webhook, the download email and /guide/download/
-   treat it exactly as before. The Price IDs are the existing live $7 prices;
+   treat it exactly as before. The Price IDs are the existing live $3 prices;
    they are not secret. Without STRIPE_SECRET_KEY, or if Stripe does not answer,
    the buyer is sent on to the same guide's Payment Link, so buying never breaks.
    Obvious crawlers are sent to /guide/ and never open a session. A plain GET
@@ -1153,14 +1153,14 @@ const handler = createHandler({
    same-site POST (a pressed buy button) opens one. */
 const GUIDE_CHECKOUT = {
   map: {
-    price: "price_1Um5p3CJ8WGcNSoKiZXMKVXU",
+    price: "price_1Ur7daCJ8WGcNSoKoHk9JDNc",
     choice: "guide",
-    link: "https://buy.stripe.com/8x2eVc8rrfGEdOGexv5c40A"
+    link: "https://buy.stripe.com/fZuaEW6jjcusdOGahf5c40C"
   },
   enoch: {
-    price: "price_1UoZt4CJ8WGcNSoK3Q5fjFM0",
+    price: "price_1Ur7dgCJ8WGcNSoKBGyu9KCw",
     choice: ENOCH_CHOICE,
-    link: "https://buy.stripe.com/28EdR8cHH1PO7qi1KJ5c40B"
+    link: "https://buy.stripe.com/9B68wOePPgKI11Uexv5c40D"
   }
 };
 const GUIDE_SITE = "https://thebookandme.com";
@@ -1210,7 +1210,7 @@ function guideAskPage(which, ref) {
   return guideHtml('<!doctype html><html lang="en"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">' +
     '<title>Continue to checkout — The Book and Me</title>' + GUIDE_PAGE_STYLE + '</head><body>' +
-    '<h1>Continue to checkout</h1><p>Press the button to open secure Stripe checkout for ' + label + ' ($7).</p>' +
+    '<h1>Continue to checkout</h1><p>Press the button to open secure Stripe checkout for ' + label + ' ($3).</p>' +
     '<form method="post" action="/guide/go/' + which + '">' +
     (ref ? '<input type="hidden" name="ref" value="' + guideAttrEsc(ref) + '">' : '') +
     '<button type="submit">Continue to checkout</button></form>' +

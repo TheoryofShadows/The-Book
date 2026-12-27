@@ -62,7 +62,7 @@ class GuidePage(unittest.TestCase):
         for bit in ("All five parts of 1 Enoch", "Jude 14", "Dating notes", "Mount Hermon",
                     "instant PDF download"):
             self.assertIn(bit, self.html, bit)
-        self.assertIn("$7", self.html)
+        self.assertIn("$3", self.html)
 
     def test_it_lists_every_place_and_the_count_matches(self):
         names = [n for _, ns in build_pages.GUIDE_PARTS for n in ns]
