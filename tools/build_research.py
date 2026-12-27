@@ -386,7 +386,7 @@ def render(data: dict, audits: dict | None = None, agenda: dict | None = None, c
   <section class="discover-section next-steps">
     <h2>Continue the investigation inside The Book and Me</h2>
     <p>Use the existing library as the starting point, then follow the historical evidence without confusing a contextual parallel with proof.</p>
-    <p><a href="/contents/">Read the chronological library</a> · <a href="/threads/">Follow a question through the texts</a> · <a href="/timeline/">Compare chronology</a> · <a href="/places/">Explore biblical places</a> · <a href="/accuracy/">See the accuracy record</a></p>
+    <p><a href="/contents/">Read the chronological library</a> · <a href="/threads/">Follow a question through the texts</a> · <a href="/timeline/">Compare chronology</a> · <a href="/places/">Explore biblical places</a> · <a href="/#/accuracy">See the accuracy record</a></p>
   </section>
   <footer class="foot"><p><a href="/">Return to The Book and Me</a> · <a href="/about/">About the project</a> · <a href="/contact/">Contact</a></p><p>Source data checked {e(data['updated'])}. Catalogue descriptions are attributed to their holding institutions. Translation and image rights are assessed separately.</p></footer>
 </main>

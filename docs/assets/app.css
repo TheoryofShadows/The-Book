@@ -390,7 +390,8 @@ main#main:empty { min-height: 100vh; min-height: 100svh; }
 /* Same hold while the data loads: the shell's "Loading..." line is 222px
    tall, which pulled the footer up into view for ~100 ms and then shoved it
    off again (CLS 0.5 on the desktop front page, measured Nov 22, 2026). */
-main#main > .loading:only-child { min-height: 100vh; min-height: 100svh; box-sizing: border-box; margin: 0; }
+main#main > .loading:only-child,
+main#main > h1.sr-only + .loading { min-height: 100vh; min-height: 100svh; box-sizing: border-box; margin: 0; }
 .wrap { max-width: 60rem; margin: 0 auto; }
 .wrap-wide { max-width: 74rem; margin: 0 auto; }
 
