@@ -3469,11 +3469,31 @@ SUPPORT_STYLE = """<style>
   .give:hover, .give:focus-visible { filter: brightness(1.1); }
   .give.closed { background: var(--raised); color: var(--ink-faint); border-color: var(--rule); font-weight: 400; }
   .once { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .coffee { margin: 1.2rem 0 .4rem; }
+  .coffee .tier-helps { margin-top: .45rem; }
   .once .give { min-width: 5.5rem; }
   .support-page dt { font-weight: 600; margin-top: 1rem; }
   .support-page dd { margin: .25rem 0 0; color: var(--ink-soft); }
   .secure { color: var(--ink-faint); font-size: .9rem; }
 </style>"""
+
+
+# "Buy me a coffee": a pay-what-you-like tip (suggested $5, from $1) through
+# a Stripe Payment Link on the project's own Stripe account. Added 2026-12-27
+# at the owner's request. Optional key "coffee" in support_links.json.
+COFFEE_KEY = "coffee"
+
+
+def coffee_link(path=None):
+    """The coffee Payment Link, or None. Only a buy.stripe.com link is used."""
+    try:
+        with open(path or SUPPORT_LINKS_FILE, encoding="utf-8") as fh:
+            url = (json.load(fh).get("links") or {}).get(COFFEE_KEY)
+    except FileNotFoundError:
+        return None
+    if url is not None and not _STRIPE_LINK.match(url):
+        raise SystemExit("support_links.json: coffee is not a Stripe Payment Link")
+    return url
 
 
 def _give_link(key, links, label, text):
@@ -3483,15 +3503,26 @@ def _give_link(key, links, label, text):
     return '<span class="give closed" aria-label="%s: not open yet">Not open yet</span>' % e(label)
 
 
-def support_pages(out_dir, links=None):
+def support_pages(out_dir, links=None, coffee=None):
     """/support/, /support/thanks/ and one /support/go/<choice>/ hop per
     configured link. Returns the support page's URL when the page is open
     for contributions, so it can go in the sitemap, and None while it is
     closed and carries noindex. /support/thanks/ and the /support/go/
     hops are never listed: they are noindex."""
     _OUT[0] = out_dir
+    if coffee is None and links is None:
+        coffee = coffee_link()
     links = support_links() if links is None else links
     is_open = any(links.values())
+    coffee_html = ""
+    if coffee:
+        coffee_html = (
+            '<p class="coffee">&#9749; <a class="give" href="go/coffee/" rel="nofollow" '
+            'aria-label="Buy me a coffee: choose any amount, suggested $5" '
+            'data-track="checkout_click" data-src="coffee">Buy me a coffee</a><br>'
+            '<span class="tier-helps">A small thank-you, any amount you like '
+            '(suggested $5). It keeps the free library and the 24/7 read-along '
+            'stream running.</span></p>\n')
     monthly = "\n".join(
         '<li><span><strong>{name}</strong><br><span class="tier-price">${amt} a month</span>'
         '<br><span class="tier-helps">{helps}</span></span>{btn}</li>'
@@ -3584,6 +3615,10 @@ keep it going.</dd>
 """.format(status=status, monthly=monthly, once=once, mail=mail,
            manage=e(SUPPORT_MANAGE_URL), once_helps=e(SUPPORT_ONCE_HELPS),
            publisher=e(PUBLISHER))
+    if coffee_html:
+        assert body.count("<h2>Monthly support</h2>") == 1
+        body = body.replace("<h2>Monthly support</h2>",
+                            coffee_html + "<h2>Monthly support</h2>", 1)
     support_ld = ld({
         "@context": "https://schema.org",
         "@type": "WebPage",
@@ -3630,6 +3665,18 @@ chapter at a time. A free weekly chapter by email is offered on that page.</p>
 <script src="../../../assets/support-go.js" defer></script>
 """.format(what=e(what), url=e(links[key]))
         _simple_page("support/go/" + key, "Checkout — " + ORG,
+                     "Opening Stripe checkout.", hop, 3, noindex=True,
+                     extra=SUPPORT_STYLE)
+    if coffee:
+        hop = """
+<h1>Opening secure checkout…</h1>
+<p>Taking you to Stripe to buy The Book and Me a coffee (choose any amount,
+suggested $5).</p>
+<p><a class="give" id="go" href="{url}" rel="noopener">Continue to Stripe</a></p>
+<p class="secure"><a href="../../">Back to the support page</a></p>
+<script src="../../../assets/support-go.js" defer></script>
+""".format(url=e(coffee))
+        _simple_page("support/go/coffee", "Checkout — " + ORG,
                      "Opening Stripe checkout.", hop, 3, noindex=True,
                      extra=SUPPORT_STYLE)
     return url if is_open else None
