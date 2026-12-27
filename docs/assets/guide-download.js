@@ -22,6 +22,11 @@
             if (t) t.textContent = "Your Enoch companion";
             if (l) l.textContent = "Thank you for buying The Book of Enoch Study & Timeline Companion.";
             document.title = document.title.replace("map guide", "Enoch companion");
+          } else if (j.product === "dead") {
+            var t2 = document.getElementById("guide-title"), l2 = document.getElementById("guide-thanks");
+            if (t2) t2.textContent = "Your study packet";
+            if (l2) l2.textContent = "Thank you for buying Where Do the Dead Go?";
+            document.title = document.title.replace("map guide", "study packet");
           }
           ready();
         }

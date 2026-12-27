@@ -442,6 +442,20 @@ async function suite(label, W, makeStore) {
       check('map guide status still names the map guide', g.json.paid === true && g.json.product === 'map', JSON.stringify(g.json));
       g = await call('GET', '/api/guide/download?session_id=cs_test_enoch1');
       check('Enoch download without a staged PDF says it is not configured', g.status === 503 && g.json.error === 'guide_not_configured');
+      const dead = ev('evt_d1', 'checkout.session.completed', {
+        id: 'cs_test_dead1', amount_total: 300, currency: 'usd', mode: 'payment', payment_status: 'paid',
+        customer_details: { email: 'dead@example.com' },
+        metadata: { project: 'thebookandme-guide', choice: 'guide-dead' }
+      });
+      g = await post(dead, sign(dead, stamp), genv);
+      check('a paid Where Do the Dead Go? checkout is stored and emailed under its own name', g.status === 200 && !g.json.ignored && sent.length === 3 &&
+            sent[2].body.subject === 'Your Where Do the Dead Go? Chronological Study Packet', JSON.stringify(sent.map(x => x.body.subject)));
+      g = await call('GET', '/api/guide/status?session_id=cs_test_dead1');
+      check('dead packet status is paid and names the product', g.json.paid === true && g.json.product === 'dead', JSON.stringify(g.json));
+      g = await call('GET', '/api/guide/status?session_id=cs_test_guide1');
+      check('map guide status is still the map guide after a dead packet sale', g.json.paid === true && g.json.product === 'map', JSON.stringify(g.json));
+      g = await call('GET', '/api/guide/download?session_id=cs_test_dead1');
+      check('dead packet download without a staged PDF says it is not configured', g.status === 503 && g.json.error === 'guide_not_configured');
       global.fetch = realFetch2;
     }
     const h = await call('GET', '/api/health', { e: senv });
@@ -548,6 +562,30 @@ async function suite(label, W, makeStore) {
     r = await post('/guide/go/map', {});
     check('if Stripe is unreachable, the buyer goes on to the map Payment Link',
       r.status === 303 && r.headers.get('location') === 'https://buy.stripe.com/fZuaEW6jjcusdOGahf5c40C');
+    global.fetch = async (u, init) => {
+      calls.push({ u: String(u), auth: init.headers.authorization, body: new URLSearchParams(init.body) });
+      return new Response(JSON.stringify({ url: 'https://checkout.stripe.com/c/pay/cs_live_fake' }), { status: 200 });
+    };
+    calls = [];
+    g = await go('/guide/go/dead?ref=guide-page-dead', browser, keyed);
+    html = await g.text();
+    check('GET /guide/go/dead opens no session and shows the continue page at $3',
+      g.status === 200 && calls.length === 0 && html.includes('<form method="post" action="/guide/go/dead">') &&
+      html.includes('Where Do the Dead Go? ($3)'), g.status + ' calls=' + calls.length);
+    calls = [];
+    r = await post('/guide/go/dead', { ref: 'guide-page-dead' });
+    c = calls[0];
+    check('a buy-button POST for Where Do the Dead Go? uses the $3 dead price and choice guide-dead',
+      r.status === 200 && c && c.body.get('line_items[0][price]') === 'price_1Ur7mZCJ8WGcNSoKS3mpubAg' &&
+      c.body.get('metadata[project]') === 'thebookandme-guide' && c.body.get('metadata[choice]') === 'guide-dead' &&
+      c.body.get('payment_intent_data[metadata][choice]') === 'guide-dead' && c.body.get('client_reference_id') === 'guide-page-dead' &&
+      c.body.get('cancel_url') === 'https://thebookandme.com/guide/' &&
+      c.body.get('success_url') === 'https://thebookandme.com/guide/download/?session_id={CHECKOUT_SESSION_ID}', c && c.body.toString());
+    calls = [];
+    r = await post('/guide/go/dead', { ref: 'guide-page-dead' }, site, env2);
+    check('without STRIPE_SECRET_KEY the buyer goes on to the dead packet Payment Link, ref kept',
+      r.status === 303 && r.headers.get('location') === 'https://buy.stripe.com/6oUcN43772TS5iablj5c40E?client_reference_id=guide-page-dead' && calls.length === 0,
+      r.headers.get('location'));
     global.fetch = realFetch;
   }
 

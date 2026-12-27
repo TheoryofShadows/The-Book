@@ -49,12 +49,13 @@ class GuidePage(unittest.TestCase):
         self.assertEqual(re.findall(r'href="(https://buy\.stripe\.com/[^"]+)"', self.html), [])
         # Buy buttons are forms that POST, so following a link (GET) never opens a Checkout Session.
         self.assertEqual(re.findall(r'href="(/guide/go/[^"]*)"', self.html), [])
-        forms = re.findall(r'<form class="guide-go" method="post" action="(/guide/go/(?:map|enoch))">'
+        forms = re.findall(r'<form class="guide-go" method="post" action="(/guide/go/(?:map|enoch|dead))">'
                            r'<input type="hidden" name="ref" value="([^"]+)">'
                            r'<button type="submit" class="give" data-track="buy_click" data-src="([^"]+)">', self.html)
         self.assertEqual(sorted(set((a, r) for a, r, _ in forms)),
-                         [("/guide/go/enoch", "guide-page-enoch"), ("/guide/go/map", "guide-page")])
-        self.assertEqual(len(forms), 5)  # two hero buttons, the Map Guide buy box twice (top and bottom), and the Enoch buy box
+                         [("/guide/go/dead", "guide-page-dead"), ("/guide/go/enoch", "guide-page-enoch"),
+                          ("/guide/go/map", "guide-page")])
+        self.assertEqual(len(forms), 7)  # three hero buttons, the Map Guide buy box twice (top and bottom), the Enoch buy box, and the dead packet buy box
 
     def test_the_enoch_companion_is_listed_with_what_is_inside(self):
         self.assertIn('id="enoch-companion"', self.html)
@@ -63,6 +64,15 @@ class GuidePage(unittest.TestCase):
                     "instant PDF download"):
             self.assertIn(bit, self.html, bit)
         self.assertIn("$3", self.html)
+
+    def test_the_dead_packet_is_listed_at_three_dollars(self):
+        self.assertIn('id="where-do-the-dead-go"', self.html)
+        self.assertIn("Where Do the Dead Go?", self.html)
+        for bit in ("chronological timeline", "southern Babylonia map", "Al-Yahudu", "Qumran",
+                    "reflection question", "chapters remain free"):
+            self.assertIn(bit, self.html, bit)
+        self.assertIn("$3 · 9 pages", self.html)
+        self.assertIn('action="/guide/go/dead"', self.html)
 
     def test_it_lists_every_place_and_the_count_matches(self):
         names = [n for _, ns in build_pages.GUIDE_PARTS for n in ns]
