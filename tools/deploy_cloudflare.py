@@ -142,6 +142,7 @@ def stage(repo, out):
         (out / "docs" / "_routes.json").write_text(ROUTES)
         stage_guide(out / "docs")
         stage_enoch(out / "docs")
+        stage_dead(out / "docs")
     return out / "docs"
 
 
@@ -192,6 +193,28 @@ def stage_enoch(site):
         raise SystemExit("enoch: the worker has no __ENOCH_ASSET_PATH__ placeholder")
     worker.write_text(code.replace("__ENOCH_ASSET_PATH__", rel, 1), encoding="utf-8")
     print("enoch: staged %d bytes" % dest.stat().st_size)
+
+# The Where Do the Dead Go? packet is staged the same way, under its own random path.
+DEAD_DEFAULT = "/workspace/thebook-stream/products/guide-private/where-do-the-dead-go.pdf"
+
+
+def stage_dead(site):
+    import secrets
+    pdf = Path(os.environ.get("DEAD_PDF") or DEAD_DEFAULT)
+    worker = site / "_worker.js"
+    if not pdf.is_file():
+        print("dead: no PDF at %s; the Where Do the Dead Go? download will answer guide_not_configured" % pdf,
+              file=sys.stderr)
+        return
+    rel = "/g/%s/%s" % (secrets.token_hex(16), "Where-Do-the-Dead-Go-Chronological-Study-Packet.pdf")
+    dest = site / rel.lstrip("/")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(pdf, dest)
+    code = worker.read_text(encoding="utf-8")
+    if "__DEAD_ASSET_PATH__" not in code:
+        raise SystemExit("dead: the worker has no __DEAD_ASSET_PATH__ placeholder")
+    worker.write_text(code.replace("__DEAD_ASSET_PATH__", rel, 1), encoding="utf-8")
+    print("dead: staged %d bytes" % dest.stat().st_size)
 
 def manifest(site):
     from blake3 import blake3

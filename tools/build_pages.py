@@ -3037,6 +3037,8 @@ GUIDE = "guide"
 GUIDE_LINK = "https://buy.stripe.com/8x2eVc8rrfGEdOGexv5c40A"
 ENOCH_LINK = "https://buy.stripe.com/28EdR8cHH1PO7qi1KJ5c40B"
 ENOCH_PAGES = 8
+DEAD_PAGES = 9
+DEAD_PRICE = 3
 GUIDE_PRICE = 7
 GUIDE_PAGES = 39
 GUIDE_PARTS = [
@@ -3134,6 +3136,11 @@ def guide_pages(manifest, out_dir, link=None):
 {buy_enoch}
 </div>""".format(price=GUIDE_PRICE, pages=ENOCH_PAGES,
                    buy_enoch=guide_buy_form("enoch", "guide-page-enoch", "Buy the Enoch Companion", "give", "guide-page-enoch"))
+    dead_buy = """<div class="guide-buy">
+<div><strong>${price}</strong> <span class="muted">Instant PDF download · {pages} pages · Keeps the whole library free &amp; ad-free.</span></div>
+{buy_dead}
+</div>""".format(price=DEAD_PRICE, pages=DEAD_PAGES,
+                  buy_dead=guide_buy_form("dead", "guide-page-dead", "Buy Where Do the Dead Go?", "give", "guide-page-dead"))
     hero = """<div class="guide-hero-grid">
 <div class="guide-hero-card">
 <div class="guide-hero-top">
@@ -3159,16 +3166,32 @@ def guide_pages(manifest, out_dir, link=None):
 {enoch_buy_btn}
 <a href="#enoch-companion">See sample pages ↓</a>
 </div></div>
+<div class="guide-hero-card">
+<div class="guide-hero-top">
+<img src="../assets/guide/dead-cover.jpg" width="760" height="984" alt="Cover of the Where Do the Dead Go? chronological study packet PDF">
+<div class="guide-hero-meta">
+<p class="guide-hero-eyebrow">${dead_price} · {dead_pages} pages · chronological study packet</p>
+<h2>Where Do the Dead Go?</h2>
+<p>Ten stops in composition order, with a timeline, a southern Babylonia map, the Al-Yahudu and Qumran anchors, and reflection questions.</p>
+</div></div>
+<div class="guide-hero-actions">
+{dead_buy_btn}
+<a href="#where-do-the-dead-go">See sample pages ↓</a>
+</div></div>
 </div>""".format(
         price=GUIDE_PRICE, pages=GUIDE_PAGES, count=count, enoch_pages=ENOCH_PAGES,
         map_buy=guide_buy_form("map", "guide-page", "Buy Map Guide ($%d)" % GUIDE_PRICE, "give", "guide-hero-map"),
         enoch_buy_btn=guide_buy_form("enoch", "guide-page-enoch", "Buy Enoch Companion ($%d)" % GUIDE_PRICE, "give", "guide-hero-enoch"),
+        dead_price=DEAD_PRICE, dead_pages=DEAD_PAGES,
+        dead_buy_btn=guide_buy_form("dead", "guide-page-dead", "Buy Where Do the Dead Go? ($%d)" % DEAD_PRICE, "give", "guide-hero-dead"),
     )
     guide_faq_html, guide_faq_ld = faq_section_and_ld([
         ("What is inside the Bible Geography Map Guide?",
          "It is a 39-page printable PDF covering 32 Bible places from Genesis to Revelation, each with real Copernicus Sentinel-2 satellite imagery, key verses from the World English Bible, what happened there, then-and-now notes, Paul's journeys route map, and a printable checklist."),
         ("What is inside The Book of Enoch Study & Timeline Companion?",
          "It is an 8-page printable PDF laying out the five parts of 1 Enoch, a dating timeline for each part, Jude 14-15 beside 1 Enoch 1:9, Genesis 6 beside 1 Enoch 6 and Jubilees 5 with Mount Hermon, a 30-day reading plan, and study questions."),
+        ("What is inside Where Do the Dead Go?",
+         "It is a 9-page printable chronological study packet that follows ten stops in the library's composition order, from Ezekiel 37 to Revelation 21. It has a timeline, a southern Babylonia map, the Al-Yahudu and Qumran anchors, and a reflection question at each stop. The chapters themselves stay free on the site."),
         ("How do I get my PDF after checkout?",
          "Checkout runs on Stripe's secure page. Immediately after payment you go straight to your download page, and we also email you a working download link alongside Stripe's receipt."),
         ("Does the online library stay free if I do not buy a guide?",
@@ -3176,7 +3199,7 @@ def guide_pages(manifest, out_dir, link=None):
     ])
     body = """
 <h1>Printable Study Guides</h1>
-<p class="lede">Two optional $7 PDFs built directly from the free library — instant download, yours to keep and print, keeping the entire site free and ad-free.</p>
+<p class="lede">Three optional printable PDFs built directly from the free library — instant download, yours to keep and print, keeping the entire site free and ad-free.</p>
 {hero}
 <h2 id="map-guide">Bible Geography Map Guide</h2>
 <p class="lede">{count} places from Genesis to Revelation, then and now. A
@@ -3224,6 +3247,24 @@ Testament echoes it, and a 30-day reading plan that links to the free text.</p>
 <figure><img src="../assets/guide/enoch-jude.jpg" width="760" height="984" alt="Side-by-side comparison of 1 Enoch 1:9, Jude 14-15, and 2 Peter 2:4" loading="lazy"><figcaption>Where the New Testament quotes Enoch</figcaption></figure>
 </div>
 
+<span id="dead"></span>
+<h2 id="where-do-the-dead-go">Where Do the Dead Go?</h2>
+<p class="lede">A {dead_pages}-page chronological study packet that follows one question
+through the library’s composition order, from Ezekiel 37 to Revelation 21. The
+chapters remain free to read on the site.</p>
+<ul class="guide-gets">
+<li>Ten stops in order, from Ezekiel 37 and Isaiah 26 through 1 Enoch 22, Daniel 12, 2 Maccabees 7 and Wisdom 3 to the New Testament.</li>
+<li>A chronological timeline across the library’s sections, with the Babylonian Exile and the Maccabean persecution marked.</li>
+<li>A southern Babylonia map, with the Al-Yahudu archive and the Qumran manuscripts as historical anchors.</li>
+<li>A reflection question at each stop, and an instant PDF download.</li>
+</ul>
+{dead_buy}
+<div class="guide-shots">
+<figure><img src="../assets/guide/dead-cover.jpg" width="760" height="984" alt="Cover of Where Do the Dead Go?" loading="lazy"><figcaption>The cover</figcaption></figure>
+<figure><img src="../assets/guide/dead-timeline.jpg" width="760" height="984" alt="The ten stops in order on a chronological timeline" loading="lazy"><figcaption>The ten stops in order</figcaption></figure>
+<figure><img src="../assets/guide/dead-map.jpg" width="760" height="984" alt="Southern Babylonia, with the Al-Yahudu region marked" loading="lazy"><figcaption>Southern Babylonia and Al-Yahudu</figcaption></figure>
+</div>
+
 <h2 id="places">The places</h2>
 <ul class="guide-places">
 {places}
@@ -3254,6 +3295,7 @@ optional extras that help keep it going.</p>
 {signup}
 """.format(count=count, buy=buy, places=places, hero=hero,
                       enoch_pages=ENOCH_PAGES, enoch_buy=enoch_buy,
+                      dead_pages=DEAD_PAGES, dead_buy=dead_buy,
                       guide_faq=guide_faq_html,
                       moat_links=moat_links_strip("Explore the free library", [
                           ("../places/", "All 120 Bible places"),
@@ -3263,9 +3305,10 @@ optional extras that help keep it going.</p>
                       ]),
                       signup=signup_form("/guide/"))
     url = _info_page(
-        GUIDE, "Bible Geography Map Guide & Enoch Companion — " + ORG,
-        "Two optional $%d printable PDFs: the %d-page Bible Geography Map Guide (%d real satellite maps) "
-        "and the %d-page Book of Enoch Study & Timeline Companion." % (GUIDE_PRICE, GUIDE_PAGES, count, ENOCH_PAGES),
+        GUIDE, "Printable Study Guides — " + ORG,
+        "Optional printable PDFs: the %d-page Bible Geography Map Guide (%d real satellite maps), "
+        "the %d-page Book of Enoch Study & Timeline Companion, and the %d-page Where Do the Dead Go? chronological study packet."
+        % (GUIDE_PAGES, count, ENOCH_PAGES, DEAD_PAGES),
         '<div class="guide-page">' + body + "</div>", "WebPage", manifest,
         extra=(GUIDE_STYLE + "\n"
                + ld(breadcrumb_ld([(SITE, BASE + "/"), ("Guide", BASE + "/guide/")])) + "\n"
