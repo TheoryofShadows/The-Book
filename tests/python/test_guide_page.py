@@ -77,7 +77,7 @@ class GuidePage(unittest.TestCase):
 
     def test_the_for_pastors_packet_is_listed_at_two_dollars(self):
         self.assertIn('id="for-pastors"', self.html)
-        self.assertIn("For Pastors — Upcoming", self.html)
+        self.assertIn("For Pastors — Available now", self.html)
         self.assertIn("They hated the worship", self.html)
         self.assertIn("$2 · Early adopter packet", self.html)
         for bit in ("A finished sermon manuscript built from the chronological library.",

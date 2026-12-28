@@ -361,6 +361,7 @@ def write_page(out_dir, items):
 </div>
 <p class="pod-more"><button type="button" id="pod-more" hidden>Show more</button></p>
 <noscript><p>Search needs JavaScript. The full list is in the <a href="../podcast.xml">podcast feed</a>.</p></noscript>
+<p class="muted">Optional printable guides: <a href="../guide/" data-track="guide_click" data-src="podcast">explore the study guides</a> ($2–$3 PDFs).</p>
 {signup}
 <script defer src="../assets/podcast-list.js"></script>
 """.format(n="{:,}".format(len(rows)), shown=min(STATIC_ROWS, len(rows)),

@@ -29,6 +29,7 @@ Output, all of it gitignored and rebuilt by the deploy:
 Standard library only, like every other script here.
 """
 
+import functools
 import html
 import json
 import os
@@ -326,6 +327,7 @@ def head(title, description, canonical, depth, extra_head="", og_type="article")
         '<meta name="twitter:description" content="%s">' % e(description),
         '<meta name="twitter:image" content="%s/assets/og-card-v2.png">' % BASE,
         extra_head,
+        *([] if "assets/track.js" in extra_head else ['<script src="%sassets/track.js" defer></script>' % up]),
         "</head>",
     ])
 
@@ -365,10 +367,15 @@ def topbar(depth):
 """.format(up=e(up or "./"), links=links)
 
 
-def footer(depth, what="a plain page of one chapter"):
+@functools.lru_cache(maxsize=1)
+def _footer_coffee():
+    return bool(coffee_link())
+
+
+def footer(depth, what="a plain page of one chapter", coffee=True):
     up = "../" * depth
     return """<footer class="foot">
-  <p class="muted foot-support">The Book and Me is free for everyone, forever. If it helps you, you can keep it going: <a href="{up}support/">ways to support</a></p>
+  <p class="muted foot-support">The Book and Me is free for everyone, forever. If it helps you, you can keep it going: <a href="{up}support/">ways to support</a>{coffee}</p>
   <p class="sleep-yt"><a href="https://www.youtube.com/@thebookandme/live" rel="noopener noreferrer" target="_blank">🌙 Listen live on YouTube</a> — the Bible read aloud, live around the clock.</p>
   <p>
     <strong>The texts are public domain</strong> — the World English Bible with
@@ -398,7 +405,9 @@ def footer(depth, what="a plain page of one chapter"):
 </footer>
 </body>
 </html>
-""".format(up=e(up or "./"), what=e(what))
+""".format(up=e(up or "./"), what=e(what), coffee=(
+        ' · <a href="{0}support/go/coffee/" rel="nofollow" data-track="checkout_click" data-src="footer-coffee">Buy me a coffee</a>'.format(e(up or "./"))
+        if coffee and _footer_coffee() else ""))
 
 
 def ld(obj):
@@ -1127,6 +1136,24 @@ def chapter_meta_description(short, bits, meta, n_verses):
     return first if len(first) >= 50 else "%s Read it free online in The Book and Me." % first
 
 
+def reading_guide_line(up, work_id, kind):
+    """A quiet, relevant guide link for a book or chapter without a guide card."""
+    src = "%s-%s" % (kind, work_id)
+    if not re.fullmatch(r"[a-z0-9-]{1,60}", src):
+        src = "%s-other" % kind
+    if work_id in ("amos", "hosea", "micah"):
+        anchor, name, price = "#for-pastors", "They hated the worship", 2
+    elif work_id in ("ezekiel", "daniel", "2-maccabees", "the-wisdom-of-solomon", "revelation"):
+        anchor, name, price = "#where-do-the-dead-go", "Where Do the Dead Go?", 3
+    else:
+        anchor, name, price = "", "Bible Geography Map Guide", 3
+    return (
+        '<p class="muted reading-guide">Optional printable guide: '
+        '<a href="%sguide/%s" data-track="guide_click" data-src="%s">%s</a> '
+        '($%d PDF). The online library stays free forever.</p>'
+    ) % (up, anchor, e(src), name, price)
+
+
 def chapter_page(manifest, section, meta, work, chapters, slugs, i, out_dir,
                  shelf=None):
     c = chapters[i]
@@ -1256,9 +1283,17 @@ def chapter_page(manifest, section, meta, work, chapters, slugs, i, out_dir,
         # pages carry, so a reader who lands on one chapter sees the guide.
         body.append(enoch_companion_card("../../../", "chapter-%s-%s" % (meta["id"], slug)))
         body.append(signup_form("/read/%s/%s/" % (meta["id"], slug)))
+    if not book:
+        body.append(reading_guide_line("../../../", meta["id"], "chapter"))
+    if meta["id"] == "the-book-of-the-covenant":
+        body.append(moat_links_strip("Related reading", [
+            ("../../../read/luke/24/", "Luke 24: the risen Jesus"),
+            ("../../../read/acts/1/", "Acts 1: Jesus and the apostles"),
+            ("../../../read/the-teaching-of-the-twelve-apostles-didache/", "The Didache"),
+        ]))
     body.append('<p class="muted chapter-support">The Book and Me is free for everyone, '
                 'forever. If it helps you, you can keep it going: '
-                '<a href="../../../support/">ways to support</a></p>')
+                '<a href="../../../support/" data-track="support_click" data-src="chapter">ways to support</a></p>')
     body.append("</div>")
 
     schema = {
@@ -1281,7 +1316,7 @@ def chapter_page(manifest, section, meta, work, chapters, slugs, i, out_dir,
         head(title, description, url, 3, rel_links(prev, nxt) + "\n" + ld(schema) + "\n"
              + ld(breadcrumb_ld([(SITE, BASE + "/"), ("Contents", BASE + "/contents/"),
                                  (title_case(meta["title"]), work_url), (short, url)]))
-             + ("\n" + TRACK_JS % "../../../" if book else "")),
+             + "\n" + TRACK_JS % "../../../"),
         "<body>",
         topbar(3),
         '<main id="main">',
@@ -1476,11 +1511,20 @@ def work_page(manifest, section, meta, chapters, slugs, prev_work, next_work, ou
                 ("../../enoch/", "1, 2 & 3 Enoch"),
                 ("../../places/", "120 Bible places"),
                 ("../../timeline/", "Chronological timeline"),
-                ("../../guide/", "Printable study guides ($3)"),
+                ("../../guide/", "Printable study guides ($2–$3)"),
             ]))
-        body.append('<p class="muted">Explore the printable '
-                    '<a href="../../guide/">Bible Geography Map Guide</a> or '
-                    '<a href="../../support/">support this free library</a>.</p>')
+        if meta["id"] == "the-book-of-the-covenant":
+            body.append(moat_links_strip("Read next: Jesus and the early church", [
+                ("../../read/luke/24/", "Luke 24: the risen Jesus"),
+                ("../../read/acts/1/", "Acts 1: Jesus and the apostles"),
+                ("../../read/the-teaching-of-the-twelve-apostles-didache/", "The Didache"),
+            ]))
+        if meta["id"].startswith(("2-enoch", "3-enoch")):
+            body.append(enoch_companion_card("../../", "work-" + meta["id"][:7]))
+        else:
+            body.append(reading_guide_line("../../", meta["id"], "work"))
+        body.append('<p class="muted"><a href="../../support/" data-track="support_click" '
+                    'data-src="work">Support this free library</a>.</p>')
     body.append(signup_form("/read/%s/" % meta["id"]))
     body.append("</div>")
 
@@ -1499,7 +1543,7 @@ def work_page(manifest, section, meta, chapters, slugs, prev_work, next_work, ou
     page = "\n".join([
         head(title, description, url, 2, rel_links(prev, nxt) + "\n" + ld(schema) + "\n"
              + ld(breadcrumb_ld([(SITE, BASE + "/"), ("Contents", BASE + "/contents/"),
-                                 (name, url)])),
+                                 (name, url)])) + "\n" + TRACK_JS % "../../",
              og_type="book"),
         "<body>",
         topbar(2),
@@ -2508,7 +2552,7 @@ def _info_page(slug, title, description, body, page_type, manifest, extra=""):
         body,
         "</div>",
         "</main>",
-        footer(1, "an information page about the project"),
+        footer(1, "an information page about the project", coffee=slug not in ("resources", "support")),
     ])
     write(os.path.join(slug_dir(slug), "index.html"), page)
     return url
@@ -2559,7 +2603,10 @@ told, beginning with creation in <a href="../read/genesis/">Genesis</a>. For a
 short text from the wider library, try the
 <a href="../read/the-testament-of-benjamin/">Testament of Benjamin</a>, twelve
 short chapters. The <a href="../timeline/">timeline</a> and the
-<a href="../threads/">threads</a> are two other ways into the same texts.</p>
+<a href="../threads/">threads</a> are two other ways into the same texts.
+If you would like something to print, the optional
+<a href="../guide/" data-track="guide_click" data-src="about">printable study guides</a>
+($2–$3) help keep the library free.</p>
 
 <h2>The livestreams</h2>
 <p>The same recordings play around the clock on {channels}. The title of the
@@ -3219,11 +3266,11 @@ def guide_pages(manifest, out_dir, link=None):
         ("How do I get my PDF after checkout?",
          "Checkout runs on Stripe's secure page. Immediately after payment you go straight to your download page, and we also email you a working download link alongside Stripe's receipt."),
         ("Does the online library stay free if I do not buy a guide?",
-         "Yes. Every chapter, audio recording, place page, and Enoch study page on The Book and Me is free forever with no ads and no paywalls. The $3 printable PDFs are optional extras that help keep the library running."),
+         "Yes. Every chapter, audio recording, place page, and Enoch study page on The Book and Me is free forever with no ads and no paywalls. The printable PDFs ($2–$3) are optional extras that help keep the library running."),
     ])
     body = """
 <h1>Printable Study Guides</h1>
-<p class="lede">Three optional $3 PDFs built directly from the free library — instant download, yours to keep and print, keeping the entire site free and ad-free.</p>
+<p class="lede">Four optional PDFs built directly from the free library: three study guides for $3 each and <a href="#for-pastors">They hated the worship</a> for $2 — instant download, yours to keep and print, keeping the entire site free and ad-free.</p>
 {hero}
 <h2 id="map-guide">Bible Geography Map Guide</h2>
 <p class="lede">{count} places from Genesis to Revelation, then and now. A
@@ -3291,7 +3338,7 @@ chapters remain free to read on the site.</p>
 
 
 <section class="guide-pastors" id="for-pastors" aria-labelledby="for-pastors-title">
-<p class="guide-hero-eyebrow" id="for-pastors-title">For Pastors — Upcoming</p>
+<p class="guide-hero-eyebrow" id="for-pastors-title">For Pastors — Available now</p>
 <div class="guide-hero-card guide-pastor-card">
 <div class="guide-hero-top">
 <img src="../assets/guide/worship-cover.jpg" width="760" height="984" alt="Cover of the They hated the worship For Pastors sermon packet PDF" loading="lazy">
@@ -3367,7 +3414,7 @@ optional extras that help keep it going.</p>
     url = _info_page(
         GUIDE, "Printable Study Guides — " + ORG,
         "Optional printable PDFs: the %d-page Bible Geography Map Guide (%d real satellite maps), "
-        "the %d-page Book of Enoch Study & Timeline Companion, and the %d-page Where Do the Dead Go? chronological study packet."
+        "the %d-page Book of Enoch Study & Timeline Companion, the %d-page Where Do the Dead Go? chronological study packet, and the They hated the worship sermon packet for pastors."
         % (GUIDE_PAGES, count, ENOCH_PAGES, DEAD_PAGES),
         '<div class="guide-page">' + body + "</div>", "WebPage", manifest,
         extra=(GUIDE_STYLE + "\n"
@@ -3460,7 +3507,7 @@ def _simple_page(rel, title, description, body, depth, noindex=False, extra=""):
         body,
         "</div>",
         "</main>",
-        footer(depth, "an information page about the project"),
+        footer(depth, "an information page about the project", coffee=not rel.startswith("support")),
     ])
     write(os.path.join(_OUT[0], rel, "index.html"), page)
     return url
