@@ -10,7 +10,12 @@
     fetch("/api/stripe/thanks?session_id=" + encodeURIComponent(id), { credentials: "same-origin" })
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        if (j && j.verified) say("Payment confirmed. Stripe will email your receipt.");
+        if (j && j.verified) {
+          say("Payment confirmed. Stripe will email your receipt.");
+          if (typeof window.bookTrackPurchase === "function") {
+            window.bookTrackPurchase(id, j, "support-" + ((j.analytics && j.analytics.choice) || "contribution"), "support");
+          }
+        }
         else if (n < 8) setTimeout(function () { check(n + 1); }, 1500);
         else say("If you just paid, Stripe will email your receipt shortly.");
       })

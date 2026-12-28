@@ -5425,8 +5425,23 @@
 
     var runId = 0;
 
+    var gaSearchTimer;
     function run(query, scope) {
       var mine = ++runId;
+      try {
+        clearTimeout(gaSearchTimer);
+        var gaTerm = String(query || "").trim();
+        if (window.location.hostname === "thebookandme.com" && typeof window.gtag === "function" &&
+            gaTerm.length >= 3 && gaTerm.indexOf("@") === -1) {
+          gaSearchTimer = setTimeout(function () {
+            try {
+              if (window.bookLastSearch === gaTerm) return;
+              window.bookLastSearch = gaTerm;
+              window.gtag("event", "site_search", { search_term: gaTerm.slice(0, 100) });
+            } catch (_) { /* search works without counting */ }
+          }, 1000);
+        }
+      } catch (_) { /* search works without counting */ }
       /* Remembered here rather than in the input handler, because a search
          reached by its URL -- a shared link, a bookmark, the back button --
          never touches the input handler and is just as much a search. */
