@@ -150,7 +150,10 @@ class PlacePages(unittest.TestCase):
                 self.assertIn('data-track="buy_click" data-src="place-%s"' % slug, html)
                 self.assertIn("assets/track.js", html)
             else:
-                self.assertNotIn("track.js", html)
+                # Pages the guide does not cover now carry the plain map guide card,
+                # whose clicks the same script counts.
+                self.assertIn("guide-plain", html)
+                self.assertIn("assets/track.js", html)
 
     def test_every_place_page_ends_with_the_optional_weekly_email_form(self):
         """The same plain form as the Enoch reading plan, tagged with its own page."""

@@ -118,9 +118,10 @@ def write_enoch_faq(out_dir, bp):
         '<li><a href="../places/places.geojson">Open Biblical Places GeoJSON</a> — download coordinates for Mount Hermon, Ararat, Jerusalem, and 1,000+ ancient sites.</li>',
         '<li><a href="../podcast/">Free Audiobook Podcast</a> — listen in Apple Podcasts, Spotify, or any RSS podcast app.</li>',
         "</ul>",
+        bp.enoch_companion_card("../", "enoch-faq"),
     ])
     html = (
-        bp.head(title, desc, canonical, 1, extra_head=bp.ld(faq_ld))
+        bp.head(title, desc, canonical, 1, extra_head=bp.ld(faq_ld) + "\n" + bp.TRACK_JS % "../")
         + "<body>\n"
         + bp.topbar(1)
         + '<main class="page">\n'

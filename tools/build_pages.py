@@ -1252,6 +1252,9 @@ def chapter_page(manifest, section, meta, work, chapters, slugs, i, out_dir,
 
     body.append(pager(prev, nxt, big=True))
     if book:
+        # The same Enoch Companion card the /enoch/ hub and the 1 Enoch book
+        # pages carry, so a reader who lands on one chapter sees the guide.
+        body.append(enoch_companion_card("../../../", "chapter-%s-%s" % (meta["id"], slug)))
         body.append(signup_form("/read/%s/%s/" % (meta["id"], slug)))
     body.append('<p class="muted chapter-support">The Book and Me is free for everyone, '
                 'forever. If it helps you, you can keep it going: '
@@ -1277,7 +1280,8 @@ def chapter_page(manifest, section, meta, work, chapters, slugs, i, out_dir,
     page = "\n".join([
         head(title, description, url, 3, rel_links(prev, nxt) + "\n" + ld(schema) + "\n"
              + ld(breadcrumb_ld([(SITE, BASE + "/"), ("Contents", BASE + "/contents/"),
-                                 (title_case(meta["title"]), work_url), (short, url)]))),
+                                 (title_case(meta["title"]), work_url), (short, url)]))
+             + ("\n" + TRACK_JS % "../../../" if book else "")),
         "<body>",
         topbar(3),
         '<main id="main">',
@@ -1886,6 +1890,10 @@ def place_pages(manifest, slugs_by_work, out_dir):
             body.append('<p class="muted">Several places in the Bible share this '
                         'name. This page covers the one named most often; the '
                         'others are listed under their own chapters.</p>')
+        if key not in guide:
+            # A plain card: it offers the map guide without saying this place
+            # is one of the places the guide covers.
+            body.append(plain_map_guide_card("../../", slug))
         if key in guide:
             # Shown only on the places the guide covers. The ?client_reference_id
             # rides through Stripe's Payment Link onto the Checkout Session, so a
@@ -1935,7 +1943,7 @@ def place_pages(manifest, slugs_by_work, out_dir):
             schema[0]["geo"] = {"@type": "GeoCoordinates", "latitude": lat, "longitude": lon}
         page = "\n".join([
             head(title, description, url, 2, "".join(ld(s) for s in schema)
-                 + (TRACK_JS % "../../" if key in guide else "")),
+                 + "\n" + TRACK_JS % "../../"),
             "<body>", topbar(2), '<main id="main">', "\n".join(body), "</main>",
             footer(2, "one place, as a plain page"),
         ])
@@ -4150,6 +4158,27 @@ def map_guide_card(up, slug, place_name, other_count):
          up, e(slug), guide_buy_form("map", "place-" + slug, "Buy $%d instant PDF →" % GUIDE_PRICE, "preview-card-link", "place-" + slug))
 
 
+def plain_map_guide_card(up, slug):
+    """The $3 Bible Geography Map Guide card for a place page the guide does
+    not cover. Its wording never claims the guide includes this place."""
+    src = "place-plain-" + slug
+    return (
+        '<aside class="preview-card guide-plain">'
+        '<img class="preview-card-img" src="%sassets/guide/cover.jpg" width="760" height="984" '
+        'alt="Cover of the Bible Geography Map Guide PDF showing the Sea of Galilee from space" loading="lazy">'
+        '<div class="preview-card-body">'
+        '<p class="preview-card-eyebrow">Optional $%d printable PDF · %d pages</p>'
+        '<p class="preview-card-title">Want the printable Bible lands map guide?</p>'
+        '<p class="preview-card-desc">The Bible Geography Map Guide has real satellite maps, key verses, '
+        'and then-and-now notes for places across the Bible lands. Instant PDF download · Keeps this library free &amp; ad-free.</p>'
+        '<div class="preview-card-actions">'
+        '<a class="preview-card-btn" href="%sguide/" data-track="guide_click" data-src="%s">Preview sample pages</a>'
+        '%s'
+        '</div></div></aside>'
+    ) % (up, GUIDE_PRICE, GUIDE_PAGES, up, e(src),
+         guide_buy_form("map", src, "Buy $%d instant PDF →" % GUIDE_PRICE, "preview-card-link", src))
+
+
 ENOCH_COMPANION_NOTE = (
     '<p class="muted">Optional: <a href="%sguide/#enoch" data-track="guide_click" '
     'data-src="enoch-note">The Book of Enoch Study &amp; Timeline Companion</a> ($3 PDF) '
@@ -4247,6 +4276,7 @@ def enoch_plan_page(manifest, out_dir):
         'The Book of the Covenant</a>, the risen Jesus speaking to the eleven '
         'apostles, in 51 sections.</p>',
         "\n".join(blocks),
+        enoch_companion_card("../", "enoch-reading-plan"),
         signup_form("/%s/" % ENOCH_PLAN),
         '<p class="muted">Translations: %s. The library itself files these works '
         'by the date scholars give them, which is why the <a href="../contents/">contents</a> '
@@ -4256,7 +4286,7 @@ def enoch_plan_page(manifest, out_dir):
               "name": "Enoch reading plan", "url": url, "description": description,
               "inLanguage": "en", "isPartOf": {"@id": BASE + "/#website"}}
     page = "\n".join([
-        head(title, description, url, 1, ld(schema), og_type="website"),
+        head(title, description, url, 1, ld(schema) + "\n" + TRACK_JS % "../", og_type="website"),
         "<body>",
         topbar(1),
         '<main id="main">',
