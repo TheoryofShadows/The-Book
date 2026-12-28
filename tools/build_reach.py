@@ -128,7 +128,6 @@ def write_enoch_faq(out_dir, bp):
         + body
         + "\n</main>\n"
         + bp.footer(1, "frequently asked questions about the Book of Enoch")
-        + "\n</body>\n</html>\n"
     )
     bp.write(os.path.join(out_dir, "enoch-faq", "index.html"), html)
     return canonical

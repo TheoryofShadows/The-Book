@@ -29,7 +29,7 @@ class ReachArtifactsTests(unittest.TestCase):
 
             # 1. /enoch-faq/index.html contains FAQPage JSON-LD
             faq_html = open(os.path.join(tmp, "enoch-faq", "index.html"), encoding="utf-8").read()
-            self.assertIn('"@type": "FAQPage"', faq_html)
+            self.assertIn('"@type":"FAQPage"', faq_html)
             self.assertIn("Book of Enoch", faq_html)
 
             # 2. /llms.txt and /llms-full.txt
