@@ -276,6 +276,8 @@ def head(title, description, canonical, depth, extra_head="", og_type="article")
         "<title>%s</title>" % e(title),
         '<meta name="description" content="%s">' % e(description),
         '<link rel="canonical" href="%s">' % e(canonical),
+        '<link rel="alternate" type="application/rss+xml" title="The Book and Me — Reading &amp; Study Feed" href="https://thebookandme.com/feed.xml">',
+        '<link rel="search" type="application/opensearchdescription+xml" title="The Book and Me" href="https://thebookandme.com/opensearch.xml">',
         '<link rel="stylesheet" href="%sassets/app.css">' % up,
         '<link rel="icon" href="%sassets/favicon.svg" type="image/svg+xml">' % up,
         '<link rel="apple-touch-icon" href="%sassets/icon-180.png">' % up,
@@ -4543,7 +4545,7 @@ def priority_sitemap(out_dir, urls, works, hubs):
     first = [BASE + "/", BASE + "/guide/", BASE + "/places/"]
     first += sorted(u for u in urls if u.startswith(BASE + "/places/") and u != BASE + "/places/")
     first += intro_page_urls(os.path.join(out_dir, "data"))
-    first += [BASE + "/podcast/", BASE + "/enoch/", BASE + "/enoch/and-genesis-6/",
+    first += [BASE + "/podcast/", BASE + "/enoch/", BASE + "/enoch-faq/", BASE + "/enoch/and-genesis-6/",
               BASE + "/enoch/quoted-in-the-bible/", BASE + "/resources/",
               BASE + "/support/", BASE + "/contents/"]
     ordered, seen = [], set()
@@ -5065,6 +5067,9 @@ def build(out_dir):
     urls.append(BASE + "/podcast/")
     urls.append(BASE + "/podcast.xml")
     embed_dir, embed_n = build_embed.write(out_dir)
+    import build_reach
+    reach_urls, geojson_n = build_reach.write_all(out_dir, manifest, sys.modules[__name__])
+    urls.extend(reach_urls)
 
     sitemap(out_dir, urls)
     robots(out_dir)
@@ -5089,6 +5094,7 @@ def build(out_dir):
           (len(urls) - counts["podcast"]))
     print("  podcast.xml, %d episodes, %d bytes" % (podcast_n, podcast_bytes))
     print("  embed widget, %d daily readings" % embed_n)
+    print("  reach pack: /enoch-faq/, /llms-full.txt, /feed.xml, /opensearch.xml, %d GeoJSON places" % geojson_n)
 
 
 def main(argv):
