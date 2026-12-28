@@ -395,7 +395,7 @@ export class D1Store {
   async getSupportPaymentBySession(sessionId) {
     await this.db.batch(PAYMENTS_TABLES.map(s => this.db.prepare(s)));
     return await this.db.prepare(
-      "SELECT event_id, session_id, type, amount_cents, currency, choice, mode " +
+      "SELECT event_id, created_at, session_id, type, amount_cents, currency, choice, mode " +
       "FROM support_payments WHERE session_id = ?1 LIMIT 1").bind(sessionId).first();
   }
 }
@@ -759,6 +759,11 @@ export function createHandler(deps) {
     return json(200, { ok: true });
   }
 
+  function paymentAnalytics(row) {
+    return { amount_cents: row.amount_cents, currency: row.currency || "",
+             created_at: row.created_at, choice: row.choice || "" };
+  }
+
   async function guidePaid(url, store) {
     const id = (url.searchParams.get("session_id") || "").trim();
     if (!/^cs_[A-Za-z0-9_]+$/.test(id) || !store || !store.getSupportPaymentBySession) return false;
@@ -790,7 +795,10 @@ export function createHandler(deps) {
     if (!/^cs_[A-Za-z0-9_]+$/.test(id)) return json(200, { verified: false });
     if (!store || !store.getSupportPaymentBySession) return json(200, { verified: false });
     const row = await store.getSupportPaymentBySession(id);
-    return json(200, { verified: !!(row && row.event_id) });
+    if (!(row && row.event_id)) return json(200, { verified: false });
+    // A guide purchase is counted on its own download page.
+    var isGuide = row.choice === "guide" || row.choice === ENOCH_CHOICE || row.choice === DEAD_CHOICE || row.choice === WORSHIP_CHOICE;
+    return json(200, isGuide ? { verified: true } : { verified: true, analytics: paymentAnalytics(row) });
   }
 
   /* POST /api/event {e, s}: one anonymous click, added to a daily total. A
@@ -856,7 +864,7 @@ export function createHandler(deps) {
     }
     if (path === "/api/guide/status" && method === "GET") {
       const paidRow = await guidePaid(url, store);
-      return json(200, paidRow ? { paid: true, product: paidRow.choice === ENOCH_CHOICE ? "enoch" : paidRow.choice === DEAD_CHOICE ? "dead" : paidRow.choice === WORSHIP_CHOICE ? "worship" : "map" } : { paid: false });
+      return json(200, paidRow ? { paid: true, analytics: paymentAnalytics(paidRow), product: paidRow.choice === ENOCH_CHOICE ? "enoch" : paidRow.choice === DEAD_CHOICE ? "dead" : paidRow.choice === WORSHIP_CHOICE ? "worship" : "map" } : { paid: false });
     }
     if (path === "/api/guide/download" && method === "GET") {
       return guideDownload(request, env, url, store);

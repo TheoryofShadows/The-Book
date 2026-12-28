@@ -1,6 +1,6 @@
 /* /guide/download/: Stripe sends the buyer here with ?session_id=cs_...
    Ask the Worker whether a signed webhook recorded that checkout as a paid
-   guide purchase, then offer the file. Nothing is stored on the device. */
+   guide purchase, then offer the file. */
 (function () {
   var el = document.getElementById("guide-status");
   var btn = document.getElementById("guide-download");
@@ -34,6 +34,9 @@
             document.title = document.title.replace("map guide", "sermon packet");
           }
           ready();
+          if (typeof window.bookTrackPurchase === "function") {
+            window.bookTrackPurchase(id, j, "guide-" + (j.product || "map"), "guide");
+          }
         }
         else if (n < 20) setTimeout(function () { check(n + 1); }, 2000);
         else say("We have not seen this payment yet. If you just paid, wait a minute and refresh this page, or use the link in your email.");
