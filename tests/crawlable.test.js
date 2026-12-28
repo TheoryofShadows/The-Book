@@ -98,10 +98,12 @@ module.exports = async function crawlable(t, ctx) {
   const page = ctx.tally.watch(await ctx.browser.newPage(), 'crawlable');
   /* assets/analytics.js is let through: it writes nothing to the page, and on
      the test host it loads neither Google Analytics nor Clarity. Aborting it
-     only logged "Failed to load resource" on every page checked here. */
+     only logged "Failed to load resource" on every page checked here.
+     assets/track.js is also let through: it only adds a click listener and
+     writes nothing to the page. */
   /* A crawler runs nothing. Anything that only appears once a script has run
      is, to the thing being served here, not on the page at all. */
-  await page.route(u => /\.js$/.test(u.pathname) && u.hostname !== 'static.cloudflareinsights.com' && !u.pathname.endsWith('/assets/analytics.js'),
+  await page.route(u => /\.js$/.test(u.pathname) && u.hostname !== 'static.cloudflareinsights.com' && !u.pathname.endsWith('/assets/analytics.js') && !u.pathname.endsWith('/assets/track.js'),
                    r => r.abort());
 
   await page.goto(ctx.base + 'read/genesis/1/');
