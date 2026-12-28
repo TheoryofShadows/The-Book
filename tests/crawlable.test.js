@@ -246,12 +246,13 @@ module.exports = async function crawlable(t, ctx) {
   // /journeys/paul/.
   // Plus /enoch/quoted-in-the-bible/ (Stage 3).
   const enochQuoted = fs.existsSync(path.join(docs, 'enoch', 'quoted-in-the-bible', 'index.html')) ? 1 : 0;
+  const enochFaq = fs.existsSync(path.join(docs, 'enoch-faq', 'index.html')) ? 1 : 0;
   const journeys = fs.existsSync(path.join(docs, 'journeys', 'paul', 'index.html')) ? 1 : 0;
   // Plus /support/, listed while it is open for contributions (not noindex).
   const supportFile = path.join(docs, 'support', 'index.html');
   const support = fs.existsSync(supportFile) &&
     !fs.readFileSync(supportFile, 'utf8').includes('content="noindex"') ? 1 : 0;
-  const extras = 2 + 2 + 4 + 1 + 1 + 7 + 1 + 1 + 1 + 1 + 1 + journeys + enochQuoted + support + threads.length +
+  const extras = 2 + 2 + 4 + 1 + 1 + 7 + 1 + 1 + 1 + 1 + 1 + journeys + enochQuoted + enochFaq + support + threads.length +
     (places.length ? 1 + places.length : 0);
   t.check('the sitemap lists the root, the hubs, the threads and every page',
           locs.length === expected + extras,
