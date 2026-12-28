@@ -104,7 +104,7 @@ def write_enoch_faq(out_dir, bp):
         "Every chapter is free to read and listen to on The Book and Me.</p>",
         '<p class="chips">'
         '<a class="chip" href="../enoch-reading-plan/">224-Chapter Enoch Reading Plan</a> '
-        '<a class="chip" href="../read/1-enoch/">Read 1 Enoch</a> '
+        '<a class="chip" href="../read/1-enoch-the-book-of-the-watchers-chapters-1-36/">Read 1 Enoch</a> '
         '<a class="chip" href="../enoch/">Enoch Study Hub</a> '
         '<a class="chip" href="../places/">Biblical Places Map</a> '
         '<a class="chip" href="https://www.youtube.com/@thebookandme">24/7 YouTube Read-Along</a>'
