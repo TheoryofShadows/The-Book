@@ -471,6 +471,8 @@ def build(source: Path = SOURCE, docs: Path = ROOT / "docs", audits_source: Path
             json.dumps(concordance, ensure_ascii=False, separators=(",", ":")) + "\n",
             encoding="utf-8")
     add_sitemap_entry(docs, data["updated"])
+    import research_links
+    research_links.apply(docs, data["updated"])
     print("  research leads : %d" % len(data["records"]))
     print("  artifact audits: %d" % len(audits["targets"]))
     print("  evidence edges : %d" % len(graph["edges"]))

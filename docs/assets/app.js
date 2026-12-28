@@ -8,6 +8,17 @@
   var DATA = "data/";
   var main = document.getElementById("main");
 
+  /* The static HTML points crawlers and no-script visitors at real pages.
+     With the reader running, the same navigation stays inside the reader. */
+  document.querySelectorAll("a[data-reader-route]").forEach(function (a) {
+    a.addEventListener("click", function (event) {
+      if (event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      location.hash = "#/" + a.getAttribute("data-reader-route");
+    });
+  });
+
   /* ---------------- tiny helpers ---------------- */
 
   function el(tag, attrs, kids) {

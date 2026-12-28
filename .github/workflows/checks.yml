@@ -98,6 +98,8 @@ jobs:
         run: python3 tools/audit_page_value.py docs
       - name: Audit sitemap and canonical indexability
         run: python3 tools/audit_indexability.py docs
+      - name: Audit research links and sitemap coverage
+        run: python3 tools/audit_research_links.py docs
 
       # The map is meant to cost less than a photograph. A simplification
       # threshold is easy to loosen by accident and the result is still a
