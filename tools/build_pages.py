@@ -391,6 +391,7 @@ def footer(depth, what="a plain page of one chapter", coffee=True):
     <a href="{up}resources/">Bible study resources</a> ·
     <a href="{up}places/">Places of the Bible</a> ·
     <a href="{up}enoch/">Enoch</a> ·
+    <a href="{up}discover/">Research Library</a> ·
     <a href="{up}enoch-reading-plan/">Enoch reading plan</a> ·
     <a href="{up}shorts/">Shorts briefs</a> ·
     <a href="{up}podcast/">Podcast</a> ·

@@ -234,7 +234,7 @@ class TheManifestIsAnApp(unittest.TestCase):
         self.assertEqual([s["url"] for s in shortcuts], ["./#/", "./#/timeline"])
         with open(os.path.join(DOCS, "assets", "app.js"), encoding="utf-8") as fh:
             js = fh.read()
-        self.assertIn('href="#/timeline"', index())
+        self.assertIn('href="/timeline/" data-route="timeline" data-reader-route="timeline"', index())
         self.assertIn('"#/timeline"', js)
         for s in shortcuts:
             self.assertTrue(s["url"].startswith(manifest()["scope"]))

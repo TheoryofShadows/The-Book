@@ -120,6 +120,11 @@ def main() -> int:
     body = body.replace('<script src="assets/startup-guard.js"></script>',
                         "<script>\n" + guard + "\n</script>")
     body = strip_online_only(body)
+    # The downloaded reader has no separate static pages beside it.
+    for route in ("timeline", "threads", "contents"):
+        body = body.replace(
+            f'<a href="/{route}/" data-route="{route}" data-reader-route="{route}">',
+            f'<a href="#/{route}" data-route="{route}">')
 
     # Only the body survives the split above, so the tab icon has to be put
     # back by hand or the offline copy is the one place the mark is missing.
