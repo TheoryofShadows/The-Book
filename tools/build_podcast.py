@@ -272,6 +272,9 @@ def render(items, fetched):
         wid, index, heading, url, excerpt, nbytes = row
         enclosure = op3_url(audio_catalog.m4a_url(wid, index))
         desc = excerpt or heading
+        # Show notes point listeners to the chapter page, where they can read
+        # along and find the related places and research.
+        desc = "%s\n\nRead and listen to this chapter free: %s" % (desc, url)
         parts.append("<item>")
         parts.append("<title>%s</title>" % cdata(heading))
         parts.append("<description>%s</description>" % cdata(desc))
