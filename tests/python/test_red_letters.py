@@ -80,7 +80,7 @@ class Alignment(unittest.TestCase):
         self.assertEqual(ranges, [[0, len(reader)]])
 
     def test_full_verse_fallback_does_not_hide_unrelated_wording_drift(self):
-        with self.assertRaisesRegex(ValueError, "cannot safely align"):
+        with self.assertRaisesRegex(ValueError, "token streams differ"):
             red.align_marked_ranges(
                 "“Jerusalem, Jerusalem, who kills the prophets!”",
                 [(0, len("“Jerusalem, Jerusalem, who kills the prophets!”"))],
