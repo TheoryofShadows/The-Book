@@ -184,7 +184,8 @@ module.exports = async function crawlable(t, ctx) {
   t.check('the seven-trumpets thread preserves all seven blasts in order and does not invent a date',
           blastOrder.every((position, i) => position >= 0 &&
             (i === 0 || position > blastOrder[i - 1])) &&
-          trumpetThread.indexOf('no year, date, or calculation') !== -1,
+          trumpetThread.indexOf('no year, date, or calculation') !== -1 &&
+          trumpetThread.indexOf('Seal up the things which the seven thunders said') !== -1,
           blastOrder.join(', ') + ' | ' + trumpetThread.slice(-180));
 
   /* The one thread that reaches furthest back reads its span off the eras it
