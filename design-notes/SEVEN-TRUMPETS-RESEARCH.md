@@ -14,7 +14,7 @@ Do not state that the trumpets must be seven future calendar events. The relatio
 | Passage | What it contributes | Editorial limit |
 |---|---|---|
 | Zephaniah 1:14–16 | Trumpet as alarm on the day of Yahweh, with darkness and judgment. | A prophetic motif, not a timetable for Revelation. |
-| Joshua 6:4–5, 16, 20 | Seven ram's-horn trumpets, priests, the Ark, a seven-day procession, and Jericho's fall. | A narrative and ritual procession, not an explicit prediction of Revelation. |
+| Joshua 6:4–5, 15–16, 20 | Seven ram's-horn trumpets, priests, the Ark, a seven-day procession, and Jericho's fall. | A narrative and ritual procession, not an explicit prediction of Revelation. |
 | Exodus 7:20–21 | Waters become blood and fish die. | A plague motif echoed in Revelation's sea imagery; not the same event. |
 | Exodus 9:23–25 | Hail and fire strike Egypt. | A plague motif echoed in the first trumpet. |
 | Exodus 10:22–23 | Darkness over Egypt. | A plague motif echoed in the fourth trumpet, with different scale and details. |
