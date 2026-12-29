@@ -26,12 +26,12 @@ EXPECTED_BOOKS = {
     "ACT": "acts", "1CO": "1-corinthians", "2CO": "2-corinthians",
     "1TI": "1-timothy", "REV": "revelation",
 }
-WORD = re.compile(r"[\w]+(?:[’'][\w]+)*(?:-[\w]+)*", re.UNICODE)
+WORD = re.compile(r"[\w]+(?:[’'][\w]+)*(?:\s*[-‐‑–—]\s*[\w]+)*", re.UNICODE)
 SKIP_TAGS = {"f", "x"}
 
 def token_key(value: str) -> str:
     value = unicodedata.normalize("NFKC", value).casefold().replace("’", "'")
-    return re.sub(r"[-‐‑–—]", "", value)
+    return re.sub(r"[\s‐‑–—-]", "", value)
 
 def tokens(value: str):
     return [(m.group(0), m.start(), m.end(), token_key(m.group(0)))
@@ -176,6 +176,14 @@ def align_marked_ranges(source_text: str, source_ranges, target_text: str, ref):
         for offset in range(size):
             mapping[a + offset] = b + offset
     output = []
+    if len(source_ranges) == 1:
+        left, right = source_ranges[0]
+        all_marked = [i for i, token in enumerate(src_tokens)
+                      if token[1] < right and token[2] > left]
+        # A single WJ block covering every source word marks the entire verse.
+        # Preserve the reader's full punctuation even when edition wording differs.
+        if src_tokens and len(all_marked) == len(src_tokens):
+            return [[0, len(target_text)]] if target_text else []
     for left, right in source_ranges:
         marked = [i for i, token in enumerate(src_tokens)
                   if token[1] < right and token[2] > left]
