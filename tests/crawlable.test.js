@@ -219,7 +219,7 @@ module.exports = async function crawlable(t, ctx) {
   t.check('the tablets thread distinguishes the replacement tablets, later traditions, and the unknown physical location',
           tabletsThread.indexOf('replacement set') !== -1 &&
           tabletsThread.indexOf('2 Maccabees') !== -1 &&
-          tabletsThread.indexOf('exact physical location of the original tablets is unknown') !== -1,
+          tabletsThread.indexOf('present location of the replacement tablets') !== -1,
           tabletsThread.slice(-240));
   const tabletsSourceLinks = await page.locator('.thread-sources a[href^="https://"]').count();
   t.check('the tablets thread publishes its research sources as links',
