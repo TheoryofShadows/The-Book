@@ -198,9 +198,15 @@ module.exports = async function crawlable(t, ctx) {
           trumpetThread.indexOf('Seal up the things which the seven thunders said') !== -1,
           blastOrder.join(', ') + ' | ' + trumpetThread.slice(-180));
 
-  const tabletsLinks = await page.locator('.thread-list a[href*="ten-commandments-tablets"]').count();
+  const tabletsHubLinks = page.locator('.thread-list a').filter({
+    hasText: 'Where are the tablets of the Ten Commandments?'
+  });
+  const tabletsLinks = await tabletsHubLinks.count();
+  const tabletsHref = tabletsLinks === 1
+    ? await tabletsHubLinks.first().getAttribute('href') : '(no unique title link)';
   t.check('the tablets investigation is linked from the hub',
-          tabletsLinks === 1, tabletsLinks + ' matching links');
+          tabletsLinks === 1 && tabletsHref.includes('ten-commandments-tablets'),
+          tabletsLinks + ' title links; href=' + tabletsHref);
 
   await page.goto(ctx.base + 'threads/ten-commandments-tablets/');
   const tabletsThread = await page.locator('body').innerText();
