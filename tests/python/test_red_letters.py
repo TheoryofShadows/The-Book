@@ -55,6 +55,20 @@ class Alignment(unittest.TestCase):
         self.assertEqual([source[a:b] for a, b in ranges],
                          ["First words", "second words"])
 
+
+    def test_fully_marked_verse_survives_edition_wording_difference(self):
+        source = "“Jerusalem, Jerusalem, who kills the prophets!”"
+        reader = "“Jerusalem, Jerusalem, the city that kills the prophets!”"
+        ranges = red.align_marked_ranges(source, [(0, len(source))], reader, "MAT.23.37")
+        self.assertEqual(ranges, [[0, len(reader)]])
+
+    def test_hyphen_spacing_does_not_break_a_marked_word(self):
+        source = "He has a sharp two-edged sword"
+        reader = "He has a sharp two- edged sword"
+        start, end = source.index("two"), len(source)
+        ranges = red.align_marked_ranges(source, [(start, end)], reader, "REV.2.12")
+        self.assertEqual([reader[a:b] for a, b in ranges], ["two- edged sword"])
+
     def test_unmatched_marked_word_fails_closed(self):
         with self.assertRaisesRegex(ValueError, "cannot safely align"):
             red.align_marked_ranges("Jesus said", [(0, 10)], "Jesus spoke", "MAT.1.1")
