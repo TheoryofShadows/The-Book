@@ -12,11 +12,45 @@ from __future__ import annotations
 import json
 import os
 import sys
+from urllib.parse import urlsplit
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from threads import THREADS  # noqa: E402
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "docs/data"
+
+
+def validate_sources(thread_id, sources):
+    """Reject unsafe or incomplete external references before publishing them."""
+    errors = []
+    if not isinstance(sources, list):
+        return [f"{thread_id}: sources must be a list"]
+    for index, source in enumerate(sources, 1):
+        prefix = f"{thread_id}: source {index}"
+        if not isinstance(source, dict):
+            errors.append(f"{prefix} must be an object")
+            continue
+        title, url = source.get("title"), source.get("url")
+        if not isinstance(title, str) or not title.strip():
+            errors.append(f"{prefix} needs a non-empty title")
+        if not isinstance(url, str) or not url.strip():
+            errors.append(f"{prefix} needs a non-empty URL")
+            continue
+        if any(char.isspace() or ord(char) < 32 for char in url):
+            errors.append(f"{prefix} URL contains whitespace or control characters")
+            continue
+        try:
+            parsed = urlsplit(url)
+            port = parsed.port
+        except ValueError:
+            errors.append(f"{prefix} URL is malformed")
+            continue
+        if (parsed.scheme.lower() != "https" or not parsed.hostname
+                or parsed.username is not None or parsed.password is not None):
+            errors.append(f"{prefix} URL must be an HTTPS address without credentials")
+        if source.get("note") is not None and not isinstance(source.get("note"), str):
+            errors.append(f"{prefix} note must be text")
+    return errors
 
 
 def main() -> int:
@@ -31,6 +65,7 @@ def main() -> int:
     out, problems = [], []
 
     for thread in THREADS:
+        problems.extend(validate_sources(thread['id'], thread.get('sources', [])))
         stops = []
         for stop in thread["stops"]:
             wid = stop["work"]
