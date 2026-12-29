@@ -2,8 +2,8 @@
 """Build character ranges for official USFX Words-of-Jesus markup.
 
 Maps the source <wj> ranges onto existing reader verse text without rewriting
-Scripture. The source archive is deliberately not vendored; pass the signed
-eBible ZIP or its extracted XML. The XML digest is pinned below.
+Scripture. The source archive is deliberately not vendored; pass the signed eBible ZIP.
+The XML digest and signing-key fingerprint are pinned below.
 """
 from __future__ import annotations
 import argparse
@@ -303,7 +303,7 @@ def verify_archive(archive_path: str | Path) -> bytes:
             def gpg(arguments, **kwargs):
                 try:
                     return subprocess.run(
-                        ["gpg", "--batch", "--homedir", home, *arguments],
+                        ["gpg", "--batch", "--no-auto-key-retrieve", "--homedir", home, *arguments],
                         stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                         check=False, **kwargs)
                 except FileNotFoundError as exc:
