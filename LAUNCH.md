@@ -53,7 +53,7 @@ publishes what it is missing.
 > OCR, and each says on its own page which witness it follows, what portion is
 > printed, and what has not been checked about it.
 >
-> There are also 11 thematic threads that follow an idea across the corpus in
+> There are also 12 thematic threads that follow an idea across the corpus in
 > composition order — where the afterlife arrives in the Hebrew Bible, what
 > the New Testament is doing when it quotes 1 Enoch, and so on.
 >
