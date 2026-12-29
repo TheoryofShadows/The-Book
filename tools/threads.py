@@ -21,9 +21,10 @@ text. Where a thread contains a genuine disagreement between the sources, it
 says that rather than resolving it.
 
 WHICH QUESTIONS. The first six were chosen because the arrangement makes them
-answerable. The five after them were chosen the other way round -- from what
-people actually ask -- and since that is an editorial claim it carries its
-sources:
+answerable. Five more were chosen the other way round -- from what people
+actually ask -- and since that is an editorial claim it carries its sources.
+The twelfth, the seven trumpets of Revelation, was added in response to a
+reader's question; it is not presented as a search-frequency ranking.
 
     what a woman may do   #1 on the top twenty GotQuestions.org publishes
                           from the questions put to it
@@ -50,9 +51,10 @@ That rule also decides what is left out. Much of the frequently asked list is
 a request for a ruling -- tattoos, gambling, tithing, what a believer should
 do. A ruling is not something a chronological arrangement can produce, and a
 thread that tried would be this volume asserting an editorial position with no
-citation behind it, which is the one move it says it does not make. The five
-here were picked from the list because each is a question the texts themselves
-answer more than once, and differently.
+citation behind it, which is the one move it says it does not make. Those five were picked from the lists because each is a question the texts
+themselves answer more than once, and differently. The seventh-trumpets thread
+is a separate reader-requested investigation, and follows the same textual
+standard without claiming to be a frequently asked question.
 """
 
 from __future__ import annotations
@@ -718,7 +720,7 @@ THREADS = [
         "id": "seven-trumpets",
         "title": "When do the seven trumpets of Revelation happen?",
         "question": "Revelation sets seven trumpet blasts inside a vision of judgment, but gives no calendar date. Across this collection, trumpets summon worshippers, announce sacred time, signal war, accompany divine appearances, and proclaim gathering or judgment. Read those earlier uses before following Revelation's seven blasts in sequence.",
-        "closing": "Revelation gives an order within the vision, not a date in human history. After the seventh seal is opened, seven angels receive trumpets (8:1–2). The first four sound in chapter 8; the fifth and sixth in chapter 9; chapters 10 and 11:1–13 form an interlude; the seventh sounds in 11:15 and is followed by a proclamation of God's reign and judgment. The book supplies no year or calendar date. Christian interpreters have read the imagery as events chiefly fulfilled in the ancient past, recurring symbols of judgment across history, or events still to come. Earlier passages explain the symbolic vocabulary, but do not prove that Revelation is a replay of Jericho or that a date can be calculated. Within the vision, the trumpets follow the seventh seal and lead to the proclamation of God's reign; in human history, their timing remains disputed.",
+        "closing": "Revelation gives an order within the vision, not a date in human history. After the seventh seal is opened, seven angels receive trumpets (8:1–2). The first four sound in chapter 8; the fifth and sixth in chapter 9; chapters 10 and 11:1–13 form an interlude; the seventh sounds in 11:15 and is followed by a proclamation of God's reign and judgment. The book supplies no year, date, or calculation for the fulfillment. Christian interpreters have read the imagery as events chiefly fulfilled in the ancient past, recurring symbols of judgment across history, or events still to come. Earlier passages explain the symbolic vocabulary, but do not prove that Revelation is a replay of Jericho or that a date can be calculated. Within the vision, the trumpets follow the seventh seal and lead to the proclamation of God's reign; in human history, their timing remains disputed.",
         "stops": [
             {"work": "isaiah-1-39-first-isaiah", "chapter": 26, "verses": [13], "why": "Isaiah's great trumpet gathers exiles from Assyria and Egypt to worship in Jerusalem. It is a trumpet of restoration, not destruction. Chapters 24–27 are often treated as a later literary layer than the eighth-century material around them, although this volume keeps Isaiah 1–39 together."},
             {"work": "zephaniah", "chapter": 0, "verses": [14, 15, 16], "why": "The trumpet is an alarm on the day of Yahweh: wrath, distress, darkness and judgment against fortified cities. This is an important prophetic background for later apocalyptic imagery."},
