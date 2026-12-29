@@ -123,6 +123,7 @@ def main() -> int:
             "title": thread["title"],
             "question": thread["question"],
             "closing": thread["closing"],
+            "sources": thread.get("sources", []),
             "sections": {
                 "earliest": by_order[0]["section"] if by_order else "",
                 "latest": by_order[-1]["section"] if by_order else "",
