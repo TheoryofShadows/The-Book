@@ -339,7 +339,7 @@ def topbar(depth):
     # Timeline and Threads have real pages of their own now, so they point at
     # them rather than at a fragment, the way Contents always has. A link to
     # #/threads from a static page is a link a crawler cannot follow and a
-    # preview cannot unfurl, which for the twelve threads -- the one thing
+    # preview cannot unfurl, which for the thirteen threads -- the one thing
     # here a canonical Bible cannot do -- meant the argument of the site was
     # the only part of it with no indexable address.
     nav = [
@@ -1659,7 +1659,7 @@ def contents_page(manifest, out_dir):
 #
 # These two are the site's argument, and until now they were the two parts of
 # it with no address a crawler, a preview card or a footnote could use. The
-# reader has 2,655 chapters at real URLs and twelve threads at fragments --
+# reader has 2,655 chapters at real URLs and thirteen threads at fragments --
 # which is the wrong way round, because the chapters are in every Bible and
 # the threads are the thing this arrangement exists to make possible.
 
