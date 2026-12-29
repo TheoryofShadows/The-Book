@@ -94,7 +94,7 @@ class Alignment(unittest.TestCase):
         self.assertEqual([reader[a:b] for a, b in ranges], ["two- edged sword"])
 
     def test_unmatched_marked_word_fails_closed(self):
-        with self.assertRaisesRegex(ValueError, "cannot safely align"):
+        with self.assertRaisesRegex(ValueError, "token streams differ"):
             red.align_marked_ranges("Jesus said", [(0, 10)], "Jesus spoke", "MAT.1.1")
 
     def test_unmarked_word_differences_also_fail_closed(self):
