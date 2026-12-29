@@ -173,6 +173,20 @@ module.exports = async function crawlable(t, ctx) {
           (await page.locator('.thread-list a').count()) === 12,
           await page.locator('.thread-list a').count() + ' of 12');
 
+  await page.goto(ctx.base + 'threads/seven-trumpets/');
+  const trumpetThread = await page.locator('body').innerText();
+  const blastOrder = [
+    'The first sounded', 'The second angel sounded',
+    'The third angel sounded', 'The fourth angel sounded',
+    'The fifth angel sounded', 'The sixth angel sounded',
+    'The seventh angel sounded'
+  ].map(label => trumpetThread.indexOf(label));
+  t.check('the seven-trumpets thread preserves all seven blasts in order and does not invent a date',
+          blastOrder.every((position, i) => position >= 0 &&
+            (i === 0 || position > blastOrder[i - 1])) &&
+          trumpetThread.indexOf('no year, date, or calculation') !== -1,
+          blastOrder.join(', ') + ' | ' + trumpetThread.slice(-180));
+
   /* The one thread that reaches furthest back reads its span off the eras it
      actually touches. Its third stop is the Isaiah apocalypse, which this
      volume files in Section II with the rest of Isaiah 1-39, so reading the
