@@ -77,9 +77,10 @@ class USFXWordsOfJesus(ContentHandler):
         elif tag == "wj":
             self.wj_depth += 1
             if self.wj_depth == 1:
-                self.wj_count += 1
                 row = self._row()
                 self.open_wj = len(row["chars"]) if row is not None else None
+                if row is not None:
+                    self.wj_count += 1
 
     def endElement(self, name):
         tag = name.lower()
