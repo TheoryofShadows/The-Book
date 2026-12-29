@@ -5,7 +5,7 @@
 
 ## Editorial answer
 
-Revelation gives a literary sequence, not a calendar date. Seven trumpets are handed to seven angels after the seventh seal (Rev 8:1–2). The first four sound in Rev 8:7–13; the fifth and sixth in Rev 9:1–21; an interlude runs through Rev 10:1–11:14; and the seventh sounds in Rev 11:15–19. The book's opening and closing frame the vision with urgency ("soon," "near," and "I am coming quickly"), but do not supply a year, date, or calculation for the trumpet judgments.
+Revelation gives a literary sequence, not a calendar date. Seven trumpets are handed to seven angels after the seventh seal (Rev 8:1–2). The first four sound in Rev 8:7–13; the fifth and sixth in Rev 9:1–21; an interlude runs through Rev 10:1–11:14; and the seventh sounds in Rev 11:15–19. The book's opening and closing frame the vision with urgency ("soon," "near," and "I am coming soon"), but do not supply a year, date, or calculation for the trumpet judgments.
 
 Do not state that the trumpets must be seven future calendar events. The relationship between the seals, trumpets, and bowls is disputed: some interpreters read them as successive stages; others see overlapping or recapitulating cycles that revisit and intensify judgment. Major interpretive approaches include preterist, futurist, historicist, and idealist readings, with many interpreters combining elements.
 
