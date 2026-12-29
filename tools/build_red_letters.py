@@ -7,7 +7,6 @@ eBible ZIP or its extracted XML. The XML digest is pinned below.
 """
 from __future__ import annotations
 import argparse
-import difflib
 import hashlib
 import json
 import os
@@ -61,7 +60,6 @@ class USFXWordsOfJesus(ContentHandler):
         self.book = self.chapter = self.verse = None
         self.skip_depth = 0
         self.wj_depth = 0
-        self.open_wj = None
         self.rows = {}
         self.wj_count = 0
 
@@ -96,7 +94,6 @@ class USFXWordsOfJesus(ContentHandler):
             self.wj_depth += 1
             if self.wj_depth == 1:
                 row = self._row()
-                self.open_wj = len(row["chars"]) if row is not None else None
                 if row is not None:
                     self.wj_count += 1
 
@@ -109,12 +106,6 @@ class USFXWordsOfJesus(ContentHandler):
             return
         if tag == "wj" and self.wj_depth:
             self.wj_depth -= 1
-            if self.wj_depth == 0:
-                row = self._row()
-                if row is not None and self.open_wj is not None:
-                    row.setdefault("raw_ranges", []).append(
-                        (self.open_wj, len(row["chars"])))
-                self.open_wj = None
         elif tag == "book":
             self.book = self.chapter = self.verse = None
 
@@ -186,13 +177,15 @@ def load_reader_verses(works_dir: Path):
 
 def align_marked_ranges(source_text: str, source_ranges, target_text: str, ref):
     src_tokens, dst_tokens = tokens(source_text), tokens(target_text)
-    matcher = difflib.SequenceMatcher(
-        a=[x[3] for x in src_tokens], b=[x[3] for x in dst_tokens],
-        autojunk=False)
-    mapping = {}
-    for a, b, size in matcher.get_matching_blocks():
-        for offset in range(size):
-            mapping[a + offset] = b + offset
+    source_keys = [x[3] for x in src_tokens]
+    target_keys = [x[3] for x in dst_tokens]
+    if source_keys != target_keys:
+        raise ValueError(
+            f"{ref}: source and reader token streams differ; refusing ambiguous alignment; "
+            f"source={source_text!r}; reader={target_text!r}")
+    # After exact token-stream agreement, offsets map one-to-one. This avoids
+    # SequenceMatcher choosing the wrong occurrence of a repeated word.
+    mapping = {index: index for index in range(len(src_tokens))}
     output = []
     if len(source_ranges) == 1:
         left, right = source_ranges[0]
@@ -299,7 +292,7 @@ def verify_archive(archive_path: str | Path) -> bytes:
         raise ValueError(f"cannot open eBible archive: {exc}") from exc
 
     with archive:
-        xml_name, xml_bytes = _archive_member(archive, "eng-web_usfx.xml")
+        _, xml_bytes = _archive_member(archive, "eng-web_usfx.xml")
         _, manifest_bytes = _archive_member(archive, "signature.txt")
         _, signature_bytes = _archive_member(archive, "signature.txt.asc")
         _, keys_bytes = _archive_member(archive, "keys.asc")
