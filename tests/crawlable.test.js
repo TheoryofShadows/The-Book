@@ -169,9 +169,9 @@ module.exports = async function crawlable(t, ctx) {
 
   await page.goto(ctx.base + 'threads/');
   const hub = await page.locator('body').innerText();
-  t.check('the threads hub lists all twelve as real anchors',
-          (await page.locator('.thread-list a').count()) === 12,
-          await page.locator('.thread-list a').count() + ' of 12');
+  t.check('the threads hub lists all thirteen as real anchors',
+          (await page.locator('.thread-list a').count()) === 13,
+          await page.locator('.thread-list a').count() + ' of 13');
 
   const trumpetLinks = await page.locator('.thread-list a[href*="seven-trumpets"]').count();
   t.check('the seven-trumpets investigation is linked from the hub',
@@ -197,6 +197,24 @@ module.exports = async function crawlable(t, ctx) {
           trumpetThread.indexOf('no year, date, or calculation') !== -1 &&
           trumpetThread.indexOf('Seal up the things which the seven thunders said') !== -1,
           blastOrder.join(', ') + ' | ' + trumpetThread.slice(-180));
+
+  const tabletsLinks = await page.locator('.thread-list a[href*="ten-commandments-tablets"]').count();
+  t.check('the tablets investigation is linked from the hub',
+          tabletsLinks === 1, tabletsLinks + ' matching links');
+
+  await page.goto(ctx.base + 'threads/ten-commandments-tablets/');
+  const tabletsThread = await page.locator('body').innerText();
+  t.check('the tablets investigation has its own crawlable title',
+          (await page.title()).indexOf('Where are the tablets of the Ten Commandments?') === 0,
+          await page.title());
+  const tabletsStopLinks = await page.locator('a[href*="../read/"], a[href*="read/"]').count();
+  t.check('the tablets investigation links its evidence stops to source chapters',
+          tabletsStopLinks >= 14, tabletsStopLinks + ' source links');
+  t.check('the tablets thread distinguishes the replacement tablets, later traditions, and the unknown physical location',
+          tabletsThread.indexOf('replacement set') !== -1 &&
+          tabletsThread.indexOf('2 Maccabees') !== -1 &&
+          tabletsThread.indexOf('exact physical location of the original tablets is unknown') !== -1,
+          tabletsThread.slice(-240));
 
   /* The one thread that reaches furthest back reads its span off the eras it
      actually touches. Its third stop is the Isaiah apocalypse, which this
