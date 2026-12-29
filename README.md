@@ -113,8 +113,8 @@ sacrifice or justice. Where does Satan come from — and there the census of
 2 Samuel 24 is retold in 1 Chronicles 21 two or three centuries later with
 Satan in the sentence where Yahweh used to be. The reader-requested thread
 *When will the seven trumpets of Revelation happen?* follows trumpet imagery
-from restoration and worship through prophetic judgment to Revelation, without
-claiming a calendar date for the vision.
+from ritual and war through prophetic judgment and New Testament gathering to
+Revelation, without claiming a calendar date for the vision.
 
 A thread names references only. `tools/build_threads.py` resolves every one of
 them against the published text, pulls the verse out of the same JSON the
