@@ -75,7 +75,6 @@ jobs:
           if ! git diff --quiet -- docs/data; then
             echo "::error::docs/data is out of date with source/. Run ./tools/build.sh and commit."
             git diff --stat -- docs/data
-            git diff -- docs/data/threads.json
             exit 1
           fi
       # Exits non-zero on any finding that is not in tools/audit-baseline.txt.
