@@ -113,7 +113,7 @@ THREADS = [
                     "with the language: souls in the hand of God, immortality "
                     "rather than bodies rising. Two different pictures now sit "
                     "in the same collection."},
-            {"work": "1-thessalonians", "chapter": 3, "verses": [13, 14, 16, 17],
+            {"work": "1-thessalonians", "chapter": 3, "verses": [13, 14, 15, 16, 17],
              "why": "c. 50 CE, the earliest surviving Christian document. Its "
                     "subject is grief: members of the congregation have died "
                     "and were not expected to. The answer given is bodily and "
