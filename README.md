@@ -138,8 +138,9 @@ advertised a thread running IV to IX when it runs II to IX — understating the
 one thread that travels furthest, on the card whose only job is to say how far
 it travels.
 
-Five of the twelve start from what people actually ask, and because that is an
-editorial claim it carries citations. *What may a woman do?* is first on the
+Five of the twelve are drawn from published question lists and carry
+citations; the sixth reader-requested addition is identified as such, not
+presented as a search-frequency ranking. *What may a woman do?* is first on the
 top twenty [GotQuestions.org][gq] publishes from the questions put to it, and
 *Can a marriage be ended?* is twentieth; *Who wrote the Bible?* heads the
 [lists compiled from search][fatb] rather than from submissions; the end of
