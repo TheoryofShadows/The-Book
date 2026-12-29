@@ -744,7 +744,7 @@ THREADS = [
              "why": "After the seventh seal is opened, seven angels receive trumpets. The first four blasts bring judgments involving land, sea, waters and the heavenly lights; an eagle announces three woes still to come."},
             {"work": "revelation", "chapter": 8, "verses": [1, 2, 3, 4, 5, 6, 13, 14, 15, 16, 17, 18, 19, 20, 21],
              "why": "The fifth and sixth trumpets unleash the visions of the abyss and the Euphrates-bound angels. The chapter gives the events a sequence, but not a date that can be placed on a modern calendar."},
-            {"work": "revelation", "chapter": 9, "verses": [5, 6, 7],
+            {"work": "revelation", "chapter": 9, "verses": [4, 5, 6, 7],
              "why": "The mighty angel's oath says there will be no more delay and that God's mystery will be completed when the seventh angel is about to sound. The seven thunders, however, are expressly sealed and not written down."},
             {"work": "revelation", "chapter": 10, "verses": [14, 15, 16, 17, 18, 19],
              "why": "The seventh trumpet sounds after the second woe. Heaven announces God's reign, judgment, reward for the faithful and the opening of the heavenly temple, where the Ark of the covenant is seen."}
