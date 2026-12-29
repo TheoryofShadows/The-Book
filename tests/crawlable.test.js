@@ -146,7 +146,7 @@ module.exports = async function crawlable(t, ctx) {
           two.indexOf('Now the serpent was more subtle') === -1,
           two.slice(0, 50).replace(/\s+/g, ' '));
 
-  /* The threads are the argument. Eleven of them, each following one
+  /* The threads are the argument. Twelve of them, each following one
      question across eight hundred years of writing, and until now the only
      part of the site with no address a crawler could ask for or a preview
      could unfurl -- while 2,537 chapters, which are in every Bible ever
@@ -169,9 +169,34 @@ module.exports = async function crawlable(t, ctx) {
 
   await page.goto(ctx.base + 'threads/');
   const hub = await page.locator('body').innerText();
-  t.check('the threads hub lists all eleven as real anchors',
-          (await page.locator('.thread-list a').count()) === 11,
-          await page.locator('.thread-list a').count() + ' of 11');
+  t.check('the threads hub lists all twelve as real anchors',
+          (await page.locator('.thread-list a').count()) === 12,
+          await page.locator('.thread-list a').count() + ' of 12');
+
+  const trumpetLinks = await page.locator('.thread-list a[href*="seven-trumpets"]').count();
+  t.check('the seven-trumpets investigation is linked from the hub',
+          trumpetLinks === 1, trumpetLinks + ' matching links');
+
+  await page.goto(ctx.base + 'threads/seven-trumpets/');
+  const trumpetThread = await page.locator('body').innerText();
+  t.check('the seven-trumpets investigation has its own crawlable title',
+          (await page.title()).indexOf('When will the seven trumpets of Revelation happen?') === 0,
+          await page.title());
+  const trumpetStopLinks = await page.locator('a[href*="../read/"], a[href*="read/"]').count();
+  t.check('the new investigation links its evidence stops to source chapters',
+          trumpetStopLinks >= 18, trumpetStopLinks + ' source links');
+  const blastOrder = [
+    'The first sounded', 'The second angel sounded',
+    'The third angel sounded', 'The fourth angel sounded',
+    'The fifth angel sounded', 'The sixth angel sounded',
+    'The seventh angel sounded'
+  ].map(label => trumpetThread.indexOf(label));
+  t.check('the seven-trumpets thread preserves all seven blasts in order and does not invent a date',
+          blastOrder.every((position, i) => position >= 0 &&
+            (i === 0 || position > blastOrder[i - 1])) &&
+          trumpetThread.indexOf('no year, date, or calculation') !== -1 &&
+          trumpetThread.indexOf('Seal up the things which the seven thunders said') !== -1,
+          blastOrder.join(', ') + ' | ' + trumpetThread.slice(-180));
 
   /* The one thread that reaches furthest back reads its span off the eras it
      actually touches. Its third stop is the Isaiah apocalypse, which this

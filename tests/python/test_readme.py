@@ -453,9 +453,9 @@ class TheCrawlablePageCount(unittest.TestCase):
     so it moves every time the parse finds another chapter, which is the same
     way the headline used to rot before the tests above were written.
 
-    Two values are correct and they are fourteen apart, which is exactly how an
-    off-by-one survives review: 2,709 is one page per work and one per
-    chapter, and 2,723 is those plus the eleven threads and the three hubs at
+    Two values are correct and they are fifteen apart, which is exactly how an
+    off-by-one survives review: 2,829 is one page per work and one per
+    chapter, and 2,844 is those plus the twelve threads and the three hubs at
     /contents/, /threads/ and /timeline/. A sentence about what the deploy
     writes under /read/ wants the first; a sentence about which pages carry a
     canonical or structured data wants the second, because the threads and the

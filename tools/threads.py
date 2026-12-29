@@ -21,9 +21,10 @@ text. Where a thread contains a genuine disagreement between the sources, it
 says that rather than resolving it.
 
 WHICH QUESTIONS. The first six were chosen because the arrangement makes them
-answerable. The five after them were chosen the other way round -- from what
-people actually ask -- and since that is an editorial claim it carries its
-sources:
+answerable. Five more were chosen the other way round -- from what people
+actually ask -- and since that is an editorial claim it carries its sources.
+The twelfth, the seven trumpets of Revelation, was added in response to a
+reader's question; it is not presented as a search-frequency ranking.
 
     what a woman may do   #1 on the top twenty GotQuestions.org publishes
                           from the questions put to it
@@ -50,9 +51,10 @@ That rule also decides what is left out. Much of the frequently asked list is
 a request for a ruling -- tattoos, gambling, tithing, what a believer should
 do. A ruling is not something a chronological arrangement can produce, and a
 thread that tried would be this volume asserting an editorial position with no
-citation behind it, which is the one move it says it does not make. The five
-here were picked from the list because each is a question the texts themselves
-answer more than once, and differently.
+citation behind it, which is the one move it says it does not make. Those five were picked from the lists because each is a question the texts
+themselves answer more than once, and differently. The seventh-trumpets thread
+is a separate reader-requested investigation, and follows the same textual
+standard without claiming to be a frequently asked question.
 """
 
 from __future__ import annotations
@@ -113,7 +115,7 @@ THREADS = [
                     "with the language: souls in the hand of God, immortality "
                     "rather than bodies rising. Two different pictures now sit "
                     "in the same collection."},
-            {"work": "1-thessalonians", "chapter": 3, "verses": [13, 14, 16, 17],
+            {"work": "1-thessalonians", "chapter": 3, "verses": [13, 14, 15, 16, 17],
              "why": "c. 50 CE, the earliest surviving Christian document. Its "
                     "subject is grief: members of the congregation have died "
                     "and were not expected to. The answer given is bodily and "
@@ -713,5 +715,48 @@ THREADS = [
                     "answer given is about God's timekeeping and God's "
                     "patience, not about a date."},
         ],
+    },
+    {
+        "id": "seven-trumpets",
+        "title": "When will the seven trumpets of Revelation happen?",
+        "question": "Across this collection, trumpets summon worshippers, announce sacred time, signal war, accompany divine appearances, and proclaim gathering or judgment. Read those earlier uses before following Revelation's seven blasts in sequence.",
+        "closing": "The literary sequence is clear: after the seventh seal, seven trumpets are given (8:1–2); the first four sound in 8:7–13; the fifth and sixth in 9:1–21; an interlude occupies 10:1–11:14; and the seventh sounds in 11:15–19. That is the order of the vision, not automatically a calendar of future events. Interpreters disagree about whether the seals, trumpets and bowls describe successive stages or overlapping cycles that retell and intensify the same judgments. Major approaches include preterist, futurist, historicist and idealist readings; many interpreters combine elements. These approaches locate the visions in relation to John's own time, the course of history, recurring patterns, or a final future crisis. Revelation gives urgency language such as 'soon' and 'near', but it supplies no year, date, or calculation for the seven trumpets. The earlier passages explain the imagery's scriptural vocabulary; they do not prove that Revelation simply repeats Jericho or that the trumpet events can be scheduled. The honest answer is: the book gives a sequence inside John's vision, but it does not settle a calendar date for fulfillment.",
+        "stops": [
+            {"work": "zephaniah", "chapter": 0, "verses": [14, 15, 16],
+             "why": "The trumpet is an alarm on the day of Yahweh: wrath, distress, darkness and judgment against fortified cities. This is an important prophetic background for later apocalyptic imagery."},
+            {"work": "joshua", "chapter": 5, "verses": [4, 5, 15, 16, 20],
+             "why": "At Jericho, seven priests carry seven ram's-horn trumpets before the Ark. On the seventh day the procession circles the city seven times; the blast and people's shout accompany the wall's fall. The shared imagery invites comparison, but Joshua does not predict Revelation's sequence."},
+            {"work": "exodus", "chapter": 6, "verses": [20, 21],
+             "why": "The Nile's waters become blood and the fish die. The second Revelation trumpet also turns part of the sea to blood; the echo is literary and theological, not evidence that the two scenes describe the same event."},
+            {"work": "exodus", "chapter": 8, "verses": [23, 24, 25],
+             "why": "Hail and fire strike Egypt. The first Revelation trumpet uses hail and fire imagery, recalling this plague while changing its scale and details."},
+            {"work": "exodus", "chapter": 9, "verses": [22, 23],
+             "why": "Darkness covers Egypt for three days. Revelation's fourth trumpet darkens a third of the sun, moon and stars; the shared imagery evokes Exodus, while the scale and details differ."},
+            {"work": "exodus", "chapter": 18, "verses": [16, 19],
+             "why": "At Sinai, an exceedingly loud trumpet accompanies thunder, lightning, cloud and the trembling people. The trumpet marks a divine appearance, not a seven-part judgment sequence."},
+            {"work": "numbers", "chapter": 9, "verses": [2, 3, 9, 10],
+             "why": "The two silver trumpets assemble the congregation, sound an alarm in war and mark festivals. Trumpets already signal public, military and sacred events."},
+            {"work": "joel", "chapter": 1, "verses": [1, 10, 11, 15],
+             "why": "Joel commands a trumpet alarm in Zion as the day of Yahweh approaches, then describes cosmic disturbance and asks who can endure that day. The date of Joel is debated."},
+            {"work": "zechariah-9-14", "chapter": 0, "verses": [14, 15],
+             "why": "Yahweh himself blows the trumpet as he appears to defend his people. The image joins divine intervention, battle and deliverance."},
+            {"work": "1-thessalonians", "chapter": 3, "verses": [13, 15, 16, 17],
+             "why": "Paul speaks of God's trumpet at the Lord's coming, when the dead in Christ rise and the living are gathered. This is resurrection imagery, not an explanation of Revelation's seven blasts."},
+            {"work": "1-corinthians", "chapter": 14, "verses": [51, 52],
+             "why": "Paul's 'last trumpet' marks resurrection and transformation. He does not identify it with Revelation's seventh trumpet."},
+            {"work": "matthew", "chapter": 23, "verses": [29, 30, 31],
+             "why": "Matthew places a great trumpet after cosmic signs and the coming of the Son of Man, when the chosen are gathered. Matthew does not name Revelation's seven-trumpet sequence."},
+            {"work": "revelation", "chapter": 0, "verses": [1, 3],
+             "why": "The opening frames the vision as things that must happen soon and says the time is near. It signals urgency to the first readers, but does not give a calendar date."},
+            {"work": "revelation", "chapter": 7, "verses": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+             "why": "After the seventh seal, seven angels receive trumpets. An altar scene presents the prayers of the saints before the blasts begin; the first four judgments then affect land, sea, fresh water and the heavenly lights. An eagle announces three woes."},
+            {"work": "revelation", "chapter": 8, "verses": [1, 3, 5, 6, 7, 8, 10, 12, 13, 14, 15, 18, 20, 21],
+             "why": "The fifth trumpet opens the abyss and releases the locusts; the sixth releases four angels at the Euphrates. The vision describes three plagues and says the survivors still refuse to repent."},
+            {"work": "revelation", "chapter": 9, "verses": [1, 2, 3, 4, 6, 7, 10, 11],
+             "why": "The interlude begins with a mighty angel and a little scroll. The seven thunders are expressly sealed; the angel swears there will be no more delay and that God's mystery will be completed when the seventh angel is about to sound. John is then told to prophesy again."},
+            {"work": "revelation", "chapter": 10, "verses": [3, 7, 11, 12, 13, 14, 15, 17, 18, 19],
+             "why": "The two witnesses occupy the rest of the interlude. After the second woe, the seventh trumpet sounds; heaven announces God's reign, judgment and reward, and the heavenly temple opens with the Ark of the covenant visible."},
+            {"work": "revelation", "chapter": 21, "verses": [6, 7],
+             "why": "The closing repeats that the events must happen soon and that the Lord is coming quickly. The book frames its visions with urgency, not a computable date."}        ]
     },
 ]
