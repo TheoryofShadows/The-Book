@@ -740,7 +740,7 @@ THREADS = [
              "why": "Joel commands a trumpet alarm in Zion as the day of Yahweh approaches, then describes cosmic disturbance and asks who can endure that day. The date of Joel is debated."},
             {"work": "zechariah-9-14", "chapter": 0, "verses": [14, 15],
              "why": "Yahweh himself blows the trumpet as he appears to defend his people. The image joins divine intervention, battle and deliverance."},
-            {"work": "1-thessalonians", "chapter": 3, "verses": [13, 15, 16, 17],
+            {"work": "1-thessalonians", "chapter": 3, "verses": [13, 14, 15, 16, 17],
              "why": "Paul speaks of God's trumpet at the Lord's coming, when the dead in Christ rise and the living are gathered. This is resurrection imagery, not an explanation of Revelation's seven blasts."},
             {"work": "1-corinthians", "chapter": 14, "verses": [51, 52],
              "why": "Paul's 'last trumpet' marks resurrection and transformation. He does not identify it with Revelation's seventh trumpet."},
