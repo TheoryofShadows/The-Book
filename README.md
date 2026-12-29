@@ -1189,9 +1189,9 @@ chapter it quotes; the timeline is the same reordering the reader draws as
 positioned bars, written out as a table with the ranges in words, because a
 crawler sees no bars and neither does anybody with the stylesheet off.
 
-That is 2,829 pages plus the hubs — one per work, one per chapter, one per
-thread, and three hubs at contents, threads and the timeline — and none of it
-is in this repository: it is derived, it is regenerated whenever the text
+That is 2,829 pages under /read/ — one per work and one per chapter — plus
+thirteen thread pages and three hubs at contents, threads and the timeline.
+None of those generated pages is committed to this repository: it is derived, it is regenerated whenever the text
 changes, and the deploy builds it into the Pages artifact, exactly as it does
 the offline copy.
 
@@ -1302,7 +1302,7 @@ The old address, `https://theoryofshadows.github.io/The-Book/`, still works:
 GitHub redirects it to the custom domain.
 
 Moving the site again is four places, and it is worth knowing which four.
-Every absolute address the 2,844 generated pages state about themselves —
+Every absolute address the 2,845 generated pages state about themselves —
 canonical, `og:url`, the sitemap, `robots.txt`, the 404 — comes from one
 constant, `BASE` in `tools/build_pages.py`. `docs/CNAME` is the second. The
 third is `docs/index.html`, which is the one hand-written page in the site and
