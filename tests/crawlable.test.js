@@ -215,6 +215,10 @@ module.exports = async function crawlable(t, ctx) {
           tabletsThread.indexOf('2 Maccabees') !== -1 &&
           tabletsThread.indexOf('exact physical location of the original tablets is unknown') !== -1,
           tabletsThread.slice(-240));
+  const tabletsSourceLinks = await page.locator('.thread-sources a[href^="https://"]').count();
+  t.check('the tablets thread publishes its research sources as links',
+          tabletsSourceLinks >= 5, tabletsSourceLinks + ' research sources');
+
 
   /* The one thread that reaches furthest back reads its span off the eras it
      actually touches. Its third stop is the Isaiah apocalypse, which this
