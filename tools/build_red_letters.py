@@ -10,15 +10,19 @@ import argparse
 import difflib
 import hashlib
 import json
+import os
 import re
+import subprocess
 import sys
+import tempfile
 import unicodedata
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from xml.sax import make_parser
 from xml.sax.handler import ContentHandler, feature_external_ges, feature_external_pes
 
 EXPECTED_XML_SHA256 = "e3921fbb702dfb0b7ccd08191e9b1eebb7ac9321f984e28eb56392e95cafde86"
+EXPECTED_SIGNING_FINGERPRINT = "54D714D76956DA6673DC1EEA5F62009D93505F26"
 SOURCE_URL = "https://ebible.org/Scriptures/eng-web_usfx.zip"
 SOURCE_EDITION = "World English Bible Classic (ENGWEB)"
 EXPECTED_BOOKS = {
@@ -28,6 +32,20 @@ EXPECTED_BOOKS = {
 }
 WORD = re.compile(r"[\w]+(?:[’'][\w]+)*(?:\s*[-‐‑–—]\s*[\w]+)*", re.UNICODE)
 SKIP_TAGS = {"f", "x"}
+
+# The source edition is pinned by the archive digest. These two reader verses
+# have known full-verse wording differences from the source edition. Permit a
+# whole-verse fallback only for the exact reader strings checked here.
+FULL_VERSE_READER_VARIANTS = {
+    "MAT.23.37": "“Jerusalem, Jerusalem, who kills the prophets and stones "
+                 "those who are sent to her! How often I would have gathered "
+                 "your children together, even as a hen gathers her chicks "
+                 "under her wings, and you would not!",
+    "LUK.13.34": "“Jerusalem, Jerusalem, you who kills the prophets and stones "
+                 "those who are sent to her! How often I wanted to gather your "
+                 "children together, like a hen gathers her own brood under her "
+                 "wings, and you refused!",
+}
 
 def token_key(value: str) -> str:
     value = unicodedata.normalize("NFKC", value).casefold().replace("’", "'")
@@ -182,7 +200,8 @@ def align_marked_ranges(source_text: str, source_ranges, target_text: str, ref):
                       if token[1] < right and token[2] > left]
         # A single WJ block covering every source word marks the entire verse.
         # Preserve the reader's full punctuation even when edition wording differs.
-        if src_tokens and len(all_marked) == len(src_tokens):
+        if (src_tokens and len(all_marked) == len(src_tokens)
+                and FULL_VERSE_READER_VARIANTS.get(ref) == target_text):
             return [[0, len(target_text)]] if target_text else []
     for left, right in source_ranges:
         marked = [i for i, token in enumerate(src_tokens)
@@ -252,8 +271,7 @@ def build(xml_bytes: bytes, works_dir: Path):
             "file": "eng-web_usfx.xml",
             "sha256": digest,
             "verified_manifest": "signature.txt.asc",
-            "verified_signing_key_fingerprint":
-                "54D714D76956DA6673DC1EEA5F62009D93505F26",
+            "verified_signing_key_fingerprint": EXPECTED_SIGNING_FINGERPRINT,
             "markup": "USFX <wj> (Words of Jesus)",
         },
         "counts": {"books": 9, "marked_verses": marked_verses,
@@ -261,23 +279,125 @@ def build(xml_bytes: bytes, works_dir: Path):
         "works": result,
     }
 
-def read_xml(args):
-    if args.archive:
-        with zipfile.ZipFile(args.archive) as archive:
-            matches = [n for n in archive.namelist()
-                       if n.rsplit("/", 1)[-1] == "eng-web_usfx.xml"]
+def _archive_member(archive, basename):
+    matches = [name for name in archive.namelist()
+               if PurePosixPath(name).name == basename]
+    if len(matches) != 1:
+        raise ValueError(f"archive must contain exactly one {basename}")
+    return matches[0], archive.read(matches[0])
+
+
+def _normalise_newlines(value: bytes) -> bytes:
+    return value.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+
+
+def verify_archive(archive_path: str | Path) -> bytes:
+    """Verify the eBible clear-signed manifest, pinned signer, and every listed file."""
+    try:
+        archive = zipfile.ZipFile(archive_path)
+    except (OSError, zipfile.BadZipFile) as exc:
+        raise ValueError(f"cannot open eBible archive: {exc}") from exc
+
+    with archive:
+        xml_name, xml_bytes = _archive_member(archive, "eng-web_usfx.xml")
+        _, manifest_bytes = _archive_member(archive, "signature.txt")
+        _, signature_bytes = _archive_member(archive, "signature.txt.asc")
+        _, keys_bytes = _archive_member(archive, "keys.asc")
+
+        with tempfile.TemporaryDirectory(prefix="ebible-gpg-") as home:
+            os.chmod(home, 0o700)
+
+            def gpg(arguments, **kwargs):
+                try:
+                    return subprocess.run(
+                        ["gpg", "--batch", "--homedir", home, *arguments],
+                        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                        check=False, **kwargs)
+                except FileNotFoundError as exc:
+                    raise ValueError("GPG is required to verify the eBible archive") from exc
+
+            imported = gpg(["--import"], input=keys_bytes)
+            if imported.returncode != 0:
+                raise ValueError("GPG could not import the archive's public keys")
+
+            listed = gpg(["--with-colons", "--fingerprint", "--list-keys"])
+            if listed.returncode != 0:
+                raise ValueError("GPG could not list the imported public keys")
+            imported_fingerprints = {
+                line.split(":")[9].upper()
+                for line in listed.stdout.decode("utf-8", "replace").splitlines()
+                if line.startswith("fpr:") and len(line.split(":")) > 9
+            }
+            if EXPECTED_SIGNING_FINGERPRINT not in imported_fingerprints:
+                raise ValueError("archive does not contain the pinned eBible signing key")
+
+            signature_path = Path(home) / "signature.txt.asc"
+            signature_path.write_bytes(signature_bytes)
+            checked = gpg(["--status-fd", "1", "--verify", str(signature_path)])
+            if checked.returncode != 0:
+                raise ValueError("eBible signature verification failed")
+            valid_signatures = [
+                line.split() for line in checked.stdout.decode("utf-8", "replace").splitlines()
+                if line.startswith("[GNUPG:] VALIDSIG ")
+            ]
+            if not valid_signatures:
+                raise ValueError("GPG did not report a cryptographically valid signature")
+            signers = set()
+            for fields in valid_signatures:
+                if len(fields) > 2:
+                    signers.add(fields[2].upper())
+                if len(fields) > 11:
+                    signers.add(fields[11].upper())
+            if EXPECTED_SIGNING_FINGERPRINT not in signers:
+                raise ValueError("manifest signature was not made by the pinned eBible key")
+
+            plaintext = gpg(["--output", "-", "--decrypt", str(signature_path)])
+            if plaintext.returncode != 0:
+                raise ValueError("GPG could not recover the signed SHA-256 manifest")
+            if _normalise_newlines(plaintext.stdout) != _normalise_newlines(manifest_bytes):
+                raise ValueError("signature.txt does not match the clear-signed manifest")
+
+        manifest = _normalise_newlines(manifest_bytes).decode("utf-8")
+        seen, verified_xml = set(), False
+        names = archive.namelist()
+        for line_number, line in enumerate(manifest.splitlines(), 1):
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            match = re.match(r"^([0-9a-fA-F]{64}) [ *](.+)$", line)
+            if not match:
+                raise ValueError(f"invalid SHA-256 manifest line {line_number}")
+            expected_hash, listed_name = match.groups()
+            relative = PurePosixPath(listed_name)
+            if relative.is_absolute() or ".." in relative.parts:
+                raise ValueError(f"unsafe path in SHA-256 manifest: {listed_name}")
+            if listed_name in seen:
+                raise ValueError(f"duplicate SHA-256 manifest entry: {listed_name}")
+            seen.add(listed_name)
+            matches = [name for name in names
+                       if name == listed_name or name.endswith("/" + listed_name)]
             if len(matches) != 1:
-                raise ValueError("archive must contain exactly one eng-web_usfx.xml")
-            return archive.read(matches[0])
-    if args.xml:
-        return Path(args.xml).read_bytes()
-    raise ValueError("supply --archive or --xml")
+                raise ValueError(f"manifest file is missing or ambiguous in archive: {listed_name}")
+            actual_hash = hashlib.sha256(archive.read(matches[0])).hexdigest()
+            if actual_hash.lower() != expected_hash.lower():
+                raise ValueError(f"SHA-256 mismatch for manifest file: {listed_name}")
+            if PurePosixPath(matches[0]).name == "eng-web_usfx.xml":
+                if actual_hash.lower() != EXPECTED_XML_SHA256:
+                    raise ValueError("WEB Classic XML does not match the pinned archive digest")
+                verified_xml = True
+        if not verified_xml:
+            raise ValueError("signed SHA-256 manifest does not cover eng-web_usfx.xml")
+        return xml_bytes
+
+
+def read_xml(args):
+    if not args.archive:
+        raise ValueError("supply the signed eBible --archive ZIP")
+    return verify_archive(args.archive)
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument("--archive", help="eBible signed ZIP archive")
-    group.add_argument("--xml", help="extracted eng-web_usfx.xml")
+    parser.add_argument("--archive", required=True,
+                        help="eBible signed ZIP archive (GPG signature and manifest verified)")
     parser.add_argument("--works-dir", type=Path, default=Path("docs/data/works"))
     parser.add_argument("--output", type=Path, default=Path("docs/data/red_letters.json"))
     args = parser.parse_args(argv)
@@ -291,7 +411,7 @@ def main(argv=None):
                                       separators=(",", ":")) + "\n",
                            encoding="utf-8")
     print(f"red-letter data: {data['counts']['marked_verses']} verses, "
-          f"{data['counts']['ranges']} ranges; source SHA-256 verified")
+          f"{data['counts']['ranges']} ranges; GPG signature and source SHA-256 verified")
     return 0
 
 if __name__ == "__main__":
