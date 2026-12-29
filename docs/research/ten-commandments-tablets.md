@@ -23,7 +23,7 @@ The term **tabot** also needs care. Ethiopian Orthodox churches have sacred alta
 
 The Ark's biblical description and its role in Israelite worship are well studied. Raanan Eichler's Oxford Bibliographies overview describes it as a portable wooden chest associated with the covenant and placed in the sanctuary of the tabernacle and later Solomon's Temple. That does not authenticate any surviving object as the biblical Ark.
 
-No publicly verified archaeological find has identified the original tablets or established the present location of the Ark. The responsible conclusion is **unknown**, while accurately explaining the biblical, Maccabean, and Ethiopian traditions.
+No publicly verified archaeological find has identified the replacement tablets or established the present location of the Ark. The responsible conclusion is **unknown**, while accurately explaining the biblical, Maccabean, and Ethiopian traditions.
 
 ## Sources for the research
 
@@ -39,7 +39,7 @@ No publicly verified archaeological find has identified the original tablets or 
 - Do not treat every Ethiopian Orthodox tabot as the original Ark or as a replica bearing the full Ten Commandments.
 - Do not claim 2 Maccabees gives a discoverable cave location; its point is that the location remains unknown.
 - Do not infer that the Ark was destroyed or taken to Babylon merely because 2 Kings 25 does not list it.
-- Do not confuse the broken first tablets with the replacement tablets placed in the Ark.
+- Do not confuse the broken first tablets with the replacement tablets placed in the Ark; the unresolved location claim concerns the replacement tablets, not the broken first set.
 - Do not harmonize the different Ark inventories in Kings/Chronicles and Hebrews without explaining the difference.
 
 ## Build and verification
