@@ -41,7 +41,7 @@ def validate_sources(thread_id, sources):
             continue
         try:
             parsed = urlsplit(url)
-            port = parsed.port
+            parsed.port  # Access validates malformed or out-of-range ports.
         except ValueError:
             errors.append(f"{prefix} URL is malformed")
             continue
