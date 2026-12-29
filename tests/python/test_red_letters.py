@@ -1,7 +1,6 @@
 """Safety tests for the USFX red-letter data generator."""
 import _tools  # noqa: F401
 import hashlib
-import io
 import subprocess
 import tempfile
 import unittest
@@ -75,7 +74,7 @@ class Alignment(unittest.TestCase):
     def test_luke_full_verse_variant_is_explicitly_allowed(self):
         reader = red.FULL_VERSE_READER_VARIANTS["LUK.13.34"]
         source = "“Jerusalem, Jerusalem, the city that kills the prophets!”"
-        ranges = red.align_marked_ranges(source, [(0, len(source)], reader, "LUK.13.34")
+        ranges = red.align_marked_ranges(source, [(0, len(source))], reader, "LUK.13.34")
         self.assertEqual(ranges, [[0, len(reader)]])
 
     def test_full_verse_fallback_does_not_hide_unrelated_wording_drift(self):
