@@ -748,9 +748,9 @@ THREADS = [
             {"work": "revelation", "chapter": 7, "verses": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
              "why": "After the seventh seal, seven angels receive trumpets. An altar scene presents the prayers of the saints before the blasts begin; the first four judgments then affect land, sea, fresh water and the heavenly lights. An eagle announces three woes."},
             {"work": "revelation", "chapter": 8, "verses": [1, 3, 5, 6, 7, 8, 10, 12, 13, 14, 15, 18, 20, 21],
-             "why": "The interlude begins with a mighty angel and a little scroll. The seven thunders are expressly sealed; the angel swears there will be no more delay and that God's mystery will be completed when the seventh angel is about to sound. John is then told to prophesy again."},
-            {"work": "revelation", "chapter": 9, "verses": [1, 2, 3, 4, 6, 7, 10, 11],
              "why": "The fifth trumpet opens the abyss and releases the locusts; the sixth releases four angels at the Euphrates. The vision describes three plagues and says the survivors still refuse to repent."},
+            {"work": "revelation", "chapter": 9, "verses": [1, 2, 3, 4, 6, 7, 10, 11],
+             "why": "The interlude begins with a mighty angel and a little scroll. The seven thunders are expressly sealed; the angel swears there will be no more delay and that God's mystery will be completed when the seventh angel is about to sound. John is then told to prophesy again."},
             {"work": "revelation", "chapter": 10, "verses": [3, 7, 11, 12, 13, 14, 15, 17, 18, 19],
              "why": "The two witnesses occupy the rest of the interlude. After the second woe, the seventh trumpet sounds; heaven announces God's reign, judgment and reward, and the heavenly temple opens with the Ark of the covenant visible."}
         ]
