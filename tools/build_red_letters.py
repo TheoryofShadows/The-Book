@@ -177,25 +177,25 @@ def load_reader_verses(works_dir: Path):
 
 def align_marked_ranges(source_text: str, source_ranges, target_text: str, ref):
     src_tokens, dst_tokens = tokens(source_text), tokens(target_text)
+    if len(source_ranges) == 1:
+        left, right = source_ranges[0]
+        all_marked = [i for i, token in enumerate(src_tokens)
+                      if token[1] < right and token[2] > left]
+        # These two pinned-edition variants are fully marked source verses.
+        # Their exact reader strings are allowlisted; no general fallback exists.
+        if (src_tokens and len(all_marked) == len(src_tokens)
+                and FULL_VERSE_READER_VARIANTS.get(ref) == target_text):
+            return [[0, len(target_text)]] if target_text else []
     source_keys = [x[3] for x in src_tokens]
     target_keys = [x[3] for x in dst_tokens]
     if source_keys != target_keys:
         raise ValueError(
             f"{ref}: source and reader token streams differ; refusing ambiguous alignment; "
             f"source={source_text!r}; reader={target_text!r}")
-    # After exact token-stream agreement, offsets map one-to-one. This avoids
-    # SequenceMatcher choosing the wrong occurrence of a repeated word.
+    # Exact token-stream agreement gives a one-to-one mapping and avoids
+    # guessing which occurrence of a repeated word a fuzzy matcher intended.
     mapping = {index: index for index in range(len(src_tokens))}
     output = []
-    if len(source_ranges) == 1:
-        left, right = source_ranges[0]
-        all_marked = [i for i, token in enumerate(src_tokens)
-                      if token[1] < right and token[2] > left]
-        # A single WJ block covering every source word marks the entire verse.
-        # Preserve the reader's full punctuation even when edition wording differs.
-        if (src_tokens and len(all_marked) == len(src_tokens)
-                and FULL_VERSE_READER_VARIANTS.get(ref) == target_text):
-            return [[0, len(target_text)]] if target_text else []
     for left, right in source_ranges:
         marked = [i for i, token in enumerate(src_tokens)
                   if token[1] < right and token[2] > left]
