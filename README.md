@@ -116,7 +116,7 @@ Satan in the sentence where Yahweh used to be. The reader-requested thread
 from ritual and war through prophetic judgment and New Testament gathering to
 Revelation, without claiming a calendar date for the vision. *Where are the
 tablets of the Ten Commandments?* follows the replacement tablets into the Ark,
-then separates biblical notices from later hiding and Ethiopian traditions.
+then separates biblical notices from later hiding and Ethiopian traditions. Its [research dossier](docs/research/ten-commandments-tablets.md) documents the sources and limits.
 
 A thread names references only. `tools/build_threads.py` resolves every one of
 them against the published text, pulls the verse out of the same JSON the
