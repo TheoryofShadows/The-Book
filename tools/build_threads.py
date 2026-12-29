@@ -36,15 +36,17 @@ def validate_sources(thread_id, sources):
         if not isinstance(url, str) or not url.strip():
             errors.append(f"{prefix} needs a non-empty URL")
             continue
-        if any(char.isspace() or ord(char) < 32 for char in url):
+        if "\\\\" in url or any(char.isspace() or ord(char) < 32 for char in url):
             errors.append(f"{prefix} URL contains whitespace or control characters")
             continue
         try:
             parsed = urlsplit(url)
-            parsed.port  # Access validates malformed or out-of-range ports.
+            port = parsed.port  # Access validates malformed or out-of-range ports.
         except ValueError:
             errors.append(f"{prefix} URL is malformed")
             continue
+        if port is not None and not 1 <= port <= 65535:
+            errors.append(f"{prefix} URL port is out of range")
         if (parsed.scheme.lower() != "https" or not parsed.hostname
                 or parsed.username is not None or parsed.password is not None):
             errors.append(f"{prefix} URL must be an HTTPS address without credentials")
