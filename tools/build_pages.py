@@ -2240,6 +2240,13 @@ def thread_page(manifest, slugs_by_work, t, out_dir):
 
     body.append("</ol>")
     body.append('<div class="callout"><p>%s</p></div>' % e(t["closing"]))
+    if t.get("sources"):
+        body.append('<section class="thread-sources"><h2>Sources and further reading</h2><ul>')
+        for source in t["sources"]:
+            note = (' — ' + e(source.get("note", ""))) if source.get("note") else ""
+            body.append('<li><a href="%s" rel="noopener noreferrer">%s</a>%s</li>'
+                        % (e(source["url"]), e(source["title"]), note))
+        body.append('</ul></section>')
     body.append('<p class="tiny">The passages above are the text, reproduced '
                 'exactly and checked against the same files the reader uses; '
                 'every reference is verified when the site is built. The '
