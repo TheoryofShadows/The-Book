@@ -15,7 +15,7 @@ The existing corpus already contains many hard ingredients. The next investment 
 - **Broad library and provenance:** docs/data/manifest.json documents a chronology-arranged public-domain corpus, source editions, boundaries, and gaps.
 - **95 book/canon records:** docs/data/canon.json models Tanakh, Protestant, Catholic, Orthodox, and Ethiopian statuses. Statuses include canon, appendix, and varying positions.
 - **Two different orders:** docs/data/story-order.json contains 2,655 chapter placements in narrative/event order and explicitly says this is not composition dating. The chronological work manifest is a different organization.
-- **11 question-led theme threads:** docs/data/threads.json traces topics through named passages, verse excerpts and editorial explanations.
+- **12 question-led theme threads:** docs/data/threads.json traces topics through named passages, verse excerpts and editorial explanations.
 - **8 manuscript witnesses:** docs/data/manuscripts.json includes date, find context, holdings, significance, custody and source URLs.
 - **33 tradition entries:** docs/data/traditions.json describes tradition-to-canon mappings and editorial notes.
 - **Accuracy ledger:** docs/data/findings.json separates verified items, corrections, claims that fail, source-edition gaps, numbering artifacts, editorial questions, and chronology caveats.
