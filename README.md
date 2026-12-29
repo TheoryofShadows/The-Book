@@ -1183,7 +1183,7 @@ as the hub a crawler starts from, and `sitemap.xml`, `robots.txt` and a 404.
 It writes the threads and the timeline too. Those were the last part of the
 site with no address a crawler could ask for or a preview could unfurl, which
 was the wrong way round: the chapters are in every Bible ever printed and the
-twelve threads are the thing this arrangement exists to make possible. Each
+thirteen threads are the thing this arrangement exists to make possible. Each
 thread is a page with its passages in the HTML and every stop linking the
 chapter it quotes; the timeline is the same reordering the reader draws as
 positioned bars, written out as a table with the ranges in words, because a
