@@ -490,7 +490,7 @@ class TheCrawlablePageCount(unittest.TestCase):
 
     def test_the_readme_says_what_the_deploy_writes(self):
         text = self.read("README.md")
-        self.check(text, r"That is ([\d,]+) pages plus the hub",
+        self.check(text, r"That is ([\d,]+) pages under /read/",
                    self.per_work_and_chapter, "README.md")
         self.check(text, r"the ([\d,]+) crawlable pages",
                    self.per_work_and_chapter, "README.md")
