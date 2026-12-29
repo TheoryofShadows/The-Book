@@ -105,7 +105,7 @@ translation.
 
 ## Threads
 
-**11 threads** follow a single question across the whole collection in the
+**12 threads** follow a single question across the whole collection in the
 order the texts were written, which is the one thing this arrangement can do
 that a canonical Bible cannot: an idea being asked, answered, contradicted and
 answered again over eight hundred years. Where do the dead go. Does God want
@@ -135,7 +135,7 @@ advertised a thread running IV to IX when it runs II to IX — understating the
 one thread that travels furthest, on the card whose only job is to say how far
 it travels.
 
-Five of the eleven start from what people actually ask, and because that is an
+Five of the twelve start from what people actually ask, and because that is an
 editorial claim it carries citations. *What may a woman do?* is first on the
 top twenty [GotQuestions.org][gq] publishes from the questions put to it, and
 *Can a marriage be ended?* is twentieth; *Who wrote the Bible?* heads the
@@ -1022,7 +1022,7 @@ what the collection page's own search link means.
 
 **And five other things a reader types into a search box.** The volume is not
 only its verses. It carries a dictionary of 3,851 entries, a gazetteer of
-1,232 places, eleven threads, seven manuscript witnesses and seven pages of
+1,232 places, twelve threads, seven manuscript witnesses and seven pages of
 its own — and every one of them was reachable only by already being on the
 page that holds it. `abaddon` returned four verses and not the entry that
 says who he was; `dead sea scrolls` returned nothing, because that is not the
@@ -1178,7 +1178,7 @@ as the hub a crawler starts from, and `sitemap.xml`, `robots.txt` and a 404.
 It writes the threads and the timeline too. Those were the last part of the
 site with no address a crawler could ask for or a preview could unfurl, which
 was the wrong way round: the chapters are in every Bible ever printed and the
-eleven threads are the thing this arrangement exists to make possible. Each
+twelve threads are the thing this arrangement exists to make possible. Each
 thread is a page with its passages in the HTML and every stop linking the
 chapter it quotes; the timeline is the same reordering the reader draws as
 positioned bars, written out as a table with the ranges in words, because a
@@ -1297,7 +1297,7 @@ The old address, `https://theoryofshadows.github.io/The-Book/`, still works:
 GitHub redirects it to the custom domain.
 
 Moving the site again is four places, and it is worth knowing which four.
-Every absolute address the 2,843 generated pages state about themselves —
+Every absolute address the 2,844 generated pages state about themselves —
 canonical, `og:url`, the sitemap, `robots.txt`, the 404 — comes from one
 constant, `BASE` in `tools/build_pages.py`. `docs/CNAME` is the second. The
 third is `docs/index.html`, which is the one hand-written page in the site and
