@@ -105,7 +105,7 @@ translation.
 
 ## Threads
 
-**12 threads** follow a single question across the whole collection in the
+**13 threads** follow a single question across the whole collection in the
 order the texts were written, which is the one thing this arrangement can do
 that a canonical Bible cannot: an idea being asked, answered, contradicted and
 answered again over eight hundred years. Where do the dead go. Does God want
@@ -114,7 +114,9 @@ sacrifice or justice. Where does Satan come from — and there the census of
 Satan in the sentence where Yahweh used to be. The reader-requested thread
 *When will the seven trumpets of Revelation happen?* follows trumpet imagery
 from ritual and war through prophetic judgment and New Testament gathering to
-Revelation, without claiming a calendar date for the vision.
+Revelation, without claiming a calendar date for the vision. *Where are the
+tablets of the Ten Commandments?* follows the replacement tablets into the Ark,
+then separates biblical notices from later hiding and Ethiopian traditions.
 
 A thread names references only. `tools/build_threads.py` resolves every one of
 them against the published text, pulls the verse out of the same JSON the
@@ -1025,7 +1027,7 @@ what the collection page's own search link means.
 
 **And five other things a reader types into a search box.** The volume is not
 only its verses. It carries a dictionary of 3,851 entries, a gazetteer of
-1,232 places, twelve threads, seven manuscript witnesses and seven pages of
+1,232 places, thirteen threads, seven manuscript witnesses and seven pages of
 its own — and every one of them was reachable only by already being on the
 page that holds it. `abaddon` returned four verses and not the entry that
 says who he was; `dead sea scrolls` returned nothing, because that is not the
