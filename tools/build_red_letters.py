@@ -214,6 +214,10 @@ def build(xml_bytes: bytes, works_dir: Path):
         raise ValueError(f"WEB Classic XML SHA-256 mismatch: {digest}")
     source, wj_count = parse_usfx(xml_bytes)
     reader = load_reader_verses(works_dir)
+    reader_only = sorted(set(reader) - set(source))
+    if reader_only:
+        sample = ", ".join(".".join(ref) for ref in reader_only[:12])
+        raise ValueError(f"{len(reader_only)} reader verses absent from source XML: {sample}")
     result = {name: {} for name in EXPECTED_BOOKS.values()}
     missing = []
     for ref, row in source.items():
@@ -228,6 +232,9 @@ def build(xml_bytes: bytes, works_dir: Path):
             row["text"], row["marked"], reader[ref], ".".join(ref))
         if not result[name][key]:
             raise ValueError(f"{'.'.join(ref)}: marked verse yielded no ranges")
+        for start, end in result[name][key]:
+            if not (0 <= start < end <= len(reader[ref])):
+                raise ValueError(f"{'.'.join(ref)}: generated range is out of bounds")
     if missing:
         sample = ", ".join(".".join(ref) for ref in missing[:12])
         raise ValueError(f"{len(missing)} marked verses absent from reader: {sample}")
