@@ -173,8 +173,18 @@ module.exports = async function crawlable(t, ctx) {
           (await page.locator('.thread-list a').count()) === 12,
           await page.locator('.thread-list a').count() + ' of 12');
 
+  const trumpetLinks = await page.locator('.thread-list a[href*="seven-trumpets"]').count();
+  t.check('the seven-trumpets investigation is linked from the hub',
+          trumpetLinks === 1, trumpetLinks + ' matching links');
+
   await page.goto(ctx.base + 'threads/seven-trumpets/');
   const trumpetThread = await page.locator('body').innerText();
+  t.check('the seven-trumpets investigation has its own crawlable title',
+          (await page.title()).indexOf('When will the seven trumpets of Revelation happen?') === 0,
+          await page.title());
+  const trumpetStopLinks = await page.locator('a[href*="../read/"], a[href*="read/"]').count();
+  t.check('the new investigation links its evidence stops to source chapters',
+          trumpetStopLinks >= 18, trumpetStopLinks + ' source links');
   const blastOrder = [
     'The first sounded', 'The second angel sounded',
     'The third angel sounded', 'The fourth angel sounded',
