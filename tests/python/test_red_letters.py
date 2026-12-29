@@ -5,9 +5,9 @@ import build_red_letters as red
 
 class USFXParsing(unittest.TestCase):
     def test_tracks_wj_spans_through_nested_word_tags(self):
-        xml = b'''<usfx><book id="MAT"><c id="1"/>
+        xml = '''<usfx><book id="MAT"><c id="1"/>
         <p><v id="1" bcv="MAT.1.1"/>Before <wj>Jesus <w>said</w>, “Come</wj>
-        after.<f><ft>footnote text must not leak</ft></f></p></book></usfx>'''
+        after.<f><ft>footnote text must not leak</ft></f></p></book></usfx>'''.encode()
         verses, count = red.parse_usfx(xml)
         row = verses[("MAT", "1", "1")]
         self.assertEqual(count, 1)
@@ -16,9 +16,9 @@ class USFXParsing(unittest.TestCase):
                          ["Jesus said, “Come"])
 
     def test_multiple_wj_ranges_remain_separate_across_paragraphs(self):
-        xml = b'''<usfx><book id="REV"><c id="2"/>
+        xml = '''<usfx><book id="REV"><c id="2"/>
         <p><v id="12" bcv="REV.2.12"/><wj>To the angel</wj></p>
-        <p><wj>He who has the sword</wj></p></book></usfx>'''
+        <p><wj>He who has the sword</wj></p></book></usfx>'''.encode()
         verses, count = red.parse_usfx(xml)
         row = verses[("REV", "2", "12")]
         self.assertEqual(count, 2)
@@ -26,9 +26,9 @@ class USFXParsing(unittest.TestCase):
         self.assertEqual(len(row["marked"]), 2)
 
     def test_footnotes_are_excluded(self):
-        xml = b'''<usfx><book id="MAT"><c id="1"/>
+        xml = '''<usfx><book id="MAT"><c id="1"/>
         <p><v id="1"/><wj>Yes<f><ft>NOT SCRIPTURE</ft></f> indeed</wj></p>
-        </book></usfx>'''
+        </book></usfx>'''.encode()
         verses, _ = red.parse_usfx(xml)
         self.assertEqual(verses[("MAT", "1", "1")]["text"], "Yes indeed")
 
