@@ -715,6 +715,7 @@ THREADS = [
                     "answer given is about God's timekeeping and God's "
                     "patience, not about a date."},
         ],
+    },
     {
         "id": "seven-trumpets",
         "title": "When will the seven trumpets of Revelation happen?",
