@@ -724,7 +724,7 @@ THREADS = [
         "stops": [
             {"work": "zephaniah", "chapter": 0, "verses": [14, 15, 16],
              "why": "The trumpet is an alarm on the day of Yahweh: wrath, distress, darkness and judgment against fortified cities. This is an important prophetic background for later apocalyptic imagery."},
-            {"work": "joshua", "chapter": 5, "verses": [4, 5, 16, 20],
+            {"work": "joshua", "chapter": 5, "verses": [4, 5, 15, 16, 20],
              "why": "At Jericho, seven priests carry seven ram's-horn trumpets before the Ark. On the seventh day the procession circles the city seven times; the blast and people's shout accompany the wall's fall. The shared imagery invites comparison, but Joshua does not predict Revelation's sequence."},
             {"work": "exodus", "chapter": 6, "verses": [20, 21],
              "why": "The Nile's waters become blood and the fish die. The second Revelation trumpet also turns part of the sea to blood; the echo is literary and theological, not evidence that the two scenes describe the same event."},
