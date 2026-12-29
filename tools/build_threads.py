@@ -36,7 +36,7 @@ def validate_sources(thread_id, sources):
         if not isinstance(url, str) or not url.strip():
             errors.append(f"{prefix} needs a non-empty URL")
             continue
-        if "\\\\" in url or any(char.isspace() or ord(char) < 32 for char in url):
+        if "\\" in url or any(char.isspace() or ord(char) < 32 for char in url):
             errors.append(f"{prefix} URL contains whitespace or control characters")
             continue
         try:
