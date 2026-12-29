@@ -1,6 +1,6 @@
 # Research dossier: Where are the tablets of the Ten Commandments?
 
-**Editorial answer:** The Bible says Moses placed the replacement tablets inside the Ark of the Covenant. It does not establish where the Ark—or the original tablets—are today. Several later traditions explain the Ark's disappearance, but none is an independently verified archaeological identification.
+**Editorial answer:** The Bible says Moses placed the replacement tablets inside the Ark of the Covenant. It does not establish where the Ark—or the replacement tablets it held—are today. Several later traditions explain the Ark's disappearance, but none is an independently verified archaeological identification.
 
 ## What the biblical texts say
 
