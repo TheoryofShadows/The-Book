@@ -1,6 +1,8 @@
 """Safety tests for the USFX red-letter data generator."""
 import _tools  # noqa: F401
 import hashlib
+import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -170,6 +172,51 @@ class SignedArchiveVerification(unittest.TestCase):
                    side_effect=self.gpg_responses()):
             with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
                 red.verify_archive(self.archive_path)
+
+
+    @unittest.skipUnless(shutil.which("gpg"), "GPG is not installed")
+    def test_real_gpg_clear_signed_archive_end_to_end(self):
+        xml = b"<usfx><book id='MAT'/></usfx>"
+        digest = hashlib.sha256(xml).hexdigest()
+        manifest = f"{digest}  eng-web_usfx.xml\n".encode()
+        with tempfile.TemporaryDirectory() as home:
+            os.chmod(home, 0o700)
+
+            def run_gpg(*args):
+                return subprocess.run(
+                    ["gpg", "--batch", "--homedir", home, *args],
+                    check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                    timeout=30)
+
+            run_gpg("--pinentry-mode", "loopback", "--passphrase", "",
+                    "--quick-generate-key",
+                    "World English Bible editors <editors@ebible.org>",
+                    "ed25519", "sign", "0")
+            listed = run_gpg("--with-colons", "--fingerprint", "--list-keys")
+            fingerprint = next(
+                line.split(":")[9]
+                for line in listed.stdout.decode().splitlines()
+                if line.startswith("fpr:"))
+            keys = run_gpg("--armor", "--export", fingerprint).stdout
+            manifest_path = home + "/signature.txt"
+            signature_path = home + "/signature.txt.asc"
+            with open(manifest_path, "wb") as handle:
+                handle.write(manifest)
+            run_gpg("--pinentry-mode", "loopback", "--passphrase", "",
+                    "--local-user", fingerprint, "--clearsign",
+                    "--output", signature_path, manifest_path)
+
+            archive_path = home + "/signed.zip"
+            with zipfile.ZipFile(archive_path, "w") as archive:
+                archive.writestr("eng-web_usfx.xml", xml)
+                archive.writestr("signature.txt", manifest)
+                archive.write(signature_path, "signature.txt.asc")
+                archive.writestr("keys.asc", keys)
+
+            with patch.object(red, "EXPECTED_XML_SHA256", digest), \
+                 patch.object(red, "EXPECTED_SIGNING_FINGERPRINT", fingerprint):
+                self.assertEqual(red.verify_archive(archive_path), xml)
+
 
 
 if __name__ == "__main__":
