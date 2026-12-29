@@ -146,7 +146,7 @@ module.exports = async function crawlable(t, ctx) {
           two.indexOf('Now the serpent was more subtle') === -1,
           two.slice(0, 50).replace(/\s+/g, ' '));
 
-  /* The threads are the argument. Twelve of them, each following one
+  /* The threads are the argument. Thirteen of them, each following one
      question across eight hundred years of writing, and until now the only
      part of the site with no address a crawler could ask for or a preview
      could unfurl -- while 2,537 chapters, which are in every Bible ever
