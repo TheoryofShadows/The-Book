@@ -95,12 +95,12 @@ class Alignment(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cannot safely align"):
             red.align_marked_ranges("Jesus said", [(0, 10)], "Jesus spoke", "MAT.1.1")
 
-    def test_unmarked_word_differences_do_not_block_alignment(self):
+    def test_unmarked_word_differences_also_fail_closed(self):
         source = "He said Jesus will come soon"
         reader = "He said that Jesus will come soon"
         start, end = source.index("Jesus"), source.index(" soon")
-        ranges = red.align_marked_ranges(source, [(start, end)], reader, "MAT.1.1")
-        self.assertEqual([reader[a:b] for a, b in ranges], ["Jesus will come"])
+        with self.assertRaisesRegex(ValueError, "token streams differ"):
+            red.align_marked_ranges(source, [(start, end)], reader, "MAT.1.1")
 
 
 class SignedArchiveVerification(unittest.TestCase):
