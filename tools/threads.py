@@ -719,7 +719,7 @@ THREADS = [
         "id": "seven-trumpets",
         "title": "When will the seven trumpets of Revelation happen?",
         "question": "Across this collection, trumpets summon worshippers, announce sacred time, signal war, accompany divine appearances, and proclaim gathering or judgment. Read those earlier uses before following Revelation's seven blasts in sequence.",
-        "closing": "The literary sequence is clear: after the seventh seal, seven trumpets are given (8:1–2); the first four sound in 8:7–13; the fifth and sixth in 9:1–21; an interlude occupies 10:1–11:14; and the seventh sounds in 11:15–19. That is the order of the vision, not automatically a calendar of future events. Interpreters disagree about whether the seals, trumpets and bowls describe successive stages or overlapping cycles that retell and intensify the same judgments. They also differ over whether the visions chiefly address events near John's own time, recur throughout history, or point to a final future crisis; many readings combine approaches. Revelation gives urgency language such as 'soon' and 'near', but it supplies no year, date or calculation for the seven trumpets. The earlier passages explain the imagery's scriptural vocabulary; they do not prove that Revelation simply repeats Jericho or that the trumpet events can be scheduled. The honest answer is: the book gives a sequence inside John's vision, but it does not settle a calendar date for fulfillment.",
+        "closing": "The literary sequence is clear: after the seventh seal, seven trumpets are given (8:1–2); the first four sound in 8:7–13; the fifth and sixth in 9:1–21; an interlude occupies 10:1–11:14; and the seventh sounds in 11:15–19. That is the order of the vision, not automatically a calendar of future events. Interpreters disagree about whether the seals, trumpets and bowls describe successive stages or overlapping cycles that retell and intensify the same judgments. Major approaches include preterist, futurist, historicist and idealist readings; many interpreters combine elements. These approaches locate the visions in relation to John's own time, the course of history, recurring patterns, or a final future crisis. Revelation gives urgency language such as 'soon' and 'near', but it supplies no year, date or calculation for the seven trumpets. The earlier passages explain the imagery's scriptural vocabulary; they do not prove that Revelation simply repeats Jericho or that the trumpet events can be scheduled. The honest answer is: the book gives a sequence inside John's vision, but it does not settle a calendar date for fulfillment.",
         "stops": [
             {"work": "zephaniah", "chapter": 0, "verses": [14, 15, 16],
              "why": "The trumpet is an alarm on the day of Yahweh: wrath, distress, darkness and judgment against fortified cities. This is an important prophetic background for later apocalyptic imagery."},
@@ -754,15 +754,13 @@ THREADS = [
             {"work": "matthew", "chapter": 23, "verses": [29, 30, 31],
              "why": "Matthew places a great trumpet after cosmic signs and the coming of the Son of Man, when the chosen are gathered. Matthew does not name Revelation's seven-trumpet sequence."},
             {"work": "revelation", "chapter": 7, "verses": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
-             "why": "After the seventh seal is opened, seven angels receive trumpets. The first four blasts affect land, sea, fresh water and the heavenly lights. Their imagery recalls the Exodus plagues and Sinai; an eagle announces three woes."},
-            {"work": "revelation", "chapter": 8, "verses": [1, 3, 4, 5, 6, 13],
-             "why": "The fifth and sixth trumpets follow the first four, but the sequence is interrupted by an altar scene, prayers and the eagle's warning. The first four judgments are limited to a third of the created order."},
-            {"work": "revelation", "chapter": 9, "verses": [1, 3, 4, 5, 6, 7, 11, 12, 13, 14, 15, 18, 20, 21],
-             "why": "The fifth trumpet opens the abyss and releases the locusts; the sixth releases the four angels at the Euphrates. The text describes escalating woes, then says the survivors still refuse to repent."},
-            {"work": "revelation", "chapter": 9, "verses": [4, 5, 6, 7],
-             "why": "The mighty angel's oath says there will be no more delay and that God's mystery will be completed when the seventh angel is about to sound. The seven thunders, however, are expressly sealed and not written down."},
-            {"work": "revelation", "chapter": 10, "verses": [14, 15, 16, 17, 18, 19],
-             "why": "The seventh trumpet sounds after the second woe. Heaven announces God's reign, judgment and reward; the heavenly temple opens and the Ark of the covenant is seen."}
+             "why": "After the seventh seal, seven angels receive trumpets. An altar scene presents the prayers of the saints before the blasts begin; the first four judgments then affect land, sea, fresh water and the heavenly lights. An eagle announces three woes."},
+            {"work": "revelation", "chapter": 8, "verses": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
+             "why": "The fifth and sixth trumpets unfold the abyss locusts and the four angels at the Euphrates. The sixth brings three plagues; the chapter ends by saying the survivors still refuse to repent."},
+            {"work": "revelation", "chapter": 9, "verses": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+             "why": "The interlude begins with a mighty angel and a little scroll. The seven thunders are expressly sealed; the angel swears there will be no more delay and that God's mystery will be completed when the seventh angel is about to sound."},
+            {"work": "revelation", "chapter": 10, "verses": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+             "why": "The two witnesses occupy the rest of the interlude. After the second woe, the seventh trumpet sounds; heaven announces God's reign, judgment and reward, and the heavenly temple opens with the Ark of the covenant visible."}
         ]
     },
 ]
