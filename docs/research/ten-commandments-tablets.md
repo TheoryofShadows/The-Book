@@ -35,7 +35,7 @@ No publicly verified archaeological find has identified the replacement tablets 
 
 ## Claims this thread must not make
 
-- Do not say the original tablets are in Aksum as an archaeologically established fact.
+- Do not present the Ark or the replacement tablets as archaeologically verified at Aksum.
 - Do not treat every Ethiopian Orthodox tabot as the original Ark or as a replica bearing the full Ten Commandments.
 - Do not claim 2 Maccabees gives a discoverable cave location; its point is that the location remains unknown.
 - Do not infer that the Ark was destroyed or taken to Babylon merely because 2 Kings 25 does not list it.
