@@ -198,6 +198,9 @@ module.exports = async function crawlable(t, ctx) {
           trumpetThread.indexOf('Seal up the things which the seven thunders said') !== -1,
           blastOrder.join(', ') + ' | ' + trumpetThread.slice(-180));
 
+  // The seven-trumpets checks above leave the browser on that thread's page,
+  // so go back to the hub before looking for the tablets link on it.
+  await page.goto(ctx.base + 'threads/');
   const tabletsHubLinks = page.locator('.thread-list a').filter({
     hasText: 'Where are the tablets of the Ten Commandments?'
   });
