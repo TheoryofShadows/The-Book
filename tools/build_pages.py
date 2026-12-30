@@ -339,7 +339,7 @@ def topbar(depth):
     # Timeline and Threads have real pages of their own now, so they point at
     # them rather than at a fragment, the way Contents always has. A link to
     # #/threads from a static page is a link a crawler cannot follow and a
-    # preview cannot unfurl, which for the twelve threads -- the one thing
+    # preview cannot unfurl, which for the thirteen threads -- the one thing
     # here a canonical Bible cannot do -- meant the argument of the site was
     # the only part of it with no indexable address.
     nav = [
@@ -1659,7 +1659,7 @@ def contents_page(manifest, out_dir):
 #
 # These two are the site's argument, and until now they were the two parts of
 # it with no address a crawler, a preview card or a footnote could use. The
-# reader has 2,655 chapters at real URLs and twelve threads at fragments --
+# reader has 2,655 chapters at real URLs and thirteen threads at fragments --
 # which is the wrong way round, because the chapters are in every Bible and
 # the threads are the thing this arrangement exists to make possible.
 
@@ -2240,6 +2240,13 @@ def thread_page(manifest, slugs_by_work, t, out_dir):
 
     body.append("</ol>")
     body.append('<div class="callout"><p>%s</p></div>' % e(t["closing"]))
+    if t.get("sources"):
+        body.append('<section class="thread-sources"><h2>Sources and further reading</h2><ul>')
+        for source in t["sources"]:
+            note = (' — ' + e(source.get("note", ""))) if source.get("note") else ""
+            body.append('<li><a href="%s" rel="noopener noreferrer">%s</a>%s</li>'
+                        % (e(source["url"]), e(source["title"]), note))
+        body.append('</ul></section>')
     body.append('<p class="tiny">The passages above are the text, reproduced '
                 'exactly and checked against the same files the reader uses; '
                 'every reference is verified when the site is built. The '

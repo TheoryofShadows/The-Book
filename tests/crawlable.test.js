@@ -146,7 +146,7 @@ module.exports = async function crawlable(t, ctx) {
           two.indexOf('Now the serpent was more subtle') === -1,
           two.slice(0, 50).replace(/\s+/g, ' '));
 
-  /* The threads are the argument. Twelve of them, each following one
+  /* The threads are the argument. Thirteen of them, each following one
      question across eight hundred years of writing, and until now the only
      part of the site with no address a crawler could ask for or a preview
      could unfurl -- while 2,537 chapters, which are in every Bible ever
@@ -169,9 +169,9 @@ module.exports = async function crawlable(t, ctx) {
 
   await page.goto(ctx.base + 'threads/');
   const hub = await page.locator('body').innerText();
-  t.check('the threads hub lists all twelve as real anchors',
-          (await page.locator('.thread-list a').count()) === 12,
-          await page.locator('.thread-list a').count() + ' of 12');
+  t.check('the threads hub lists all thirteen as real anchors',
+          (await page.locator('.thread-list a').count()) === 13,
+          await page.locator('.thread-list a').count() + ' of 13');
 
   const trumpetLinks = await page.locator('.thread-list a[href*="seven-trumpets"]').count();
   t.check('the seven-trumpets investigation is linked from the hub',
@@ -197,6 +197,37 @@ module.exports = async function crawlable(t, ctx) {
           trumpetThread.indexOf('no year, date, or calculation') !== -1 &&
           trumpetThread.indexOf('Seal up the things which the seven thunders said') !== -1,
           blastOrder.join(', ') + ' | ' + trumpetThread.slice(-180));
+
+  // The seven-trumpets checks above leave the browser on that thread's page,
+  // so go back to the hub before looking for the tablets link on it.
+  await page.goto(ctx.base + 'threads/');
+  const tabletsHubLinks = page.locator('.thread-list a').filter({
+    hasText: 'Where are the tablets of the Ten Commandments?'
+  });
+  const tabletsLinks = await tabletsHubLinks.count();
+  const tabletsHref = tabletsLinks === 1
+    ? await tabletsHubLinks.first().getAttribute('href') : '(no unique title link)';
+  t.check('the tablets investigation is linked from the hub',
+          tabletsLinks === 1 && tabletsHref.includes('ten-commandments-tablets'),
+          tabletsLinks + ' title links; href=' + tabletsHref);
+
+  await page.goto(ctx.base + 'threads/ten-commandments-tablets/');
+  const tabletsThread = await page.locator('body').innerText();
+  t.check('the tablets investigation has its own crawlable title',
+          (await page.title()).indexOf('Where are the tablets of the Ten Commandments?') === 0,
+          await page.title());
+  const tabletsStopLinks = await page.locator('a[href*="../read/"], a[href*="read/"]').count();
+  t.check('the tablets investigation links its evidence stops to source chapters',
+          tabletsStopLinks >= 14, tabletsStopLinks + ' source links');
+  t.check('the tablets thread distinguishes the replacement tablets, later traditions, and the unknown physical location',
+          tabletsThread.indexOf('replacement set') !== -1 &&
+          tabletsThread.indexOf('2 Maccabees') !== -1 &&
+          tabletsThread.indexOf('present location of the replacement tablets') !== -1,
+          tabletsThread.slice(-240));
+  const tabletsSourceLinks = await page.locator('.thread-sources a[href^="https://"]').count();
+  t.check('the tablets thread publishes its research sources as links',
+          tabletsSourceLinks >= 5, tabletsSourceLinks + ' research sources');
+
 
   /* The one thread that reaches furthest back reads its span off the eras it
      actually touches. Its third stop is the Isaiah apocalypse, which this

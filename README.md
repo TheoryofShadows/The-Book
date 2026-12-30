@@ -105,7 +105,7 @@ translation.
 
 ## Threads
 
-**12 threads** follow a single question across the whole collection in the
+**13 threads** follow a single question across the whole collection in the
 order the texts were written, which is the one thing this arrangement can do
 that a canonical Bible cannot: an idea being asked, answered, contradicted and
 answered again over eight hundred years. Where do the dead go. Does God want
@@ -114,7 +114,9 @@ sacrifice or justice. Where does Satan come from — and there the census of
 Satan in the sentence where Yahweh used to be. The reader-requested thread
 *When will the seven trumpets of Revelation happen?* follows trumpet imagery
 from ritual and war through prophetic judgment and New Testament gathering to
-Revelation, without claiming a calendar date for the vision.
+Revelation, without claiming a calendar date for the vision. *Where are the
+tablets of the Ten Commandments?* follows the replacement tablets into the Ark,
+then separates biblical notices from later hiding and Ethiopian traditions. Its [research dossier](docs/research/ten-commandments-tablets.md) documents the sources and limits.
 
 A thread names references only. `tools/build_threads.py` resolves every one of
 them against the published text, pulls the verse out of the same JSON the
@@ -1025,7 +1027,7 @@ what the collection page's own search link means.
 
 **And five other things a reader types into a search box.** The volume is not
 only its verses. It carries a dictionary of 3,851 entries, a gazetteer of
-1,232 places, twelve threads, seven manuscript witnesses and seven pages of
+1,232 places, thirteen threads, seven manuscript witnesses and seven pages of
 its own — and every one of them was reachable only by already being on the
 page that holds it. `abaddon` returned four verses and not the entry that
 says who he was; `dead sea scrolls` returned nothing, because that is not the
@@ -1181,15 +1183,15 @@ as the hub a crawler starts from, and `sitemap.xml`, `robots.txt` and a 404.
 It writes the threads and the timeline too. Those were the last part of the
 site with no address a crawler could ask for or a preview could unfurl, which
 was the wrong way round: the chapters are in every Bible ever printed and the
-twelve threads are the thing this arrangement exists to make possible. Each
+thirteen threads are the thing this arrangement exists to make possible. Each
 thread is a page with its passages in the HTML and every stop linking the
 chapter it quotes; the timeline is the same reordering the reader draws as
 positioned bars, written out as a table with the ranges in words, because a
 crawler sees no bars and neither does anybody with the stylesheet off.
 
-That is 2,829 pages plus the hubs — one per work, one per chapter, one per
-thread, and three hubs at contents, threads and the timeline — and none of it
-is in this repository: it is derived, it is regenerated whenever the text
+That is 2,829 pages under /read/ — one per work and one per chapter — plus
+thirteen thread pages and three hubs at contents, threads and the timeline.
+None of those generated pages is committed to this repository: it is derived, it is regenerated whenever the text
 changes, and the deploy builds it into the Pages artifact, exactly as it does
 the offline copy.
 
@@ -1300,7 +1302,7 @@ The old address, `https://theoryofshadows.github.io/The-Book/`, still works:
 GitHub redirects it to the custom domain.
 
 Moving the site again is four places, and it is worth knowing which four.
-Every absolute address the 2,844 generated pages state about themselves —
+Every absolute address the 2,845 generated pages state about themselves —
 canonical, `og:url`, the sitemap, `robots.txt`, the 404 — comes from one
 constant, `BASE` in `tools/build_pages.py`. `docs/CNAME` is the second. The
 third is `docs/index.html`, which is the one hand-written page in the site and

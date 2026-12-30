@@ -15,7 +15,7 @@ Support deep study across traditions, not a single denominational conclusion.
 - Work/chapter introductions in tools/chapter_intros.json and chapter notes in docs/data/chapter_notes.json. The editorial guidance says to hedge scholarly disagreement and avoid invented factual or doctrinal claims.
 - Chronology based on scholarly composition-date ranges, with an explicit distinction between composition dates and narrated events or traditions.
 - Canon comparison (docs/data/canon.json), coverage/accuracy material and named limitations.
-- Twelve validated cross-text thematic threads (docs/data/threads.json), with references resolved against the published corpus.
+- Thirteen validated cross-text thematic threads (docs/data/threads.json), with references resolved against the published corpus.
 - Place and mention data, maps, manuscript witnesses (docs/data/manuscripts.json), lexicon/index data, findings, traditions, stories and other source apparatus.
 - Audio/listening, saved verses, notes, diary/reading position/settings, optional accounts and sync, offline behavior, guide/support payments via Stripe, and existing automated browser/Python tests.
 
