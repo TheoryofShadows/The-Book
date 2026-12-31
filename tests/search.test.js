@@ -17,12 +17,15 @@
 
 const EXPECT = {
   stillSmallVoice: 1,     // 1 Kings 19:12, and nowhere else in the volume
-  livingCreatures: 27,
+  /* 2026-12-31: Josephus's Wars and Eusebius's Church History add matches
+     for living creatures, caesar and shepherd. Counted with the reader's
+     prefix and phrase matching. */
+  livingCreatures: 29,
   /* 59 until the Ethiopic Didascalia was added, which quotes "Give unto
      Caesar the things that are Caesar's" and makes 60. A count like this
      moving is the corpus changing, and the right response is to find the
      verse that changed it before touching the number. */
-  caesar: 60,
+  caesar: 262,
   mastema: 11,
   /* 2 until 3 Enoch was added: its 48 D names both, beside Horeb. Then 3, one
      being the Charles heading "LX. ... Behemoth and Leviathan" stranded at the
@@ -34,16 +37,16 @@ const EXPECT = {
      which is the reason a canon is worth being able to search on its own. */
   /* 176 and 31 since 3 Enoch 45:2, which has a shepherd in it. 177 once 1 Enoch
      90:13-19 were put into their own verses (13 now stands alone). */
-  shepherd: 177,
+  shepherd: 189,
   shepherdJewish: 76,
   /* And in the works no canon holds at all, which is the same question asked
      from the other side. */
-  shepherdLeftOut: 31,
+  shepherdLeftOut: 43,
   /* And the verses outside one reader's own canon rather than outside all
      five: 175 less the 99 the Protestant canon holds. Sirach, Judith,
      Jubilees and Enoch are in it and not in the thirty above, which is the
      difference the setting exists to make. */
-  shepherdOutsideProtestant: 78,
+  shepherdOutsideProtestant: 90,
   /* Horeb is named in Deuteronomy 5, which this volume prints twice: once in
      Deuteronomy and once on its own beside the Nash Papyrus. The second
      printing belongs to no canon's book list, and must still never be

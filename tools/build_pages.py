@@ -4,7 +4,7 @@
     python3 tools/build_pages.py docs
 
 The reader is a hash-routed single page. A fragment is never sent to a
-server, so every one of the 174 works and 2,655 chapters lives at a URL that
+server, so every one of the 178 works and 3,074 chapters lives at a URL that
 no crawler can ask for and no crawler can index: Google sees the shell, once,
 with no scripture on it at all. This writes the other half -- a plain page per
 chapter, with the text really in the HTML -- and a contents page that links to
@@ -170,6 +170,19 @@ def short_heading(meta, c, heading):
     return heading
 
 
+def chapter_strip_label(c):
+    """Short chapter-picker label, keeping book and chapter for divided works."""
+    n = c.get("n")
+    if c.get("url"):
+        url = c["url"]
+        if url[0].isdigit():
+            return url.replace("-introduction", ".Intro").replace("-", ".")
+        return c.get("label") or url
+    if isinstance(n, int) and n > 0:
+        return str(n)
+    return re.sub(r"^.*?(\d+).*$", r"\1", c.get("label") or "") or "·"
+
+
 def page_title(short):
     """The <title> of a chapter page. One rule for every chapter."""
     return "%s – Read Along | %s" % (short, BRAND)
@@ -320,7 +333,7 @@ def head(title, description, canonical, depth, extra_head="", og_type="article")
         '<meta property="og:image" content="%s/assets/og-card-v2.png">' % BASE,
         '<meta property="og:image:width" content="1200">',
         '<meta property="og:image:height" content="630">',
-        '<meta property="og:image:alt" content="The Book and Me: the Bible, 1 Enoch and 174 ancient texts, free. Read as it was written or as a story.">',
+        '<meta property="og:image:alt" content="The Book and Me: the Bible, 1 Enoch and 178 ancient texts, free. Read as it was written or as a story.">',
         '<meta property="og:locale" content="en_US">',
         '<meta name="twitter:card" content="summary_large_image">',
         '<meta name="twitter:title" content="%s">' % e(title),
@@ -483,15 +496,14 @@ def crumbs(depth, section, work=None):
 
 def strip_html(work_id, chapters, slugs, current, depth):
     """The chapter strip, every entry a real link. This is what makes a work
-    page worth crawling: 2,655 addresses reachable in two hops from the root."""
+    page worth crawling: 3,074 addresses reachable in two hops from the root."""
     if len(chapters) < 2:
         return ""
     up = "../" * (depth - 2)          # back up to /read/<work>/
     out = ['<nav class="chapter-strip" aria-label="Chapters">']
     for c, slug in zip(chapters, slugs):
         n = c.get("n")
-        label = str(n) if isinstance(n, int) and n > 0 else (
-            re.sub(r"^.*?(\d+).*$", r"\1", c.get("label") or "") or "·")
+        label = chapter_strip_label(c)
         current_attr = ' aria-current="true"' if slug == current else ""
         out.append('<a href="%s%s/" title="%s"%s>%s</a>'
                    % (e(up), e(slug), e(c.get("label") or ""), current_attr, e(label)))
@@ -1482,8 +1494,7 @@ def work_page(manifest, section, meta, chapters, slugs, prev_work, next_work, ou
         body.append('<nav class="chapter-strip" aria-label="Chapters">')
         for c, slug in zip(chapters, slugs):
             n = c.get("n")
-            label = str(n) if isinstance(n, int) and n > 0 else (
-                re.sub(r"^.*?(\d+).*$", r"\1", c.get("label") or "") or "·")
+            label = chapter_strip_label(c)
             body.append('<a href="%s/" title="%s">%s</a>'
                         % (e(slug), e(c.get("label") or ""), e(label)))
         body.append("</nav>")
@@ -1659,7 +1670,7 @@ def contents_page(manifest, out_dir):
 #
 # These two are the site's argument, and until now they were the two parts of
 # it with no address a crawler, a preview card or a footnote could use. The
-# reader has 2,655 chapters at real URLs and thirteen threads at fragments --
+# reader has 3,074 chapters at real URLs and thirteen threads at fragments --
 # which is the wrong way round, because the chapters are in every Bible and
 # the threads are the thing this arrangement exists to make possible.
 

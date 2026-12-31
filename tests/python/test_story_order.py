@@ -54,7 +54,9 @@ class StoryOrderTest(unittest.TestCase):
         self.assertEqual(got, list(dict.fromkeys(got)))
         self.assertEqual(sorted(got), sorted((work, idx) for work, idx, _slug in manifest_chapters()))
         self.assertEqual(len(got), self.built["count"])
-        self.assertEqual(self.built["count"], 2655)
+        with open(os.path.join(DATA, "manifest.json"), encoding="utf-8") as handle:
+            chapters = sum(w["chapters"] for s in json.load(handle)["sections"] for w in s["works"])
+        self.assertEqual(self.built["count"], chapters)
 
     def test_it_opens_on_creation_and_the_visions_come_before_the_rulebooks(self):
         rows = flat(self.built)

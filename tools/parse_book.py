@@ -168,6 +168,18 @@ SOURCES = {
                   "digitised transcription, so scattered typographic "
                   "artifacts survive. Not audited.",
     },
+    "whiston": {
+        "label": "William Whiston, 1737",
+        "detail": "Public domain by age. William Whiston's English translation of Josephus. Book, chapter and section numbers are Whiston's; translator's footnotes are omitted. Text from Project Gutenberg.",
+    },
+    "harris": {
+        "label": "J. Rendel Harris, The Odes and Psalms of Solomon, 1909",
+        "detail": "Public domain by age. Rendel Harris's English translation of the Odes of Solomon, as reprinted without his commentary in The Forgotten Books of Eden (1926). Harris's notes and the reprint's editorial introductions are omitted. Not audited.",
+    },
+    "mcgiffert": {
+        "label": "Arthur Cushman McGiffert, Nicene and Post-Nicene Fathers, series 2, vol. 1, 1890",
+        "detail": "Public domain by age. McGiffert's English translation of Eusebius, edited by Philip Schaff and Henry Wace. The translation and its chapter summaries are printed without McGiffert's introduction or footnotes. Text from the Christian Classics Ethereal Library. Not audited.",
+    },
 }
 
 

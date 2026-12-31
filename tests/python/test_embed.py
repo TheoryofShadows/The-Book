@@ -1,4 +1,5 @@
 """The daily-reading widget is iframe-able and stays out of the reader's way."""
+import json
 import os
 import tempfile
 import unittest
@@ -31,7 +32,9 @@ class TheWidget(unittest.TestCase):
         cls.tmp.cleanup()
 
     def test_it_has_a_chapter_for_every_stop_in_the_story(self):
-        self.assertEqual(self.n, 2655)
+        with open(os.path.join(DATA, "manifest.json"), encoding="utf-8") as fh:
+            chapters = json.load(fh)["totals"]["chapters"]
+        self.assertEqual(self.n, chapters)
         self.assertIn("window.TBM_READINGS", self.data)
         self.assertIn("Genesis 1", self.data)
 

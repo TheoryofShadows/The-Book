@@ -167,4 +167,8 @@ NT_SECTION_EXCEPT = {
     "the-rest-of-the-words-of-baruch":
         "A separate work from the Baruch of the canon, and in neither "
         "codex.",
+    "josephus-the-wars-of-the-jews":
+        "Josephus's history survives separately and is in neither codex.",
+    "the-odes-of-solomon":
+        "Early Christian hymns known mainly from Syriac; in neither codex.",
 }

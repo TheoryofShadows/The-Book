@@ -237,3 +237,9 @@ NO-POSITION | 3-enoch-the-hebrew-book-of-enoch | placed by its section's era | n
 # 1 Enoch 91:14 is printed by Charles as 14d and then 14a-c, with no plain
 # "14." marker, so the verse list jumps from 13 to 15. The text is complete.
 V-GAP | 1-enoch-dream-visions-and-the-epistle-of-enoch-chapters-83-108 | 1 ENOCH 91 | missing [14]
+
+# Further public-domain works added from source/library.
+NO-POSITION | eusebius-church-history | placed by its section's era | no dated position record
+NO-POSITION | josephus-the-wars-of-the-jews | placed by its section's era | no dated position record
+NO-POSITION | the-gospel-of-nicodemus-part-ii-the-descent-into-hell | placed by its section's era | no dated position record
+NO-POSITION | the-odes-of-solomon | placed by its section's era | no dated position record
