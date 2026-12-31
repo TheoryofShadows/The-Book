@@ -175,4 +175,10 @@ NT_SECTION_EXCEPT = {
         "Josephus's defence of the Jewish people is in neither codex.",
     "the-odes-of-solomon":
         "Early Christian hymns known mainly from Syriac; in neither codex.",
+    "2-baruch":
+        "The Syriac Apocalypse of Baruch survives in Syriac and is in neither codex.",
+    "3-baruch":
+        "The Greek Apocalypse of Baruch is a separate work and is in neither codex.",
+    "the-ascension-of-isaiah":
+        "The Ascension of Isaiah survives in Ethiopic and is in neither codex.",
 }

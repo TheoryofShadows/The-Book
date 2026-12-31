@@ -40,6 +40,7 @@ SENTENCE = set(" ,.;:!?'’\"“”‘()-–—")
 # with the reason. Both are read correctly by every engine, and both mean
 # something where they stand.
 SPOKEN = {
+    "…": "Terry's Sibylline Oracles uses an ellipsis to mark a break in the verse; a speech engine reads it as a pause",
     "=": "Charles glosses his abbreviations with it — “A.M. = Anno "
          "Mundi” — and an engine says “equals”, which is right",
     "/": "three occurrences, all inside Horner's editorial “(lit. …)”",

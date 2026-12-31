@@ -35,7 +35,7 @@
         },
         {
           "claim": "Structural integrity",
-          "detail": "No duplicated chapter numbers, no empty chapters, and no verse numbering that starts anywhere but verse 1, across all 3,408 chapters. A hole inside a chapter's numbering is a different thing, and those are listed below.",
+          "detail": "No duplicated chapter numbers and no empty chapters, across all 3,748 chapters. Every chapter's verse numbering starts at verse 1, except continuation pages of the Letter of Aristeas and the Sibylline Oracles, which keep the continuous section and line numbers of their printed editions. A hole inside a chapter's numbering is a different thing, and those are listed below.",
           "status": "pass"
         }
       ]
@@ -170,7 +170,7 @@
       "items": [
         {
           "claim": "The texts are reproduced. The framing is written.",
-          "detail": "2,127,079 words are public-domain text, reproduced and checked against independent reference counts. The framing is separate and was written for this volume: the section introductions, the notes on each work, the claims on this page, and the traditional-versus-critical panels. Those are not quotations.",
+          "detail": "2,250,534 words are public-domain text, reproduced and checked against independent reference counts. The framing is separate and was written for this volume: the section introductions, the notes on each work, the claims on this page, and the traditional-versus-critical panels. Those are not quotations.",
           "status": "note"
         },
         {
@@ -180,7 +180,7 @@
         },
         {
           "claim": "Every position now carries a citation, or it was deleted",
-          "detail": "Each of the 79 comparisons names where its claim is actually attested: Bava Batra 14b-15a for the Talmudic attributions of authorship, Papias by way of Eusebius for who wrote Mark and Matthew, Irenaeus for Revelation under Domitian, Porphyry by way of Jerome for the Maccabean reading of Daniel, the Great Isaiah Scroll for Isaiah as a single book. Where a position could only be supported by a vague appeal to consensus, the record was removed. Obadiah was one of those, and is back because the date now cites the book itself: the heading, and verses 11-14. A work with text and no record of its own is not given a date here. It inherits the span of the section it is filed under, and the timeline draws that bar fainter.",
+          "detail": "Each of the 88 comparisons names where its claim is actually attested: Bava Batra 14b-15a for the Talmudic attributions of authorship, Papias by way of Eusebius for who wrote Mark and Matthew, Irenaeus for Revelation under Domitian, Porphyry by way of Jerome for the Maccabean reading of Daniel, the Great Isaiah Scroll for Isaiah as a single book. Where a position could only be supported by a vague appeal to consensus, the record was removed. Obadiah was one of those, and is back because the date now cites the book itself: the heading, and verses 11-14. A work with text and no record of its own is not given a date here. It inherits the span of the section it is filed under, and the timeline draws that bar fainter.",
           "status": "fixed"
         },
         {

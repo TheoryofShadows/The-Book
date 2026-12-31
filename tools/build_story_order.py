@@ -29,6 +29,11 @@ OUT = DATA / "story-order.json"
 # The order inside a group is the order they are read.
 # era=None keeps the era of the story they follow.
 AFTER: list[tuple[int, str | None, list[str]]] = [
+    # After the fall. The lives of Adam and Eve retell what follows it.
+    (2, None, [
+        "the-life-of-adam-and-eve",
+        "the-apocalypse-of-moses",
+    ]),
     # Enoch is still the one on the page. Not a date for these books.
     (6, None, [
         "1-enoch-the-astronomical-book-chapters-72-82",
@@ -36,6 +41,10 @@ AFTER: list[tuple[int, str | None, list[str]]] = [
         "2-enoch-the-book-of-the-secrets-of-enoch",
         "3-enoch-the-hebrew-book-of-enoch",
     ]),
+    # Abraham's death, after Isaac has a wife.
+    (26, None, ["the-testament-of-abraham"]),
+    # Joseph in Egypt, before his brothers come down.
+    (41, None, ["joseph-and-aseneth"]),
     # The sons' farewell speeches, after Jacob and Joseph are buried.
     (46, None, [
         "the-testament-of-reuben",
@@ -66,6 +75,7 @@ AFTER: list[tuple[int, str | None, list[str]]] = [
     (141, None, [
         "micah",
         "isaiah-1-39-first-isaiah",
+        "the-ascension-of-isaiah",
         "the-prayer-of-manasseh",
     ]),
     # Josiah has found the book. These speak before the city falls.
@@ -80,13 +90,15 @@ AFTER: list[tuple[int, str | None, list[str]]] = [
         "the-letter-of-jeremiah-baruch-6",
         "obadiah",
         "the-rest-of-the-words-of-baruch",
+        "2-baruch",
+        "3-baruch",
         "1-chronicles",
         "2-chronicles",
     ]),
     # The return has begun. The prophets who push the rebuilding.
     (159, None, ["haggai", "zechariah-1-8"]),
     # Ezra has read the law. The Greek retelling of that return.
-    (160, None, ["1-esdras"]),
+    (160, None, ["1-esdras", "the-letter-of-aristeas"]),
     # After the return, before Antiochus.
     (162, None, [
         "isaiah-56-66-third-isaiah",
@@ -95,7 +107,7 @@ AFTER: list[tuple[int, str | None, list[str]]] = [
         "malachi",
         "sirach-ecclesiasticus",
     ]),
-    (168, None, ["4-maccabees"]),
+    (168, None, ["4-maccabees", "the-sibylline-oracles"]),
     # After the infancy stories already on the shelf.
     (180, None, ["the-gospel-of-pseudo-matthew"]),
     # After the burial, before the empty tomb. Pilate's acts tell it again.

@@ -21,12 +21,12 @@ const EXPECT = {
      for living creatures, caesar and shepherd. Counted with the reader's
      prefix and phrase matching. Updated for Josephus's Antiquities and
      Against Apion with the same matching. */
-  livingCreatures: 37,
+  livingCreatures: 39,
   /* 59 until the Ethiopic Didascalia was added, which quotes "Give unto
      Caesar the things that are Caesar's" and makes 60. A count like this
      moving is the corpus changing, and the right response is to find the
      verse that changed it before touching the number. */
-  /* With Josephus's Antiquities and Against Apion there are 445 matches,
+  /* With Josephus's Antiquities and Against Apion there were 445 matches, and with the Sibylline Oracles 449,
      and the whole-library search shows its first 300. The scoped search
      below still checks an exact count in Antiquities, which uses Cæsar. */
   caesar: 300,
@@ -35,23 +35,23 @@ const EXPECT = {
   /* 2 until 3 Enoch was added: its 48 D names both, beside Horeb. Then 3, one
      being the Charles heading "LX. ... Behemoth and Leviathan" stranded at the
      end of 1 Enoch 59; the heading is not scripture and was removed, so 2. */
-  behemothLeviathan: 2,
+  behemothLeviathan: 3,   /* 2 Baruch 29 adds a verse naming both. */
   /* "shepherd" across everything, and across the books the Tanakh receives.
      Thirty of the ninety-nine verses between those two figures are in works
      no canon holds at all, twenty-five of them in the Shepherd of Hermas --
      which is the reason a canon is worth being able to search on its own. */
   /* 176 and 31 since 3 Enoch 45:2, which has a shepherd in it. 177 once 1 Enoch
      90:13-19 were put into their own verses (13 now stands alone). */
-  shepherd: 215,
+  shepherd: 232,
   shepherdJewish: 76,
   /* And in the works no canon holds at all, which is the same question asked
      from the other side. */
-  shepherdLeftOut: 69,
+  shepherdLeftOut: 86,
   /* And the verses outside one reader's own canon rather than outside all
      five: 175 less the 99 the Protestant canon holds. Sirach, Judith,
      Jubilees and Enoch are in it and not in the thirty above, which is the
      difference the setting exists to make. */
-  shepherdOutsideProtestant: 116,
+  shepherdOutsideProtestant: 133,
   /* Horeb is named in Deuteronomy 5, which this volume prints twice: once in
      Deuteronomy and once on its own beside the Nash Papyrus. The second
      printing belongs to no canon's book list, and must still never be

@@ -168,6 +168,41 @@ SOURCES = {
                   "digitised transcription, so scattered typographic "
                   "artifacts survive. Not audited.",
     },
+    "charles1913": {
+        "label": "R. H. Charles, Apocrypha and Pseudepigrapha of the Old Testament, vol. 2, 1913",
+        "detail": "Public domain by age. English translations printed in Charles's "
+                  "Oxford edition of 1913: the Letter of Aristeas, the Life of Adam "
+                  "and Eve, the Apocalypse of Moses, 2 Baruch and 3 Baruch. "
+                  "Editor's footnotes and section summaries are left out. Where "
+                  "the edition prints two verse numbers together, the passage is "
+                  "numbered by the first of them. Not audited.",
+    },
+    "charles1900": {
+        "label": "R. H. Charles, The Ascension of Isaiah, 1900",
+        "detail": "Public domain by age. Charles's English translation of the "
+                  "Ascension of Isaiah, London, 1900. Footnotes and editorial "
+                  "part headings are left out. Chapter 3, divided between parts "
+                  "in the edition, is joined as one chapter. Not audited.",
+    },
+    "brooks": {
+        "label": "E. W. Brooks, Joseph and Asenath, 1918",
+        "detail": "Public domain by age. Brooks's English translation, London, "
+                  "1918. Footnotes are left out, and paragraphs broken only by "
+                  "a page turn are joined. Not audited.",
+    },
+    "box": {
+        "label": "G. H. Box, The Testament of Abraham, 1927",
+        "detail": "Public domain by age. Box's English translation, London, 1927, "
+                  "longer recension. Footnotes and footnote markers are left out. "
+                  "Not audited.",
+    },
+    "terry": {
+        "label": "Milton S. Terry, The Sibylline Oracles, 1899",
+        "detail": "Public domain by age. Terry's English verse translation, "
+                  "New York, 1899, books 1 to 8 and 11 to 14. The verse is "
+                  "printed as flowing text, and the line numbers are Terry's. "
+                  "Footnotes are left out. Not audited.",
+    },
     "whiston": {
         "label": "William Whiston, 1737",
         "detail": "Public domain by age. William Whiston's English translation of Josephus. Book, chapter and section numbers are Whiston's; translator's footnotes are omitted. Text from Project Gutenberg.",
