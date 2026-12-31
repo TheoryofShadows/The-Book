@@ -187,7 +187,7 @@ class TheShareCard(unittest.TestCase):
 
 
 class WhatCountsAsAWork(unittest.TestCase):
-    """The headline counts 174. Nine of them are not texts.
+    """The headline counts 178. Nine of them are not texts.
 
     Checking that the count matches manifest.totals.works proves the arithmetic
     and nothing else -- the number was never the doubtful part, the noun
@@ -205,8 +205,8 @@ class WhatCountsAsAWork(unittest.TestCase):
 
     def test_the_split_between_text_and_apparatus(self):
         texts = [w for w in self.works if w.get("words")]
-        self.assertEqual(len(self.works), 174)
-        self.assertEqual(len(texts), 165)
+        self.assertEqual(len(self.works), 178)
+        self.assertEqual(len(texts), 169)
         self.assertEqual(len(self.works) - len(texts), 9)
 
     def test_the_readme_says_how_many_carry_text(self):
@@ -454,8 +454,8 @@ class TheCrawlablePageCount(unittest.TestCase):
     way the headline used to rot before the tests above were written.
 
     Two values are correct and they are fifteen apart, which is exactly how an
-    off-by-one survives review: 2,829 is one page per work and one per
-    chapter, and 2,845 is those plus the thirteen threads and the three hubs at
+    off-by-one survives review: 3,252 is one page per work and one per
+    chapter, and 3,268 is those plus the thirteen threads and the three hubs at
     /contents/, /threads/ and /timeline/. A sentence about what the deploy
     writes under /read/ wants the first; a sentence about which pages carry a
     canonical or structured data wants the second, because the threads and the

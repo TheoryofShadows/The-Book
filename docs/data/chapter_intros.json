@@ -1106,6 +1106,40 @@
     "Similitude 10 closes the Shepherd of Hermas. The angel who had handed Hermas over to the Shepherd comes to his house and charges him to keep the commandments, to tell others to repent while the tower is still being built, and to do good to those in need. The virgins of the previous parable are to stay with him in his house. Like Similitude 1, it is missing from the 1885 printing this library follows and is supplied from the 1870 edition of the same translation."
    ],
    "updated": "2026-12-14"
+  },
+  "josephus-the-wars-of-the-jews": {
+   "paras": [
+    "The Wars of the Jews is the history Flavius Josephus wrote of the Jewish revolt against Rome, from the troubles under the Seleucid kings to the fall of Jerusalem in 70 CE and the last stand at Masada. Josephus was a Jewish commander in Galilee who went over to the Romans, and he wrote first in Aramaic and then in Greek, in the 70s CE.",
+    "It is the main surviving account of the war and of the destruction of the temple, and it is often read beside the Gospels' sayings about Jerusalem's fall. This library prints the preface and all seven books in William Whiston's English translation of 1737, with Whiston's book, chapter and section numbering. His footnotes are left out."
+   ],
+   "updated": "2026-12-31"
+  },
+  "the-odes-of-solomon": {
+   "paras": [
+    "The Odes of Solomon are forty-two early Christian hymns, probably written in Syriac around the late first or early second century. They speak in the first person of joy, rest, living water, and love for God, and several put words in the mouth of Christ or of the church. Ode 2 has not survived.",
+    "They were known only from quotations until J. Rendel Harris found a Syriac manuscript in 1909 and published the first English translation that year. The text here is Harris's translation as reprinted, without his notes, in The Forgotten Books of Eden (1926)."
+   ],
+   "updated": "2026-12-31"
+  },
+  "eusebius-church-history": {
+   "paras": [
+    "Eusebius of Caesarea wrote his Church History in the early fourth century, finishing it after Constantine became sole emperor. In ten books it traces the Christian church from the apostles to Eusebius's own day, through persecutions, teachers, disputes, and the succession of bishops in the main cities.",
+    "It is the earliest surviving history of the church, and it preserves letters and passages from many older Christian writers whose works are otherwise lost, including Papias and Hegesippus. The English is Arthur Cushman McGiffert's translation in the Nicene and Post-Nicene Fathers (1890), with the books, chapters and chapter summaries of that edition. His introduction and footnotes are left out."
+   ],
+   "updated": "2026-12-31"
+  },
+  "the-gospel-of-nicodemus-part-ii-the-descent-into-hell": {
+   "paras": [
+    "Part II of the Gospel of Nicodemus, often called the Descent into Hell, continues the Acts of Pilate. Two men raised from the dead, Leucius and Charinus, tell the Jewish leaders what they saw in Hades: the coming of Christ, the breaking of the gates, and the raising of Adam, the prophets and the patriarchs.",
+    "It gave the Middle Ages one of their best-known pictures of Holy Saturday, the 'harrowing of hell'. This library prints the Greek form in the Ante-Nicene Fathers, volume 8 (1885), which follows the first Greek form of Part I. Footnotes are left out."
+   ],
+   "links": [
+    {
+     "href": "/read/the-gospel-of-nicodemus-part-i-the-acts-of-pilate/",
+     "label": "The Gospel of Nicodemus, Part I"
+    }
+   ],
+   "updated": "2026-12-31"
   }
  },
  "chapters": {

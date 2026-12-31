@@ -86,7 +86,7 @@ jobs:
 
       # tools/deploy_cloudflare.py --build rebuilds, in a scratch copy, the things
       # that are never committed: the study-data shards, the crawlable pages
-      # (2,829 files rebuilt on every text change), the single-file offline copy,
+      # (3,252 files rebuilt on every text change), the single-file offline copy,
       # the minified and stamped assets, and the service worker (build_sw.py),
       # then stages _headers, _worker.js, _routes.json and the paid downloads,
       # and uploads the result to Cloudflare Pages production (branch main).

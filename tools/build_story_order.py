@@ -99,7 +99,8 @@ AFTER: list[tuple[int, str | None, list[str]]] = [
     # After the infancy stories already on the shelf.
     (180, None, ["the-gospel-of-pseudo-matthew"]),
     # After the burial, before the empty tomb. Pilate's acts tell it again.
-    (237, None, ["the-gospel-of-nicodemus-part-i-the-acts-of-pilate"]),
+    (237, None, ["the-gospel-of-nicodemus-part-i-the-acts-of-pilate",
+                 "the-gospel-of-nicodemus-part-ii-the-descent-into-hell"]),
     # After Acts, before Polycarp. A reading sequence, not a date.
     (260, None, [
         "1-thessalonians",
@@ -123,6 +124,9 @@ AFTER: list[tuple[int, str | None, list[str]]] = [
         "2-john",
         "3-john",
         "2-peter",
+        # The hymns and the history of the war, after the letters.
+        "the-odes-of-solomon",
+        "josephus-the-wars-of-the-jews",
     ]),
     # The church's next books, after the martyrdom and before the visions.
     # The long rulebooks are not in this list. They are not the next event,
@@ -179,6 +183,7 @@ AFTER: list[tuple[int, str | None, list[str]]] = [
         "the-sinodos",
         "the-apostolic-canons",
         "the-testament-of-our-lord",
+        "eusebius-church-history",
         "the-book-of-the-covenant",
     ]),
 ]

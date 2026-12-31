@@ -47,6 +47,84 @@ def collect() -> dict:
     return bundle
 
 
+def online_only_works(bundle: dict) -> set:
+    manifest = bundle.get("manifest.json") or {}
+    return {
+        w["id"]
+        for section in manifest.get("sections", [])
+        for w in section.get("works", [])
+        if w.get("onlineOnly")
+    }
+
+
+def drop_online_only(bundle: dict) -> list:
+    """Leave the works marked onlineOnly out of the offline copy.
+
+    Very large secondary works (Josephus, Eusebius, and later Philo) would
+    push the single file past its ceiling. They stay on the site -- reader
+    pages, contents and sitemap -- and only this download leaves them out.
+    Everything in the copy that points at a chapter by its position in
+    chapters.json, which is how the search index addresses chapters, is
+    renumbered so search still lands on the right chapter.
+    """
+    drop = online_only_works(bundle)
+    if not drop:
+        return []
+    for wid in drop:
+        bundle.pop("works/" + wid + ".json", None)
+        bundle.pop("chapter-intros/" + wid + ".json", None)
+
+    manifest = bundle["manifest.json"]
+    totals = {"works": 0, "chapters": 0, "verses": 0, "words": 0}
+    for section in manifest["sections"]:
+        section["works"] = [w for w in section["works"] if w["id"] not in drop]
+        for w in section["works"]:
+            totals["works"] += 1
+            for k in ("chapters", "verses", "words"):
+                totals[k] += w.get(k, 0)
+    totals["sections"] = len(manifest["sections"])
+    if "totals" in manifest:
+        manifest["totals"] = totals
+
+    table = bundle.get("chapters.json")
+    if table:
+        remap = {}
+        kept = []
+        for old, row in enumerate(table["chapters"]):
+            if row[0] in drop:
+                continue
+            remap[old] = len(kept)
+            kept.append(row)
+        table["chapters"] = kept
+        for key, shard in bundle.items():
+            if not (key.startswith("index/") and key.endswith(".json")):
+                continue
+            for token, ids in list(shard.items()):
+                if not isinstance(ids, list):
+                    continue  # 0 marks a token too common to narrow by
+                moved = [remap[i] for i in ids if i in remap]
+                if moved:
+                    shard[token] = moved
+                else:
+                    del shard[token]
+
+    order = bundle.get("story-order.json")
+    if order and order.get("runs"):
+        runs = []
+        at = 0
+        for run in order["runs"]:
+            if run["work"] in drop:
+                continue
+            run = dict(run)
+            run["at"] = at
+            at += run["to"] - run["from"] + 1
+            runs.append(run)
+        order["runs"] = runs
+        order["count"] = at
+        order.pop("byWork", None)
+    return sorted(drop)
+
+
 ONLINE_ONLY = ("<!-- online-only:start -->", "<!-- online-only:end -->")
 
 
@@ -109,6 +187,7 @@ def main() -> int:
                 encoding="utf-8").read()
 
     bundle = collect()
+    left_out = drop_online_only(bundle)
     # </script> inside the payload would close the tag early.
     payload = json.dumps(bundle, ensure_ascii=False, separators=(",", ":"))
     payload = payload.replace("</", "<\\/")
@@ -147,6 +226,8 @@ def main() -> int:
 
     mb = os.path.getsize(OUT) / 1024 / 1024
     print(f"{OUT}  {mb:.2f} MB  ({len(bundle)} data files inlined)")
+    if left_out:
+        print("online-only, left out of this copy: " + ", ".join(left_out))
     if mb > 15:
         print("WARNING: over 15 MB, close to the artifact ceiling")
         return 1

@@ -1399,7 +1399,7 @@
       el("h1", { text: "Every text, as it was written — or as a story." }),
       el("p", {
         class: "lede",
-        text: "The Bible, 1 Enoch, and 174 ancient works, in four ways to read. Free forever, with tap-to-define words, maps, and audio."
+        text: "The Bible, 1 Enoch, and " + t.works.toLocaleString("en-US") + " ancient works, in four ways to read. Free forever, with tap-to-define words, maps, and audio."
       }),
       heroPerspectives(asStory),
       el("div", { class: "hero-actions" }, [
@@ -1474,11 +1474,11 @@
       wrap.appendChild(el("section", { class: "home-hub", "aria-labelledby": "home-hub-heading" }, [
         el("div", { class: "home-hub-head" }, [
           el("h2", { id: "home-hub-heading", text: "Everything worth staying for" }),
-          el("p", { class: "muted", text: "Read, listen, map real places, and trace ideas across 174 ancient texts." })
+          el("p", { class: "muted", text: "Read, listen, map real places, and trace ideas across " + t.works.toLocaleString("en-US") + " ancient texts." })
         ]),
         el("div", { class: "home-hub-grid" }, [
           el("article", { class: "hub-card" }, [
-            el("p", { class: "hub-kicker", text: "174 works · 2,655 chapters" }),
+            el("p", { class: "hub-kicker", text: t.works.toLocaleString("en-US") + " works · " + t.chapters.toLocaleString("en-US") + " chapters" }),
             el("h3", { class: "hub-card-title", text: "Chronological library & audio" }),
             canonsSummary,
             el("div", { class: "hub-chips" }, [
@@ -1507,7 +1507,7 @@
             el("p", { class: "hub-kicker", text: "Study tools" }),
             el("h3", { class: "hub-card-title", text: "Ask a question, follow a thread" }),
             el("p", { class: "hub-copy", text:
-              "Ask plain-English questions across 40,867 numbered verses, trace themes across centuries, or explore the chronological timeline." }),
+              "Ask plain-English questions across " + t.verses.toLocaleString("en-US") + " numbered verses, trace themes across centuries, or explore the chronological timeline." }),
             el("div", { class: "hub-chips" }, [
               chipLink("#/ask", "Ask a Question"),
               chipLink("/threads/", "Threads", "threads"),
@@ -1782,7 +1782,7 @@
         applyFilter(ids, c.title);
       }
     });
-    sel.appendChild(option("", "The whole library — 174 works", true));
+    sel.appendChild(option("", "The whole library — " + t.works.toLocaleString("en-US") + " works", true));
 
     var filterBox = el("div", { class: "home-filter is-waiting" }, [
       el("label", { class: "home-filter-label", text: "Show" }), sel
@@ -2221,7 +2221,9 @@
             href: "#/read/" + workId + "/" + i,
             "aria-current": i === idx ? "true" : null,
             title: c.label,
-            text: c.n === null || c.n === undefined
+            text: c.url
+              ? (/^\d/.test(c.url) ? c.url.replace("-introduction", ".Intro").replace("-", ".") : c.label)
+              : c.n === null || c.n === undefined
               ? c.label.replace(/^.*?(\d+).*$/, "$1") || "·"
               : String(c.n)
           });

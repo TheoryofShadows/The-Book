@@ -47,7 +47,9 @@ def chapter_slugs(chapters: list[dict]) -> list[str]:
     slugs = []
     for c in chapters:
         n = c.get("n")
-        if isinstance(n, int) and not isinstance(n, bool) and n > 0:
+        if c.get("url"):
+            slugs.append(c["url"])
+        elif isinstance(n, int) and not isinstance(n, bool) and n > 0:
             slugs.append(str(n))
         else:
             slugs.append(slugify(c.get("label") or ""))
