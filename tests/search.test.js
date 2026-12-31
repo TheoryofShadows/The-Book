@@ -34,7 +34,7 @@ const EXPECT = {
      below still checks an exact count in Antiquities, which uses Cæsar. */
   caesar: 300,
   caesarAntiquities: 180,
-  mastema: 11,
+  mastema: 12,            // 12 with the Damascus Document, which names the angel of Mastema
   /* 2 until 3 Enoch was added: its 48 D names both, beside Horeb. Then 3, one
      being the Charles heading "LX. ... Behemoth and Leviathan" stranded at the
      end of 1 Enoch 59; the heading is not scripture and was removed, so 2. */
@@ -301,10 +301,10 @@ module.exports = async function search(t, ctx) {
           (await jumpsFor('1 Cor 13')).join() + ' / ' + (await jumpsFor('Mt 5'))[0]);
 
   /* Two real answers stay two answers. The volume has both a book of Psalms
-     and a Psalm 151, so "Psalm 1" is genuinely ambiguous and guessing would
+     and a Psalm 151, as well as the Psalms of Solomon, so "Psalm 1" is genuinely ambiguous and guessing would
      be worse than offering. */
   t.check('a genuinely ambiguous reference offers both',
-          (await jumpsFor('Psalm 1')).join() === '#/read/psalms/0,#/read/psalm-151/0',
+          (await jumpsFor('Psalm 1')).join() === '#/read/psalms/0,#/read/psalm-151/0,#/read/the-psalms-of-solomon/0',
           (await jumpsFor('Psalm 1')).join());
 
   /* The one place a confident answer is the wrong answer. The famous Gospel
