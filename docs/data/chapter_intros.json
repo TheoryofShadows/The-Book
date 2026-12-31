@@ -1140,6 +1140,32 @@
     }
    ],
    "updated": "2026-12-31"
+  },
+  "josephus-the-antiquities-of-the-jews": {
+   "paras": [
+    "The Antiquities of the Jews was completed by Flavius Josephus in Rome in 93 or 94 CE, about fifteen years after his history of the Jewish war. In twenty books it retells the story of the Jewish people for Greek and Roman readers, beginning with Creation and following the Hebrew scriptures through the kings, the exile and the return from Babylon.",
+    "The later books describe the Hellenistic age, the Maccabees, the reign of Herod the Great and the Roman governors before the revolt of 66 CE. They also mention John the Baptist, James the brother of Jesus, and Jesus himself. This library prints the preface and all twenty books in William Whiston's translation of 1737, keeping his numbering and leaving out his footnotes."
+   ],
+   "links": [
+    {
+     "href": "/read/josephus-the-wars-of-the-jews/",
+     "label": "Josephus: The Wars of the Jews"
+    }
+   ],
+   "updated": "2026-12-31"
+  },
+  "josephus-against-apion": {
+   "paras": [
+    "Against Apion is Josephus's defence of the Jewish people, written in Rome around 97 CE after he had finished the Antiquities. In the first book he argues that the Jews are an ancient nation and cites Egyptian, Phoenician and Greek writers who refer to them. He also explains how the Jewish scriptures were preserved and counted.",
+    "In the second book he answers specific accusations, including those of Apion of Alexandria, and describes the laws and way of life that he attributes to Moses. This library prints both books in William Whiston's translation of 1737. Each of Whiston's numbered sections is given its own page, and his footnotes are left out."
+   ],
+   "links": [
+    {
+     "href": "/read/josephus-the-antiquities-of-the-jews/",
+     "label": "Josephus: The Antiquities of the Jews"
+    }
+   ],
+   "updated": "2026-12-31"
   }
  },
  "chapters": {

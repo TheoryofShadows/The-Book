@@ -243,3 +243,5 @@ NO-POSITION | eusebius-church-history | placed by its section's era | no dated p
 NO-POSITION | josephus-the-wars-of-the-jews | placed by its section's era | no dated position record
 NO-POSITION | the-gospel-of-nicodemus-part-ii-the-descent-into-hell | placed by its section's era | no dated position record
 NO-POSITION | the-odes-of-solomon | placed by its section's era | no dated position record
+NO-POSITION | josephus-the-antiquities-of-the-jews | placed by its section's era | no dated position record
+NO-POSITION | josephus-against-apion | placed by its section's era | no dated position record

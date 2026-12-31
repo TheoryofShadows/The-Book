@@ -48,9 +48,9 @@ failure should point.
 
 It opens with the Song of the Sea, not with Genesis.
 
-**178 works · 3,074 chapters · 41,374 numbered verses · 1.61 million words**
+**180 works · 3,408 chapters · 41,374 numbered verses · 2.13 million words**
 
-Of the 178 entries, **169 carry text**. The other nine are apparatus rather
+Of the 180 entries, **171 carry text**. The other nine are apparatus rather
 than works: the Dead Sea Scrolls summaries, the Psalms of Solomon and Philo
 placeholders, four notes on manuscript discoveries, and two editorial asides.
 They are counted because they are printed and read in sequence with the rest;
@@ -538,7 +538,7 @@ was doing it, and are fixed:
   every one of them was spoken. The blanked set is now every character in the
   volume that is neither a letter, a digit nor ordinary punctuation, and a
   unit test fails if the volume ever grows one that is not on the list — which
-  is the only way to notice, since nobody is listening to 1.61 million words
+  is the only way to notice, since nobody is listening to 2.13 million words
   to find out.
 - **Roman numerals were read as letters.** Charles numbers his chapters inside
   the running text, so two hundred of them stand in the prose of Enoch,
@@ -1175,7 +1175,7 @@ answer, and rebuilds the worker to check the old caches are dropped.
 
 **A crawler is served a different half of the same site.** The reader is a
 hash-routed single page, and a fragment is never sent to a server, so every
-one of the 178 works and 3,074 chapters lived at an address no crawler could
+one of the 180 works and 3,408 chapters lived at an address no crawler could
 ask for: the whole library was one indexable URL with no scripture on it.
 `tools/build_pages.py` writes the other half — a plain page per work and per
 chapter with the text really in the HTML, a contents page linking all of them
@@ -1189,7 +1189,7 @@ chapter it quotes; the timeline is the same reordering the reader draws as
 positioned bars, written out as a table with the ranges in words, because a
 crawler sees no bars and neither does anybody with the stylesheet off.
 
-That is 3,252 pages under /read/ — one per work and one per chapter — plus
+That is 3,588 pages under /read/ — one per work and one per chapter — plus
 thirteen thread pages and three hubs at contents, threads and the timeline.
 None of those generated pages is committed to this repository: it is derived, it is regenerated whenever the text
 changes, and the deploy builds it into the Pages artifact, exactly as it does
@@ -1227,7 +1227,7 @@ page is **150 KB over six requests** and a chapter **210 KB over eight**,
 first contentful paint about 100 ms in both Chromium and Firefox. A search
 for a common word is the expensive thing here — **1.6 MB over sixty-one
 requests** — because the second stage fetches every work containing a hit.
-That is the price of a concordance over 1.61 million words, and it is paid
+That is the price of a concordance over 2.13 million words, and it is paid
 on a search rather than on arrival. The `routes` suite holds the first two
 to a budget, so a data file cannot quietly wander onto the critical path.
 
@@ -1239,7 +1239,7 @@ where only the expansion can be resolved. The manifest is 20% smaller, the
 lexicon 21%, and the single-file offline copy went from 13.33 MB to 12.59 —
 which also moved it from 89% of its build ceiling to 84%.
 
-Search is a two-stage design: a chapter-granularity inverted index (2.23 MB
+Search is a two-stage design: a chapter-granularity inverted index (2.84 MB
 across 27 shards) narrows candidates, then only the matching works are fetched
 and scanned for exact verses. Quote a phrase to match it exactly. The
 dictionary and the gazetteer are sharded the same way, by first letter, and
@@ -1256,7 +1256,7 @@ filed here" is a fact about the corpus and belongs in the data.
 `.github/workflows/pages.yml` runs the lint and the unit tests, rebuilds the
 data from source, fails the build if `docs/data` has drifted or the audit finds
 anything not in the baseline, and runs the browser checks. Then it builds the
-three derived things that are never committed — the 3,252 crawlable pages
+three derived things that are never committed — the 3,588 crawlable pages
 with their threads, their three hubs, sitemap and `robots.txt`; the single-file offline copy; and
 the service worker, stamped last because the stamp is a hash of the rest — and
 publishes `docs/` with all of them inside. None of the three exists anywhere
@@ -1302,7 +1302,7 @@ The old address, `https://theoryofshadows.github.io/The-Book/`, still works:
 GitHub redirects it to the custom domain.
 
 Moving the site again is four places, and it is worth knowing which four.
-Every absolute address the 3,268 generated pages state about themselves —
+Every absolute address the 3,604 generated pages state about themselves —
 canonical, `og:url`, the sitemap, `robots.txt`, the 404 — comes from one
 constant, `BASE` in `tools/build_pages.py`. `docs/CNAME` is the second. The
 third is `docs/index.html`, which is the one hand-written page in the site and
