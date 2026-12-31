@@ -3365,3 +3365,54 @@ body.has-tour-invite { padding-bottom: 8.5rem; }
 .foot-groups a { text-decoration: none; }
 .foot-groups a:hover, .foot-groups a:focus-visible { text-decoration: underline; }
 @media (max-width: 30rem) { .foot-label { flex-basis: 100%; } }
+
+/* A small daily reading at the top of the homepage: a slim strip, so the
+   hero actions stay on the first screen of a small phone. */
+#daily-verse[hidden] { display: none; }
+#daily-verse.wrap { margin-top: .3rem; margin-bottom: -.3rem; }
+.daily-verse {
+  box-sizing: border-box;
+  padding: .22rem .6rem .26rem;
+  background: var(--raised);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  overflow-wrap: break-word;
+  line-height: 1.3;
+}
+.daily-verse-title {
+  display: inline;
+  margin: 0 .45rem 0 0;
+  font: 700 .66rem/1.3 var(--sans);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.daily-verse-quote { display: inline; margin: 0; padding: 0; border: 0; }
+.daily-verse-quote p { display: inline; margin: 0; font: .86rem/1.3 var(--serif); }
+.daily-verse-meta {
+  display: inline;
+  margin: 0 0 0 .45rem;
+  font: .76rem/1.35 var(--sans);
+  color: var(--ink-soft);
+}
+.daily-verse-meta a { color: var(--accent); white-space: nowrap; }
+.daily-verse-meta a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* On the smallest phones the strip stays tight and the space under it is
+   trimmed, so the hero's buttons still sit on the first screen of an
+   iPhone SE (568px tall). */
+@media (max-width: 380px) {
+  #daily-verse.wrap { margin-top: .2rem; margin-bottom: 0; }
+  #daily-verse + .hero { padding-top: .45rem; }
+  #daily-verse + .hero::before { display: none; }
+  #daily-verse + .hero .hero-kicker { margin-bottom: .35rem; }
+  #daily-verse + .hero .lede { margin-top: .45rem; margin-bottom: .6rem; }
+  #daily-verse + .hero .hero-perspectives { margin-top: .35rem; }
+  #daily-verse + .hero .hero-actions { margin-top: .4rem; }
+  .daily-verse { padding: .12rem .5rem .14rem; line-height: 1.22; }
+  .daily-verse-quote p { font-size: .78rem; line-height: 1.22; }
+  .daily-verse-title { font-size: .62rem; }
+  .daily-verse-meta { font-size: .72rem; }
+  main:has(> .wrap > #daily-verse:not([hidden])) { padding-top: .2rem; }
+}
