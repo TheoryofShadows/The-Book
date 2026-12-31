@@ -187,7 +187,7 @@ class TheShareCard(unittest.TestCase):
 
 
 class WhatCountsAsAWork(unittest.TestCase):
-    """The headline counts 189. Nine of them are not texts.
+    """The headline counts 198. Seven of them are not texts.
 
     Checking that the count matches manifest.totals.works proves the arithmetic
     and nothing else -- the number was never the doubtful part, the noun
@@ -205,9 +205,9 @@ class WhatCountsAsAWork(unittest.TestCase):
 
     def test_the_split_between_text_and_apparatus(self):
         texts = [w for w in self.works if w.get("words")]
-        self.assertEqual(len(self.works), 189)
-        self.assertEqual(len(texts), 180)
-        self.assertEqual(len(self.works) - len(texts), 9)
+        self.assertEqual(len(self.works), 198)
+        self.assertEqual(len(texts), 191)
+        self.assertEqual(len(self.works) - len(texts), 7)
 
     def test_the_readme_says_how_many_carry_text(self):
         stated = re.search(r"Of the ([\d,]+) entries, \*\*([\d,]+) carry text\*\*",
@@ -229,12 +229,11 @@ class WhatCountsAsAWork(unittest.TestCase):
             ["also-often-dated-this-early",
              "ketef-hinnom-silver-scrolls-found-1979",
              "on-the-placement-of-the-torah",
-             "philo-of-alexandria",
              "the-dead-sea-scrolls-as-biblical-manuscripts-found-1947-1956",
              "the-great-christian-codices",
              "the-major-dead-sea-scrolls-summaries",
              "the-nash-papyrus-acquired-1898-1903",
-             "the-psalms-of-solomon"])
+             ])
 
 
 class WhatTheFrontMatterClaimsIsMissing(unittest.TestCase):
@@ -454,8 +453,8 @@ class TheCrawlablePageCount(unittest.TestCase):
     way the headline used to rot before the tests above were written.
 
     Two values are correct and they are fifteen apart, which is exactly how an
-    off-by-one survives review: 3,937 is one page per work and one per
-    chapter, and 3,953 is those plus the thirteen threads and the three hubs at
+    off-by-one survives review: 4,393 is one page per work and one per
+    chapter, and 4,409 is those plus the thirteen threads and the three hubs at
     /contents/, /threads/ and /timeline/. A sentence about what the deploy
     writes under /read/ wants the first; a sentence about which pages carry a
     canonical or structured data wants the second, because the threads and the

@@ -387,3 +387,58 @@ V-GAP | the-apocalypse-of-moses | Chapter 27 | missing [2]
 V-GAP | the-apocalypse-of-moses | Chapter 29 | missing [2]
 V-GAP | the-apocalypse-of-moses | Chapter 32 | missing [2]
 V-GAP | the-life-of-adam-and-eve | Chapter 15 | missing [2]
+
+# Batch 4: works added without a dated position record, as with the other
+# works placed by their section's era.
+NO-POSITION | 3-corinthians | placed by its section's era | no dated position record
+NO-POSITION | philo-of-alexandria | placed by its section's era | no dated position record
+NO-POSITION | philo-on-the-contemplative-life | placed by its section's era | no dated position record
+NO-POSITION | philo-on-the-embassy-to-gaius | placed by its section's era | no dated position record
+NO-POSITION | philo-on-the-life-of-moses | placed by its section's era | no dated position record
+NO-POSITION | pistis-sophia | placed by its section's era | no dated position record
+NO-POSITION | the-acts-of-john | placed by its section's era | no dated position record
+NO-POSITION | the-damascus-document | placed by its section's era | no dated position record
+NO-POSITION | the-epistle-to-the-laodiceans | placed by its section's era | no dated position record
+NO-POSITION | the-gospel-of-peter | placed by its section's era | no dated position record
+NO-POSITION | the-psalms-of-solomon | placed by its section's era | no dated position record
+
+# Gospel of Peter: Harnack's verse numbers run through the whole fragment,
+# so later chapters do not restart at verse 1.
+V-GAP | the-gospel-of-peter | Chapter 10 | missing [1, 2, 3, 4, 5, 6, 7, 8]...
+V-GAP | the-gospel-of-peter | Chapter 11 | missing [1, 2, 3, 4, 5, 6, 7, 8]...
+V-GAP | the-gospel-of-peter | Chapter 12 | missing [1, 2, 3, 4, 5, 6, 7, 8]...
+V-GAP | the-gospel-of-peter | Chapter 13 | missing [1, 2, 3, 4, 5, 6, 7, 8]...
+V-GAP | the-gospel-of-peter | Chapter 14 | missing [1, 2, 3, 4, 5, 6, 7, 8]...
+V-GAP | the-gospel-of-peter | Chapter 2 | missing [1, 2]
+V-GAP | the-gospel-of-peter | Chapter 3 | missing [1, 2, 3, 4, 5]
+V-GAP | the-gospel-of-peter | Chapter 4 | missing [1, 2, 3, 4, 5, 6, 7, 8]...
+V-GAP | the-gospel-of-peter | Chapter 5 | missing [1, 2, 3, 4, 5, 6, 7, 8]...
+V-GAP | the-gospel-of-peter | Chapter 6 | missing [1, 2, 3, 4, 5, 6, 7, 8]...
+V-GAP | the-gospel-of-peter | Chapter 7 | missing [1, 2, 3, 4, 5, 6, 7, 8]...
+V-GAP | the-gospel-of-peter | Chapter 8 | missing [1, 2, 3, 4, 5, 6, 7, 8]...
+V-GAP | the-gospel-of-peter | Chapter 9 | missing [1, 2, 3, 4, 5, 6, 7, 8]...
+V-START | the-gospel-of-peter | Chapter 10 | starts at verse 38
+V-START | the-gospel-of-peter | Chapter 11 | starts at verse 43
+V-START | the-gospel-of-peter | Chapter 12 | starts at verse 50
+V-START | the-gospel-of-peter | Chapter 13 | starts at verse 55
+V-START | the-gospel-of-peter | Chapter 14 | starts at verse 58
+V-START | the-gospel-of-peter | Chapter 2 | starts at verse 3
+V-START | the-gospel-of-peter | Chapter 3 | starts at verse 6
+V-START | the-gospel-of-peter | Chapter 4 | starts at verse 10
+V-START | the-gospel-of-peter | Chapter 5 | starts at verse 15
+V-START | the-gospel-of-peter | Chapter 6 | starts at verse 21
+V-START | the-gospel-of-peter | Chapter 7 | starts at verse 25
+V-START | the-gospel-of-peter | Chapter 8 | starts at verse 28
+V-START | the-gospel-of-peter | Chapter 9 | starts at verse 34
+
+# Damascus Document: Charles's numbering keeps the gaps in the manuscript,
+# and chapter 9 is printed as two manuscript texts.
+V-GAP | the-damascus-document | Chapter 10 | missing [9]
+V-GAP | the-damascus-document | Chapter 16 | missing [4]
+V-GAP | the-damascus-document | Chapter 7 | missing [2, 3, 11]
+V-GAP | the-damascus-document | Chapter 8 | missing [7, 8, 9]
+V-GAP | the-damascus-document | Chapter 9, Text A | missing [4, 5, 6, 7, 8, 9, 26]
+V-GAP | the-damascus-document | Chapter 9, Text B | missing [3, 14]
+
+# Psalms of Solomon: Gray's Psalm 13 skips verse 6.
+V-GAP | the-psalms-of-solomon | Psalm 13 | missing [6]

@@ -16,12 +16,15 @@
  */
 
 const EXPECT = {
+  /* Updated for the James apocrypha, the Damascus Document, Pistis Sophia,
+     the Psalms of Solomon and Philo, using the reader's matching. With
+     those works "caesar" has 462 matches; the library search still shows 300. */
   stillSmallVoice: 1,     // 1 Kings 19:12, and nowhere else in the volume
   /* 2026-12-31: Josephus's Wars and Eusebius's Church History add matches
      for living creatures, caesar and shepherd. Counted with the reader's
      prefix and phrase matching. Updated for Josephus's Antiquities and
      Against Apion with the same matching. */
-  livingCreatures: 39,
+  livingCreatures: 40,
   /* 59 until the Ethiopic Didascalia was added, which quotes "Give unto
      Caesar the things that are Caesar's" and makes 60. A count like this
      moving is the corpus changing, and the right response is to find the
@@ -42,16 +45,16 @@ const EXPECT = {
      which is the reason a canon is worth being able to search on its own. */
   /* 176 and 31 since 3 Enoch 45:2, which has a shepherd in it. 177 once 1 Enoch
      90:13-19 were put into their own verses (13 now stands alone). */
-  shepherd: 232,
+  shepherd: 242,
   shepherdJewish: 76,
   /* And in the works no canon holds at all, which is the same question asked
      from the other side. */
-  shepherdLeftOut: 86,
+  shepherdLeftOut: 96,
   /* And the verses outside one reader's own canon rather than outside all
      five: 175 less the 99 the Protestant canon holds. Sirach, Judith,
      Jubilees and Enoch are in it and not in the thirty above, which is the
      difference the setting exists to make. */
-  shepherdOutsideProtestant: 133,
+  shepherdOutsideProtestant: 143,
   /* Horeb is named in Deuteronomy 5, which this volume prints twice: once in
      Deuteronomy and once on its own beside the Nash Papyrus. The second
      printing belongs to no canon's book list, and must still never be

@@ -48,11 +48,11 @@ failure should point.
 
 It opens with the Song of the Sea, not with Genesis.
 
-**189 works · 3,748 chapters · 44,250 numbered verses · 2.25 million words**
+**198 works · 4,195 chapters · 45,016 numbered verses · 2.51 million words**
 
-Of the 189 entries, **180 carry text**. The other nine are apparatus rather
-than works: the Dead Sea Scrolls summaries, the Psalms of Solomon and Philo
-placeholders, four notes on manuscript discoveries, and two editorial asides.
+Of the 198 entries, **191 carry text**. The other seven are apparatus rather
+than works: the Dead Sea Scrolls summaries, four notes on manuscript discoveries,
+and two editorial asides.
 They are counted because they are printed and read in sequence with the rest;
 they are named here because a count of works should say what it counts.
 
@@ -383,12 +383,11 @@ Gaps inherited from the source editions, left honest rather than invented:
 
 - Polycarp to the Philippians breaks off mid-sentence in chapter 14, where
   the Greek does; the Latin carries on and this volume does not print it.
-- The Psalms of Solomon and Philo are described but have no text. Unlike the
-  gaps below, these two are not forced: Ryle and James printed the Psalms of
-  Solomon in English in 1891 and G. B. Gray again in 1913, and Yonge
-  translated the whole of Philo in 1854. All three are public domain. They
-  are absent because nobody has done the work, which is a different sentence
-  from the one above and should not borrow its excuse.
+- The Psalms of Solomon are printed from G. B. Gray's translation in Charles's
+  edition of 1913. Philo is represented by four treatises in C. D. Yonge's
+  translation of 1854-1855: On the Creation, On the Life of Moses, On the
+  Contemplative Life, and On the Embassy to Gaius. His other treatises are not
+  included.
 - The Dead Sea Scrolls appear as summaries — every English translation of the
   1947-and-later finds is under copyright.
 - **The sayings Gospel of Thomas is not here, and the volume now says so
@@ -1175,7 +1174,7 @@ answer, and rebuilds the worker to check the old caches are dropped.
 
 **A crawler is served a different half of the same site.** The reader is a
 hash-routed single page, and a fragment is never sent to a server, so every
-one of the 189 works and 3,748 chapters lived at an address no crawler could
+one of the 198 works and 4,195 chapters lived at an address no crawler could
 ask for: the whole library was one indexable URL with no scripture on it.
 `tools/build_pages.py` writes the other half — a plain page per work and per
 chapter with the text really in the HTML, a contents page linking all of them
@@ -1189,7 +1188,7 @@ chapter it quotes; the timeline is the same reordering the reader draws as
 positioned bars, written out as a table with the ranges in words, because a
 crawler sees no bars and neither does anybody with the stylesheet off.
 
-That is 3,937 pages under /read/ — one per work and one per chapter — plus
+That is 4,393 pages under /read/ — one per work and one per chapter — plus
 thirteen thread pages and three hubs at contents, threads and the timeline.
 None of those generated pages is committed to this repository: it is derived, it is regenerated whenever the text
 changes, and the deploy builds it into the Pages artifact, exactly as it does
@@ -1239,7 +1238,7 @@ where only the expansion can be resolved. The manifest is 20% smaller, the
 lexicon 21%, and the single-file offline copy went from 13.33 MB to 12.59 —
 which also moved it from 89% of its build ceiling to 84%.
 
-Search is a two-stage design: a chapter-granularity inverted index (3.07 MB
+Search is a two-stage design: a chapter-granularity inverted index (3.42 MB
 across 27 shards) narrows candidates, then only the matching works are fetched
 and scanned for exact verses. Quote a phrase to match it exactly. The
 dictionary and the gazetteer are sharded the same way, by first letter, and
@@ -1256,7 +1255,7 @@ filed here" is a fact about the corpus and belongs in the data.
 `.github/workflows/pages.yml` runs the lint and the unit tests, rebuilds the
 data from source, fails the build if `docs/data` has drifted or the audit finds
 anything not in the baseline, and runs the browser checks. Then it builds the
-three derived things that are never committed — the 3,937 crawlable pages
+three derived things that are never committed — the 4,393 crawlable pages
 with their threads, their three hubs, sitemap and `robots.txt`; the single-file offline copy; and
 the service worker, stamped last because the stamp is a hash of the rest — and
 publishes `docs/` with all of them inside. None of the three exists anywhere
@@ -1302,7 +1301,7 @@ The old address, `https://theoryofshadows.github.io/The-Book/`, still works:
 GitHub redirects it to the custom domain.
 
 Moving the site again is four places, and it is worth knowing which four.
-Every absolute address the 3,953 generated pages state about themselves —
+Every absolute address the 4,409 generated pages state about themselves —
 canonical, `og:url`, the sitemap, `robots.txt`, the 404 — comes from one
 constant, `BASE` in `tools/build_pages.py`. `docs/CNAME` is the second. The
 third is `docs/index.html`, which is the one hand-written page in the site and

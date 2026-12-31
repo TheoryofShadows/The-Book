@@ -96,3 +96,9 @@ TEXT-NOT-WORDS | 3-enoch-the-hebrew-book-of-enoch | a clump the scanner invented
 TEXT-NOT-WORDS | 3-enoch-the-hebrew-book-of-enoch | a clump the scanner invented: 'YAD AL KES YAH'
 TEXT-NOT-WORDS | 3-enoch-the-hebrew-book-of-enoch | a clump the scanner invented: 'YHWH DH WHYH'
 TEXT-NOT-WORDS | 3-enoch-the-hebrew-book-of-enoch | a clump the scanner invented: 'x l li'
+
+# Pistis Sophia: Horner prints the vowel names of the Ineffable, which are not English words.
+TEXT-NOT-WORDS | pistis-sophia | a clump the scanner invented: 'iuo iaō aoi uia'
+
+# Damascus Document: Charles restores letters of a damaged word in parentheses, "Mos(es sa)id".
+TEXT-NOT-WORDS | the-damascus-document | a clump the scanner invented: 'es sa id'

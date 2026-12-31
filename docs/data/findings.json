@@ -35,7 +35,7 @@
         },
         {
           "claim": "Structural integrity",
-          "detail": "No duplicated chapter numbers and no empty chapters, across all 3,748 chapters. Every chapter's verse numbering starts at verse 1, except continuation pages of the Letter of Aristeas and the Sibylline Oracles, which keep the continuous section and line numbers of their printed editions. A hole inside a chapter's numbering is a different thing, and those are listed below.",
+          "detail": "No duplicated chapter numbers and no empty chapters, across all 4,195 chapters. Every chapter's verse numbering starts at verse 1, except continuation pages of the Letter of Aristeas and the Sibylline Oracles, which keep the continuous section and line numbers of their printed editions. A hole inside a chapter's numbering is a different thing, and those are listed below.",
           "status": "pass"
         }
       ]
@@ -106,7 +106,7 @@
         },
         {
           "claim": "The Psalms of Solomon and Philo are listed as works",
-          "detail": "Both appear in the table of contents but neither has any text. They are described rather than printed. The front matter does explain why, but the contents listing does not distinguish them from works that are actually present.",
+          "detail": "Both were previously listed in the table of contents without any text. The Psalms of Solomon are now printed in G. B. Gray's translation of 1913, and four treatises of Philo are printed in C. D. Yonge's translation of 1854-1855.",
           "status": "corrected"
         }
       ]
@@ -123,8 +123,8 @@
           "status": "gap"
         },
         {
-          "claim": "The Psalms of Solomon and Philo of Alexandria have no text",
-          "detail": "Both are public domain but survive mainly as scans of critical editions where the translation and the footnotes share every column, which defeats automatic extraction.",
+          "claim": "Most of Philo of Alexandria is not included",
+          "detail": "This library prints four treatises of Philo: On the Creation, On the Life of Moses, On the Contemplative Life, and On the Embassy to Gaius. His other treatises are not included.",
           "status": "gap"
         },
         {
@@ -170,7 +170,7 @@
       "items": [
         {
           "claim": "The texts are reproduced. The framing is written.",
-          "detail": "2,250,534 words are public-domain text, reproduced and checked against independent reference counts. The framing is separate and was written for this volume: the section introductions, the notes on each work, the claims on this page, and the traditional-versus-critical panels. Those are not quotations.",
+          "detail": "2,506,894 words are public-domain text, reproduced and checked against independent reference counts. The framing is separate and was written for this volume: the section introductions, the notes on each work, the claims on this page, and the traditional-versus-critical panels. Those are not quotations.",
           "status": "note"
         },
         {

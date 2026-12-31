@@ -15,7 +15,7 @@ const ROUTES = [
   ['the accuracy report', '#/accuracy', 'Accuracy report'],
   ['a chapter', '#/read/amos/2', 'Amos'],
   ['a long book', '#/read/psalms/118', 'Psalms'],
-  ['a work with no text', '#/read/philo-of-alexandria/0', ''],
+  ['a work with no text', '#/read/the-major-dead-sea-scrolls-summaries/0', ''],
   ['a route that does not exist', '#/nonsense/here', '']
 ];
 

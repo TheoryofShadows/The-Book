@@ -107,12 +107,15 @@ AFTER: list[tuple[int, str | None, list[str]]] = [
         "malachi",
         "sirach-ecclesiasticus",
     ]),
-    (168, None, ["4-maccabees", "the-sibylline-oracles"]),
+    (168, None, ["4-maccabees", "the-sibylline-oracles", "the-psalms-of-solomon", "the-damascus-document",
+                 "philo-of-alexandria", "philo-on-the-life-of-moses",
+                 "philo-on-the-contemplative-life", "philo-on-the-embassy-to-gaius"]),
     # After the infancy stories already on the shelf.
     (180, None, ["the-gospel-of-pseudo-matthew"]),
     # After the burial, before the empty tomb. Pilate's acts tell it again.
     (237, None, ["the-gospel-of-nicodemus-part-i-the-acts-of-pilate",
-                 "the-gospel-of-nicodemus-part-ii-the-descent-into-hell"]),
+                 "the-gospel-of-nicodemus-part-ii-the-descent-into-hell",
+                 "the-gospel-of-peter"]),
     # After Acts, before Polycarp. A reading sequence, not a date.
     (260, None, [
         "1-thessalonians",
@@ -141,6 +144,9 @@ AFTER: list[tuple[int, str | None, list[str]]] = [
         "josephus-the-wars-of-the-jews",
         "josephus-the-antiquities-of-the-jews",
         "josephus-against-apion",
+        "the-epistle-to-the-laodiceans",
+        "3-corinthians",
+        "the-acts-of-john",
     ]),
     # The church's next books, after the martyrdom and before the visions.
     # The long rulebooks are not in this list. They are not the next event,
@@ -198,6 +204,7 @@ AFTER: list[tuple[int, str | None, list[str]]] = [
         "the-apostolic-canons",
         "the-testament-of-our-lord",
         "eusebius-church-history",
+        "pistis-sophia",
         "the-book-of-the-covenant",
     ]),
 ]
