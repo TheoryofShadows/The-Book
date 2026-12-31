@@ -16,12 +16,15 @@
  */
 
 const EXPECT = {
+  /* Updated for the James apocrypha, the Damascus Document, Pistis Sophia,
+     the Psalms of Solomon and Philo, using the reader's matching. With
+     those works "caesar" has 462 matches; the library search still shows 300. */
   stillSmallVoice: 1,     // 1 Kings 19:12, and nowhere else in the volume
   /* 2026-12-31: Josephus's Wars and Eusebius's Church History add matches
      for living creatures, caesar and shepherd. Counted with the reader's
      prefix and phrase matching. Updated for Josephus's Antiquities and
      Against Apion with the same matching. */
-  livingCreatures: 39,
+  livingCreatures: 40,
   /* 59 until the Ethiopic Didascalia was added, which quotes "Give unto
      Caesar the things that are Caesar's" and makes 60. A count like this
      moving is the corpus changing, and the right response is to find the
@@ -31,7 +34,7 @@ const EXPECT = {
      below still checks an exact count in Antiquities, which uses Cæsar. */
   caesar: 300,
   caesarAntiquities: 180,
-  mastema: 11,
+  mastema: 12,            // 12 with the Damascus Document, which names the angel of Mastema
   /* 2 until 3 Enoch was added: its 48 D names both, beside Horeb. Then 3, one
      being the Charles heading "LX. ... Behemoth and Leviathan" stranded at the
      end of 1 Enoch 59; the heading is not scripture and was removed, so 2. */
@@ -42,16 +45,16 @@ const EXPECT = {
      which is the reason a canon is worth being able to search on its own. */
   /* 176 and 31 since 3 Enoch 45:2, which has a shepherd in it. 177 once 1 Enoch
      90:13-19 were put into their own verses (13 now stands alone). */
-  shepherd: 232,
+  shepherd: 242,
   shepherdJewish: 76,
   /* And in the works no canon holds at all, which is the same question asked
      from the other side. */
-  shepherdLeftOut: 86,
+  shepherdLeftOut: 96,
   /* And the verses outside one reader's own canon rather than outside all
      five: 175 less the 99 the Protestant canon holds. Sirach, Judith,
      Jubilees and Enoch are in it and not in the thirty above, which is the
      difference the setting exists to make. */
-  shepherdOutsideProtestant: 133,
+  shepherdOutsideProtestant: 143,
   /* Horeb is named in Deuteronomy 5, which this volume prints twice: once in
      Deuteronomy and once on its own beside the Nash Papyrus. The second
      printing belongs to no canon's book list, and must still never be
@@ -298,10 +301,10 @@ module.exports = async function search(t, ctx) {
           (await jumpsFor('1 Cor 13')).join() + ' / ' + (await jumpsFor('Mt 5'))[0]);
 
   /* Two real answers stay two answers. The volume has both a book of Psalms
-     and a Psalm 151, so "Psalm 1" is genuinely ambiguous and guessing would
+     and a Psalm 151, as well as the Psalms of Solomon, so "Psalm 1" is genuinely ambiguous and guessing would
      be worse than offering. */
   t.check('a genuinely ambiguous reference offers both',
-          (await jumpsFor('Psalm 1')).join() === '#/read/psalms/0,#/read/psalm-151/0',
+          (await jumpsFor('Psalm 1')).join() === '#/read/psalms/0,#/read/psalm-151/0,#/read/the-psalms-of-solomon/0',
           (await jumpsFor('Psalm 1')).join());
 
   /* The one place a confident answer is the wrong answer. The famous Gospel

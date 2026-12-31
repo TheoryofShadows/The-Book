@@ -1,0 +1,295 @@
+{
+ "id": "3-corinthians",
+ "title": "3 CORINTHIANS",
+ "section": "new-testament-apocrypha",
+ "source": "james",
+ "order": 42,
+ "onlineOnly": true,
+ "note": [
+  "(Second century CE; the correspondence between Paul and the Corinthians from the Acts of Paul)",
+  "Translation: M. R. James, The Apocryphal New Testament (Oxford: Clarendon Press, 1924), public domain. The fragmentary opening narrative is followed by the letter of the Corinthians, the account of its delivery, and Paul's reply. James's footnotes and alternative readings have been left out; verses preserved only in some manuscripts are retained. Not audited."
+ ],
+ "chapters": [
+  {
+   "label": "Opening narrative",
+   "n": 1,
+   "raw": "Opening narrative",
+   "paras": [
+    "... the lawless one; the reward. They.... in; a prayer.... every; one, and every one; Paul.... again.... prayed that a messenger be sent to Philippi. For the Corinthians were in great trouble concerning Paul, that he would depart out of the world, before it was time. For there were certain men come to Corinth, Simon and Cleobius, saying: There is no resurrection of the flesh, but that of the spirit only: and that the body of man is not the creation of God; and also concerning the world, that God did not create it, and that God knoweth not the world, and that Jesus Christ was not crucified, but it was an appearance, and that he was not born of Mary, nor of the seed of David. And in a word, there were many things which they had taught in Corinth, deceiving many other men, (and deceiving also) themselves. When therefore the Corinthians heard that Paul was at Philippi, they sent a letter unto Paul to Macedonia by Threptus and Eutychus the deacons. And the letter was after this manner."
+   ],
+   "url": "introduction"
+  },
+  {
+   "label": "Chapter 1",
+   "n": 2,
+   "raw": "Chapter 1",
+   "verses": [
+    {
+     "v": 1,
+     "t": "Stephanus and the elders that are with him, even Daphnus and Eubulus and Theophilus and Zenon, unto Paul their brother eternal greeting in the Lord."
+    },
+    {
+     "v": 2,
+     "t": "There have come unto Corinth two men, Simon and Cleobius, which are overthrowing the faith of many with evil words,"
+    },
+    {
+     "v": 3,
+     "t": "which do thou prove and examine:"
+    },
+    {
+     "v": 4,
+     "t": "for we have never heard such words from thee nor from the other apostles:"
+    },
+    {
+     "v": 5,
+     "t": "but all that we have received from thee or from them, that do we hold fast."
+    },
+    {
+     "v": 6,
+     "t": "Since therefore the Lord hath had mercy on us, that while thou art still in the flesh we may hear these things again from thee,"
+    },
+    {
+     "v": 7,
+     "t": "if it be possible, either come unto us or write unto us."
+    },
+    {
+     "v": 8,
+     "t": "For we believe, according as it hath been revealed unto Theonoë, that the Lord hath delivered thee out of the hand of the lawless one."
+    },
+    {
+     "v": 9,
+     "t": "Now the things which these men say and teach are these:"
+    },
+    {
+     "v": 10,
+     "t": "They say that we must not use the prophets,"
+    },
+    {
+     "v": 11,
+     "t": "and that God is not Almighty,"
+    },
+    {
+     "v": 12,
+     "t": "and that there shall be no resurrection of the flesh,"
+    },
+    {
+     "v": 13,
+     "t": "and that man was not made by God,"
+    },
+    {
+     "v": 14,
+     "t": "and that Christ came not down in the flesh, neither was born of Mary,"
+    },
+    {
+     "v": 15,
+     "t": "and that the world is not of God, but of the angels."
+    },
+    {
+     "v": 16,
+     "t": "Wherefore, brother, we pray thee use all diligence to come unto us, that the church of the Corinthians may remain without offence, and the madness of these men may be made plain. Farewell always in the Lord."
+    }
+   ],
+   "style": "charles",
+   "url": "1"
+  },
+  {
+   "label": "Chapter 2",
+   "n": 3,
+   "raw": "Chapter 2",
+   "verses": [
+    {
+     "v": 1,
+     "t": "The deacons Threptus and Eutyches brought the letter unto Philippi,"
+    },
+    {
+     "v": 2,
+     "t": "so that Paul received it, being in bonds because of Stratonice the wife of Apollophanes, and he forgat his bonds, and was sore afflicted,"
+    },
+    {
+     "v": 3,
+     "t": "and cried out, saying: It were better for me to die and to be with the Lord, than to continue in the flesh and to hear such things and the calamities of false doctrine, so that trouble cometh upon trouble."
+    },
+    {
+     "v": 4,
+     "t": "And over and above this so great affliction I am in bonds and behold these evils whereby the devices of Satan are accomplished."
+    },
+    {
+     "v": 5,
+     "t": "Paul therefore, in great affliction, wrote a letter, answering thus:"
+    }
+   ],
+   "style": "charles",
+   "url": "2"
+  },
+  {
+   "label": "Chapter 3",
+   "n": 4,
+   "raw": "Chapter 3",
+   "verses": [
+    {
+     "v": 1,
+     "t": "Paul, a prisoner of Jesus Christ, unto the brethren which are in Corinth, greeting."
+    },
+    {
+     "v": 2,
+     "t": "Being in the midst of many tribulations, I marvel not if the teachings of the evil one run abroad apace."
+    },
+    {
+     "v": 3,
+     "t": "For my Lord Jesus Christ will hasten his coming, and will set at nought them that falsify his words."
+    },
+    {
+     "v": 4,
+     "t": "For I delivered unto you in the beginning the things which I received of the Holy apostles which were before me, who were at all times with Jesus Christ:"
+    },
+    {
+     "v": 5,
+     "t": "namely, that our Lord Jesus Christ was born of Mary which is of the seed of David according to the flesh, the Holy Ghost being sent forth from heaven from the Father unto her by the angel Gabriel,"
+    },
+    {
+     "v": 6,
+     "t": "that he might come down into this world and redeem all flesh by his flesh, and raise us up from the dead in the flesh, like as he hath shown to us in himself for an ensample."
+    },
+    {
+     "v": 7,
+     "t": "And because man was formed by his Father,"
+    },
+    {
+     "v": 8,
+     "t": "therefore was he sought when he was lost, that he might be quickened by adoption."
+    },
+    {
+     "v": 9,
+     "t": "For to this end did God Almighty who made heaven and earth first send the prophets unto the Jews, that they might be drawn away from their sins."
+    },
+    {
+     "v": 10,
+     "t": "For he designed to save the house of Israel: therefore he conferred a portion of the spirit of Christ upon the prophets and sent them unto the Jews first, and they proclaimed the true worship of God for a long space of time."
+    },
+    {
+     "v": 11,
+     "t": "But the prince of iniquity, desiring to be God, laid hands on them and slew them, and bound all flesh by evil lusts."
+    },
+    {
+     "v": 12,
+     "t": "But God Almighty, who is righteous, would not cast away his own creation, but had compassion on them from heaven,"
+    },
+    {
+     "v": 13,
+     "t": "and sent his spirit into Mary in Galilee,"
+    },
+    {
+     "v": 14,
+     "t": "Who believed with all her heart and received the Holy Ghost in her womb, that Jesus might come into the world,"
+    },
+    {
+     "v": 15,
+     "t": "that by that flesh whereby that wicked one had brought in death, by the same he should be shown to be overcome."
+    },
+    {
+     "v": 16,
+     "t": "For by his own body Jesus Christ saved all flesh and restored it unto life,"
+    },
+    {
+     "v": 17,
+     "t": "that he might show forth the temple of righteousness in his body."
+    },
+    {
+     "v": 18,
+     "t": "In whom we are saved."
+    },
+    {
+     "v": 19,
+     "t": "They therefore are not children of righteousness but children of wrath who reject the wisdom of God, saying that the heaven and the earth and all that are in them are not the work of God."
+    },
+    {
+     "v": 20,
+     "t": "They therefore are children of wrath, for cursed are they, following the teaching of the serpent,"
+    },
+    {
+     "v": 21,
+     "t": "whom do ye drive out from you and flee from their doctrine."
+    },
+    {
+     "v": 22,
+     "t": "For ye are not children of disobedience, but of the well-beloved church."
+    },
+    {
+     "v": 23,
+     "t": "Therefore is the time of the resurrection proclaimed unto all."
+    },
+    {
+     "v": 24,
+     "t": "And as for that which they say, that there is no resurrection of the flesh, they indeed shall have no resurrection unto life, but unto judgement,"
+    },
+    {
+     "v": 25,
+     "t": "because they believe not in him that is risen from the dead, not believing nor understanding,"
+    },
+    {
+     "v": 26,
+     "t": "for they know not, O Corinthians, the seeds of wheat or of other seeds, how they are cast bare into the earth and are corrupted and rise again by the will of God with bodies, and clothed."
+    },
+    {
+     "v": 27,
+     "t": "And not only that body which is cast in riseth again, but manifold more blessing itself."
+    },
+    {
+     "v": 28,
+     "t": "And if we must not take an example from seeds only, but from more noble bodies,"
+    },
+    {
+     "v": 29,
+     "t": "ye know how Jonas the son of Amathi, when he would not preach to them of Nineve, but fled, was swallowed by the sea-monster;"
+    },
+    {
+     "v": 30,
+     "t": "and after three days and three nights God heard the prayer of Jonas out of the lowest hell, and no part of him was consumed, not even an hair nor an eyelash."
+    },
+    {
+     "v": 31,
+     "t": "How much more, O ye of little faith, shall he raise up you that have believed in Christ Jesus, like as he himself arose."
+    },
+    {
+     "v": 32,
+     "t": "Likewise also a dead man was cast upon the bones of the prophet Helisaetis by the children of Israel, and he arose, both body and soul and bones and spirit; how much more shall ye which have been cast upon the body and bones and spirit of the Lord arise again in that day having your flesh whole, even as he arose?"
+    },
+    {
+     "v": 33,
+     "t": "Likewise also concerning the prophet Helias: he raised up the widow’s son from death: how much more shall the Lord Jesus raise you up from death at the sound of the trumpet, in the twinkling of an eye? for he hath showed us an ensample in his own body."
+    },
+    {
+     "v": 34,
+     "t": "If, then, ye receive any other doctrine, God shall be witness against you; and let no man trouble me,"
+    },
+    {
+     "v": 35,
+     "t": "for I bear these bonds that I may win Christ, and I therefore bear his marks in my body that I may attain unto the resurrection of the dead."
+    },
+    {
+     "v": 36,
+     "t": "And whoso receiveth the rule which he hath received by the blessed prophets and the holy gospel, shall receive a recompense from the Lord, and when he riseth from the dead shall obtain eternal life."
+    },
+    {
+     "v": 37,
+     "t": "But whoso transgresseth these things, with him is the fire, and with them that walk in like manner,"
+    },
+    {
+     "v": 38,
+     "t": "which are a generation of vipers,"
+    },
+    {
+     "v": 39,
+     "t": "whom do ye reject in the power of the Lord,"
+    },
+    {
+     "v": 40,
+     "t": "and peace, grace, and love shall be with you."
+    }
+   ],
+   "style": "charles",
+   "url": "3"
+  }
+ ],
+ "after": "the-epistle-to-the-laodiceans"
+}

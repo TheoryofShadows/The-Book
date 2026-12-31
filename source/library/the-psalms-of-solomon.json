@@ -1,0 +1,1522 @@
+{
+ "id": "the-psalms-of-solomon",
+ "title": "THE PSALMS OF SOLOMON",
+ "section": "section-viii-late-hellenistic-to-early-roman",
+ "source": "gray1913",
+ "order": 46,
+ "onlineOnly": true,
+ "note": [
+  "Eighteen psalms, composed in Hebrew in the mid-first century BCE and surviving in Greek and Syriac, written from a circle sharply critical of the Hasmonean rulers. Psalms 2, 8, and 17 respond directly to Pompey's capture of Jerusalem in 63 BCE, which they read as divine punishment of illegitimate priest-kings, and to Pompey's own death in Egypt in 48. Psalm 17 is the most important single text: it prays for a Davidic king, called there the Lord Messiah, who will purge Jerusalem of foreign rulers, gather the tribes, judge with wisdom, and rule without relying on horse or army. It is the fullest pre-Christian portrait of a Davidic messiah that survives. In no canon, though it appears in the table of contents of the fifth-century Codex Alexandrinus.",
+  "Translation: G. Buchanan Gray, in R. H. Charles, ed., The Apocrypha and Pseudepigrapha of the Old Testament, vol. II (Oxford: Clarendon Press, 1913), pp. 625-652, public domain. All eighteen psalms, with Gray's verse numbering. The commentary and footnotes have been left out. Not audited."
+ ],
+ "chapters": [
+  {
+   "label": "Psalm 1",
+   "n": 1,
+   "raw": "Psalm 1",
+   "verses": [
+    {
+     "v": 1,
+     "t": "I cried unto the Lord when I was in distress..., Unto God when sinners assailed."
+    },
+    {
+     "v": 2,
+     "t": "Suddenly the alarm of war was heard before me; (I said), He will hearken to me, for I am full of righteousness."
+    },
+    {
+     "v": 3,
+     "t": "I thought in my heart that I was full of righteousness, Because I was well off and had become rich in children."
+    },
+    {
+     "v": 4,
+     "t": "Their wealth spread to the whole earth, And their glory unto the end of the earth."
+    },
+    {
+     "v": 5,
+     "t": "They were exalted unto the stars; They said they would never fall."
+    },
+    {
+     "v": 6,
+     "t": "But they became insolent in their prosperity, And..."
+    },
+    {
+     "v": 7,
+     "t": "Their sins were in secret, And even I had no knowledge (of them)."
+    },
+    {
+     "v": 8,
+     "t": "Their transgressions (went) beyond those of the heathen before them; They utterly polluted the holy things of the Lord."
+    }
+   ],
+   "style": "charles"
+  },
+  {
+   "label": "Psalm 2",
+   "n": 2,
+   "raw": "Psalm 2",
+   "verses": [
+    {
+     "v": 1,
+     "t": "When the sinner waxed proud, with a battering-ram he cast down fortified walls, And Thou didst not restrain (him)."
+    },
+    {
+     "v": 2,
+     "t": "Alien nations ascended Thine altar, They trampled (it) proudly with their sandals;"
+    },
+    {
+     "v": 3,
+     "t": "Because the sons of Jerusalem had defiled the holy things of the Lord, Had profaned with iniquities the offerings of God."
+    },
+    {
+     "v": 4,
+     "t": "Therefore He said: Cast them far from Me;........"
+    },
+    {
+     "v": 5,
+     "t": "It was set at naught before God, It was utterly dishonoured;"
+    },
+    {
+     "v": 6,
+     "t": "The sons and the daughters were in grievous captivity, Sealed (?) (was) their neck, branded (?) (was it) among the nations."
+    },
+    {
+     "v": 7,
+     "t": "According to their sins hath He done unto them, For He hath left them in the hands of them that prevailed."
+    },
+    {
+     "v": 8,
+     "t": "He hath turned away His face from pitying them, Young and old and their children together;"
+    },
+    {
+     "v": 9,
+     "t": "For they had done evil one and all, in not hearkening."
+    },
+    {
+     "v": 10,
+     "t": "And the heavens were angry, And the earth abhorred them;"
+    },
+    {
+     "v": 11,
+     "t": "For no man upon it had done what they did,"
+    },
+    {
+     "v": 12,
+     "t": "And the earth recognized all Thy righteous judgements, O God."
+    },
+    {
+     "v": 13,
+     "t": "They set the sons of Jerusalem to be mocked at in return for (the) harlots in her; Every wayfarer entered in in the full light of day."
+    },
+    {
+     "v": 14,
+     "t": "They made mock with their transgressions, as they themselves were wont to do; In the full light of day they revealed their iniquities. And the daughters of Jerusalem were defiled in accordance with Thy judgement,"
+    },
+    {
+     "v": 15,
+     "t": "Because they had defiled themselves with unnatural intercourse. I am pained in my bowels and my inward parts for these things."
+    },
+    {
+     "v": 16,
+     "t": "(And yet) I will justify Thee, O God, in uprightness of heart, For in Thy judgements is Thy righteousness (displayed), O God."
+    },
+    {
+     "v": 17,
+     "t": "For Thou hast rendered to the sinners according to their deeds, Yea according to their sins, which were very wicked."
+    },
+    {
+     "v": 18,
+     "t": "Thou hast uncovered their sins, that Thy judgement might be manifest;"
+    },
+    {
+     "v": 19,
+     "t": "Thou hast wiped out their memorial from the earth. God is a righteous judge, And He is no respecter of persons."
+    },
+    {
+     "v": 20,
+     "t": "For the nations reproached Jerusalem, trampling it down; Her beauty was dragged down from the throne of glory."
+    },
+    {
+     "v": 21,
+     "t": "She girded on sackcloth instead of comely raiment, A rope (was) about her head instead of a crown."
+    },
+    {
+     "v": 22,
+     "t": "She put off the glorious diadem which God had set upon her,"
+    },
+    {
+     "v": 23,
+     "t": "In dishonour was her beauty cast upon the ground."
+    },
+    {
+     "v": 24,
+     "t": "And I saw and entreated the Lord and said, Long enough, O Lord, has Thine hand been heavy on Israel, in bringing the nations upon (them)."
+    },
+    {
+     "v": 25,
+     "t": "For they have made sport unsparingly in wrath and fierce anger;"
+    },
+    {
+     "v": 26,
+     "t": "And they will make an utter end, unless Thou, O Lord, rebuke them in Thy wrath."
+    },
+    {
+     "v": 27,
+     "t": "For they have done it not in zeal, but in lust of soul,"
+    },
+    {
+     "v": 28,
+     "t": "Pouring out their wrath upon us with a view to rapine."
+    },
+    {
+     "v": 29,
+     "t": "Delay not, O God, to recompense them on (their) heads, To turn the pride of the dragon into dishonour."
+    },
+    {
+     "v": 30,
+     "t": "And I had not long to wait before God showed me the insolent one Slain on the mountains of Egypt, Esteemed of less account than the least, on land and sea;"
+    },
+    {
+     "v": 31,
+     "t": "His body (, too,) borne hither and thither on the billows with much insolence, With none to bury (him), because He had rejected him with dishonour. He reflected not that he was man,"
+    },
+    {
+     "v": 32,
+     "t": "And reflected not on the latter end;"
+    },
+    {
+     "v": 33,
+     "t": "He said: I will be lord of land and sea; And he recognized not that it is God who is great, Mighty in His great strength."
+    },
+    {
+     "v": 34,
+     "t": "He is king over the heavens, And judgeth kings and kingdoms."
+    },
+    {
+     "v": 35,
+     "t": "(It is He) who setteth me up in glory, And bringeth down the proud to eternal destruction in dishonour, Because they knew Him not."
+    },
+    {
+     "v": 36,
+     "t": "And now behold, ye princes of the earth, the judgement of the Lord, For a great king and righteous (is He), judging (all) that is under heaven."
+    },
+    {
+     "v": 37,
+     "t": "Bless God, ye that fear the Lord with wisdom, For the mercy of the Lord will be upon them that fear Him, in the Judgement;"
+    },
+    {
+     "v": 38,
+     "t": "So that He will distinguish between the righteous and the sinner, (And) recompense the sinners for ever according to their deeds;"
+    },
+    {
+     "v": 39,
+     "t": "And have mercy on the righteous, (delivering him) from the affliction of the sinner, And recompensing the sinner for what he hath done to the righteous."
+    },
+    {
+     "v": 40,
+     "t": "For the Lord is good to them that call upon Him in patience, Doing according to His mercy to His pious ones, Establishing (them) at all times before Him in strength."
+    },
+    {
+     "v": 41,
+     "t": "Blessed be the Lord for ever before His servants."
+    }
+   ],
+   "style": "charles",
+   "subtitles": [
+    "A Psalm. Of Solomon. Concerning Jerusalem."
+   ]
+  },
+  {
+   "label": "Psalm 3",
+   "n": 3,
+   "raw": "Psalm 3",
+   "verses": [
+    {
+     "v": 1,
+     "t": "Why sleepest thou, O my soul, And blessest not the Lord?"
+    },
+    {
+     "v": 2,
+     "t": "Sing a new song, Unto God who is worthy to be praised. Sing and †be wakeful against His awaking†, For good is a psalm (sung) to God from a glad heart."
+    },
+    {
+     "v": 3,
+     "t": "The righteous remember the Lord at all times, With thanksgiving and declaration of the righteousness of the Lord’s judgements."
+    },
+    {
+     "v": 4,
+     "t": "The righteous despiseth not the chastening of the Lord; His will is always before the Lord."
+    },
+    {
+     "v": 5,
+     "t": "The righteous stumbleth and holdeth the Lord righteous: He falleth and looketh out for what God will do to him;"
+    },
+    {
+     "v": 6,
+     "t": "He seeketh out whence his deliverance will come."
+    },
+    {
+     "v": 7,
+     "t": "The steadfastness of the righteous is from God their deliverer; There lodgeth not in the house of the righteous sin upon sin."
+    },
+    {
+     "v": 8,
+     "t": "The righteous continually searcheth his house, To remove utterly (all) iniquity (done) by him in error."
+    },
+    {
+     "v": 9,
+     "t": "He maketh atonement for (sins of) ignorance by fasting and afflicting his soul,"
+    },
+    {
+     "v": 10,
+     "t": "And the Lord counteth guiltless every pious man and his house."
+    },
+    {
+     "v": 11,
+     "t": "The sinner stumbleth and curseth his life, The day when he was begotten, and his mother’s travail."
+    },
+    {
+     "v": 12,
+     "t": "He addeth sins to sins, while he liveth (?);"
+    },
+    {
+     "v": 13,
+     "t": "He falleth—verily grievous is his fall—and riseth no more. The destruction of the sinner is for ever,"
+    },
+    {
+     "v": 14,
+     "t": "And he shall not be remembered, when the righteous is visited."
+    },
+    {
+     "v": 15,
+     "t": "This is the portion of sinners for ever."
+    },
+    {
+     "v": 16,
+     "t": "But they that fear the Lord shall rise to life eternal, And their life (shall be) in the light of the Lord, and shall come to an end no more."
+    }
+   ],
+   "style": "charles",
+   "subtitles": [
+    "A Psalm. Of Solomon. Concerning the righteous."
+   ]
+  },
+  {
+   "label": "Psalm 4",
+   "n": 4,
+   "raw": "Psalm 4",
+   "verses": [
+    {
+     "v": 1,
+     "t": "Wherefore sittest thou, O profane (man), in the council of the pious, Seeing that thy heart is far removed from the Lord, Provoking with transgressions the God of Israel?"
+    },
+    {
+     "v": 2,
+     "t": "Extravagant in speech, extravagant in outward seeming beyond all (men), Is he that is severe of speech in condemning sinners in judgement."
+    },
+    {
+     "v": 3,
+     "t": "And his hand is first upon him as (though he acted) in zeal, And (yet) he is himself guilty in respect of manifold sins and of wantonness."
+    },
+    {
+     "v": 4,
+     "t": "His eyes are upon every woman without distinction; His tongue lieth when he maketh contract with an oath."
+    },
+    {
+     "v": 5,
+     "t": "By night and in secret he sinneth as though unseen, With his eyes he talketh to every woman of evil compacts."
+    },
+    {
+     "v": 6,
+     "t": "He is swift to enter every house with cheerfulness as though guileless."
+    },
+    {
+     "v": 7,
+     "t": "Let God remove those that live in hypocrisy in the company of the pious, (Even) the life of such an one with corruption of his flesh and penury."
+    },
+    {
+     "v": 8,
+     "t": "Let God reveal the deeds of the men-pleasers, The deeds of such an one with laughter and derision;"
+    },
+    {
+     "v": 9,
+     "t": "That the pious may count righteous the judgement of their God, When sinners are removed from before the righteous,"
+    },
+    {
+     "v": 10,
+     "t": "(Even the) man-pleaser who uttereth law guilefully."
+    },
+    {
+     "v": 11,
+     "t": "And their eyes (are fixed) upon any man’s house that is (still) secure, That they may, like (the) Serpent, destroy the wisdom of... with words of transgressors,"
+    },
+    {
+     "v": 12,
+     "t": "His words are deceitful that (he) may accomplish (his) wicked desire."
+    },
+    {
+     "v": 13,
+     "t": "He never ceaseth from scattering (families) as though (they were) orphans, Yea, he layeth waste a house on account of (his) lawless desire."
+    },
+    {
+     "v": 14,
+     "t": "He deceiveth with words, (saying,) There is none that seeth, or judgeth."
+    },
+    {
+     "v": 15,
+     "t": "He fills one (house) with lawlessness, And (then) his eyes (are fixed) upon the next house, To destroy it with words that give wing to (desire). (Yet) with all these his soul, like Sheol, is not sated."
+    },
+    {
+     "v": 16,
+     "t": "Let his portion, O Lord, be dishonoured before thee; Let him go forth groaning, and come home cursed."
+    },
+    {
+     "v": 17,
+     "t": "Let his life be (spent) in anguish, and penury, and want, O Lord; Let his sleep be (beset) with pains and his awaking with perplexities."
+    },
+    {
+     "v": 18,
+     "t": "Let sleep be withdrawn from his eyelids at night; Let him fail dishonourably in every work of his hands."
+    },
+    {
+     "v": 19,
+     "t": "Let him come home empty-handed to his house, And his house be void of everything wherewith he could sate his appetite."
+    },
+    {
+     "v": 20,
+     "t": "(Let) his old age (be spent) in childless loneliness until his removal (by death)."
+    },
+    {
+     "v": 21,
+     "t": "Let the flesh of the men-pleasers be rent by wild beasts, And (let) the bones of the lawless (lie) dishonoured in the sight of the sun."
+    },
+    {
+     "v": 22,
+     "t": "Let ravens peck out the eyes of the hypocrites."
+    },
+    {
+     "v": 23,
+     "t": "For they have laid waste many houses of men, in dishonour, And scattered (them) in (their) lust;"
+    },
+    {
+     "v": 24,
+     "t": "And they have not remembered God, Nor feared God in all these things;"
+    },
+    {
+     "v": 25,
+     "t": "But they have provoked God’s anger and vexed Him. May He remove them from off the earth, Because with deceit they beguiled the souls of the flawless."
+    },
+    {
+     "v": 26,
+     "t": "Blessed are they that fear the Lord in their flawlessness;"
+    },
+    {
+     "v": 27,
+     "t": "The Lord shall deliver them from guileful men and sinners, And deliver us from every stumbling-block of the lawless (men)."
+    },
+    {
+     "v": 28,
+     "t": "Let God destroy them that insolently work all unrighteousness, For a great and mighty judge is the Lord our God in righteousness."
+    },
+    {
+     "v": 29,
+     "t": "Let Thy mercy, O Lord, be upon all them that love Thee."
+    }
+   ],
+   "style": "charles",
+   "subtitles": [
+    "A Conversation of Solomon with the Men-pleasers."
+   ]
+  },
+  {
+   "label": "Psalm 5",
+   "n": 5,
+   "raw": "Psalm 5",
+   "verses": [
+    {
+     "v": 1,
+     "t": "O Lord God, I will praise Thy name with joy, In the midst of them that know Thy righteous judgements."
+    },
+    {
+     "v": 2,
+     "t": "For Thou art good and merciful, the refuge of the poor;"
+    },
+    {
+     "v": 3,
+     "t": "When I cry to Thee, do not silently disregard me."
+    },
+    {
+     "v": 4,
+     "t": "For no man taketh spoil from a mighty man;"
+    },
+    {
+     "v": 5,
+     "t": "Who, then, can take aught of all that Thou hast made, except Thou Thyself givest?"
+    },
+    {
+     "v": 6,
+     "t": "For man and his portion (lie) before Thee in the balance; He cannot add to, so as to enlarge, what has been prescribed by Thee. O God,"
+    },
+    {
+     "v": 7,
+     "t": "when we are in distress we call upon Thee for help, And Thou dost not turn back our petition, for Thou art our God."
+    },
+    {
+     "v": 8,
+     "t": "Cause not Thy hand to be heavy upon us, Lest through necessity we sin."
+    },
+    {
+     "v": 9,
+     "t": "Even though Thou restore us not, we will not keep away; But unto Thee will we come."
+    },
+    {
+     "v": 10,
+     "t": "For if I hunger, unto Thee will I cry, O God; And Thou wilt give to me."
+    },
+    {
+     "v": 11,
+     "t": "Birds and fish dost Thou nourish, In that Thou givest rain to the steppes that green grass may spring up, (So) to prepare fodder in the steppe for every living thing;"
+    },
+    {
+     "v": 12,
+     "t": "And if they hunger, unto Thee do they lift up their face."
+    },
+    {
+     "v": 13,
+     "t": "Kings and rulers and peoples Thou dost nourish, O God; And who is the help of the poor and needy, if not Thou, O Lord?"
+    },
+    {
+     "v": 14,
+     "t": "And Thou wilt hearken—for who is good and gentle but Thou?— Making glad the soul of the humble by opening Thine hand in mercy."
+    },
+    {
+     "v": 15,
+     "t": "Man’s goodness is (bestowed) grudgingly and...; And if he repeat (it) without murmuring, even that is marvellous."
+    },
+    {
+     "v": 16,
+     "t": "But Thy gift is great in goodness and wealth, And he whose hope is (set) on Thee shall have no lack of gifts."
+    },
+    {
+     "v": 17,
+     "t": "Upon the whole earth is Thy mercy, O Lord, in goodness."
+    },
+    {
+     "v": 18,
+     "t": "Happy is he whom God remembereth in (granting to him) a due sufficiency;"
+    },
+    {
+     "v": 19,
+     "t": "If a man abound overmuch, he sinneth."
+    },
+    {
+     "v": 20,
+     "t": "Sufficient are moderate means with righteousness, And hereby the blessing of the Lord (becomes) abundance with righteousness."
+    },
+    {
+     "v": 21,
+     "t": "They that fear the Lord rejoice in good (gifts), And Thy goodness is upon Israel in Thy kingdom. Blessed is the glory of the Lord, for He is our king."
+    }
+   ],
+   "style": "charles",
+   "subtitles": [
+    "A Psalm. Of Solomon."
+   ]
+  },
+  {
+   "label": "Psalm 6",
+   "n": 6,
+   "raw": "Psalm 6",
+   "verses": [
+    {
+     "v": 1,
+     "t": "Happy is the man whose heart is fixed to call upon the name of the Lord;"
+    },
+    {
+     "v": 2,
+     "t": "When he remembereth the name of the Lord, he will be saved."
+    },
+    {
+     "v": 3,
+     "t": "His ways are made even by the Lord, And the works of his hands are preserved by the Lord his God."
+    },
+    {
+     "v": 4,
+     "t": "At what he sees in his bad dreams, his soul shall not be troubled;"
+    },
+    {
+     "v": 5,
+     "t": "When he passes through rivers and the tossing of the seas, he shall not be dismayed."
+    },
+    {
+     "v": 6,
+     "t": "He ariseth from his sleep, and blesseth the name of the Lord:"
+    },
+    {
+     "v": 7,
+     "t": "When his heart is at peace, he singeth to the name of his God, And he entreateth the Lord for all his house."
+    },
+    {
+     "v": 8,
+     "t": "And the Lord heareth the prayer of every one that feareth God, And every request of the soul that hopes for Him doth the Lord accomplish."
+    },
+    {
+     "v": 9,
+     "t": "Blessed is the Lord, who showeth mercy to those who love Him in sincerity."
+    }
+   ],
+   "style": "charles",
+   "subtitles": [
+    "In Hope. Of Solomon."
+   ]
+  },
+  {
+   "label": "Psalm 7",
+   "n": 7,
+   "raw": "Psalm 7",
+   "verses": [
+    {
+     "v": 1,
+     "t": "Make not Thy dwelling afar from us, O God; Lest they assail us that hate us without cause."
+    },
+    {
+     "v": 2,
+     "t": "For Thou hast rejected them, O God; Let not their foot trample upon Thy holy inheritance."
+    },
+    {
+     "v": 3,
+     "t": "Chasten us Thyself in Thy good pleasure; But give (us) not up to the nations;"
+    },
+    {
+     "v": 4,
+     "t": "For, if Thou sendest pestilence, Thou Thyself givest it charge concerning us; For Thou art merciful, And wilt not be angry to the point of consuming us."
+    },
+    {
+     "v": 5,
+     "t": "While Thy name dwelleth in our midst, we shall find mercy;"
+    },
+    {
+     "v": 6,
+     "t": "And the nations shall not prevail against us. For Thou art our shield,"
+    },
+    {
+     "v": 7,
+     "t": "And when we call upon Thee, Thou hearkenest to us;"
+    },
+    {
+     "v": 8,
+     "t": "For Thou wilt pity the seed of Israel for ever And Thou wilt not reject (them): But we (shall be) under Thy yoke for ever, And (under) the rod of Thy chastening."
+    },
+    {
+     "v": 9,
+     "t": "Thou wilt establish us in the time that Thou helpest us, Showing mercy to the house of Jacob on the day wherein Thou didst promise (to help them)."
+    }
+   ],
+   "style": "charles",
+   "subtitles": [
+    "Of Solomon. Of turning."
+   ]
+  },
+  {
+   "label": "Psalm 8",
+   "n": 8,
+   "raw": "Psalm 8",
+   "verses": [
+    {
+     "v": 1,
+     "t": "Distress and the sound of war hath my ear heard, The sound of a trumpet announcing slaughter and calamity,"
+    },
+    {
+     "v": 2,
+     "t": "The sound of much people as of an exceeding high wind, As a tempest with mighty fire sweeping through the Negeb."
+    },
+    {
+     "v": 3,
+     "t": "And I said in my heart, Surely (?) God judgeth us;"
+    },
+    {
+     "v": 4,
+     "t": "A sound I hear (moving) towards Jerusalem, the holy city."
+    },
+    {
+     "v": 5,
+     "t": "My loins were broken at what I heard, my knees tottered;"
+    },
+    {
+     "v": 6,
+     "t": "My heart was afraid, my bones were dismayed like flax."
+    },
+    {
+     "v": 7,
+     "t": "I said: They establish their ways in righteousness. I thought upon the judgements of God since the creation of heaven and earth; I held God righteous in His judgements which have been from of old."
+    },
+    {
+     "v": 8,
+     "t": "God laid bare their sins in the full light of day; All the earth came to know the righteous judgements of God."
+    },
+    {
+     "v": 9,
+     "t": "In secret places underground their iniquities (were committed) to provoke (Him) to anger;"
+    },
+    {
+     "v": 10,
+     "t": "They wrought confusion, son with mother and father with daughter;"
+    },
+    {
+     "v": 11,
+     "t": "They committed adultery, every man with his neighbour’s wife. They concluded covenants with one another with an oath touching these things;"
+    },
+    {
+     "v": 12,
+     "t": "They plundered the sanctuary of God, as though there was no avenger."
+    },
+    {
+     "v": 13,
+     "t": "They trode the altar of the Lord, (coming straight) from all manner of uncleanness; And with menstrual blood they defiled the sacrifices, as (though these were) common flesh."
+    },
+    {
+     "v": 14,
+     "t": "They left no sin undone, wherein they surpassed not the heathen."
+    },
+    {
+     "v": 15,
+     "t": "Therefore God mingled for them a spirit of wandering; And gave them to drink a cup of undiluted wine, that they might become drunken."
+    },
+    {
+     "v": 16,
+     "t": "He brought him that is from the end of the earth, that smiteth mightily;"
+    },
+    {
+     "v": 17,
+     "t": "He decreed (?) war against Jerusalem, and against her land."
+    },
+    {
+     "v": 18,
+     "t": "The princes of the land went to meet him with joy: they said unto him: Blessed be thy way! Come ye, enter ye in with peace."
+    },
+    {
+     "v": 19,
+     "t": "They made the rough ways even, before his entering in; They opened the gates to Jerusalem, they crowned its walls."
+    },
+    {
+     "v": 20,
+     "t": "As a father (entereth) the house of his sons, (so) he entered (Jerusalem) in peace; He established his feet (there) in great safety."
+    },
+    {
+     "v": 21,
+     "t": "He captured her fortresses and the wall of Jerusalem;"
+    },
+    {
+     "v": 22,
+     "t": "For God Himself led him in safety, while they wandered."
+    },
+    {
+     "v": 23,
+     "t": "He destroyed their princes and every one wise in counsel; He poured out the blood of the inhabitants of Jerusalem, like the water of uncleanness."
+    },
+    {
+     "v": 24,
+     "t": "He led away their sons and daughters, whom they had begotten in defilement."
+    },
+    {
+     "v": 25,
+     "t": "They did according to their uncleanness, even as their fathers (had done):"
+    },
+    {
+     "v": 26,
+     "t": "They defiled Jerusalem and the things that had been hallowed to the name of God."
+    },
+    {
+     "v": 27,
+     "t": "(But) God hath shown Himself righteous in His judgements upon the nations of the earth;"
+    },
+    {
+     "v": 28,
+     "t": "And the pious (servants) of God are like innocent lambs in their midst."
+    },
+    {
+     "v": 29,
+     "t": "Worthy to be praised is the Lord that judgeth the whole earth in His righteousness."
+    },
+    {
+     "v": 30,
+     "t": "Behold, now, O God, Thou hast shown us Thy judgement in Thy righteousness;"
+    },
+    {
+     "v": 31,
+     "t": "Our eyes have seen Thy judgements, O God. We have justified Thy name that is honoured for ever;"
+    },
+    {
+     "v": 32,
+     "t": "For Thou art the God of righteousness, judging Israel with chastening."
+    },
+    {
+     "v": 33,
+     "t": "Turn, O God, Thy mercy upon us, and have pity upon us;"
+    },
+    {
+     "v": 34,
+     "t": "Gather together the dispersed of Israel, with mercy and goodness;"
+    },
+    {
+     "v": 35,
+     "t": "For Thy faithfulness is with us. And (though) we have stiffened our neck, yet Thou art our chastener;"
+    },
+    {
+     "v": 36,
+     "t": "Overlook us not, O our God, lest the nations swallow us up, as though there were none to deliver."
+    },
+    {
+     "v": 37,
+     "t": "But Thou art our God from the beginning, And upon Thee is our hope (set), O Lord;"
+    },
+    {
+     "v": 38,
+     "t": "And we will not depart from Thee, For good are Thy judgements upon us."
+    },
+    {
+     "v": 39,
+     "t": "Ours and our children’s be Thy good pleasure for ever; O Lord our Saviour, we shall never more be moved."
+    },
+    {
+     "v": 40,
+     "t": "The Lord is worthy to be praised for His judgements with the mouth of His pious ones; And blessed be Israel of the Lord for ever."
+    }
+   ],
+   "style": "charles",
+   "subtitles": [
+    "Of Solomon. Of the chief Musician."
+   ]
+  },
+  {
+   "label": "Psalm 9",
+   "n": 9,
+   "raw": "Psalm 9",
+   "verses": [
+    {
+     "v": 1,
+     "t": "When Israel was led away captive into a strange land, When they fell away from the Lord who redeemed them,"
+    },
+    {
+     "v": 2,
+     "t": "They were cast away from the inheritance, which the Lord had given them. Among every nation (were) the dispersed of Israel according to the word of God,"
+    },
+    {
+     "v": 3,
+     "t": "That Thou mightest be justified, O God, in Thy righteousness by reason of our transgressions:"
+    },
+    {
+     "v": 4,
+     "t": "For Thou art a just judge over all the peoples of the earth."
+    },
+    {
+     "v": 5,
+     "t": "For from Thy knowledge none that doeth unjustly is hidden,"
+    },
+    {
+     "v": 6,
+     "t": "And the righteous deeds of Thy pious ones (are) before Thee, O Lord; Where, then, can a man hide himself from Thy knowledge, O God?"
+    },
+    {
+     "v": 7,
+     "t": "Our works are subject to our own choice and power To do right or wrong in the works of our hands;"
+    },
+    {
+     "v": 8,
+     "t": "And in Thy righteousness Thou visitest the sons of men."
+    },
+    {
+     "v": 9,
+     "t": "He that doeth righteousness layeth up life for himself with the Lord; And he that doeth wrongly forfeits his life to destruction;"
+    },
+    {
+     "v": 10,
+     "t": "For the judgements of the Lord are (given) in righteousness to (every) man and (his) house."
+    },
+    {
+     "v": 11,
+     "t": "Unto whom art Thou good, O God, except to them that call upon the Lord?"
+    },
+    {
+     "v": 12,
+     "t": "He cleanseth from sins a soul when it maketh confession, when it maketh acknowledgement;"
+    },
+    {
+     "v": 13,
+     "t": "For shame is upon us and upon our faces on account of all these things."
+    },
+    {
+     "v": 14,
+     "t": "And to whom doth He forgive sins, except to them that have sinned?"
+    },
+    {
+     "v": 15,
+     "t": "Thou blessest the righteous, and dost not reprove them for the sins that they have committed; And Thy goodness is upon them that sin, when they repent."
+    },
+    {
+     "v": 16,
+     "t": "And, now, Thou art our God, and we the people whom Thou hast loved: Behold and show pity, O God of Israel, for we are Thine; And remove not Thy mercy from us, lest they assail us."
+    },
+    {
+     "v": 17,
+     "t": "For Thou didst choose the seed of Abraham before all the nations, And didst set Thy name upon us, O Lord,"
+    },
+    {
+     "v": 18,
+     "t": "And Thou wilt not reject (us) for ever. Thou madest a covenant with our fathers concerning us;"
+    },
+    {
+     "v": 19,
+     "t": "And we hope in Thee, when our soul turneth (unto Thee). The mercy of the Lord be upon the house of Israel for ever and ever."
+    }
+   ],
+   "style": "charles",
+   "subtitles": [
+    "Of Solomon. For rebuke."
+   ]
+  },
+  {
+   "label": "Psalm 10",
+   "n": 10,
+   "raw": "Psalm 10",
+   "verses": [
+    {
+     "v": 1,
+     "t": "Happy is the man whom the Lord remembereth with reproving, And whom He restraineth from the way of evil with strokes, That he may be cleansed from sin, that it may not be multiplied."
+    },
+    {
+     "v": 2,
+     "t": "He that maketh ready his back for strokes shall be cleansed, For the Lord is good to them that endure chastening."
+    },
+    {
+     "v": 3,
+     "t": "For He maketh straight the ways of the righteous, And doth not pervert (them) by His chastening."
+    },
+    {
+     "v": 4,
+     "t": "And the mercy of the Lord (is) upon them that love Him in truth, And the Lord remembereth His servants in mercy."
+    },
+    {
+     "v": 5,
+     "t": "For the testimony (is) in the law of the eternal covenant, The testimony of the Lord (is) on the ways of men in (His) visitation."
+    },
+    {
+     "v": 6,
+     "t": "Just and kind is our Lord in His judgements for ever, And Israel shall praise the name of the Lord in gladness."
+    },
+    {
+     "v": 7,
+     "t": "And the pious shall give thanks in the assembly of the people; And on the poor shall God have mercy in the gladness (?) of Israel;"
+    },
+    {
+     "v": 8,
+     "t": "For good and merciful is God for ever, And the assemblies of Israel shall glorify the name of the Lord. The salvation of the Lord be upon the house of Israel unto everlasting gladness!"
+    }
+   ],
+   "style": "charles",
+   "subtitles": [
+    "A Hymn. Of Solomon."
+   ]
+  },
+  {
+   "label": "Psalm 11",
+   "n": 11,
+   "raw": "Psalm 11",
+   "verses": [
+    {
+     "v": 1,
+     "t": "Blow ye in Zion on the trumpet to summon (the) saints,"
+    },
+    {
+     "v": 2,
+     "t": "Cause ye to be heard in Jerusalem the voice of him that bringeth good tidings; For God hath had pity on Israel in visiting them."
+    },
+    {
+     "v": 3,
+     "t": "Stand on the height, O Jerusalem, and behold thy children, From the East and the West, gathered together by the Lord;"
+    },
+    {
+     "v": 4,
+     "t": "From the North they come in the gladness of their God, From the isles afar off God hath gathered them."
+    },
+    {
+     "v": 5,
+     "t": "High mountains hath He abased into a plain for them;"
+    },
+    {
+     "v": 6,
+     "t": "The hills fled at their entrance. The woods gave them shelter as they passed by;"
+    },
+    {
+     "v": 7,
+     "t": "Every sweet-smelling tree God caused to spring up for them, That Israel might pass by in the visitation of the glory of their God."
+    },
+    {
+     "v": 8,
+     "t": "Put on, O Jerusalem, thy glorious garments; Make ready thy holy robe; For God hath spoken good concerning Israel, for ever and ever."
+    },
+    {
+     "v": 9,
+     "t": "Let the Lord do what He hath spoken concerning Israel and Jerusalem; Let the Lord raise up Israel by His glorious name. The mercy of the Lord be upon Israel for ever and ever."
+    }
+   ],
+   "style": "charles",
+   "subtitles": [
+    "Of Solomon. Unto expectation."
+   ]
+  },
+  {
+   "label": "Psalm 12",
+   "n": 12,
+   "raw": "Psalm 12",
+   "verses": [
+    {
+     "v": 1,
+     "t": "O Lord, deliver my soul from (the) lawless and wicked man, From the tongue that is lawless and slanderous, and speaketh lies and deceit."
+    },
+    {
+     "v": 2,
+     "t": "Manifoldly twisted (?) are the words of the tongue of the wicked man, Even as... a fire that burneth up..."
+    },
+    {
+     "v": 3,
+     "t": "... to fill houses with a lying tongue, To cut down the trees of gladness..."
+    },
+    {
+     "v": 4,
+     "t": "To involve households in warfare by means of slanderous lips. May God remove far from the innocent the lips of transgressors by (bringing them to) want And may the bones of slanderers be scattered (far) away from them that fear the Lord!"
+    },
+    {
+     "v": 5,
+     "t": "In flaming fire perish the slanderous tongue (far) away from the pious!"
+    },
+    {
+     "v": 6,
+     "t": "May the Lord preserve the quiet soul that hateth the unrighteous; And may the Lord establish the man that followeth peace at home."
+    },
+    {
+     "v": 7,
+     "t": "The salvation of the Lord be upon Israel His servant for ever; And let the sinners perish together at the presence of the Lord; But let the Lord’s pious ones inherit the promises of the Lord."
+    }
+   ],
+   "style": "charles",
+   "subtitles": [
+    "Of Solomon. Against the tongue of transgressors."
+   ]
+  },
+  {
+   "label": "Psalm 13",
+   "n": 13,
+   "raw": "Psalm 13",
+   "verses": [
+    {
+     "v": 1,
+     "t": "The right hand of the Lord hath covered me; The right hand of the Lord hath spared us."
+    },
+    {
+     "v": 2,
+     "t": "The arm of the Lord hath saved us from the sword that passed through, From famine and the death of sinners."
+    },
+    {
+     "v": 3,
+     "t": "Noisome beasts ran upon them: With their teeth they tore their flesh, And with their molars crushed their bones. But from all these things the Lord delivered us."
+    },
+    {
+     "v": 4,
+     "t": "The righteous was troubled on account of his errors, Lest he should be taken away along with the sinners;"
+    },
+    {
+     "v": 5,
+     "t": "For terrible is the overthrow of the sinner; But not one of all these things toucheth the righteous. For not alike are the chastening of the righteous (for sins done) in ignorance, And the overthrow of the sinners."
+    },
+    {
+     "v": 7,
+     "t": "Secretly (?) is the righteous chastened, Lest the sinner rejoice over the righteous."
+    },
+    {
+     "v": 8,
+     "t": "For He correcteth the righteous as a beloved son, And his chastisement is as that of a firstborn."
+    },
+    {
+     "v": 9,
+     "t": "For the Lord spareth His pious ones, And blotteth out their errors by His chastening. For the life of the righteous shall be for ever;"
+    },
+    {
+     "v": 10,
+     "t": "But sinners shall be taken away into destruction, And their memorial shall be found no more."
+    },
+    {
+     "v": 11,
+     "t": "But upon the pious is the mercy of the Lord, And upon them that fear Him His mercy."
+    }
+   ],
+   "style": "charles",
+   "subtitles": [
+    "Of Solomon. A Psalm. Comfort for the righteous."
+   ]
+  },
+  {
+   "label": "Psalm 14",
+   "n": 14,
+   "raw": "Psalm 14",
+   "verses": [
+    {
+     "v": 1,
+     "t": "Faithful is the Lord to them that love Him in truth, To them that endure His chastening, To them that walk in the righteousness of His commandments, In the law which He commanded us that we might live."
+    },
+    {
+     "v": 2,
+     "t": "The pious of the Lord shall live by it for ever; The Paradise of the Lord, the trees of life, are His pious ones."
+    },
+    {
+     "v": 3,
+     "t": "Their planting is rooted for ever; They shall not be plucked up all the days of heaven: For the portion and the inheritance of God is Israel."
+    },
+    {
+     "v": 4,
+     "t": "But not so are the sinners and transgressors, Who love (the brief) day (spent) in companionship with their sin; Their delight is in fleeting corruption,"
+    },
+    {
+     "v": 5,
+     "t": "And they remember not God. For the ways of men are known before Him at all times, And He knoweth the secrets of the heart before they come to pass."
+    },
+    {
+     "v": 6,
+     "t": "Therefore their inheritance is Sheol and darkness and destruction, And they shall not be found in the day when the righteous obtain mercy;"
+    },
+    {
+     "v": 7,
+     "t": "But the pious of the Lord shall inherit life in gladness."
+    }
+   ],
+   "style": "charles",
+   "subtitles": [
+    "A Hymn. Of Solomon."
+   ]
+  },
+  {
+   "label": "Psalm 15",
+   "n": 15,
+   "raw": "Psalm 15",
+   "verses": [
+    {
+     "v": 1,
+     "t": "When I was in distress I called upon the name of the Lord, I hoped for the help of the God of Jacob and was saved;"
+    },
+    {
+     "v": 2,
+     "t": "For the hope and refuge of the poor art Thou, O God."
+    },
+    {
+     "v": 3,
+     "t": "For who, O God, is strong except to give thanks unto Thee in truth?"
+    },
+    {
+     "v": 4,
+     "t": "And wherein is a man powerful except in giving thanks to Thy name?"
+    },
+    {
+     "v": 5,
+     "t": "A new psalm with song in gladness of heart, The fruit of the lips with the well-tuned instrument of the tongue, The firstfruits of the lips from a pious and righteous heart—"
+    },
+    {
+     "v": 6,
+     "t": "He that offereth these things shall never be shaken by evil; The flame of fire and the wrath against the unrighteous shall not touch him,"
+    },
+    {
+     "v": 7,
+     "t": "When it goeth forth from the face of the Lord against sinners, To destroy all the substance of sinners,"
+    },
+    {
+     "v": 8,
+     "t": "For the mark of God is upon the righteous that they may be saved. Famine and sword and pestilence (shall be) far from the righteous,"
+    },
+    {
+     "v": 9,
+     "t": "For they shall flee away from the pious as men pursued in war; But they shall pursue sinners and overtake (them), And they that do lawlessness shall not escape the judgement of God; As by enemies experienced (in war) shall they be overtaken,"
+    },
+    {
+     "v": 10,
+     "t": "For the mark of destruction is upon their forehead."
+    },
+    {
+     "v": 11,
+     "t": "And the inheritance of sinners is destruction and darkness, And their iniquities shall pursue them unto Sheol beneath."
+    },
+    {
+     "v": 12,
+     "t": "Their inheritance shall not be found of their children,"
+    },
+    {
+     "v": 13,
+     "t": "For sins shall lay waste the houses of sinners. And sinners shall perish for ever in the day of the Lord’s judgement,"
+    },
+    {
+     "v": 14,
+     "t": "When God visiteth the earth with His judgement."
+    },
+    {
+     "v": 15,
+     "t": "But they that fear the Lord shall find mercy therein, And shall live by the compassion of their God; But sinners shall perish for ever."
+    }
+   ],
+   "style": "charles",
+   "subtitles": [
+    "A Psalm. Of Solomon. With a Song."
+   ]
+  },
+  {
+   "label": "Psalm 16",
+   "n": 16,
+   "raw": "Psalm 16",
+   "verses": [
+    {
+     "v": 1,
+     "t": "When my soul slumbered (being afar) from the Lord, I had all but slipped down to the pit, When (I was) far from God,"
+    },
+    {
+     "v": 2,
+     "t": "my soul had been wellnigh poured out unto death, (I had been) nigh unto the gates of Sheol with the sinner,"
+    },
+    {
+     "v": 3,
+     "t": "when my soul departed from the Lord God of Israel— Had not the Lord helped me with His everlasting mercy."
+    },
+    {
+     "v": 4,
+     "t": "He pricked me, as a horse is pricked, that I might serve Him, My saviour and helper at all times saved me."
+    },
+    {
+     "v": 5,
+     "t": "I will give thanks unto Thee, O God, for Thou hast helped me to (my) salvation; And hast not counted me with sinners to (my) destruction."
+    },
+    {
+     "v": 6,
+     "t": "Remove not Thy mercy from me, O God, Nor Thy memorial from my heart until I die."
+    },
+    {
+     "v": 7,
+     "t": "Rule me, O God, (keeping me back) from wicked sin, And from every wicked woman that causeth the simple to stumble."
+    },
+    {
+     "v": 8,
+     "t": "And let not the beauty of a lawless woman beguile me, Nor any one that is subject to (?) unprofitable sin."
+    },
+    {
+     "v": 9,
+     "t": "Establish the works of my hands before Thee, And preserve my goings in the remembrance of Thee."
+    },
+    {
+     "v": 10,
+     "t": "Protect my tongue and my lips with words of truth; Anger and unreasoning wrath put far from me."
+    },
+    {
+     "v": 11,
+     "t": "Murmuring, and impatience in affliction, remove far from me, When, if I sin, Thou chastenest me that I may return (unto Thee)."
+    },
+    {
+     "v": 12,
+     "t": "But with goodwill and cheerfulness support my soul; When Thou strengthenest my soul, what is given (to me) will be sufficient for me."
+    },
+    {
+     "v": 13,
+     "t": "For if Thou givest not strength, Who can endure chastisement with poverty?"
+    },
+    {
+     "v": 14,
+     "t": "When a man is rebuked by means of his corruption, Thy testing (of him) is in his flesh and in the affliction of poverty."
+    },
+    {
+     "v": 15,
+     "t": "If the righteous endureth in all these (trials), he shall receive mercy from the Lord."
+    }
+   ],
+   "style": "charles",
+   "subtitles": [
+    "A Hymn. Of Solomon. For Help to the Pious."
+   ]
+  },
+  {
+   "label": "Psalm 17",
+   "n": 17,
+   "raw": "Psalm 17",
+   "verses": [
+    {
+     "v": 1,
+     "t": "O Lord, Thou art our King for ever and ever, For in Thee, O God, doth our soul glory."
+    },
+    {
+     "v": 2,
+     "t": "How long are the days of man’s life upon the earth? As are his days, so is the hope (set) upon him."
+    },
+    {
+     "v": 3,
+     "t": "But we hope in God, our deliverer; For the might of our God is for ever with mercy,"
+    },
+    {
+     "v": 4,
+     "t": "And the kingdom of our God is for ever over the nations in judgement."
+    },
+    {
+     "v": 5,
+     "t": "Thou, O Lord, didst choose David (to be) king over Israel, And swaredst to him touching his seed that never should his kingdom fail before Thee."
+    },
+    {
+     "v": 6,
+     "t": "But, for our sins, sinners rose up against us; They assailed us and thrust us out; What Thou hadst not promised to them, they took away (from us) with violence."
+    },
+    {
+     "v": 7,
+     "t": "They in no wise glorified Thy honourable name; They set a (worldly) monarchy in place of (that which was) their excellency;"
+    },
+    {
+     "v": 8,
+     "t": "They laid waste the throne of David in tumultuous arrogance. But Thou, O God, didst cast them down, and remove their seed from the earth,"
+    },
+    {
+     "v": 9,
+     "t": "In that there rose up against them a man that was alien to our race."
+    },
+    {
+     "v": 10,
+     "t": "According to their sins didst Thou recompense them, O God; So that it befell them according to their deeds."
+    },
+    {
+     "v": 11,
+     "t": "God showed them no pity; He sought out their seed and let not one of them go free."
+    },
+    {
+     "v": 12,
+     "t": "Faithful is the Lord in all His judgements Which He doeth upon the earth."
+    },
+    {
+     "v": 13,
+     "t": "The lawless one laid waste our land so that none inhabited it, They destroyed young and old and their children together."
+    },
+    {
+     "v": 14,
+     "t": "In the heat of His anger He sent them away even unto the west, And (He exposed) the rulers of the land unsparingly to derision."
+    },
+    {
+     "v": 15,
+     "t": "Being an alien the enemy acted proudly, And his heart was alien from our God."
+    },
+    {
+     "v": 16,
+     "t": "And all... Jerusalem, As also the nations..."
+    },
+    {
+     "v": 17,
+     "t": "And the children of the covenant in the midst of the mingled peoples... There was not among them one that wrought in the midst of Jerusalem mercy and truth."
+    },
+    {
+     "v": 18,
+     "t": "They that loved the synagogues of the pious fled from them, As sparrows that fly from their nest."
+    },
+    {
+     "v": 19,
+     "t": "They wandered in deserts that their lives might be saved from harm, And precious in the eyes of them that lived abroad was any that escaped alive from them."
+    },
+    {
+     "v": 20,
+     "t": "Over the whole earth were they scattered by lawless (men)."
+    },
+    {
+     "v": 21,
+     "t": "For the heavens withheld the rain from dropping upon the earth, Springs were stopped (that sprang) perennial(ly) out of the deeps, (that ran down) from lofty mountains. For there was none among them that wrought righteousness and justice; From the chief of them to the least (of them) all were sinful;"
+    },
+    {
+     "v": 22,
+     "t": "The king was a transgressor, and the judge disobedient, and the people sinful."
+    },
+    {
+     "v": 23,
+     "t": "Behold, O Lord, and raise up unto them their king, the son of David, At the time in the which Thou seest, O God, that he may reign over Israel Thy servant."
+    },
+    {
+     "v": 24,
+     "t": "And gird him with strength, that he may shatter unrighteous rulers,"
+    },
+    {
+     "v": 25,
+     "t": "And that he may purge Jerusalem from nations that trample (her) down to destruction. Wisely, righteously"
+    },
+    {
+     "v": 26,
+     "t": "he shall thrust out sinners from (the) inheritance, He shall destroy the pride of the sinner as a potter’s vessel. With a rod of iron he shall break in pieces all their substance,"
+    },
+    {
+     "v": 27,
+     "t": "He shall destroy the godless nations with the word of his mouth; At his rebuke nations shall flee before him, And he shall reprove sinners for the thoughts of their heart."
+    },
+    {
+     "v": 28,
+     "t": "And he shall gather together a holy people, whom he shall lead in righteousness, And he shall judge the tribes of the people that has been sanctified by the Lord his God."
+    },
+    {
+     "v": 29,
+     "t": "And he shall not suffer unrighteousness to lodge any more in their midst, Nor shall there dwell with them any man that knoweth wickedness,"
+    },
+    {
+     "v": 30,
+     "t": "For he shall know them, that they are all sons of their God. And he shall divide them according to their tribes upon the land,"
+    },
+    {
+     "v": 31,
+     "t": "And neither sojourner nor alien shall sojourn with them any more. He shall judge peoples and nations in the wisdom of his righteousness. Selah."
+    },
+    {
+     "v": 32,
+     "t": "And he shall have the heathen nations to serve him under his yoke; And he shall glorify the Lord in a place to be seen of (?) all the earth;"
+    },
+    {
+     "v": 33,
+     "t": "And he shall purge Jerusalem, making it holy as of old:"
+    },
+    {
+     "v": 34,
+     "t": "So that nations shall come from the ends of the earth to see his glory, Bringing as gifts her sons who had fainted,"
+    },
+    {
+     "v": 35,
+     "t": "And to see the glory of the Lord, wherewith God hath glorified her. And he (shall be) a righteous king, taught of God, over them,"
+    },
+    {
+     "v": 36,
+     "t": "And there shall be no unrighteousness in his days in their midst, For all shall be holy and their king the anointed of the Lord."
+    },
+    {
+     "v": 37,
+     "t": "For he shall not put his trust in horse and rider and bow, Nor shall he multiply for himself gold and silver for war, Nor shall he gather confidence from (?) a multitude (?) for the day of battle."
+    },
+    {
+     "v": 38,
+     "t": "The Lord Himself is his king, the hope of him that is mighty through (his) hope in God. ... All nations (shall be) in fear before him,"
+    },
+    {
+     "v": 39,
+     "t": "For he will smite the earth with the word of his mouth for ever."
+    },
+    {
+     "v": 40,
+     "t": "He will bless the people of the Lord with wisdom and gladness,"
+    },
+    {
+     "v": 41,
+     "t": "And he himself (will be) pure from sin, so that he may rule a great people. He will rebuke rulers, and remove sinners by the might of his word;"
+    },
+    {
+     "v": 42,
+     "t": "And (relying) upon his God, throughout his days he will not stumble; For God will make him mighty by means of (His) holy spirit, And wise by means of the spirit of understanding, with strength and righteousness."
+    },
+    {
+     "v": 43,
+     "t": "And the blessing of the Lord (will be) with him: he will be strong and stumble not;"
+    },
+    {
+     "v": 44,
+     "t": "His hope (will be) in the Lord: who then can prevail against him? (He will be) mighty in his works, and strong in the fear of God,"
+    },
+    {
+     "v": 45,
+     "t": "(He will be) shepherding the flock of the Lord faithfully and righteously, And will suffer none among them to stumble in their pasture."
+    },
+    {
+     "v": 46,
+     "t": "He will lead them all aright, And there will be no pride among them that any among them should be oppressed."
+    },
+    {
+     "v": 47,
+     "t": "This (will be) the majesty of the king of Israel whom God knoweth; He will raise him up over the house of Israel to correct him."
+    },
+    {
+     "v": 48,
+     "t": "His words (shall be) more refined than costly gold, the choicest; In the assemblies he will judge the peoples, the tribes of the sanctified."
+    },
+    {
+     "v": 49,
+     "t": "His words (shall be) like the words of the holy ones in the midst of sanctified peoples."
+    },
+    {
+     "v": 50,
+     "t": "Blessed be they that shall be in those days, In that they shall see the good fortune of Israel which God shall bring to pass in the gathering together of the tribes."
+    },
+    {
+     "v": 51,
+     "t": "May the Lord hasten His mercy upon Israel! May He deliver us from the uncleanness of unholy enemies! The Lord Himself is our king for ever and ever."
+    }
+   ],
+   "style": "charles",
+   "subtitles": [
+    "A Psalm. Of Solomon. With Song. Of the King."
+   ]
+  },
+  {
+   "label": "Psalm 18",
+   "n": 18,
+   "raw": "Psalm 18",
+   "verses": [
+    {
+     "v": 1,
+     "t": "Lord, Thy mercy is over the works of Thy hands for ever; Thy goodness is over Israel with a rich gift."
+    },
+    {
+     "v": 2,
+     "t": "Thine eyes look upon them, so that none of them suffers want;"
+    },
+    {
+     "v": 3,
+     "t": "Thine ears listen to the hopeful prayer of the poor. Thy judgements (are executed) upon the whole earth in mercy;"
+    },
+    {
+     "v": 4,
+     "t": "And Thy love (is) toward the seed of Abraham, the children of Israel. Thy chastisement is upon us as (upon) a first-born, only-begotten son,"
+    },
+    {
+     "v": 5,
+     "t": "To turn back the obedient soul from folly (that is wrought) in ignorance."
+    },
+    {
+     "v": 6,
+     "t": "May God cleanse Israel against the day of mercy and blessing, Against the day of choice when He bringeth back His anointed."
+    },
+    {
+     "v": 7,
+     "t": "Blessed shall they be that shall be in those days, In that they shall see the goodness of the Lord which He shall perform for the generation that is to come,"
+    },
+    {
+     "v": 8,
+     "t": "Under the rod of chastening of the Lord’s anointed in the fear of his God, In the spirit of wisdom and righteousness and strength;"
+    },
+    {
+     "v": 9,
+     "t": "That he may direct (every) man in the works of righteousness by the fear of God, That he may establish them all before the Lord,"
+    },
+    {
+     "v": 10,
+     "t": "A good generation (living) in the fear of God in the days of mercy. Selah."
+    },
+    {
+     "v": 11,
+     "t": "Great is our God and glorious, dwelling in the highest."
+    },
+    {
+     "v": 12,
+     "t": "(It is He) who hath established in (their) courses the lights (of heaven) for determining seasons from year to year, And they have not turned aside from the way which He appointed them."
+    },
+    {
+     "v": 13,
+     "t": "In the fear of God (they pursue) their path every day, From the day God created them and for evermore."
+    },
+    {
+     "v": 14,
+     "t": "And they have erred not since the day He created them. Since the generations of old they have not withdrawn from their path, Unless God commanded them (so to do) by the command of His servants."
+    }
+   ],
+   "style": "charles",
+   "subtitles": [
+    "A Psalm. Of Solomon. Again of the Anointed of the Lord."
+   ]
+  }
+ ],
+ "replace": true
+}

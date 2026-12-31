@@ -215,6 +215,18 @@ SOURCES = {
         "label": "Arthur Cushman McGiffert, Nicene and Post-Nicene Fathers, series 2, vol. 1, 1890",
         "detail": "Public domain by age. McGiffert's English translation of Eusebius, edited by Philip Schaff and Henry Wace. The translation and its chapter summaries are printed without McGiffert's introduction or footnotes. Text from the Christian Classics Ethereal Library. Not audited.",
     },
+    "horner1924": {
+        "label": "George Horner, Pistis Sophia, 1924",
+        "detail": "Public domain by age. Horner's literal English translation from the Coptic, London, 1924. The introduction, footnotes, manuscript page markers and indexes are left out. Not audited.",
+    },
+    "gray1913": {
+        "label": "G. Buchanan Gray, Psalms of Solomon, in Charles, 1913",
+        "detail": "Public domain by age. Gray's English translation of the Psalms of Solomon in Charles's Apocrypha and Pseudepigrapha of the Old Testament, vol. 2, 1913. Commentary and footnotes are left out. Not audited.",
+    },
+    "yonge": {
+        "label": "C. D. Yonge, The Works of Philo Judaeus, 1854-1855",
+        "detail": "Public domain by age. Yonge's English translation of Philo. Translator's footnotes are left out. Not audited.",
+    },
 }
 
 

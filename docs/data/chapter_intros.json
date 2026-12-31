@@ -1229,6 +1229,83 @@
     "This library prints Milton S. Terry's English verse of 1899. The lines are joined into flowing text, and the numbers are Terry's line numbers, usually counted by fives. Long books are divided into reading pages of about two hundred lines. In the story order the oracles are read after the death of Judas, beside 4 Maccabees."
    ],
    "updated": "2026-12-31"
+  },
+  "the-gospel-of-peter": {
+   "paras": [
+    "The Gospel of Peter survives in a fragment found in 1886 in a monk's grave at Akhmim in Egypt. It tells the Passion and resurrection from a point just after the trial, and it ends as Peter, Andrew and Levi go to the sea.",
+    "The English here is the one M. R. James printed in The Apocryphal New Testament in 1924. The chapters follow Armitage Robinson's sections, and the verse numbers are Harnack's, running through the whole fragment. In the story order it is read after the Gospel of Nicodemus."
+   ],
+   "updated": "2026-12-31"
+  },
+  "the-epistle-to-the-laodiceans": {
+   "paras": [
+    "The Epistle to the Laodiceans is a short Latin letter written in Paul's name. Most of its sentences are phrases taken from Philippians, and it was copied into many medieval Bibles, especially manuscripts written in England.",
+    "It is printed here in the English that Montague Rhodes James made for The Apocryphal New Testament, published at Oxford in 1924. The letter has twenty verses, and James's own introduction and closing comment are left out. It is a pseudepigraphon, not one of the letters in the New Testament canon."
+   ],
+   "updated": "2026-12-31"
+  },
+  "3-corinthians": {
+   "paras": [
+    "Third Corinthians is a pair of letters preserved inside the Acts of Paul. The Corinthians write to Paul about teachers who deny the resurrection of the flesh, and Paul answers from prison.",
+    "The English is James's, from his 1924 collection of New Testament apocrypha. The opening narrative survives only in fragments, and those fragments are kept before the letters. Alternative readings that James recorded from other manuscripts are left out, while verses found only in some manuscripts are retained."
+   ],
+   "updated": "2026-12-31"
+  },
+  "the-acts-of-john": {
+   "paras": [
+    "The Acts of John tells journeys and miracles of the apostle John, including the healing of Cleopatra, the raising of Drusiana, and a long discourse about the Lord. It ends with John's death and burial.",
+    "James translated the surviving Greek text in 1924, beginning at chapter 18, because the start of the book is lost. He also printed Latin episodes and a few detached fragments, and those are included here. Each reading keeps the chapter number of his edition."
+   ],
+   "updated": "2026-12-31"
+  },
+  "the-damascus-document": {
+   "paras": [
+    "The Damascus Document, also called the Zadokite Fragments, was found in the Cairo Geniza and later among the Dead Sea Scrolls. It joins an admonition about a covenant community with a collection of laws.",
+    "The translation is by R. H. Charles, printed in 1913 as Fragments of a Zadokite Work. His chapter and verse numbers are kept, including the gaps where the manuscript is damaged. Where the two manuscripts differ in chapter 9, both texts are given, marked Text A and Text B."
+   ],
+   "updated": "2026-12-31"
+  },
+  "pistis-sophia": {
+   "paras": [
+    "Pistis Sophia is a Gnostic Christian work preserved in Coptic. In it the risen Jesus spends years teaching his disciples after his resurrection, and much of the book follows the fall and repentance of Pistis Sophia, a heavenly being who seeks to return to the Light.",
+    "The English is George Horner's literal translation from the Coptic, published in London by the Society for Promoting Christian Knowledge in 1924 and in the public domain in the United States. Horner's five documents are divided here into shorter readings. The introduction, footnotes and indexes of that edition are left out."
+   ],
+   "updated": "2026-12-31"
+  },
+  "the-psalms-of-solomon": {
+   "paras": [
+    "The Psalms of Solomon are eighteen psalms from the first century BCE, written in the manner of the biblical Psalter but not by Solomon. Several of them answer Pompey's capture of Jerusalem in 63 BCE.",
+    "Psalm 17 prays for a Davidic king, called there the Lord Messiah, who will purge Jerusalem and rule without relying on horse or army. The English is G. Buchanan Gray's, from Charles's edition of 1913. This entry used to be a description only, and it now carries the text."
+   ],
+   "updated": "2026-12-31"
+  },
+  "philo-of-alexandria": {
+   "paras": [
+    "On the Creation is Philo of Alexandria's reading of the Genesis account of the world's beginning. He treats the six days as an ordered account, and he dwells on the numbers in the story, especially six and seven.",
+    "The English is Charles Duke Yonge's, from The Works of Philo Judaeus, published in 1854 and 1855. This entry used to describe Philo without printing him. Three further treatises follow it: the Life of Moses, the Contemplative Life, and the Embassy to Gaius."
+   ],
+   "updated": "2026-12-31"
+  },
+  "philo-on-the-life-of-moses": {
+   "paras": [
+    "On the Life of Moses is Philo's account of Moses as king, lawgiver, priest and prophet. The first book follows his birth, upbringing and leadership, and the second turns to his laws and his death.",
+    "Yonge translated both books into English in the middle of the nineteenth century. Each book is divided into the chapters of that translation, and the section numbers printed in the text are kept. The translator's footnotes are left out. Philo presents Moses as a model for rulers and as the wisest of men."
+   ],
+   "updated": "2026-12-31"
+  },
+  "philo-on-the-contemplative-life": {
+   "paras": [
+    "On the Contemplative Life describes the Therapeutae, a Jewish community in Egypt devoted to study, prayer and worship. Philo sets their common meals beside the banquets of others, and he describes their night festival.",
+    "The treatise is short, eleven chapters in Yonge's English of 1854-1855. It is one of the main ancient descriptions of this community, and it is printed here beside Philo's other treatises in this library. Both men and women take part, and the women join the celebration in a separate chorus before the two choirs unite."
+   ],
+   "updated": "2026-12-31"
+  },
+  "philo-on-the-embassy-to-gaius": {
+   "paras": [
+    "On the Embassy to Gaius is Philo's account of the Jewish embassy from Alexandria to the emperor Gaius Caligula. Philo himself led that embassy, and the book describes the danger the Jews faced and the audience with the emperor.",
+    "The English is Yonge's, published with his other Philo translations in 1855. The work ends by saying that a reply, or palinode, to Gaius is still to come, and that continuation is not part of this text."
+   ],
+   "updated": "2026-12-31"
   }
  },
  "chapters": {

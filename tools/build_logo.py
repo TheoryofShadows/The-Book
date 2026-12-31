@@ -188,7 +188,7 @@ def icon_svg(size: int, mark: float = 1 - 2 * PAD) -> str:
 def card_svg() -> str:
     """1200 x 630 social card on navy: the mark and the name across the top,
     then what the site is, in type large enough to read in a phone-sized
-    link preview: the Bible, 1 Enoch and 189 ancient texts, read as it was
+    link preview: the Bible, 1 Enoch and 198 ancient texts, read as it was
     written or as a story, free, with audio, maps and word lookup.
 
     The type is set in fonts installed on the machine that draws it, so the
@@ -222,7 +222,7 @@ def card_svg() -> str:
     out += (f'<text x="600" y="318" text-anchor="middle" font-family="{serif}" '
             f'font-weight="700" font-size="84" fill="url(#chl)">The Bible, 1 Enoch</text>')
     out += (f'<text x="600" y="414" text-anchor="middle" font-family="{serif}" '
-            f'font-weight="700" font-size="84" fill="url(#chl)">&amp; 189 Ancient Texts</text>')
+            f'font-weight="700" font-size="84" fill="url(#chl)">&amp; 198 Ancient Texts</text>')
     out += (f'<text x="600" y="486" text-anchor="middle" font-family="{serif}" '
             f'font-style="italic" font-weight="500" font-size="50" fill="#F6E7BE">'
             f'Read as it was written &#8212; or as a story</text>')

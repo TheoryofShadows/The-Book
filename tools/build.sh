@@ -118,9 +118,9 @@ echo "==> the single-file offline build"
 
 # One plain page per work and per chapter, so the library is reachable by a
 # crawler at all: the reader is hash-routed, and a fragment is never sent to
-# a server, so without these there is exactly one indexable URL for 189 works
-# and 3,748 chapters. Not committed either, for the same reason as above and
-# with more force -- 3,937 files rebuilt on every text change -- so it is
+# a server, so without these there is exactly one indexable URL for 198 works
+# and 4,195 chapters. Not committed either, for the same reason as above and
+# with more force -- 4,393 files rebuilt on every text change -- so it is
 # gitignored and made here and by the deploy. After the audit, like the
 # offline copy: pages nobody has checked are pages of whatever the data
 # happened to be.

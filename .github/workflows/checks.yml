@@ -250,7 +250,7 @@ jobs:
           root = ET.parse(site / 'sitemap.xml').getroot()
           locs = [n.text for n in root.findall('.//{*}loc')]
           # 2,990 with the Discover research register and thirteen research threads; 3,413 with four added works and 419 chapters; 3,749 with two more works and 334 chapters; 4,098 with nine more works and 340 chapters.
-          assert len(locs) == 4098, f'expected 4,098 sitemap URLs, got {len(locs)}'
+          assert len(locs) == 4554, f'expected 4,554 sitemap URLs, got {len(locs)}'
           assert all(u and u.startswith('https://thebookandme.com/') for u in locs)
           print(f'Cloudflare staging verified: {len(locs)} sitemap URLs; {len(work_ids)} study shards; Worker routes limited to the API and guide checkout; preview noindex scoped; {len(required)} required artifacts present.')
           PY

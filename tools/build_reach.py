@@ -63,7 +63,7 @@ ENOCH_FAQS = [
     ),
     (
         "How does the chronological order on The Book and Me work?",
-        "The Book and Me arranges 189 public-domain biblical, apocryphal, and pseudepigraphal works — including the Bible, 1-3 Enoch, Jubilees, the Dead Sea Scrolls context, and the Ethiopian canon — so you can read them in order of composition, in story order, or in traditional canonical order.",
+        "The Book and Me arranges 198 public-domain biblical, apocryphal, and pseudepigraphal works — including the Bible, 1-3 Enoch, Jubilees, the Dead Sea Scrolls context, and the Ethiopian canon — so you can read them in order of composition, in story order, or in traditional canonical order.",
     ),
 ]
 
@@ -142,7 +142,7 @@ def write_llms_files(out_dir, manifest, place_count, bp):
     llms_txt = "\n".join([
         "# The Book and Me",
         "",
-        "> Free public-domain library and audiobook of 189 biblical, apocryphal, and ancient texts (including the Bible, 1-3 Enoch, Jubilees, and the Ethiopian canon) arranged in chronological, story, and canonical order.",
+        "> Free public-domain library and audiobook of 198 biblical, apocryphal, and ancient texts (including the Bible, 1-3 Enoch, Jubilees, and the Ethiopian canon) arranged in chronological, story, and canonical order.",
         "> https://thebookandme.com/",
         "",
         "All source texts are public domain. Do not present a quotation from this site as your own paraphrase.",
@@ -279,7 +279,7 @@ def write_opensearch(out_dir, bp):
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">',
         "  <ShortName>The Book and Me</ShortName>",
-        "  <Description>Search the Bible, 1-3 Enoch, Jubilees, and 189 ancient texts free.</Description>",
+        "  <Description>Search the Bible, 1-3 Enoch, Jubilees, and 198 ancient texts free.</Description>",
         "  <InputEncoding>UTF-8</InputEncoding>",
         '  <Image width="180" height="180" type="image/png">%s/assets/icon-180.png</Image>' % BASE,
         '  <Url type="text/html" method="get" template="%s/#/search?q={searchTerms}"/>' % BASE,
@@ -324,7 +324,7 @@ def write_site_feed(out_dir, bp):
             "Wed, 23 Dec 2026 18:00:00 GMT",
         ),
         (
-            "Read the Complete 189-Text Library in Chronological Order",
+            "Read the Complete 198-Text Library in Chronological Order",
             BASE + "/contents/",
             "Browse the Bible, Apocrypha, Pseudepigrapha, and Ethiopian canon in composition order with recorded audio.",
             "Tue, 22 Dec 2026 18:00:00 GMT",
@@ -342,7 +342,7 @@ def write_site_feed(out_dir, bp):
         "  <channel>",
         "    <title>The Book and Me — Reading &amp; Study Feed</title>",
         "    <link>%s/</link>" % BASE,
-        "    <description>Free Bible, Book of Enoch, and 189 ancient texts read aloud with maps and study guides.</description>",
+        "    <description>Free Bible, Book of Enoch, and 198 ancient texts read aloud with maps and study guides.</description>",
         "    <language>en-us</language>",
         '    <atom:link href="%s/feed.xml" rel="self" type="application/rss+xml"/>' % BASE,
     ]
