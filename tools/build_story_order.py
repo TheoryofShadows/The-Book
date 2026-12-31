@@ -127,6 +127,8 @@ AFTER: list[tuple[int, str | None, list[str]]] = [
         # The hymns and the history of the war, after the letters.
         "the-odes-of-solomon",
         "josephus-the-wars-of-the-jews",
+        "josephus-the-antiquities-of-the-jews",
+        "josephus-against-apion",
     ]),
     # The church's next books, after the martyrdom and before the visions.
     # The long rulebooks are not in this list. They are not the next event,

@@ -35,7 +35,7 @@
         },
         {
           "claim": "Structural integrity",
-          "detail": "No duplicated chapter numbers, no empty chapters, and no verse numbering that starts anywhere but verse 1, across all 3,074 chapters. A hole inside a chapter's numbering is a different thing, and those are listed below.",
+          "detail": "No duplicated chapter numbers, no empty chapters, and no verse numbering that starts anywhere but verse 1, across all 3,408 chapters. A hole inside a chapter's numbering is a different thing, and those are listed below.",
           "status": "pass"
         }
       ]
@@ -170,7 +170,7 @@
       "items": [
         {
           "claim": "The texts are reproduced. The framing is written.",
-          "detail": "1,613,956 words are public-domain text, reproduced and checked against independent reference counts. The framing is separate and was written for this volume: the section introductions, the notes on each work, the claims on this page, and the traditional-versus-critical panels. Those are not quotations.",
+          "detail": "2,127,079 words are public-domain text, reproduced and checked against independent reference counts. The framing is separate and was written for this volume: the section introductions, the notes on each work, the claims on this page, and the traditional-versus-critical panels. Those are not quotations.",
           "status": "note"
         },
         {

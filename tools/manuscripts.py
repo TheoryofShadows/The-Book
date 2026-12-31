@@ -169,6 +169,10 @@ NT_SECTION_EXCEPT = {
         "codex.",
     "josephus-the-wars-of-the-jews":
         "Josephus's history survives separately and is in neither codex.",
+    "josephus-the-antiquities-of-the-jews":
+        "Josephus's history survives separately and is in neither codex.",
+    "josephus-against-apion":
+        "Josephus's defence of the Jewish people is in neither codex.",
     "the-odes-of-solomon":
         "Early Christian hymns known mainly from Syriac; in neither codex.",
 }

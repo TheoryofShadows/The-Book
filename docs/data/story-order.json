@@ -1,6 +1,6 @@
 {
  "note": "Every chapter in the library, once, in the order the events are told. The written order of the same library is a different list. A chapter with no story of its own is read with the chapter before it. A book the shelf never opens is placed at one moment, named in tools/build_story_order.py, and that placement is a reading order, not a finding about when the book was written. Works with no text are not in this list.",
- "count": 3074,
+ "count": 3408,
  "eras": [
   {
    "id": "beginnings",
@@ -1758,12 +1758,30 @@
   },
   {
    "era": "church",
+   "work": "josephus-the-antiquities-of-the-jews",
+   "from": 0,
+   "to": 256,
+   "n1": null,
+   "n2": null,
+   "at": 2133
+  },
+  {
+   "era": "church",
+   "work": "josephus-against-apion",
+   "from": 0,
+   "to": 76,
+   "n1": null,
+   "n2": null,
+   "at": 2390
+  },
+  {
+   "era": "church",
    "work": "the-martyrdom-of-polycarp",
    "from": 0,
    "to": 21,
    "n1": 1,
    "n2": 22,
-   "at": 2133
+   "at": 2467
   },
   {
    "era": "church",
@@ -1773,7 +1791,7 @@
    "n1": 1,
    "n2": 16,
    "note": "The church’s next books, after the apostles’ story and before the visions.",
-   "at": 2155
+   "at": 2489
   },
   {
    "era": "church",
@@ -1782,7 +1800,7 @@
    "to": 64,
    "n1": 1,
    "n2": 65,
-   "at": 2171
+   "at": 2505
   },
   {
    "era": "church",
@@ -1791,7 +1809,7 @@
    "to": 20,
    "n1": 1,
    "n2": 21,
-   "at": 2236
+   "at": 2570
   },
   {
    "era": "church",
@@ -1800,7 +1818,7 @@
    "to": 14,
    "n1": 1,
    "n2": 15,
-   "at": 2257
+   "at": 2591
   },
   {
    "era": "church",
@@ -1809,7 +1827,7 @@
    "to": 12,
    "n1": 1,
    "n2": 13,
-   "at": 2272
+   "at": 2606
   },
   {
    "era": "church",
@@ -1818,7 +1836,7 @@
    "to": 9,
    "n1": 1,
    "n2": 10,
-   "at": 2285
+   "at": 2619
   },
   {
    "era": "church",
@@ -1827,7 +1845,7 @@
    "to": 10,
    "n1": 1,
    "n2": 11,
-   "at": 2295
+   "at": 2629
   },
   {
    "era": "church",
@@ -1836,7 +1854,7 @@
    "to": 12,
    "n1": 1,
    "n2": 13,
-   "at": 2306
+   "at": 2640
   },
   {
    "era": "church",
@@ -1845,7 +1863,7 @@
    "to": 7,
    "n1": 1,
    "n2": 8,
-   "at": 2319
+   "at": 2653
   },
   {
    "era": "church",
@@ -1854,7 +1872,7 @@
    "to": 13,
    "n1": 1,
    "n2": 14,
-   "at": 2327
+   "at": 2661
   },
   {
    "era": "church",
@@ -1863,7 +1881,7 @@
    "to": 9,
    "n1": 1,
    "n2": 10,
-   "at": 2341
+   "at": 2675
   },
   {
    "era": "church",
@@ -1872,7 +1890,7 @@
    "to": 20,
    "n1": 1,
    "n2": 21,
-   "at": 2351
+   "at": 2685
   },
   {
    "era": "church",
@@ -1881,7 +1899,7 @@
    "to": 19,
    "n1": 1,
    "n2": 20,
-   "at": 2372
+   "at": 2706
   },
   {
    "era": "church",
@@ -1890,7 +1908,7 @@
    "to": 11,
    "n1": 1,
    "n2": 12,
-   "at": 2392
+   "at": 2726
   },
   {
    "era": "church",
@@ -1899,7 +1917,7 @@
    "to": 3,
    "n1": 1,
    "n2": 4,
-   "at": 2404
+   "at": 2738
   },
   {
    "era": "church",
@@ -1908,7 +1926,7 @@
    "to": 3,
    "n1": 1,
    "n2": 4,
-   "at": 2408
+   "at": 2742
   },
   {
    "era": "church",
@@ -1917,7 +1935,7 @@
    "to": 12,
    "n1": 1,
    "n2": 9,
-   "at": 2412
+   "at": 2746
   },
   {
    "era": "church",
@@ -1926,7 +1944,7 @@
    "to": 2,
    "n1": 1,
    "n2": 3,
-   "at": 2425
+   "at": 2759
   },
   {
    "era": "church",
@@ -1935,7 +1953,7 @@
    "to": 0,
    "n1": 1,
    "n2": 1,
-   "at": 2428
+   "at": 2762
   },
   {
    "era": "church",
@@ -1944,7 +1962,7 @@
    "to": 0,
    "n1": 1,
    "n2": 1,
-   "at": 2429
+   "at": 2763
   },
   {
    "era": "church",
@@ -1953,7 +1971,7 @@
    "to": 0,
    "n1": 1,
    "n2": 1,
-   "at": 2430
+   "at": 2764
   },
   {
    "era": "church",
@@ -1962,7 +1980,7 @@
    "to": 0,
    "n1": 1,
    "n2": 1,
-   "at": 2431
+   "at": 2765
   },
   {
    "era": "church",
@@ -1971,7 +1989,7 @@
    "to": 3,
    "n1": 1,
    "n2": 4,
-   "at": 2432
+   "at": 2766
   },
   {
    "era": "church",
@@ -1980,7 +1998,7 @@
    "to": 1,
    "n1": 1,
    "n2": 2,
-   "at": 2436
+   "at": 2770
   },
   {
    "era": "church",
@@ -1989,7 +2007,7 @@
    "to": 1,
    "n1": 1,
    "n2": 2,
-   "at": 2438
+   "at": 2772
   },
   {
    "era": "church",
@@ -1998,7 +2016,7 @@
    "to": 0,
    "n1": 1,
    "n2": 1,
-   "at": 2440
+   "at": 2774
   },
   {
    "era": "church",
@@ -2007,7 +2025,7 @@
    "to": 0,
    "n1": 1,
    "n2": 1,
-   "at": 2441
+   "at": 2775
   },
   {
    "era": "church",
@@ -2016,7 +2034,7 @@
    "to": 0,
    "n1": 1,
    "n2": 1,
-   "at": 2442
+   "at": 2776
   },
   {
    "era": "church",
@@ -2025,7 +2043,7 @@
    "to": 1,
    "n1": 1,
    "n2": 2,
-   "at": 2443
+   "at": 2777
   },
   {
    "era": "church",
@@ -2034,7 +2052,7 @@
    "to": 0,
    "n1": 1,
    "n2": 1,
-   "at": 2445
+   "at": 2779
   },
   {
    "era": "church",
@@ -2043,7 +2061,7 @@
    "to": 5,
    "n1": 1,
    "n2": 6,
-   "at": 2446
+   "at": 2780
   },
   {
    "era": "church",
@@ -2052,7 +2070,7 @@
    "to": 0,
    "n1": 1,
    "n2": 1,
-   "at": 2452
+   "at": 2786
   },
   {
    "era": "church",
@@ -2061,7 +2079,7 @@
    "to": 0,
    "n1": 1,
    "n2": 1,
-   "at": 2453
+   "at": 2787
   },
   {
    "era": "church",
@@ -2070,7 +2088,7 @@
    "to": 0,
    "n1": 1,
    "n2": 1,
-   "at": 2454
+   "at": 2788
   },
   {
    "era": "church",
@@ -2079,7 +2097,7 @@
    "to": 0,
    "n1": 1,
    "n2": 1,
-   "at": 2455
+   "at": 2789
   },
   {
    "era": "church",
@@ -2088,7 +2106,7 @@
    "to": 6,
    "n1": 1,
    "n2": 7,
-   "at": 2456
+   "at": 2790
   },
   {
    "era": "church",
@@ -2097,7 +2115,7 @@
    "to": 4,
    "n1": 1,
    "n2": 5,
-   "at": 2463
+   "at": 2797
   },
   {
    "era": "church",
@@ -2106,7 +2124,7 @@
    "to": 0,
    "n1": 1,
    "n2": 1,
-   "at": 2468
+   "at": 2802
   },
   {
    "era": "church",
@@ -2115,7 +2133,7 @@
    "to": 10,
    "n1": 1,
    "n2": 9,
-   "at": 2469
+   "at": 2803
   },
   {
    "era": "church",
@@ -2124,7 +2142,7 @@
    "to": 16,
    "n1": 1,
    "n2": 9,
-   "at": 2480
+   "at": 2814
   },
   {
    "era": "church",
@@ -2133,7 +2151,7 @@
    "to": 3,
    "n1": 1,
    "n2": 4,
-   "at": 2497
+   "at": 2831
   },
   {
    "era": "visions",
@@ -2142,7 +2160,7 @@
    "to": 21,
    "n1": 1,
    "n2": 22,
-   "at": 2501
+   "at": 2835
   },
   {
    "era": "visions",
@@ -2151,7 +2169,7 @@
    "to": 15,
    "n1": 1,
    "n2": 16,
-   "at": 2523
+   "at": 2857
   },
   {
    "era": "visions",
@@ -2160,7 +2178,7 @@
    "to": 0,
    "n1": 1,
    "n2": 1,
-   "at": 2539
+   "at": 2873
   },
   {
    "era": "visions",
@@ -2170,7 +2188,7 @@
    "n1": 1,
    "n2": 20,
    "note": "The church’s rulebooks, after the story has ended. Not the next event.",
-   "at": 2540
+   "at": 2874
   },
   {
    "era": "visions",
@@ -2179,7 +2197,7 @@
    "to": 86,
    "n1": 1,
    "n2": 87,
-   "at": 2560
+   "at": 2894
   },
   {
    "era": "visions",
@@ -2188,7 +2206,7 @@
    "to": 55,
    "n1": 1,
    "n2": 56,
-   "at": 2647
+   "at": 2981
   },
   {
    "era": "visions",
@@ -2197,7 +2215,7 @@
    "to": 64,
    "n1": 1,
    "n2": 65,
-   "at": 2703
+   "at": 3037
   },
   {
    "era": "visions",
@@ -2206,7 +2224,7 @@
    "to": 254,
    "n1": null,
    "n2": null,
-   "at": 2768
+   "at": 3102
   },
   {
    "era": "visions",
@@ -2215,7 +2233,7 @@
    "to": 50,
    "n1": 1,
    "n2": 51,
-   "at": 3023
+   "at": 3357
   }
  ]
 }
