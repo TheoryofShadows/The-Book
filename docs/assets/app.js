@@ -8928,7 +8928,7 @@
   }
 
   /* --8<-- speakable: start --8<-- */
-  var EDITORIAL = /[†‡+<>[\]{}®©™°§¶•¢£¥€$#%*«»^¬■|\\_&]/g;
+  var EDITORIAL = /[‹›⌈⌉†‡+<>[\]{}®©™°§¶•¢£¥€$#%*«»^¬■|\\_&]/g;
 
   var ROMAN = /\b(?=[MDCLXVI]{2,}\b)M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})\b\./g;
   var ROMAN_VALUE = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
